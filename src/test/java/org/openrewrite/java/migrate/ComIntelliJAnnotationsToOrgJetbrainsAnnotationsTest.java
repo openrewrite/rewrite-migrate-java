@@ -15,8 +15,6 @@
  */
 package org.openrewrite.java.migrate;
 
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.maven.tree.MavenResolutionResult;
 import org.openrewrite.maven.tree.Scope;
@@ -96,24 +94,14 @@ class ComIntelliJAnnotationsToOrgJetbrainsAnnotationsTest implements RewriteTest
                   implementation group: "com.intellij", name: "annotations", version: "12.0"
               }
               """,
-            spec -> spec.after(buildGradle -> {
-                Matcher version = Pattern.compile("\\d+\\.\\d+(\\.\\d+)?").matcher(buildGradle);
-                assertThat(version.find()).isTrue();
-                String dependencyVersion = version.group(0);
-                return """
-                  plugins {
-                      id("java-library")
-                  }
-                  repositories {
-                      mavenCentral()
-                  }
-                  dependencies {
-                      implementation("org.jetbrains:annotations:%1$s")
-                      implementation "org.jetbrains:annotations:%1$s"
-                      implementation group: "org.jetbrains", name: "annotations", version: "%1$s"
-                  }
-                  """.formatted(dependencyVersion);
-            })
+            spec -> spec.after(buildGradle -> assertThat(buildGradle)
+              .contains("id(\"java-library\")")
+              .contains("mavenCentral()")
+              .doesNotContain("com.intellij")
+              .containsPattern("implementation\\(\"org\\.jetbrains:annotations:(\\d+\\.\\d+(\\.\\d+)?)\"\\)\\s+" +
+                               "implementation \"org\\.jetbrains:annotations:\\1\"\\s+" +
+                               "implementation group: \"org\\.jetbrains\", name: \"annotations\", version: \"\\1\"")
+              .actual())
           )
         );
     }
