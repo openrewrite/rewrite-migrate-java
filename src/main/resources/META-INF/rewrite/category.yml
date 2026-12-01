@@ -95,3 +95,8 @@ type: specs.openrewrite.org/v1beta/category
 name: Sonar rules
 packageName: org.openrewrite.java.migrate.sonar
 description: Recipes that cover SonarQube Java rules, grouped by the default Sonar severity of each rule.
+---
+type: specs.openrewrite.org/v1beta/category
+name: Jedis
+packageName: org.openrewrite.java.migrate.jedis
+description: Recipes for migrating applications that use the [Jedis](https://github.com/redis/jedis) Redis client.
