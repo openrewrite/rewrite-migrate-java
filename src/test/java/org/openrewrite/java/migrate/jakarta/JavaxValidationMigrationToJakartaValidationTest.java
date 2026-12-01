@@ -1012,7 +1012,7 @@ class JavaxValidationMigrationToJakartaValidationTest implements RewriteTest {
                     docs
                 }
                 dependencies {
-                    compileOnly 'io.swagger.core.v3:swagger-core:2.2.20'
+                    implementation 'io.swagger.core.v3:swagger-core:2.2.20'
                     docs 'io.swagger.core.v3:swagger-core:2.2.20'
                     testImplementation 'io.swagger.core.v3:swagger-core:2.2.20'
                 }
@@ -1029,14 +1029,77 @@ class JavaxValidationMigrationToJakartaValidationTest implements RewriteTest {
                 }
                 dependencies {
                     constraints {
-                        compileOnly('jakarta.validation:jakarta.validation-api:3.0.0') {
+                        implementation('jakarta.validation:jakarta.validation-api:3.0.0') {
                             because 'jakarta.validation-api 2.x still ships the javax.validation packages'
                         }
                     }
 
-                    compileOnly 'io.swagger.core.v3:swagger-core:2.2.20'
+                    implementation 'io.swagger.core.v3:swagger-core:2.2.20'
                     docs 'io.swagger.core.v3:swagger-core:2.2.20'
                     testImplementation 'io.swagger.core.v3:swagger-core:2.2.20'
+                }
+                """
+            )
+          )
+        );
+    }
+    @Test
+    void pinsOnceWhenGradleModuleAlsoHasCompileOnlyDependencies() {
+        rewriteRun(
+          spec -> spec.beforeRecipe(withToolingApi())
+            .parser(JavaParser.fromJavaVersion()
+              .classpathFromResources(new InMemoryExecutionContext(), "validation-api-2.0.1.Final")),
+          mavenProject(
+            "library",
+            srcMainJava(
+              //language=java
+              java(
+                """
+                  import javax.validation.constraints.NotBlank;
+                  public class Customer {
+                      @NotBlank
+                      private String name;
+                  }
+                  """,
+                """
+                  import jakarta.validation.constraints.NotBlank;
+                  public class Customer {
+                      @NotBlank
+                      private String name;
+                  }
+                  """
+              )
+            ),
+            //language=groovy
+            buildGradle(
+              """
+                plugins {
+                    id 'java-library'
+                }
+                repositories {
+                    mavenCentral()
+                }
+                dependencies {
+                    compileOnly 'org.projectlombok:lombok:1.18.36'
+                    implementation 'io.swagger.core.v3:swagger-core:2.2.20'
+                }
+                """,
+              """
+                plugins {
+                    id 'java-library'
+                }
+                repositories {
+                    mavenCentral()
+                }
+                dependencies {
+                    constraints {
+                        implementation('jakarta.validation:jakarta.validation-api:3.0.0') {
+                            because 'jakarta.validation-api 2.x still ships the javax.validation packages'
+                        }
+                    }
+
+                    compileOnly 'org.projectlombok:lombok:1.18.36'
+                    implementation 'io.swagger.core.v3:swagger-core:2.2.20'
                 }
                 """
             )
