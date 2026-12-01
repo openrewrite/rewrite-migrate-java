@@ -920,4 +920,127 @@ class JavaxValidationMigrationToJakartaValidationTest implements RewriteTest {
           )
         );
     }
+    @Test
+    void leavesSpringBoot2VersionsToSpringBootUpgrade() {
+        rewriteRun(
+          spec -> spec.parser(JavaParser.fromJavaVersion()
+            .classpathFromResources(new InMemoryExecutionContext(), "validation-api-2.0.1.Final")),
+          mavenProject(
+            "app",
+            srcMainJava(
+              //language=java
+              java(
+                """
+                  import javax.validation.constraints.NotBlank;
+                  public class Customer {
+                      @NotBlank
+                      private String name;
+                  }
+                  """,
+                """
+                  import jakarta.validation.constraints.NotBlank;
+                  public class Customer {
+                      @NotBlank
+                      private String name;
+                  }
+                  """
+              )
+            ),
+            //language=xml
+            pomXml(
+              """
+                <project>
+                    <modelVersion>4.0.0</modelVersion>
+                    <parent>
+                        <groupId>org.springframework.boot</groupId>
+                        <artifactId>spring-boot-starter-parent</artifactId>
+                        <version>2.7.18</version>
+                    </parent>
+                    <groupId>com.example</groupId>
+                    <artifactId>app</artifactId>
+                    <version>1.0.0</version>
+                    <dependencies>
+                        <dependency>
+                            <groupId>org.springframework.boot</groupId>
+                            <artifactId>spring-boot-starter-validation</artifactId>
+                        </dependency>
+                    </dependencies>
+                </project>
+                """
+            )
+          )
+        );
+    }
+
+    @Test
+    void pinsOnlyTheDeclaredCompileConfigurationsOnGradle() {
+        rewriteRun(
+          spec -> spec.beforeRecipe(withToolingApi())
+            .parser(JavaParser.fromJavaVersion()
+              .classpathFromResources(new InMemoryExecutionContext(), "validation-api-2.0.1.Final")),
+          mavenProject(
+            "library",
+            srcMainJava(
+              //language=java
+              java(
+                """
+                  import javax.validation.constraints.NotBlank;
+                  public class Customer {
+                      @NotBlank
+                      private String name;
+                  }
+                  """,
+                """
+                  import jakarta.validation.constraints.NotBlank;
+                  public class Customer {
+                      @NotBlank
+                      private String name;
+                  }
+                  """
+              )
+            ),
+            //language=groovy
+            buildGradle(
+              """
+                plugins {
+                    id 'java-library'
+                }
+                repositories {
+                    mavenCentral()
+                }
+                configurations {
+                    docs
+                }
+                dependencies {
+                    compileOnly 'io.swagger.core.v3:swagger-core:2.2.20'
+                    docs 'io.swagger.core.v3:swagger-core:2.2.20'
+                    testImplementation 'io.swagger.core.v3:swagger-core:2.2.20'
+                }
+                """,
+              """
+                plugins {
+                    id 'java-library'
+                }
+                repositories {
+                    mavenCentral()
+                }
+                configurations {
+                    docs
+                }
+                dependencies {
+                    constraints {
+                        compileOnly('jakarta.validation:jakarta.validation-api:3.0.0') {
+                            because 'jakarta.validation-api 2.x still ships the javax.validation packages'
+                        }
+                    }
+
+                    compileOnly 'io.swagger.core.v3:swagger-core:2.2.20'
+                    docs 'io.swagger.core.v3:swagger-core:2.2.20'
+                    testImplementation 'io.swagger.core.v3:swagger-core:2.2.20'
+                }
+                """
+            )
+          )
+        );
+    }
 }
