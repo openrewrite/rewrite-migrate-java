@@ -323,6 +323,7 @@ recipeList:
       newGroupId: jakarta.validation
       newArtifactId: jakarta.validation-api
       newVersion: 3.0.x
+  - org.openrewrite.java.migrate.jakarta.UpgradeTransitiveJakartaValidationApi
   - org.openrewrite.java.dependencies.UpgradeDependencyVersion:
       groupId: jakarta.validation
       artifactId: jakarta.validation-api
@@ -353,6 +354,65 @@ recipeList:
       find: "javax."
       replace: "jakarta."
       filePattern: '**/ValidationMessages*.properties'
+---
+type: specs.openrewrite.org/v1beta/recipe
+name: org.openrewrite.java.migrate.jakarta.UpgradeTransitiveJakartaValidationApi
+displayName: Upgrade a transitive `jakarta.validation-api` 2.x to 3.0
+description: >-
+  `jakarta.validation:jakarta.validation-api` 2.x still ships the `javax.validation` packages, so a module that gets it
+  only transitively, for example through Hibernate Validator 6.x, is left without the `jakarta.validation` packages once
+  its sources move to them. In each module whose sources use `javax.validation` types and that resolves a 2.x API, this
+  pins `jakarta.validation-api` and a transitive Hibernate Validator to their Jakarta EE 9 versions, through dependency
+  management on Maven and dependency constraints on Gradle. Spring Boot and Quarkus modules are left to their platform's
+  dependency management, which their own Jakarta EE upgrades raise.
+tags:
+  - validation
+  - javax
+  - jakarta
+preconditions:
+  - org.openrewrite.java.search.ModuleUsesType:
+      fullyQualifiedTypeName: javax.validation..*
+  - org.openrewrite.java.dependencies.search.ModuleHasDependency:
+      groupIdPattern: jakarta.validation
+      artifactIdPattern: jakarta.validation-api
+      version: 2.x
+  - org.openrewrite.java.dependencies.search.ModuleHasDependency:
+      groupIdPattern: org.springframework.boot
+      artifactIdPattern: "*"
+      invertMarking: true
+  - org.openrewrite.java.dependencies.search.ModuleHasDependency:
+      groupIdPattern: io.quarkus
+      artifactIdPattern: "*"
+      invertMarking: true
+recipeList:
+  - org.openrewrite.maven.UpgradeTransitiveDependencyVersion:
+      groupId: jakarta.validation
+      artifactId: jakarta.validation-api
+      # An exact floor rather than 3.0.x, so a 3.0.0 brought in by Hibernate Validator 7 is left alone;
+      # JavaxValidationMigrationToJakartaValidation raises the managed version to the latest 3.0.x right after.
+      version: 3.0.0
+      because: jakarta.validation-api 2.x still ships the javax.validation packages
+  - org.openrewrite.maven.UpgradeTransitiveDependencyVersion:
+      groupId: org.hibernate.validator
+      artifactId: hibernate-validator
+      version: 7.0.x
+      because: Hibernate Validator 6.x implements javax.validation, not jakarta.validation
+  # One constraint on implementation, which the main and test compile and runtime classpaths all extend, rather than
+  # one on every resolvable configuration
+  - org.openrewrite.gradle.UpgradeTransitiveDependencyVersion:
+      groupId: jakarta.validation
+      artifactId: jakarta.validation-api
+      version: 3.0.0
+      because: jakarta.validation-api 2.x still ships the javax.validation packages
+      onlyForConfigurations:
+        - implementation
+  - org.openrewrite.gradle.UpgradeTransitiveDependencyVersion:
+      groupId: org.hibernate.validator
+      artifactId: hibernate-validator
+      version: 7.0.x
+      because: Hibernate Validator 6.x implements javax.validation, not jakarta.validation
+      onlyForConfigurations:
+        - implementation
 ---
 type: specs.openrewrite.org/v1beta/recipe
 name: org.openrewrite.java.migrate.jakarta.JavaxDecoratorToJakartaDecorator
