@@ -24,9 +24,13 @@ import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.openrewrite.gradle.Assertions.buildGradle;
+import static org.openrewrite.gradle.toolingapi.Assertions.withToolingApi;
 import static org.openrewrite.java.Assertions.java;
 import static org.openrewrite.java.Assertions.mavenProject;
 import static org.openrewrite.java.Assertions.srcMainJava;
+import static org.openrewrite.java.Assertions.srcMainResources;
+import static org.openrewrite.test.SourceSpecs.text;
 import static org.openrewrite.maven.Assertions.pomXml;
 
 class JavaxValidationMigrationToJakartaValidationTest implements RewriteTest {
@@ -262,6 +266,656 @@ class JavaxValidationMigrationToJakartaValidationTest implements RewriteTest {
                                   <groupId>jakarta\\.validation</groupId>\\s*\
                                   <artifactId>jakarta\\.validation-api</artifactId>\\s*\
                                   <version>3\\.0\\.\\d+</version>""" ).actual())
+            )
+          )
+        );
+    }
+    @Test
+    void pinsTransitiveJavaxNamespacedValidationApiInPlainSpringLibrary() {
+        rewriteRun(
+          spec -> spec.parser(JavaParser.fromJavaVersion()
+            .classpathFromResources(new InMemoryExecutionContext(), "validation-api-2.0.1.Final")),
+          mavenProject(
+            "library",
+            srcMainJava(
+              //language=java
+              java(
+                """
+                  import javax.validation.constraints.NotBlank;
+                  public class Customer {
+                      @NotBlank(message = "name is required")
+                      private String name;
+                  }
+                  """,
+                """
+                  import jakarta.validation.constraints.NotBlank;
+                  public class Customer {
+                      @NotBlank(message = "name is required")
+                      private String name;
+                  }
+                  """
+              )
+            ),
+            //language=xml
+            pomXml(
+              """
+                <project>
+                    <modelVersion>4.0.0</modelVersion>
+                    <groupId>com.example</groupId>
+                    <artifactId>library</artifactId>
+                    <version>1.0.0</version>
+                    <dependencies>
+                        <dependency>
+                            <groupId>org.springframework</groupId>
+                            <artifactId>spring-context</artifactId>
+                            <version>5.3.39</version>
+                        </dependency>
+                        <dependency>
+                            <groupId>io.swagger.core.v3</groupId>
+                            <artifactId>swagger-core</artifactId>
+                            <version>2.2.20</version>
+                        </dependency>
+                    </dependencies>
+                </project>
+                """,
+              spec -> spec.after(pom -> assertThat(pom)
+                .containsPattern("""
+                  <dependencyManagement>\\s*\
+                  <dependencies>\\s*\
+                  <!-- jakarta\\.validation-api 2\\.x still ships the javax\\.validation packages -->\\s*\
+                  <dependency>\\s*\
+                  <groupId>jakarta\\.validation</groupId>\\s*\
+                  <artifactId>jakarta\\.validation-api</artifactId>\\s*\
+                  <version>3\\.0\\.\\d+</version>""")
+                .actual())
+            )
+          )
+        );
+    }
+
+    @Test
+    void renamesDirectJavaxValidationApiInPlainSpringLibrary() {
+        rewriteRun(
+          spec -> spec.parser(JavaParser.fromJavaVersion()
+            .classpathFromResources(new InMemoryExecutionContext(), "validation-api-2.0.1.Final")),
+          mavenProject(
+            "library",
+            srcMainJava(
+              //language=java
+              java(
+                """
+                  import javax.validation.constraints.NotBlank;
+                  public class Customer {
+                      @NotBlank
+                      private String name;
+                  }
+                  """,
+                """
+                  import jakarta.validation.constraints.NotBlank;
+                  public class Customer {
+                      @NotBlank
+                      private String name;
+                  }
+                  """
+              )
+            ),
+            //language=xml
+            pomXml(
+              """
+                <project>
+                    <modelVersion>4.0.0</modelVersion>
+                    <groupId>com.example</groupId>
+                    <artifactId>library</artifactId>
+                    <version>1.0.0</version>
+                    <dependencies>
+                        <dependency>
+                            <groupId>org.springframework</groupId>
+                            <artifactId>spring-context</artifactId>
+                            <version>5.3.39</version>
+                        </dependency>
+                        <dependency>
+                            <groupId>javax.validation</groupId>
+                            <artifactId>validation-api</artifactId>
+                            <version>2.0.1.Final</version>
+                        </dependency>
+                    </dependencies>
+                </project>
+                """,
+              spec -> spec.after(pom -> assertThat(pom)
+                .containsPattern("""
+                  <groupId>jakarta\\.validation</groupId>\\s*\
+                  <artifactId>jakarta\\.validation-api</artifactId>\\s*\
+                  <version>3\\.0\\.\\d+</version>""")
+                .doesNotContain("<groupId>javax.validation</groupId>")
+                .doesNotContain("<dependencyManagement>")
+                .actual())
+            )
+          )
+        );
+    }
+
+    @Test
+    void upgradesDirectHibernateValidator6() {
+        rewriteRun(
+          spec -> spec.parser(JavaParser.fromJavaVersion()
+            .classpathFromResources(new InMemoryExecutionContext(), "validation-api-2.0.1.Final")),
+          mavenProject(
+            "library",
+            srcMainJava(
+              //language=java
+              java(
+                """
+                  import javax.validation.constraints.NotBlank;
+                  public class Customer {
+                      @NotBlank
+                      private String name;
+                  }
+                  """,
+                """
+                  import jakarta.validation.constraints.NotBlank;
+                  public class Customer {
+                      @NotBlank
+                      private String name;
+                  }
+                  """
+              )
+            ),
+            //language=xml
+            pomXml(
+              """
+                <project>
+                    <modelVersion>4.0.0</modelVersion>
+                    <groupId>com.example</groupId>
+                    <artifactId>library</artifactId>
+                    <version>1.0.0</version>
+                    <dependencies>
+                        <dependency>
+                            <groupId>org.hibernate.validator</groupId>
+                            <artifactId>hibernate-validator</artifactId>
+                            <version>6.2.5.Final</version>
+                        </dependency>
+                    </dependencies>
+                </project>
+                """,
+              spec -> spec.after(pom -> assertThat(pom)
+                .containsPattern("<version>7\\.0\\.\\d+\\.Final</version>")
+                .doesNotContain("<dependencyManagement>")
+                .doesNotContain("<artifactId>jakarta.validation-api</artifactId>")
+                .actual())
+            )
+          )
+        );
+    }
+
+    @Test
+    void pinsTransitiveHibernateValidator6AndValidationApi() {
+        rewriteRun(
+          spec -> spec.parser(JavaParser.fromJavaVersion()
+            .classpathFromResources(new InMemoryExecutionContext(), "validation-api-2.0.1.Final")),
+          mavenProject(
+            "library",
+            srcMainJava(
+              //language=java
+              java(
+                """
+                  import javax.validation.constraints.NotBlank;
+                  public class Customer {
+                      @NotBlank
+                      private String name;
+                  }
+                  """,
+                """
+                  import jakarta.validation.constraints.NotBlank;
+                  public class Customer {
+                      @NotBlank
+                      private String name;
+                  }
+                  """
+              )
+            ),
+            //language=xml
+            pomXml(
+              """
+                <project>
+                    <modelVersion>4.0.0</modelVersion>
+                    <groupId>com.example</groupId>
+                    <artifactId>library</artifactId>
+                    <version>1.0.0</version>
+                    <dependencies>
+                        <dependency>
+                            <groupId>org.glassfish.jersey.ext</groupId>
+                            <artifactId>jersey-bean-validation</artifactId>
+                            <version>2.39.1</version>
+                        </dependency>
+                    </dependencies>
+                </project>
+                """,
+              spec -> spec.after(pom -> assertThat(pom)
+                .containsPattern("""
+                  <groupId>jakarta\\.validation</groupId>\\s*\
+                  <artifactId>jakarta\\.validation-api</artifactId>\\s*\
+                  <version>3\\.0\\.\\d+</version>""")
+                .containsPattern("""
+                  <groupId>org\\.hibernate\\.validator</groupId>\\s*\
+                  <artifactId>hibernate-validator</artifactId>\\s*\
+                  <version>7\\.0\\.\\d+\\.Final</version>""")
+                .actual())
+            )
+          )
+        );
+    }
+
+    @Test
+    void doesNotPinValidationApiInModuleWithoutJavaxValidationUsage() {
+        rewriteRun(
+          spec -> spec.parser(JavaParser.fromJavaVersion()
+            .classpathFromResources(new InMemoryExecutionContext(), "validation-api-2.0.1.Final")),
+          mavenProject(
+            "uses-validation",
+            srcMainJava(
+              //language=java
+              java(
+                """
+                  import javax.validation.constraints.NotBlank;
+                  public class Customer {
+                      @NotBlank
+                      private String name;
+                  }
+                  """,
+                """
+                  import jakarta.validation.constraints.NotBlank;
+                  public class Customer {
+                      @NotBlank
+                      private String name;
+                  }
+                  """
+              )
+            ),
+            //language=xml
+            pomXml(
+              """
+                <project>
+                    <modelVersion>4.0.0</modelVersion>
+                    <groupId>com.example</groupId>
+                    <artifactId>uses-validation</artifactId>
+                    <version>1.0.0</version>
+                    <dependencies>
+                        <dependency>
+                            <groupId>io.swagger.core.v3</groupId>
+                            <artifactId>swagger-core</artifactId>
+                            <version>2.2.20</version>
+                        </dependency>
+                    </dependencies>
+                </project>
+                """,
+              spec -> spec.after(pom -> assertThat(pom)
+                .contains("<dependencyManagement>")
+                .actual())
+            )
+          ),
+          mavenProject(
+            "no-validation",
+            srcMainJava(
+              //language=java
+              java(
+                """
+                  public class Plain {
+                      private String name;
+                  }
+                  """
+              )
+            ),
+            //language=xml
+            pomXml(
+              """
+                <project>
+                    <modelVersion>4.0.0</modelVersion>
+                    <groupId>com.example</groupId>
+                    <artifactId>no-validation</artifactId>
+                    <version>1.0.0</version>
+                    <dependencies>
+                        <dependency>
+                            <groupId>io.swagger.core.v3</groupId>
+                            <artifactId>swagger-core</artifactId>
+                            <version>2.2.20</version>
+                        </dependency>
+                    </dependencies>
+                </project>
+                """
+            )
+          )
+        );
+    }
+
+    @Test
+    void doesNotAddDirectDependencyWhenBoot3StarterSuppliesIt() {
+        rewriteRun(
+          spec -> spec.parser(JavaParser.fromJavaVersion()
+            .classpathFromResources(new InMemoryExecutionContext(), "validation-api-2.0.1.Final")),
+          mavenProject(
+            "app",
+            srcMainJava(
+              //language=java
+              java(
+                """
+                  import javax.validation.constraints.NotBlank;
+                  public class Customer {
+                      @NotBlank
+                      private String name;
+                  }
+                  """,
+                """
+                  import jakarta.validation.constraints.NotBlank;
+                  public class Customer {
+                      @NotBlank
+                      private String name;
+                  }
+                  """
+              )
+            ),
+            //language=xml
+            pomXml(
+              """
+                <project>
+                    <modelVersion>4.0.0</modelVersion>
+                    <parent>
+                        <groupId>org.springframework.boot</groupId>
+                        <artifactId>spring-boot-starter-parent</artifactId>
+                        <version>3.0.13</version>
+                    </parent>
+                    <groupId>com.example</groupId>
+                    <artifactId>app</artifactId>
+                    <version>1.0.0</version>
+                    <dependencies>
+                        <dependency>
+                            <groupId>org.springframework.boot</groupId>
+                            <artifactId>spring-boot-starter-validation</artifactId>
+                        </dependency>
+                    </dependencies>
+                </project>
+                """
+            )
+          )
+        );
+    }
+
+    @Test
+    void movesEveryClassOfAModule() {
+        rewriteRun(
+          spec -> spec.parser(JavaParser.fromJavaVersion()
+            .classpathFromResources(new InMemoryExecutionContext(), "validation-api-2.0.1.Final")),
+          mavenProject(
+            "library",
+            srcMainJava(
+              //language=java
+              java(
+                """
+                  import javax.validation.constraints.NotBlank;
+
+                  public class Account {
+                      @NotBlank(message = "{account.name.blank}")
+                      private String name;
+                  }
+                  """,
+                """
+                  import jakarta.validation.constraints.NotBlank;
+
+                  public class Account {
+                      @NotBlank(message = "{account.name.blank}")
+                      private String name;
+                  }
+                  """
+              ),
+              //language=java
+              java(
+                """
+                  import javax.validation.constraints.NotBlank;
+                  import javax.validation.constraints.Pattern;
+
+                  public class Address {
+                      @NotBlank(message = "{address.zip.blank}")
+                      @Pattern(regexp = "[0-9]{5}", message = "{address.zip.pattern}")
+                      private String zip;
+                  }
+                  """,
+                """
+                  import jakarta.validation.constraints.NotBlank;
+                  import jakarta.validation.constraints.Pattern;
+
+                  public class Address {
+                      @NotBlank(message = "{address.zip.blank}")
+                      @Pattern(regexp = "[0-9]{5}", message = "{address.zip.pattern}")
+                      private String zip;
+                  }
+                  """
+              ),
+              //language=java
+              java(
+                """
+                  import javax.validation.ConstraintValidator;
+                  import javax.validation.ConstraintValidatorContext;
+                  import javax.validation.constraints.NotNull;
+
+                  public class ZipValidator implements ConstraintValidator<NotNull, String> {
+                      @Override
+                      public boolean isValid(String value, ConstraintValidatorContext context) {
+                          return value != null;
+                      }
+                  }
+                  """,
+                """
+                  import jakarta.validation.ConstraintValidator;
+                  import jakarta.validation.ConstraintValidatorContext;
+                  import jakarta.validation.constraints.NotNull;
+
+                  public class ZipValidator implements ConstraintValidator<NotNull, String> {
+                      @Override
+                      public boolean isValid(String value, ConstraintValidatorContext context) {
+                          return value != null;
+                      }
+                  }
+                  """
+              )
+            ),
+            srcMainResources(
+              text(
+                """
+                  account.name.blank=Name is required
+                  address.zip.pattern=Zip must have five digits
+                  """,
+                spec -> spec.path("ValidationMessages.properties")
+              )
+            ),
+            //language=xml
+            pomXml(
+              """
+                <project>
+                    <modelVersion>4.0.0</modelVersion>
+                    <groupId>com.example</groupId>
+                    <artifactId>library</artifactId>
+                    <version>1.0.0</version>
+                    <dependencies>
+                        <dependency>
+                            <groupId>javax.validation</groupId>
+                            <artifactId>validation-api</artifactId>
+                            <version>2.0.1.Final</version>
+                        </dependency>
+                    </dependencies>
+                </project>
+                """,
+              spec -> spec.after(pom -> assertThat(pom)
+                .contains("<artifactId>jakarta.validation-api</artifactId>")
+                .actual())
+            )
+          )
+        );
+    }
+
+    @Test
+    void movesEveryClassThroughJakartaEe10() {
+        rewriteRun(
+          spec -> spec.recipe(Environment.builder()
+              .scanRuntimeClasspath("org.openrewrite.java.migrate")
+              .build()
+              .activateRecipes("org.openrewrite.java.migrate.jakarta.JakartaEE10"))
+            .parser(JavaParser.fromJavaVersion()
+              .classpathFromResources(new InMemoryExecutionContext(), "validation-api-2.0.1.Final")),
+          srcMainJava(
+            //language=java
+            java(
+              """
+                import javax.validation.constraints.NotBlank;
+
+                public class Account {
+                    @NotBlank(message = "{account.name.blank}")
+                    private String name;
+                }
+                """,
+              """
+                import jakarta.validation.constraints.NotBlank;
+
+                public class Account {
+                    @NotBlank(message = "{account.name.blank}")
+                    private String name;
+                }
+                """
+            ),
+            //language=java
+            java(
+              """
+                import javax.validation.constraints.NotBlank;
+                import javax.validation.constraints.Pattern;
+
+                public class Address {
+                    @NotBlank(message = "{address.zip.blank}")
+                    @Pattern(regexp = "[0-9]{5}", message = "{address.zip.pattern}")
+                    private String zip;
+                }
+                """,
+              """
+                import jakarta.validation.constraints.NotBlank;
+                import jakarta.validation.constraints.Pattern;
+
+                public class Address {
+                    @NotBlank(message = "{address.zip.blank}")
+                    @Pattern(regexp = "[0-9]{5}", message = "{address.zip.pattern}")
+                    private String zip;
+                }
+                """
+            )
+          )
+        );
+    }
+
+    @Test
+    void pinsTransitiveJavaxNamespacedValidationApiOnGradle() {
+        rewriteRun(
+          spec -> spec.beforeRecipe(withToolingApi())
+            .parser(JavaParser.fromJavaVersion()
+              .classpathFromResources(new InMemoryExecutionContext(), "validation-api-2.0.1.Final")),
+          mavenProject(
+            "library",
+            srcMainJava(
+              //language=java
+              java(
+                """
+                  import javax.validation.constraints.NotBlank;
+                  public class Customer {
+                      @NotBlank
+                      private String name;
+                  }
+                  """,
+                """
+                  import jakarta.validation.constraints.NotBlank;
+                  public class Customer {
+                      @NotBlank
+                      private String name;
+                  }
+                  """
+              )
+            ),
+            //language=groovy
+            buildGradle(
+              """
+                plugins {
+                    id 'java-library'
+                }
+                repositories {
+                    mavenCentral()
+                }
+                dependencies {
+                    implementation 'org.springframework:spring-context:5.3.39'
+                    implementation 'io.swagger.core.v3:swagger-core:2.2.20'
+                }
+                """,
+              """
+                plugins {
+                    id 'java-library'
+                }
+                repositories {
+                    mavenCentral()
+                }
+                dependencies {
+                    constraints {
+                        implementation('jakarta.validation:jakarta.validation-api:3.0.0') {
+                            because 'jakarta.validation-api 2.x still ships the javax.validation packages'
+                        }
+                    }
+
+                    implementation 'org.springframework:spring-context:5.3.39'
+                    implementation 'io.swagger.core.v3:swagger-core:2.2.20'
+                }
+                """
+            )
+          )
+        );
+    }
+
+    @Test
+    void renamesDirectJavaxValidationApiOnGradle() {
+        rewriteRun(
+          spec -> spec.beforeRecipe(withToolingApi())
+            .parser(JavaParser.fromJavaVersion()
+              .classpathFromResources(new InMemoryExecutionContext(), "validation-api-2.0.1.Final")),
+          mavenProject(
+            "library",
+            srcMainJava(
+              //language=java
+              java(
+                """
+                  import javax.validation.constraints.NotBlank;
+                  public class Customer {
+                      @NotBlank
+                      private String name;
+                  }
+                  """,
+                """
+                  import jakarta.validation.constraints.NotBlank;
+                  public class Customer {
+                      @NotBlank
+                      private String name;
+                  }
+                  """
+              )
+            ),
+            //language=groovy
+            buildGradle(
+              """
+                plugins {
+                    id 'java-library'
+                }
+                repositories {
+                    mavenCentral()
+                }
+                dependencies {
+                    implementation 'org.springframework:spring-context:5.3.39'
+                    implementation 'javax.validation:validation-api:2.0.1.Final'
+                }
+                """,
+              spec -> spec.after(gradle -> assertThat(gradle)
+                .containsPattern("implementation 'jakarta\\.validation:jakarta\\.validation-api:3\\.0\\.\\d+'")
+                .doesNotContain("javax.validation:validation-api")
+                .actual())
             )
           )
         );
