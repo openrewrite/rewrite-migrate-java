@@ -91,7 +91,7 @@ public class AddJakartaXmlBindRuntime extends ScanningRecipe<AddJakartaXmlBindRu
                             if ("newInstance".equals(method.getSimpleName())) {
                                 String owner = method.getMethodType() == null ? "" :
                                         method.getMethodType().getDeclaringType().getFullyQualifiedName();
-                                String select = method.getSelect() == null ? "" : method.getSelect().printTrimmed();
+                                String select = method.getSelect() == null ? "" : method.getSelect().printTrimmed(getCursor());
                                 if ("javax.xml.bind.JAXBContext".equals(owner) || "jakarta.xml.bind.JAXBContext".equals(owner) ||
                                     "javax.xml.bind.JAXBContext".equals(select) || "jakarta.xml.bind.JAXBContext".equals(select) ||
                                     imported && "JAXBContext".equals(select)) {
