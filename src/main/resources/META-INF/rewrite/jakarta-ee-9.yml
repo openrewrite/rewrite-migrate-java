@@ -1055,6 +1055,7 @@ recipeList:
   - org.openrewrite.java.migrate.javax.MigrateOneGfwJaxbDependencies
   - org.openrewrite.java.migrate.jakarta.ChangeJaxbApiDependency
   - org.openrewrite.java.migrate.jakarta.RetainJaxbApiForJackson
+  - org.openrewrite.java.migrate.jakarta.RetainJaxbApiForJjwt
   - org.openrewrite.java.dependencies.UpgradeDependencyVersion:
       groupId: jakarta.xml.bind
       artifactId: jakarta.xml.bind-api
@@ -1120,6 +1121,32 @@ preconditions:
   - org.openrewrite.java.dependencies.DependencyInsight:
       groupIdPattern: com.fasterxml.jackson.module
       artifactIdPattern: jackson-module-jaxb-annotations
+recipeList:
+  - org.openrewrite.java.dependencies.AddDependency:
+      groupId: javax.xml.bind
+      artifactId: jaxb-api
+      version: 2.3.x
+      scope: runtime
+      acceptTransitive: true
+---
+type: specs.openrewrite.org/v1beta/recipe
+name: org.openrewrite.java.migrate.jakarta.RetainJaxbApiForJjwt
+displayName: Retain `javax.xml.bind:jaxb-api` when `jjwt` 0.9 or earlier is present
+description: >-
+  The single `io.jsonwebtoken:jjwt` artifact up to 0.9.x encodes Base64 with `javax.xml.bind.DatatypeConverter`
+  and fails at runtime with a `NoClassDefFoundError` on Java 11 or later when the JAXB API is missing. When migrating
+  from `javax.xml.bind` to `jakarta.xml.bind` 3.0+, this recipe ensures `javax.xml.bind:jaxb-api` remains available
+  as a runtime dependency as long as such a `jjwt` version is on the classpath.
+tags:
+  - jaxb
+  - javax
+  - jakarta
+  - jjwt
+preconditions:
+  - org.openrewrite.java.dependencies.DependencyInsight:
+      groupIdPattern: io.jsonwebtoken
+      artifactIdPattern: jjwt
+      version: "[0,0.10)"
 recipeList:
   - org.openrewrite.java.dependencies.AddDependency:
       groupId: javax.xml.bind
