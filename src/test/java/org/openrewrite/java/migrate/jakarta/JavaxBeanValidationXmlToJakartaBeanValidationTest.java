@@ -170,7 +170,7 @@ class JavaxBeanValidationXmlToJakartaBeanValidationXmlTest implements RewriteTes
     }
 
     @Nested
-    class NoChanges {
+    class NoChange {
         @Test
         void keepJakartaEE11AsPartOfJakartaEE10() {
             rewriteRun(

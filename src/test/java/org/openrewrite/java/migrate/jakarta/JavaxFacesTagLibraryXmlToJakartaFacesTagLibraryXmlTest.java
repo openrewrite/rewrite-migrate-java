@@ -103,7 +103,7 @@ class JavaxFacesTagLibraryXmlToJakartaFacesTagLibraryXmlTest implements RewriteT
     }
 
     @Nested
-    class NoChanges {
+    class NoChange {
         @Test
         void tagLibraryAlreadyOnJakartaFaces() {
             rewriteRun(

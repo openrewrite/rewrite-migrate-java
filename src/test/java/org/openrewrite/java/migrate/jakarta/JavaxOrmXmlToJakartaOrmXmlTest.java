@@ -58,7 +58,7 @@ class JavaxOrmXmlToJakartaOrmXmlTest implements RewriteTest {
     }
 
     @Nested
-    class NoChanges {
+    class NoChange {
         @Test
         void hibernateOrmXmlAsPartOfJakartaEE10() {
             rewriteRun(
