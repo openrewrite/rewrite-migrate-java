@@ -16,6 +16,8 @@ recipeDependencies {
     parserClasspath("javax.annotation:javax.annotation-api:1.3.2")
     parserClasspath("com.google.guava:guava:33.7.0-jre")
     parserClasspath("com.google.errorprone:error_prone_core:2.+")
+    parserClasspath("org.apache.commons:commons-pool2:2.13.1")
+    parserClasspath("redis.clients:jedis:8.0.2")
 
     testParserClasspath("com.alibaba:fastjson:1.2.83")
     testParserClasspath("com.fasterxml.jackson.datatype:jackson-datatype-jsr353:2.21.7")
@@ -49,6 +51,7 @@ recipeDependencies {
     testParserClasspath("javax.validation:validation-api:2.0.1.Final")
     testParserClasspath("javax.ws.rs:javax.ws.rs-api:2.1.1")
     testParserClasspath("javax.xml.bind:jaxb-api:2.3.1")
+    testParserClasspath("org.apache.commons:commons-pool2:2.11.1")
     testParserClasspath("org.apache.commons:commons-fileupload2-jakarta:2.0.0-M1")
     testParserClasspath("org.apache.commons:commons-fileupload2-jakarta-servlet5:2.0.0-M5")
     testParserClasspath("org.apache.johnzon:johnzon-core:1.2.18")
@@ -60,6 +63,7 @@ recipeDependencies {
     testParserClasspath("org.glassfish:jakarta.faces:2.3.19")
     testParserClasspath("org.glassfish:jakarta.faces:3.0.3")
     testParserClasspath("org.jboss.logging:jboss-logging:3.6.0.Final")
+    testParserClasspath("redis.clients:jedis:3.10.0")
     testParserClasspath("org.springframework:spring-core:6.1.13")
     testParserClasspath("org.mockito:mockito-all:1.10.19")
 }
