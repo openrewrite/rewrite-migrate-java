@@ -108,7 +108,14 @@ public class UpgradeMavenPluginJavaVersion extends Recipe {
             public Xml.Tag visitTag(Xml.Tag tag, ExecutionContext ctx) {
                 Xml.Tag t = super.visitTag(tag, ctx);
                 if (ENFORCER_RULE.matches(getCursor())) {
-                    return withMessageNaming(t, tag.getChildValue("version").orElse(null), t.getChildValue("version").orElse(null));
+                    String oldRequirement = tag.getChildValue("version").map(String::trim).orElse(null);
+                    String newRequirement = t.getChildValue("version").map(String::trim).orElse(null);
+                    String property = oldRequirement == null ? null : referencedProperty(oldRequirement);
+                    if (property != null && versionProperties().contains(property)) {
+                        oldRequirement = getResolutionResult().getPom().getRequested().getProperties().get(property);
+                        newRequirement = oldRequirement == null ? null : upgrade(oldRequirement.trim(), version);
+                    }
+                    return withMessageNaming(t, oldRequirement, newRequirement);
                 }
                 boolean versionProperty = isVersionProperty(t);
                 if (!versionProperty && !isJavaVersionRequirement(getCursor())) {
@@ -125,8 +132,11 @@ public class UpgradeMavenPluginJavaVersion extends Recipe {
             }
 
             private boolean isVersionProperty(Xml.Tag tag) {
-                return (isPropertyTag() || isProfilePropertyTag()) &&
-                       getCursor().<Set<String>>getNearestMessage(VERSION_PROPERTIES, emptySet()).contains(tag.getName());
+                return (isPropertyTag() || isProfilePropertyTag()) && versionProperties().contains(tag.getName());
+            }
+
+            private Set<String> versionProperties() {
+                return getCursor().getNearestMessage(VERSION_PROPERTIES, emptySet());
             }
         };
     }
@@ -204,7 +214,7 @@ public class UpgradeMavenPluginJavaVersion extends Recipe {
 
     /// Replaces the old Java version in the message of a `requireJavaVersion` rule whose version was upgraded.
     private Xml.Tag withMessageNaming(Xml.Tag rule, @Nullable String oldRequirement, @Nullable String newRequirement) {
-        if (oldRequirement == null || oldRequirement.equals(newRequirement) || rule.getContent() == null) {
+        if (oldRequirement == null || newRequirement == null || oldRequirement.equals(newRequirement) || rule.getContent() == null) {
             return rule;
         }
         Matcher oldVersion = JAVA_VERSION.matcher(oldRequirement);
