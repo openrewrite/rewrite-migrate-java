@@ -17,7 +17,6 @@ package org.openrewrite.java.migrate.javax;
 
 import java.util.HashSet;
 import java.util.Set;
-import java.util.regex.Pattern;
 import lombok.Getter;
 import org.jspecify.annotations.Nullable;
 import org.openrewrite.ExecutionContext;
@@ -113,7 +112,7 @@ public class RemoveEmbeddableId extends ScanningRecipe<RemoveEmbeddableId.Accumu
         public boolean isEmbeddableClass(@Nullable JavaType type) {
             return definedEmbeddableClasses.stream()
                     .anyMatch(emb -> TypeUtils.isOfType(type, emb) ||
-                               type.isAssignableFrom(Pattern.compile(((JavaType.Class) emb).getFullyQualifiedName())));
+                               TypeUtils.isAssignableTo(((JavaType.Class) emb).getFullyQualifiedName(), type));
         }
     }
 }

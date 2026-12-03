@@ -241,9 +241,9 @@ class AddCommonAnnotationsDependenciesTest implements RewriteTest {
           .requested(Dependency.builder()
             .gav(new GroupArtifactVersion("jakarta.annotation", "jakarta.annotation-api", "3.0.0")).build())
           .depth(1).type("jar").build();
-        var configuration =
-          new GradleDependencyConfiguration("compileClasspath", null, true, true, false, false,
-                  List.of(), List.of(), List.of(modern), null, null);
+        var configuration = GradleDependencyConfiguration.builder().name("compileClasspath")
+          .isTransitive(true).isCanBeResolved(true)
+          .extendsFrom(List.of()).requested(List.of()).directResolved(List.of(modern)).build();
         rewriteRun(buildGradle(
           """
           plugins { id 'java' }

@@ -94,9 +94,11 @@ class PreserveMixedJaxbNamespacesTest implements RewriteTest {
           }
           """,
                   s -> s.markers(graph(true).withNameToConfiguration(Map.of("compileOnly",
-                          new GradleDependencyConfiguration("compileOnly", null, true, true, false, false,
-                                  List.of(), List.of(Dependency.builder().gav(new GroupArtifactVersion("javax.xml.bind", "jaxb-api", "2.3.1")).build()),
-                                  List.of(dep("jakarta.xml.bind", "jakarta.xml.bind-api", "4.0.2"), dep("org.glassfish.jaxb", "jaxb-runtime", "2.3.9")), null, null))))));
+                          GradleDependencyConfiguration.builder().name("compileOnly")
+                                  .isTransitive(true).isCanBeResolved(true).extendsFrom(List.of())
+                                  .requested(List.of(Dependency.builder().gav(new GroupArtifactVersion("javax.xml.bind", "jaxb-api", "2.3.1")).build()))
+                                  .directResolved(List.of(dep("jakarta.xml.bind", "jakarta.xml.bind-api", "4.0.2"), dep("org.glassfish.jaxb", "jaxb-runtime", "2.3.9")))
+                                  .build())))));
     }
 
     @Test
@@ -268,8 +270,9 @@ class PreserveMixedJaxbNamespacesTest implements RewriteTest {
     }
 
     private static GradleDependencyConfiguration configuration(String name, List<ResolvedDependency> resolved) {
-        return new GradleDependencyConfiguration(name, null, true, true, false, false,
-                List.of(), List.of(), resolved, null, null);
+        return GradleDependencyConfiguration.builder().name(name)
+                .isTransitive(true).isCanBeResolved(true)
+                .extendsFrom(List.of()).requested(List.of()).directResolved(resolved).build();
     }
 
     private static ResolvedDependency dep(String group, String artifact, String version) {
