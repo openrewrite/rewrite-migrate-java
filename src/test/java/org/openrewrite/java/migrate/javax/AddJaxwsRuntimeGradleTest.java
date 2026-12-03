@@ -271,8 +271,10 @@ class AddJaxwsRuntimeGradleTest implements RewriteTest {
     }
 
     private static GradleDependencyConfiguration configuration(String name, boolean resolvable, List<ResolvedDependency> dependencies) {
-        return new GradleDependencyConfiguration(name, null, true, resolvable, false, !resolvable, List.of(),
-          dependencies.stream().map(ResolvedDependency::getRequested).toList(), resolvable ? dependencies : List.of(), null, null);
+        return GradleDependencyConfiguration.builder().name(name)
+          .isTransitive(true).isCanBeResolved(resolvable).isCanBeDeclared(!resolvable)
+          .extendsFrom(List.of()).requested(dependencies.stream().map(ResolvedDependency::getRequested).toList())
+          .directResolved(resolvable ? dependencies : List.of()).build();
     }
 
     private static GradleProject project(String name, Map<String, List<ResolvedDependency>> declarations) {

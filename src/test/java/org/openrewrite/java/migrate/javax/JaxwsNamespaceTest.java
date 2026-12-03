@@ -52,9 +52,9 @@ class JaxwsNamespaceTest implements RewriteTest {
         ResolvedDependency modern = dependency("jakarta.xml.ws", "jakarta.xml.ws-api", version).withDepth(1);
         ResolvedDependency cxf = dependency("org.apache.cxf", "cxf-rt-frontend-jaxws", "4.1.2")
           .withDependencies(List.of(modern));
-        var configuration = new GradleDependencyConfiguration(
-          "compileClasspath", null, true, true, false, false, List.of(),
-                List.of(), List.of(cxf), null, null);
+        var configuration = GradleDependencyConfiguration.builder().name("compileClasspath")
+          .isTransitive(true).isCanBeResolved(true)
+          .extendsFrom(List.of()).requested(List.of()).directResolved(List.of(cxf)).build();
         rewriteRun(buildGradle("""
           plugins { id 'java' }
           repositories { mavenCentral() }
@@ -103,9 +103,9 @@ class JaxwsNamespaceTest implements RewriteTest {
     })
     @ParameterizedTest
     void distinguishNamespaces(String group, String artifact, String version, boolean modern) {
-        var configuration = new GradleDependencyConfiguration(
-          "compileClasspath", null, true, true, false, false, List.of(),
-                List.of(), List.of(dependency(group, artifact, version)), null, null);
+        var configuration = GradleDependencyConfiguration.builder().name("compileClasspath")
+          .isTransitive(true).isCanBeResolved(true)
+          .extendsFrom(List.of()).requested(List.of()).directResolved(List.of(dependency(group, artifact, version))).build();
         GradleProject model = GradleProject.builder().name("app").path(":app")
           .nameToConfiguration(Map.of("compileClasspath", configuration)).build();
         SourceFile source = GradleParser.builder().build().parse("plugins { id 'java' }").findFirst().orElseThrow();
