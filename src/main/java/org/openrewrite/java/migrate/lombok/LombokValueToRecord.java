@@ -31,6 +31,7 @@ import org.openrewrite.java.JavaTemplate;
 import org.openrewrite.java.RemoveAnnotationVisitor;
 import org.openrewrite.java.search.UsesJavaVersion;
 import org.openrewrite.java.search.UsesType;
+import org.openrewrite.java.service.AnnotationService;
 import org.openrewrite.java.tree.*;
 
 import static java.util.Collections.emptyList;
@@ -116,8 +117,8 @@ public class LombokValueToRecord extends ScanningRecipe<Map<String, Set<String>>
             return ann -> matcher.matches(ann) && (ann.getArguments() == null || ann.getArguments().isEmpty());
         }
 
-        private static boolean hasMatchingAnnotations(J.ClassDeclaration classDeclaration) {
-            List<J.Annotation> allAnnotations = classDeclaration.getAllAnnotations();
+        private boolean hasMatchingAnnotations(J.ClassDeclaration classDeclaration) {
+            List<J.Annotation> allAnnotations = service(AnnotationService.class).getAllAnnotations(new Cursor(getCursor().getParentOrThrow(), classDeclaration));
             if (allAnnotations.stream().anyMatch(matchAnnotationWithNoArguments(LOMBOK_VALUE_MATCHER))) {
                 // Tolerate a limited set of other annotations like Builder, that work well with records too
                 return allAnnotations.stream().allMatch(
