@@ -16,7 +16,9 @@
 package org.openrewrite.java.migrate;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -34,7 +36,7 @@ import org.openrewrite.xml.XPathMatcher;
 import org.openrewrite.xml.tree.Content;
 import org.openrewrite.xml.tree.Xml;
 
-import static java.util.Collections.emptySet;
+import static java.util.Collections.emptyMap;
 
 @EqualsAndHashCode(callSuper = false)
 @Value
@@ -88,19 +90,26 @@ public class UpgradeMavenPluginJavaVersion extends Recipe {
         return new MavenIsoVisitor<ExecutionContext>() {
             @Override
             public Xml.Document visitDocument(Xml.Document document, ExecutionContext ctx) {
-                Set<String> versionProperties = new MavenIsoVisitor<Set<String>>() {
+                Map<String, String> propertyValues = new HashMap<>();
+                Set<String> referenced = new HashSet<>();
+                Set<String> referencedByOlderLayer = new HashSet<>();
+                new MavenIsoVisitor<ExecutionContext>() {
                     @Override
-                    public Xml.Tag visitTag(Xml.Tag tag, Set<String> properties) {
-                        if (isJavaVersionRequirement(getCursor()) && !compilesForOlderJava(getCursor(), version)) {
+                    public Xml.Tag visitTag(Xml.Tag tag, ExecutionContext ctx) {
+                        if (isPropertyTag() || isProfilePropertyTag()) {
+                            tag.getValue().ifPresent(value -> propertyValues.put(tag.getName(), value.trim()));
+                        } else if (isJavaVersionRequirement(getCursor())) {
                             String property = tag.getValue().map(value -> referencedProperty(value.trim())).orElse(null);
                             if (property != null) {
-                                properties.add(property);
+                                (compilesForOlderJava(getCursor(), version) ? referencedByOlderLayer : referenced).add(property);
                             }
                         }
-                        return super.visitTag(tag, properties);
+                        return super.visitTag(tag, ctx);
                     }
-                }.reduce(document, new HashSet<>());
-                getCursor().putMessage(VERSION_PROPERTIES, versionProperties);
+                }.visit(document, ctx);
+                propertyValues.keySet().retainAll(referenced);
+                propertyValues.keySet().removeAll(referencedByOlderLayer);
+                getCursor().putMessage(VERSION_PROPERTIES, propertyValues);
                 return super.visitDocument(document, ctx);
             }
 
@@ -111,9 +120,10 @@ public class UpgradeMavenPluginJavaVersion extends Recipe {
                     String oldRequirement = tag.getChildValue("version").map(String::trim).orElse(null);
                     String newRequirement = t.getChildValue("version").map(String::trim).orElse(null);
                     String property = oldRequirement == null ? null : referencedProperty(oldRequirement);
-                    if (property != null && versionProperties().contains(property)) {
-                        oldRequirement = getResolutionResult().getPom().getRequested().getProperties().get(property);
-                        newRequirement = oldRequirement == null ? null : upgrade(oldRequirement.trim(), version);
+                    String oldPropertyValue = property == null ? null : versionProperties().get(property);
+                    if (oldPropertyValue != null) {
+                        oldRequirement = oldPropertyValue;
+                        newRequirement = upgrade(oldPropertyValue, version);
                     }
                     return withMessageNaming(t, oldRequirement, newRequirement);
                 }
@@ -132,11 +142,11 @@ public class UpgradeMavenPluginJavaVersion extends Recipe {
             }
 
             private boolean isVersionProperty(Xml.Tag tag) {
-                return (isPropertyTag() || isProfilePropertyTag()) && versionProperties().contains(tag.getName());
+                return (isPropertyTag() || isProfilePropertyTag()) && versionProperties().containsKey(tag.getName());
             }
 
-            private Set<String> versionProperties() {
-                return getCursor().getNearestMessage(VERSION_PROPERTIES, emptySet());
+            private Map<String, String> versionProperties() {
+                return getCursor().getNearestMessage(VERSION_PROPERTIES, emptyMap());
             }
         };
     }

@@ -487,6 +487,80 @@ class UpgradeMavenPluginJavaVersionTest implements RewriteTest {
         );
     }
 
+    @Test
+    void enforcerMessageOfAProfilePropertyRequirement() {
+        rewriteRun(
+          pomXml(
+            //language=xml
+            """
+              <project>
+                  <groupId>org.example</groupId>
+                  <artifactId>demo</artifactId>
+                  <version>1.0.0</version>
+                  <profiles>
+                      <profile>
+                          <id>strict</id>
+                          <properties>
+                              <jdk>17</jdk>
+                          </properties>
+                          <build>
+                              <plugins>
+                                  <plugin>
+                                      <groupId>org.apache.maven.plugins</groupId>
+                                      <artifactId>maven-enforcer-plugin</artifactId>
+                                      <version>3.5.0</version>
+                                      <configuration>
+                                          <rules>
+                                              <requireJavaVersion>
+                                                  <version>[${jdk},)</version>
+                                                  <message>This project requires Java 17+.</message>
+                                              </requireJavaVersion>
+                                          </rules>
+                                      </configuration>
+                                  </plugin>
+                              </plugins>
+                          </build>
+                      </profile>
+                  </profiles>
+              </project>
+              """,
+            //language=xml
+            """
+              <project>
+                  <groupId>org.example</groupId>
+                  <artifactId>demo</artifactId>
+                  <version>1.0.0</version>
+                  <profiles>
+                      <profile>
+                          <id>strict</id>
+                          <properties>
+                              <jdk>25</jdk>
+                          </properties>
+                          <build>
+                              <plugins>
+                                  <plugin>
+                                      <groupId>org.apache.maven.plugins</groupId>
+                                      <artifactId>maven-enforcer-plugin</artifactId>
+                                      <version>3.5.0</version>
+                                      <configuration>
+                                          <rules>
+                                              <requireJavaVersion>
+                                                  <version>[${jdk},)</version>
+                                                  <message>This project requires Java 25+.</message>
+                                              </requireJavaVersion>
+                                          </rules>
+                                      </configuration>
+                                  </plugin>
+                              </plugins>
+                          </build>
+                      </profile>
+                  </profiles>
+              </project>
+              """
+          )
+        );
+    }
+
     @CsvSource(delimiter = '|', textBlock = """
       JHipster supports JDK 8 to 12. | [1.8,13) | [25,26) | JHipster supports JDK 8 to 12.
       Benchmark is currently written to support Java 7 and 8. | [1.7,9) | [25,26) | Benchmark is currently written to support Java 7 and 8.
@@ -656,6 +730,57 @@ class UpgradeMavenPluginJavaVersionTest implements RewriteTest {
                                               <release>9</release>
                                               <jdkToolchain>
                                                   <version>${jdk9}</version>
+                                              </jdkToolchain>
+                                          </configuration>
+                                      </execution>
+                                  </executions>
+                              </plugin>
+                          </plugins>
+                      </build>
+                  </project>
+                  """
+              )
+            );
+        }
+
+        @Test
+        void propertySharedWithAMultiReleaseLayerToolchain() {
+            rewriteRun(
+              pomXml(
+                //language=xml
+                """
+                  <project>
+                      <groupId>org.example</groupId>
+                      <artifactId>demo</artifactId>
+                      <version>1.0.0</version>
+                      <properties>
+                          <jdk.base>17</jdk.base>
+                      </properties>
+                      <build>
+                          <plugins>
+                              <plugin>
+                                  <groupId>org.apache.maven.plugins</groupId>
+                                  <artifactId>maven-enforcer-plugin</artifactId>
+                                  <version>3.5.0</version>
+                                  <configuration>
+                                      <rules>
+                                          <requireJavaVersion>
+                                              <version>[${jdk.base},)</version>
+                                          </requireJavaVersion>
+                                      </rules>
+                                  </configuration>
+                              </plugin>
+                              <plugin>
+                                  <groupId>org.apache.maven.plugins</groupId>
+                                  <artifactId>maven-compiler-plugin</artifactId>
+                                  <version>3.14.0</version>
+                                  <executions>
+                                      <execution>
+                                          <id>base</id>
+                                          <configuration>
+                                              <release>17</release>
+                                              <jdkToolchain>
+                                                  <version>${jdk.base}</version>
                                               </jdkToolchain>
                                           </configuration>
                                       </execution>
