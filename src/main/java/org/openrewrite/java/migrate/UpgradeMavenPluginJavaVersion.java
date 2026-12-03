@@ -42,16 +42,11 @@ import static java.util.Collections.emptyMap;
 @Value
 public class UpgradeMavenPluginJavaVersion extends Recipe {
 
-    private static final XPathMatcher ENFORCER_RULE =
-            new XPathMatcher("//plugin[artifactId='maven-enforcer-plugin']//configuration/rules/requireJavaVersion");
-    private static final XPathMatcher ENFORCER_VERSION =
-            new XPathMatcher("//plugin[artifactId='maven-enforcer-plugin']//configuration/rules/requireJavaVersion/version");
-    private static final XPathMatcher TOOLCHAINS_VERSION =
-            new XPathMatcher("//plugin[artifactId='maven-toolchains-plugin']//configuration/toolchains/jdk/version");
-    private static final XPathMatcher SELECT_JDK_TOOLCHAIN_VERSION =
-            new XPathMatcher("//plugin[artifactId='maven-toolchains-plugin']//configuration/version");
-    private static final XPathMatcher JDK_TOOLCHAIN_VERSION =
-            new XPathMatcher("//plugin//configuration/jdkToolchain/version");
+    private static final XPathMatcher ENFORCER_RULE = new XPathMatcher("//plugin[artifactId='maven-enforcer-plugin']//configuration/rules/requireJavaVersion");
+    private static final XPathMatcher ENFORCER_VERSION = new XPathMatcher("//plugin[artifactId='maven-enforcer-plugin']//configuration/rules/requireJavaVersion/version");
+    private static final XPathMatcher TOOLCHAINS_VERSION = new XPathMatcher("//plugin[artifactId='maven-toolchains-plugin']//configuration/toolchains/jdk/version");
+    private static final XPathMatcher SELECT_JDK_TOOLCHAIN_VERSION = new XPathMatcher("//plugin[artifactId='maven-toolchains-plugin']//configuration/version");
+    private static final XPathMatcher JDK_TOOLCHAIN_VERSION = new XPathMatcher("//plugin//configuration/jdkToolchain/version");
 
     /// A message that names the newest Java version allowed, as in `JDK 8 or lower`, rather than the oldest.
     private static final Pattern UPPER_LIMIT = Pattern.compile(
