@@ -567,6 +567,45 @@ class UpgradeMavenPluginJavaVersionTest implements RewriteTest {
         }
 
         @Test
+        void propertyOfAMultiReleaseLayerToolchain() {
+            rewriteRun(
+              pomXml(
+                //language=xml
+                """
+                  <project>
+                      <groupId>org.example</groupId>
+                      <artifactId>demo</artifactId>
+                      <version>1.0.0</version>
+                      <properties>
+                          <jdk9>9</jdk9>
+                      </properties>
+                      <build>
+                          <plugins>
+                              <plugin>
+                                  <groupId>org.apache.maven.plugins</groupId>
+                                  <artifactId>maven-compiler-plugin</artifactId>
+                                  <version>3.14.0</version>
+                                  <executions>
+                                      <execution>
+                                          <id>java9</id>
+                                          <configuration>
+                                              <release>9</release>
+                                              <jdkToolchain>
+                                                  <version>${jdk9}</version>
+                                              </jdkToolchain>
+                                          </configuration>
+                                      </execution>
+                                  </executions>
+                              </plugin>
+                          </plugins>
+                      </build>
+                  </project>
+                  """
+              )
+            );
+        }
+
+        @Test
         void requirementThatCapsTheJavaVersion() {
             rewriteRun(
               pomXml(

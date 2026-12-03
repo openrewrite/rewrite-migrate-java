@@ -23,6 +23,7 @@ import java.util.regex.Pattern;
 import lombok.EqualsAndHashCode;
 import lombok.Value;
 import org.jspecify.annotations.Nullable;
+import org.openrewrite.Cursor;
 import org.openrewrite.ExecutionContext;
 import org.openrewrite.Option;
 import org.openrewrite.Recipe;
@@ -90,19 +91,13 @@ public class UpgradeMavenPluginJavaVersion extends Recipe {
                 Set<String> versionProperties = new MavenIsoVisitor<Set<String>>() {
                     @Override
                     public Xml.Tag visitTag(Xml.Tag tag, Set<String> properties) {
-                        if (isJavaVersionRequirement()) {
+                        if (isJavaVersionRequirement(getCursor()) && !compilesForOlderJava(getCursor(), version)) {
                             String property = tag.getValue().map(value -> referencedProperty(value.trim())).orElse(null);
                             if (property != null) {
                                 properties.add(property);
                             }
                         }
                         return super.visitTag(tag, properties);
-                    }
-
-                    private boolean isJavaVersionRequirement() {
-                        return ENFORCER_VERSION.matches(getCursor()) ||
-                               TOOLCHAINS_VERSION.matches(getCursor()) ||
-                               JDK_TOOLCHAIN_VERSION.matches(getCursor());
                     }
                 }.reduce(document, new HashSet<>());
                 getCursor().putMessage(VERSION_PROPERTIES, versionProperties);
@@ -116,34 +111,17 @@ public class UpgradeMavenPluginJavaVersion extends Recipe {
                     return withMessageNaming(t, tag.getChildValue("version").orElse(null), t.getChildValue("version").orElse(null));
                 }
                 boolean versionProperty = isVersionProperty(t);
-                if (!versionProperty &&
-                    !ENFORCER_VERSION.matches(getCursor()) &&
-                    !TOOLCHAINS_VERSION.matches(getCursor()) &&
-                    !JDK_TOOLCHAIN_VERSION.matches(getCursor())) {
+                if (!versionProperty && !isJavaVersionRequirement(getCursor())) {
                     return t;
                 }
                 String upgraded = t.getValue().map(value -> upgrade(value.trim(), version)).orElse(null);
-                if (upgraded == null || !versionProperty && JDK_TOOLCHAIN_VERSION.matches(getCursor()) && compilesForOlderJava()) {
+                if (upgraded == null || compilesForOlderJava(getCursor(), version)) {
                     return t;
                 }
                 if (versionProperty) {
                     maybeUpdateModel();
                 }
                 return t.withValue(upgraded);
-            }
-
-            /// Whether the configuration that holds this `jdkToolchain` still names an older Java version as its
-            /// `release`, `source` or `target`, as one layer of a multi-release jar does. The compiler settings that
-            /// follow the upgrade have been raised by the time this recipe runs, so what remains is meant to stay.
-            private boolean compilesForOlderJava() {
-                Xml.Tag configuration = getCursor().getParentOrThrow().getParentOrThrow().getValue();
-                for (String setting : COMPILER_SETTINGS) {
-                    String value = configuration.getChildValue(setting).orElse("").trim();
-                    if (JAVA_VERSION.matcher(value).matches() && featureRelease(value) < version) {
-                        return true;
-                    }
-                }
-                return false;
             }
 
             private boolean isVersionProperty(Xml.Tag tag) {
@@ -183,6 +161,29 @@ public class UpgradeMavenPluginJavaVersion extends Recipe {
         // `(17,)` admits any Java 17 beyond its first build, where `(25,)` would turn away Java 25 itself
         upgraded.setCharAt(0, '[');
         return upgraded.toString();
+    }
+
+    private static boolean isJavaVersionRequirement(Cursor cursor) {
+        return ENFORCER_VERSION.matches(cursor) ||
+               TOOLCHAINS_VERSION.matches(cursor) ||
+               JDK_TOOLCHAIN_VERSION.matches(cursor);
+    }
+
+    /// Whether this is the `jdkToolchain` of a configuration that still names an older Java version as its
+    /// `release`, `source` or `target`, as one layer of a multi-release jar does. The compiler settings that
+    /// follow the upgrade have been raised by the time this recipe runs, so what remains is meant to stay.
+    private static boolean compilesForOlderJava(Cursor versionCursor, int version) {
+        if (!JDK_TOOLCHAIN_VERSION.matches(versionCursor)) {
+            return false;
+        }
+        Xml.Tag configuration = versionCursor.getParentTreeCursor().getParentTreeCursor().getValue();
+        for (String setting : COMPILER_SETTINGS) {
+            String value = configuration.getChildValue(setting).orElse("").trim();
+            if (JAVA_VERSION.matcher(value).matches() && featureRelease(value) < version) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static int featureRelease(String javaVersion) {
