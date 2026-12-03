@@ -921,8 +921,21 @@ class UpgradeMavenPluginJavaVersionTest implements RewriteTest {
 
         @ParameterizedTest
         @ValueSource(strings = {
-          "25", "26", "25.0.1", "[25,)", "[26,27)", "(,17]", "[11,17]", "[17,17.0.9)", "[11,12),[17,18)", "[21,22),[25,26)", "[17,${java.max})",
-          "${java.version}", "[${java.version},)", "latest", ""
+          "25",
+          "26",
+          "25.0.1",
+          "[25,)",
+          "[26,27)",
+          "(,17]",
+          "[11,17]",
+          "[17,17.0.9)",
+          "[11,12),[17,18)",
+          "[21,22),[25,26)",
+          "[17,${java.max})",
+          "${java.version}",
+          "[${java.version},)",
+          "latest",
+          ""
         })
         void leftAlone(String requirement) {
             assertThat(UpgradeMavenPluginJavaVersion.upgrade(requirement, 25)).isNull();
