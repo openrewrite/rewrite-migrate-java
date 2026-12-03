@@ -48,6 +48,8 @@ public class UpgradeMavenPluginJavaVersion extends Recipe {
             new XPathMatcher("//plugin[artifactId='maven-enforcer-plugin']//configuration/rules/requireJavaVersion/version");
     private static final XPathMatcher TOOLCHAINS_VERSION =
             new XPathMatcher("//plugin[artifactId='maven-toolchains-plugin']//configuration/toolchains/jdk/version");
+    private static final XPathMatcher SELECT_JDK_TOOLCHAIN_VERSION =
+            new XPathMatcher("//plugin[artifactId='maven-toolchains-plugin']//configuration/version");
     private static final XPathMatcher JDK_TOOLCHAIN_VERSION =
             new XPathMatcher("//plugin//configuration/jdkToolchain/version");
 
@@ -75,7 +77,7 @@ public class UpgradeMavenPluginJavaVersion extends Recipe {
     String displayName = "Upgrade Java version required by Maven plugins";
     String description = "Upgrade the Java version that Maven plugins select or require beside the one the compiler " +
             "targets: the `jdkToolchain` of plugins such as `maven-compiler-plugin` and `maven-surefire-plugin`, the " +
-            "`jdk` toolchain of `maven-toolchains-plugin`, and the `requireJavaVersion` rule of `maven-enforcer-plugin`. " +
+            "`jdk` toolchain that `maven-toolchains-plugin` requires or selects, and the `requireJavaVersion` rule of `maven-enforcer-plugin`. " +
             "Left behind, these make the build fail on, or keep it away from, the JDK it was just upgraded to. " +
             "A version or the lower bound of a version range is raised, as is an exclusive upper bound that would " +
             "rule out the new version, and so is a property of the same `pom.xml` that the version or an open-ended range refers to. " +
@@ -186,6 +188,7 @@ public class UpgradeMavenPluginJavaVersion extends Recipe {
     private static boolean isJavaVersionRequirement(Cursor cursor) {
         return ENFORCER_VERSION.matches(cursor) ||
                TOOLCHAINS_VERSION.matches(cursor) ||
+               SELECT_JDK_TOOLCHAIN_VERSION.matches(cursor) ||
                JDK_TOOLCHAIN_VERSION.matches(cursor);
     }
 

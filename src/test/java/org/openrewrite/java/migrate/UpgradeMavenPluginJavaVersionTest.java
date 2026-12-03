@@ -601,6 +601,68 @@ class UpgradeMavenPluginJavaVersionTest implements RewriteTest {
         );
     }
 
+    @Test
+    void selectJdkToolchainVersion() {
+        rewriteRun(
+          pomXml(
+            //language=xml
+            """
+              <project>
+                  <groupId>org.example</groupId>
+                  <artifactId>demo</artifactId>
+                  <version>1.0.0</version>
+                  <build>
+                      <plugins>
+                          <plugin>
+                              <groupId>org.apache.maven.plugins</groupId>
+                              <artifactId>maven-toolchains-plugin</artifactId>
+                              <version>3.2.0</version>
+                              <executions>
+                                  <execution>
+                                      <goals>
+                                          <goal>select-jdk-toolchain</goal>
+                                      </goals>
+                                  </execution>
+                              </executions>
+                              <configuration>
+                                  <version>17</version>
+                              </configuration>
+                          </plugin>
+                      </plugins>
+                  </build>
+              </project>
+              """,
+            //language=xml
+            """
+              <project>
+                  <groupId>org.example</groupId>
+                  <artifactId>demo</artifactId>
+                  <version>1.0.0</version>
+                  <build>
+                      <plugins>
+                          <plugin>
+                              <groupId>org.apache.maven.plugins</groupId>
+                              <artifactId>maven-toolchains-plugin</artifactId>
+                              <version>3.2.0</version>
+                              <executions>
+                                  <execution>
+                                      <goals>
+                                          <goal>select-jdk-toolchain</goal>
+                                      </goals>
+                                  </execution>
+                              </executions>
+                              <configuration>
+                                  <version>25</version>
+                              </configuration>
+                          </plugin>
+                      </plugins>
+                  </build>
+              </project>
+              """
+          )
+        );
+    }
+
     @Nested
     class NoChange {
         @Test
