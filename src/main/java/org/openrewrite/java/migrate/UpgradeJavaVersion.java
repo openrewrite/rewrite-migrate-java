@@ -50,9 +50,9 @@ public class UpgradeJavaVersion extends Recipe {
     public List<Recipe> getRecipeList() {
         return Arrays.asList(
                 new UseMavenCompilerPluginReleaseConfiguration(version),
+                new UpgradeMavenPluginJavaVersion(version),
                 new UpdateMavenProjectPropertyJavaVersion(version),
                 new UpgradeUnmodeledMavenJavaVersion(version),
-                new UpgradeMavenPluginJavaVersion(version),
                 new org.openrewrite.jenkins.UpgradeJavaVersion(version, null),
                 new UpgradeGradleJavaVersion(version),
                 new UpgradeJavaGradleReleaseVersion(version),
