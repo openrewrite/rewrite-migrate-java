@@ -81,7 +81,7 @@ public class AddJakartaXmlBindRuntime extends ScanningRecipe<AddJakartaXmlBindRu
                 } else if (tree instanceof J.CompilationUnit) {
                     J.CompilationUnit cu = (J.CompilationUnit) tree;
                     boolean imported = cu.getImports().stream().anyMatch(i -> {
-                        String name = i.getQualid().printTrimmed();
+                        String name = i.isStatic() ? "" : i.getTypeName();
                         return "javax.xml.bind.JAXBContext".equals(name) || "jakarta.xml.bind.JAXBContext".equals(name) ||
                                "javax.xml.bind.*".equals(name) || "jakarta.xml.bind.*".equals(name);
                     });
