@@ -42,7 +42,8 @@ public class UpgradeJavaVersion extends Recipe {
 
     String description = "Upgrade build plugin configuration to use the specified Java version. " +
             "This recipe changes `java.toolchain.languageVersion` in `build.gradle(.kts)` of Gradle projects, " +
-            "Java-authored Gradle compiler release configuration, `maven-compiler-plugin` target version and related settings, or Eclipse JDT project metadata. " +
+            "Java-authored Gradle compiler release configuration, `maven-compiler-plugin` target version and related settings, " +
+            "the Java version of Maven toolchains and of the `maven-enforcer-plugin` `requireJavaVersion` rule, or Eclipse JDT project metadata. " +
             "Will not downgrade if the version is newer than the specified version.";
 
     @Override
@@ -51,6 +52,7 @@ public class UpgradeJavaVersion extends Recipe {
                 new UseMavenCompilerPluginReleaseConfiguration(version),
                 new UpdateMavenProjectPropertyJavaVersion(version),
                 new UpgradeUnmodeledMavenJavaVersion(version),
+                new UpgradeMavenPluginJavaVersion(version),
                 new org.openrewrite.jenkins.UpgradeJavaVersion(version, null),
                 new UpgradeGradleJavaVersion(version),
                 new UpgradeJavaGradleReleaseVersion(version),

@@ -177,6 +177,124 @@ class UpgradeJavaVersionTest implements RewriteTest {
         }
 
         @Test
+        void mavenToolchainsAndEnforcerFollowTheCompilerRelease() {
+            rewriteRun(
+              pomXml(
+                //language=xml
+                """
+                  <project>
+                    <modelVersion>4.0.0</modelVersion>
+
+                    <properties>
+                      <java.version>17</java.version>
+                    </properties>
+
+                    <groupId>com.mycompany.app</groupId>
+                    <artifactId>my-app</artifactId>
+                    <version>1</version>
+
+                    <build>
+                      <plugins>
+                        <plugin>
+                          <groupId>org.apache.maven.plugins</groupId>
+                          <artifactId>maven-enforcer-plugin</artifactId>
+                          <version>3.5.0</version>
+                          <configuration>
+                            <rules>
+                              <requireJavaVersion>
+                                <version>[17,)</version>
+                                <message>This project requires Java 17+.</message>
+                              </requireJavaVersion>
+                            </rules>
+                          </configuration>
+                        </plugin>
+                        <plugin>
+                          <groupId>org.apache.maven.plugins</groupId>
+                          <artifactId>maven-toolchains-plugin</artifactId>
+                          <version>3.2.0</version>
+                          <configuration>
+                            <toolchains>
+                              <jdk>
+                                <version>17</version>
+                              </jdk>
+                            </toolchains>
+                          </configuration>
+                        </plugin>
+                        <plugin>
+                          <groupId>org.apache.maven.plugins</groupId>
+                          <artifactId>maven-compiler-plugin</artifactId>
+                          <version>3.14.0</version>
+                          <configuration>
+                            <release>${java.version}</release>
+                            <jdkToolchain>
+                              <version>17</version>
+                            </jdkToolchain>
+                          </configuration>
+                        </plugin>
+                      </plugins>
+                    </build>
+                  </project>
+                  """,
+                //language=xml
+                """
+                  <project>
+                    <modelVersion>4.0.0</modelVersion>
+
+                    <properties>
+                      <java.version>25</java.version>
+                    </properties>
+
+                    <groupId>com.mycompany.app</groupId>
+                    <artifactId>my-app</artifactId>
+                    <version>1</version>
+
+                    <build>
+                      <plugins>
+                        <plugin>
+                          <groupId>org.apache.maven.plugins</groupId>
+                          <artifactId>maven-enforcer-plugin</artifactId>
+                          <version>3.5.0</version>
+                          <configuration>
+                            <rules>
+                              <requireJavaVersion>
+                                <version>[25,)</version>
+                                <message>This project requires Java 25+.</message>
+                              </requireJavaVersion>
+                            </rules>
+                          </configuration>
+                        </plugin>
+                        <plugin>
+                          <groupId>org.apache.maven.plugins</groupId>
+                          <artifactId>maven-toolchains-plugin</artifactId>
+                          <version>3.2.0</version>
+                          <configuration>
+                            <toolchains>
+                              <jdk>
+                                <version>25</version>
+                              </jdk>
+                            </toolchains>
+                          </configuration>
+                        </plugin>
+                        <plugin>
+                          <groupId>org.apache.maven.plugins</groupId>
+                          <artifactId>maven-compiler-plugin</artifactId>
+                          <version>3.14.0</version>
+                          <configuration>
+                            <release>${java.version}</release>
+                            <jdkToolchain>
+                              <version>25</version>
+                            </jdkToolchain>
+                          </configuration>
+                        </plugin>
+                      </plugins>
+                    </build>
+                  </project>
+                  """
+              )
+            );
+        }
+
+        @Test
         void mavenUpgradeFromJava8ToJava17ViaConfiguration() {
             rewriteRun(
               spec -> spec.recipe(new UpgradeJavaVersion(17)),
