@@ -94,7 +94,7 @@ public class UpgradeJavaHelmValuesImages extends ScanningRecipe<Set<String>> {
                 Yaml.Scalar repository = scalar(image, "repository");
                 Yaml.Scalar tag = scalar(image, "tag");
                 if (repository == null || tag == null || isTemplated(repository.getValue()) || isTemplated(tag.getValue()) ||
-                    repository.getValue().indexOf(':', repository.getValue().lastIndexOf('/') + 1) >= 0) {
+                    JavaImageReference.splitReference(repository.getValue()) != null) {
                     return image;
                 }
                 String upgraded = JavaImageReference.upgrade(repository.getValue() + ':' + tag.getValue(), version);
@@ -102,15 +102,16 @@ public class UpgradeJavaHelmValuesImages extends ScanningRecipe<Set<String>> {
                 if (repositoryAndTag == null) {
                     return image;
                 }
-                return image.withEntries(ListUtils.map(
-                        ListUtils.filter(image.getEntries(), entry -> !"digest".equals(entry.getKey().getValue())),
-                        entry -> {
-                            String key = entry.getKey().getValue();
-                            if ("repository".equals(key)) {
-                                return entry.withValue(repository.withValue(repositoryAndTag[0]));
-                            }
-                            return "tag".equals(key) ? entry.withValue(tag.withValue(repositoryAndTag[1])) : entry;
-                        }));
+                return image.withEntries(ListUtils.map(image.getEntries(), entry -> {
+                    String key = entry.getKey().getValue();
+                    if ("digest".equals(key)) {
+                        return null;
+                    }
+                    if ("repository".equals(key)) {
+                        return entry.withValue(repository.withValue(repositoryAndTag[0]));
+                    }
+                    return "tag".equals(key) ? entry.withValue(tag.withValue(repositoryAndTag[1])) : entry;
+                }));
             }
         });
     }
