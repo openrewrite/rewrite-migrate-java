@@ -72,8 +72,13 @@ public class UpgradeJavaLambdaRuntime extends Recipe {
 
     /// What the runtime values of a template point at, which therefore has to be upgraded where it is defined.
     private static final class Indirection {
+        final boolean serverless;
         final Set<String> anchors = new HashSet<>();
         final Set<String> parameters = new HashSet<>();
+
+        Indirection(boolean serverless) {
+            this.serverless = serverless;
+        }
     }
 
     @Override
@@ -97,7 +102,7 @@ public class UpgradeJavaLambdaRuntime extends Recipe {
                         }
                         return super.visitMappingEntry(entry, found);
                     }
-                }.reduce(documents, new Indirection(), getCursor().getParentOrThrow());
+                }.reduce(documents, new Indirection(serverless), getCursor().getParentOrThrow());
                 getCursor().putMessage(INDIRECTION, indirection);
                 return super.visitDocuments(documents, ctx);
             }
@@ -111,14 +116,15 @@ public class UpgradeJavaLambdaRuntime extends Recipe {
             @Override
             public Yaml.Mapping.Entry visitMappingEntry(Yaml.Mapping.Entry entry, ExecutionContext ctx) {
                 Yaml.Mapping.Entry e = super.visitMappingEntry(entry, ctx);
-                boolean serverless = isServerless();
+                boolean serverless = indirection().serverless;
                 if (isRuntime(e, serverless, getCursor()) && e.getValue() instanceof Yaml.Scalar) {
                     return e.withValue(upgradedUnlessAliased((Yaml.Scalar) e.getValue(), ctx));
                 }
                 if (isRuntimeList(e, serverless, getCursor()) && e.getValue() instanceof Yaml.Sequence) {
                     return e.withValue(upgradedList((Yaml.Sequence) e.getValue(), ctx));
                 }
-                if (!serverless && "Parameters".equals(e.getKey().getValue()) && e.getValue() instanceof Yaml.Mapping &&
+                if (!serverless && !indirection().parameters.isEmpty() &&
+                    "Parameters".equals(e.getKey().getValue()) && e.getValue() instanceof Yaml.Mapping &&
                     getCursor().getPathAsStream(Yaml.Mapping.Entry.class::isInstance).count() == 1) {
                     Yaml.Mapping parameters = (Yaml.Mapping) e.getValue();
                     return e.withValue(parameters.withEntries(ListUtils.map(parameters.getEntries(), parameter ->
@@ -157,12 +163,9 @@ public class UpgradeJavaLambdaRuntime extends Recipe {
                     return isJava && !seen.add(runtime.getValue()) ? null : entry.withBlock(runtime);
                 });
                 // In a flow sequence, dropping the last entry must not leave a comma behind on the new last one
-                if (mapped != original && !mapped.isEmpty() && !original.isEmpty() &&
+                if (mapped != original && !mapped.isEmpty() &&
                     original.get(original.size() - 1).getTrailingCommaPrefix() == null) {
-                    int last = mapped.size() - 1;
-                    if (mapped.get(last).getTrailingCommaPrefix() != null) {
-                        mapped = ListUtils.mapLast(mapped, e -> e.withTrailingCommaPrefix(null));
-                    }
+                    mapped = ListUtils.mapLast(mapped, e -> e.withTrailingCommaPrefix(null));
                 }
                 return runtimes.withEntries(mapped);
             }
@@ -185,34 +188,30 @@ public class UpgradeJavaLambdaRuntime extends Recipe {
                     unsupportedTargets.insertRow(ctx, new UnsupportedLambdaRuntimeTargets.Row(
                             getCursor().firstEnclosingOrThrow(Yaml.Documents.class).getSourcePath().toString(),
                             runtime.getValue(),
-                            version,
-                            "AWS Lambda offers no managed runtime for Java " + version));
+                            version));
                     return runtime;
                 }
                 return runtime.withValue("java" + version);
             }
 
-            private boolean isServerless() {
-                return SERVERLESS_FILE.matcher(getCursor().firstEnclosingOrThrow(Yaml.Documents.class)
-                        .getSourcePath().getFileName().toString()).matches();
-            }
-
             private Indirection indirection() {
-                return getCursor().getNearestMessage(INDIRECTION, new Indirection());
+                return getCursor().getNearestMessage(INDIRECTION, new Indirection(false));
             }
         };
     }
 
     private static boolean isRuntime(Yaml.Mapping.Entry entry, boolean serverless, Cursor cursor) {
+        String key = entry.getKey().getValue();
         return serverless ?
-                SERVERLESS_RUNTIME.matches(cursor) || SERVERLESS_FUNCTION_RUNTIME.matches(cursor) :
-                "Runtime".equals(entry.getKey().getValue());
+                "runtime".equals(key) && (SERVERLESS_RUNTIME.matches(cursor) || SERVERLESS_FUNCTION_RUNTIME.matches(cursor)) :
+                "Runtime".equals(key);
     }
 
     private static boolean isRuntimeList(Yaml.Mapping.Entry entry, boolean serverless, Cursor cursor) {
+        String key = entry.getKey().getValue();
         return serverless ?
-                SERVERLESS_LAYER_RUNTIMES.matches(cursor) :
-                "CompatibleRuntimes".equals(entry.getKey().getValue());
+                "compatibleRuntimes".equals(key) && SERVERLESS_LAYER_RUNTIMES.matches(cursor) :
+                "CompatibleRuntimes".equals(key);
     }
 
     private static void recordIndirection(Yaml.Block runtime, Indirection found) {

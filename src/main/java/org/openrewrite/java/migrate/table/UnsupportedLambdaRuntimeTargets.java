@@ -44,9 +44,5 @@ public class UnsupportedLambdaRuntimeTargets extends DataTable<UnsupportedLambda
         @Column(displayName = "Target Java version",
                 description = "The Java version that was asked for.")
         int targetVersion;
-
-        @Column(displayName = "Reason",
-                description = "Why the runtime was not upgraded.")
-        String reason;
     }
 }
