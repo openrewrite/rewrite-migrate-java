@@ -58,6 +58,7 @@ public class UpgradeJavaVersion extends Recipe {
                 new UpgradeJavaGradleReleaseVersion(version),
                 new UpdateSdkMan(String.valueOf(version), null),
                 new UpgradeJavaContainerImages(version),
+                new UpgradeJavaLambdaRuntime(version),
                 new org.openrewrite.gitlab.UpgradeJavaVersion(version),
                 new UpgradeDockerImageVersion(version),
                 new UpgradeJibBaseImage(version),
