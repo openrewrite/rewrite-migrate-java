@@ -296,6 +296,29 @@ class UpgradeJavaLambdaRuntimeTest implements RewriteTest {
     }
 
     @Test
+    void anchoredRuntimeWithUnsupportedTargetIsRecordedOnce() {
+        rewriteRun(
+          spec -> spec.recipe(new UpgradeJavaLambdaRuntime(24))
+            .dataTable(UnsupportedLambdaRuntimeTargets.Row.class, rows -> assertThat(rows).hasSize(1)),
+          yaml(
+            """
+              AWSTemplateFormatVersion: '2010-09-09'
+              Resources:
+                First:
+                  Type: AWS::Lambda::Function
+                  Properties:
+                    Runtime: &runtime java11
+                Second:
+                  Type: AWS::Lambda::Function
+                  Properties:
+                    Runtime: *runtime
+              """,
+            spec -> spec.path("template.yaml")
+          )
+        );
+    }
+
+    @Test
     void java25Target() {
         rewriteRun(
           spec -> spec.recipe(new UpgradeJavaLambdaRuntime(25)),

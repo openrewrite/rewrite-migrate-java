@@ -22,7 +22,6 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import lombok.EqualsAndHashCode;
 import lombok.Value;
-import org.jspecify.annotations.Nullable;
 import org.openrewrite.Cursor;
 import org.openrewrite.ExecutionContext;
 import org.openrewrite.Option;
@@ -106,7 +105,7 @@ public class UpgradeJavaLambdaRuntime extends Recipe {
             @Override
             public Yaml.Scalar visitScalar(Yaml.Scalar scalar, ExecutionContext ctx) {
                 Yaml.Scalar s = super.visitScalar(scalar, ctx);
-                return s.getAnchor() != null && indirection().anchors.contains(s.getAnchor().getKey()) ? upgraded(s, ctx) : s;
+                return isAliased(s) ? upgraded(s, ctx) : s;
             }
 
             @Override
@@ -114,7 +113,7 @@ public class UpgradeJavaLambdaRuntime extends Recipe {
                 Yaml.Mapping.Entry e = super.visitMappingEntry(entry, ctx);
                 boolean serverless = isServerless();
                 if (isRuntime(e, serverless, getCursor()) && e.getValue() instanceof Yaml.Scalar) {
-                    return e.withValue(upgraded((Yaml.Scalar) e.getValue(), ctx));
+                    return e.withValue(upgradedUnlessAliased((Yaml.Scalar) e.getValue(), ctx));
                 }
                 if (isRuntimeList(e, serverless, getCursor()) && e.getValue() instanceof Yaml.Sequence) {
                     return e.withValue(upgradedList((Yaml.Sequence) e.getValue(), ctx));
@@ -136,7 +135,7 @@ public class UpgradeJavaLambdaRuntime extends Recipe {
                 Yaml.Mapping attributes = (Yaml.Mapping) parameter.getValue();
                 return parameter.withValue(attributes.withEntries(ListUtils.map(attributes.getEntries(), attribute -> {
                     if ("Default".equals(attribute.getKey().getValue()) && attribute.getValue() instanceof Yaml.Scalar) {
-                        return attribute.withValue(upgraded((Yaml.Scalar) attribute.getValue(), ctx));
+                        return attribute.withValue(upgradedUnlessAliased((Yaml.Scalar) attribute.getValue(), ctx));
                     }
                     if ("AllowedValues".equals(attribute.getKey().getValue()) && attribute.getValue() instanceof Yaml.Sequence) {
                         return attribute.withValue(upgradedList((Yaml.Sequence) attribute.getValue(), ctx));
@@ -152,10 +151,19 @@ public class UpgradeJavaLambdaRuntime extends Recipe {
                     if (!(entry.getBlock() instanceof Yaml.Scalar)) {
                         return entry;
                     }
-                    Yaml.Scalar runtime = upgraded((Yaml.Scalar) entry.getBlock(), ctx);
+                    Yaml.Scalar runtime = upgradedUnlessAliased((Yaml.Scalar) entry.getBlock(), ctx);
                     boolean isJava = JAVA_RUNTIME.matcher(runtime.getValue()).matches();
                     return isJava && !seen.add(runtime.getValue()) ? null : entry.withBlock(runtime);
                 }));
+            }
+
+            private boolean isAliased(Yaml.Scalar scalar) {
+                return scalar.getAnchor() != null && indirection().anchors.contains(scalar.getAnchor().getKey());
+            }
+
+            /// A runtime that is aliased has been upgraded already, by `visitScalar`.
+            private Yaml.Scalar upgradedUnlessAliased(Yaml.Scalar runtime, ExecutionContext ctx) {
+                return isAliased(runtime) ? runtime : upgraded(runtime, ctx);
             }
 
             private Yaml.Scalar upgraded(Yaml.Scalar runtime, ExecutionContext ctx) {
