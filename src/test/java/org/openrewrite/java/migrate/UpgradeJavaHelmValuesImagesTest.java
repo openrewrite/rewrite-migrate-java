@@ -228,6 +228,21 @@ class UpgradeJavaHelmValuesImagesTest implements RewriteTest {
         }
 
         @Test
+        void repositoryThatAlreadyHoldsATag() {
+            rewriteRun(
+              yaml(CHART, spec -> spec.path("Chart.yaml")),
+              yaml(
+                """
+                  image:
+                    repository: openjdk:11
+                    tag: "11"
+                  """,
+                spec -> spec.path("values.yaml")
+              )
+            );
+        }
+
+        @Test
         void notAValuesFile() {
             rewriteRun(
               yaml(CHART, spec -> spec.path("Chart.yaml")),

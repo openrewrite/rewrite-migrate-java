@@ -93,7 +93,8 @@ public class UpgradeJavaHelmValuesImages extends ScanningRecipe<Set<String>> {
             private Yaml.Mapping upgradedImage(Yaml.Mapping image) {
                 Yaml.Scalar repository = scalar(image, "repository");
                 Yaml.Scalar tag = scalar(image, "tag");
-                if (repository == null || tag == null || isTemplated(repository.getValue()) || isTemplated(tag.getValue())) {
+                if (repository == null || tag == null || isTemplated(repository.getValue()) || isTemplated(tag.getValue()) ||
+                    repository.getValue().indexOf(':', repository.getValue().lastIndexOf('/') + 1) >= 0) {
                     return image;
                 }
                 String upgraded = JavaImageReference.upgrade(repository.getValue() + ':' + tag.getValue(), version);
