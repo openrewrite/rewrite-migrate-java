@@ -147,14 +147,24 @@ public class UpgradeJavaLambdaRuntime extends Recipe {
             /// Upgrades each Java runtime of a list, dropping an entry that ends up a duplicate of an earlier one.
             private Yaml.Sequence upgradedList(Yaml.Sequence runtimes, ExecutionContext ctx) {
                 Set<String> seen = new HashSet<>();
-                return runtimes.withEntries(ListUtils.map(runtimes.getEntries(), entry -> {
+                List<Yaml.Sequence.Entry> original = runtimes.getEntries();
+                List<Yaml.Sequence.Entry> mapped = ListUtils.map(original, entry -> {
                     if (!(entry.getBlock() instanceof Yaml.Scalar)) {
                         return entry;
                     }
                     Yaml.Scalar runtime = upgradedUnlessAliased((Yaml.Scalar) entry.getBlock(), ctx);
                     boolean isJava = JAVA_RUNTIME.matcher(runtime.getValue()).matches();
                     return isJava && !seen.add(runtime.getValue()) ? null : entry.withBlock(runtime);
-                }));
+                });
+                // In a flow sequence, dropping the last entry must not leave a comma behind on the new last one
+                if (mapped != original && !mapped.isEmpty() && !original.isEmpty() &&
+                    original.get(original.size() - 1).getTrailingCommaPrefix() == null) {
+                    int last = mapped.size() - 1;
+                    if (mapped.get(last).getTrailingCommaPrefix() != null) {
+                        mapped = ListUtils.mapLast(mapped, e -> e.withTrailingCommaPrefix(null));
+                    }
+                }
+                return runtimes.withEntries(mapped);
             }
 
             private boolean isAliased(Yaml.Scalar scalar) {

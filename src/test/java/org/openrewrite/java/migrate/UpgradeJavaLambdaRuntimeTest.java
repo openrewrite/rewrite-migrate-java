@@ -319,6 +319,31 @@ class UpgradeJavaLambdaRuntimeTest implements RewriteTest {
     }
 
     @Test
+    void flowSequenceDroppingDuplicatesLeavesNoTrailingComma() {
+        rewriteRun(
+          yaml(
+            """
+              AWSTemplateFormatVersion: '2010-09-09'
+              Resources:
+                Shared:
+                  Type: AWS::Lambda::LayerVersion
+                  Properties:
+                    CompatibleRuntimes: [java17, java21, java21]
+              """,
+            """
+              AWSTemplateFormatVersion: '2010-09-09'
+              Resources:
+                Shared:
+                  Type: AWS::Lambda::LayerVersion
+                  Properties:
+                    CompatibleRuntimes: [java21]
+              """,
+            spec -> spec.path("template.yaml")
+          )
+        );
+    }
+
+    @Test
     void java25Target() {
         rewriteRun(
           spec -> spec.recipe(new UpgradeJavaLambdaRuntime(25)),
