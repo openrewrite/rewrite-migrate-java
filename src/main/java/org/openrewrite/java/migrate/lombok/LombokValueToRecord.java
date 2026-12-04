@@ -192,7 +192,7 @@ public class LombokValueToRecord extends ScanningRecipe<Map<String, Set<String>>
             if (variableDeclarations.getModifiers().stream().anyMatch(modifier -> modifier.getType() == J.Modifier.Type.Static)) {
                 return false;
             }
-            if (!variableDeclarations.getAllAnnotations().isEmpty()) {
+            if (!service(AnnotationService.class).getAllAnnotations(new Cursor(getCursor().getParentOrThrow(), variableDeclarations)).isEmpty()) {
                 return false;
             }
             return true;
