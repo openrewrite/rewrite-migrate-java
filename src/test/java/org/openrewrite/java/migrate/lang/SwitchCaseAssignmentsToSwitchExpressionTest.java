@@ -642,6 +642,36 @@ class SwitchCaseAssignmentsToSwitchExpressionTest implements RewriteTest {
         );
     }
 
+    @Test
+    void convertWhenSelectorHasSideEffectsButDefaultIsPresent() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              class Test {
+                  void doFormat(int i) {
+                      int formatted = i;
+                      switch (i++) {
+                          case 1: formatted = 10; break;
+                          default: formatted = 20; break;
+                      }
+                  }
+              }
+              """,
+            """
+              class Test {
+                  void doFormat(int i) {
+                      int formatted = switch (i++) {
+                          case 1 -> 10;
+                          default -> 20;
+                      };
+                  }
+              }
+              """
+          )
+        );
+    }
+
     @Nested
     class NoChange {
         @Test
@@ -968,6 +998,34 @@ class SwitchCaseAssignmentsToSwitchExpressionTest implements RewriteTest {
                                   case 1:
                                       formatted = "one";
                                       break outer;
+                                  default:
+                                      formatted = "other";
+                              }
+                              System.out.println(formatted);
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void notConvertWhenBreakIsLabeledInBlock() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  class Test {
+                      void doFormat(int[] keys) {
+                          outer:
+                          for (int key : keys) {
+                              String formatted = "initialValue";
+                              switch (key) {
+                                  case 1: {
+                                      formatted = "one";
+                                      break outer;
+                                  }
                                   default:
                                       formatted = "other";
                               }
