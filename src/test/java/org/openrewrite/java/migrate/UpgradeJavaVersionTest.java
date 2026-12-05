@@ -15,6 +15,8 @@
  */
 package org.openrewrite.java.migrate;
 
+import java.util.List;
+import java.util.UUID;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
@@ -24,16 +26,15 @@ import org.openrewrite.java.migrate.search.AboutJavaVersion;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
-import java.util.List;
-import java.util.UUID;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.openrewrite.gradle.Assertions.buildGradle;
 import static org.openrewrite.java.Assertions.java;
 import static org.openrewrite.java.Assertions.mavenProject;
 import static org.openrewrite.java.Assertions.version;
 import static org.openrewrite.maven.Assertions.pomXml;
+import static org.openrewrite.test.SourceSpecs.text;
 import static org.openrewrite.xml.Assertions.xml;
+import static org.openrewrite.yaml.Assertions.yaml;
 
 class UpgradeJavaVersionTest implements RewriteTest {
 
@@ -110,6 +111,26 @@ class UpgradeJavaVersionTest implements RewriteTest {
         );
     }
 
+    @Test
+    void upgradesEclipseMetadataInPlainTextInputs() {
+        rewriteRun(
+          text(
+            "<classpath>\r\n\t<classpathentry kind='con' path='org.eclipse.jdt.launching.JRE_CONTAINER/" +
+            "org.eclipse.jdt.internal.debug.ui.launcher.StandardVMType/J2SE-1.5'/>\r\n</classpath>\r\n",
+            "<classpath>\r\n\t<classpathentry kind='con' path='org.eclipse.jdt.launching.JRE_CONTAINER/" +
+            "org.eclipse.jdt.internal.debug.ui.launcher.StandardVMType/JavaSE-25'/>\r\n</classpath>\r\n",
+            spec -> spec.path("ui/.classpath").noTrim()
+          ),
+          text(
+            "# Local settings\r\norg.eclipse.jdt.core.compiler.source = 1.5  \r\n" +
+            "org.eclipse.jdt.core.compiler.compliance:1.5\r\norg.eclipse.jdt.core.compiler.codegen.targetPlatform=1.5",
+            "# Local settings\r\norg.eclipse.jdt.core.compiler.source = 25  \r\n" +
+            "org.eclipse.jdt.core.compiler.compliance:25\r\norg.eclipse.jdt.core.compiler.codegen.targetPlatform=25",
+            spec -> spec.path("ui/.settings/org.eclipse.jdt.core.prefs").noTrim()
+          )
+        );
+    }
+
     @Nested
     class Maven {
         @DocumentExample
@@ -151,6 +172,196 @@ class UpgradeJavaVersionTest implements RewriteTest {
                   </project>
                   """,
                 spec -> spec.markers(new JavaVersion(UUID.randomUUID(), "", "", "11.0.15+10", "11.0.15+10"))
+              )
+            );
+        }
+
+        @Test
+        void mavenToolchainsAndEnforcerFollowTheCompilerRelease() {
+            rewriteRun(
+              pomXml(
+                //language=xml
+                """
+                  <project>
+                    <modelVersion>4.0.0</modelVersion>
+
+                    <properties>
+                      <java.version>17</java.version>
+                    </properties>
+
+                    <groupId>com.mycompany.app</groupId>
+                    <artifactId>my-app</artifactId>
+                    <version>1</version>
+
+                    <build>
+                      <plugins>
+                        <plugin>
+                          <groupId>org.apache.maven.plugins</groupId>
+                          <artifactId>maven-enforcer-plugin</artifactId>
+                          <version>3.5.0</version>
+                          <configuration>
+                            <rules>
+                              <requireJavaVersion>
+                                <version>[17,)</version>
+                                <message>This project requires Java 17+.</message>
+                              </requireJavaVersion>
+                            </rules>
+                          </configuration>
+                        </plugin>
+                        <plugin>
+                          <groupId>org.apache.maven.plugins</groupId>
+                          <artifactId>maven-toolchains-plugin</artifactId>
+                          <version>3.2.0</version>
+                          <configuration>
+                            <toolchains>
+                              <jdk>
+                                <version>17</version>
+                              </jdk>
+                            </toolchains>
+                          </configuration>
+                        </plugin>
+                        <plugin>
+                          <groupId>org.apache.maven.plugins</groupId>
+                          <artifactId>maven-compiler-plugin</artifactId>
+                          <version>3.14.0</version>
+                          <configuration>
+                            <release>${java.version}</release>
+                            <jdkToolchain>
+                              <version>17</version>
+                            </jdkToolchain>
+                          </configuration>
+                        </plugin>
+                      </plugins>
+                    </build>
+                  </project>
+                  """,
+                //language=xml
+                """
+                  <project>
+                    <modelVersion>4.0.0</modelVersion>
+
+                    <properties>
+                      <java.version>25</java.version>
+                    </properties>
+
+                    <groupId>com.mycompany.app</groupId>
+                    <artifactId>my-app</artifactId>
+                    <version>1</version>
+
+                    <build>
+                      <plugins>
+                        <plugin>
+                          <groupId>org.apache.maven.plugins</groupId>
+                          <artifactId>maven-enforcer-plugin</artifactId>
+                          <version>3.5.0</version>
+                          <configuration>
+                            <rules>
+                              <requireJavaVersion>
+                                <version>[25,)</version>
+                                <message>This project requires Java 25+.</message>
+                              </requireJavaVersion>
+                            </rules>
+                          </configuration>
+                        </plugin>
+                        <plugin>
+                          <groupId>org.apache.maven.plugins</groupId>
+                          <artifactId>maven-toolchains-plugin</artifactId>
+                          <version>3.2.0</version>
+                          <configuration>
+                            <toolchains>
+                              <jdk>
+                                <version>25</version>
+                              </jdk>
+                            </toolchains>
+                          </configuration>
+                        </plugin>
+                        <plugin>
+                          <groupId>org.apache.maven.plugins</groupId>
+                          <artifactId>maven-compiler-plugin</artifactId>
+                          <version>3.14.0</version>
+                          <configuration>
+                            <release>${java.version}</release>
+                            <jdkToolchain>
+                              <version>25</version>
+                            </jdkToolchain>
+                          </configuration>
+                        </plugin>
+                      </plugins>
+                    </build>
+                  </project>
+                  """
+              )
+            );
+        }
+
+        @Test
+        void enforcerMessageFollowsJavaVersionProperty() {
+            rewriteRun(
+              pomXml(
+                //language=xml
+                """
+                  <project>
+                    <modelVersion>4.0.0</modelVersion>
+
+                    <properties>
+                      <java.version>17</java.version>
+                    </properties>
+
+                    <groupId>com.mycompany.app</groupId>
+                    <artifactId>my-app</artifactId>
+                    <version>1</version>
+
+                    <build>
+                      <plugins>
+                        <plugin>
+                          <groupId>org.apache.maven.plugins</groupId>
+                          <artifactId>maven-enforcer-plugin</artifactId>
+                          <version>3.5.0</version>
+                          <configuration>
+                            <rules>
+                              <requireJavaVersion>
+                                <version>[${java.version},)</version>
+                                <message>This project requires Java 17+.</message>
+                              </requireJavaVersion>
+                            </rules>
+                          </configuration>
+                        </plugin>
+                      </plugins>
+                    </build>
+                  </project>
+                  """,
+                //language=xml
+                """
+                  <project>
+                    <modelVersion>4.0.0</modelVersion>
+
+                    <properties>
+                      <java.version>25</java.version>
+                    </properties>
+
+                    <groupId>com.mycompany.app</groupId>
+                    <artifactId>my-app</artifactId>
+                    <version>1</version>
+
+                    <build>
+                      <plugins>
+                        <plugin>
+                          <groupId>org.apache.maven.plugins</groupId>
+                          <artifactId>maven-enforcer-plugin</artifactId>
+                          <version>3.5.0</version>
+                          <configuration>
+                            <rules>
+                              <requireJavaVersion>
+                                <version>[${java.version},)</version>
+                                <message>This project requires Java 25+.</message>
+                              </requireJavaVersion>
+                            </rules>
+                          </configuration>
+                        </plugin>
+                      </plugins>
+                    </build>
+                  </project>
+                  """
               )
             );
         }
@@ -685,4 +896,83 @@ class UpgradeJavaVersionTest implements RewriteTest {
         }
     }
 
+    @Test
+    void upgradesGitLabCiImages() {
+        rewriteRun(
+          yaml(
+            """
+              build:
+                image: maven:3.9-eclipse-temurin-17
+                services:
+                  - postgres:16
+              test:
+                image: eclipse-temurin:21-jdk
+              package:
+                image: gradle:8-jdk17
+              """,
+            """
+              build:
+                image: maven:3.9-eclipse-temurin-25
+                services:
+                  - postgres:16
+              test:
+                image: eclipse-temurin:25-jdk
+              package:
+                image: gradle:9-jdk25
+              """,
+            spec -> spec.path(".gitlab-ci.yml")
+          )
+        );
+    }
+
+    @Test
+    void upgradesBitbucketPipelinesImagesAlongsidePom() {
+        rewriteRun(
+          pomXml(
+            //language=xml
+            """
+              <project>
+                <modelVersion>4.0.0</modelVersion>
+                <groupId>com.mycompany.app</groupId>
+                <artifactId>my-app</artifactId>
+                <version>1</version>
+                <properties>
+                  <maven.compiler.release>17</maven.compiler.release>
+                </properties>
+              </project>
+              """,
+            //language=xml
+            """
+              <project>
+                <modelVersion>4.0.0</modelVersion>
+                <groupId>com.mycompany.app</groupId>
+                <artifactId>my-app</artifactId>
+                <version>1</version>
+                <properties>
+                  <maven.compiler.release>25</maven.compiler.release>
+                </properties>
+              </project>
+              """
+          ),
+          yaml(
+            """
+              image: maven:3.9-eclipse-temurin-17
+              pipelines:
+                default:
+                  - step:
+                      script:
+                        - mvn verify
+              """,
+            """
+              image: maven:3.9-eclipse-temurin-25
+              pipelines:
+                default:
+                  - step:
+                      script:
+                        - mvn verify
+              """,
+            spec -> spec.path("bitbucket-pipelines.yml")
+          )
+        );
+    }
 }

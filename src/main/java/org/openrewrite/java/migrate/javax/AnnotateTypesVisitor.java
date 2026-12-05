@@ -15,14 +15,13 @@
  */
 package org.openrewrite.java.migrate.javax;
 
+import java.util.Comparator;
+import java.util.Set;
 import org.openrewrite.java.AnnotationMatcher;
 import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.JavaParser;
 import org.openrewrite.java.JavaTemplate;
 import org.openrewrite.java.tree.J;
-
-import java.util.Comparator;
-import java.util.Set;
 
 public class AnnotateTypesVisitor extends JavaIsoVisitor<Set<String>> {
     private final String annotationToBeAdded;
@@ -43,7 +42,6 @@ public class AnnotateTypesVisitor extends JavaIsoVisitor<Set<String>> {
             String className = split[split.length - 1];
             String packageName = annotationToBeAdded.substring(0, annotationToBeAdded.lastIndexOf("."));
             String interfaceAsString = String.format("package %s\npublic @interface %s {}", packageName, className);
-            //noinspection LanguageMismatch
             cd = JavaTemplate.builder("@" + className)
                     .imports(annotationToBeAdded)
                     .javaParser(JavaParser.fromJavaVersion().dependsOn(interfaceAsString))

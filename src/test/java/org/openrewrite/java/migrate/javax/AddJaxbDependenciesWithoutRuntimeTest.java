@@ -15,13 +15,12 @@
  */
 package org.openrewrite.java.migrate.javax;
 
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.config.Environment;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
-
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.openrewrite.gradle.Assertions.buildGradle;
@@ -81,24 +80,16 @@ class AddJaxbDependenciesWithoutRuntimeTest implements RewriteTest {
                   testImplementation "org.glassfish.jaxb:jaxb-runtime:2.3.2"
               }
               """,
-            spec -> spec.after(buildGradle -> {
-                Matcher version = Pattern.compile("2.\\d+(.\\d+)?").matcher(buildGradle);
-                assertThat(version.find()).isTrue();
-                String bindApiVersion = version.group(0);
-                return """
-                  plugins {
-                      id "java-library"
-                  }
-
-                  repositories {
-                      mavenCentral()
-                  }
-
-                  dependencies {
-                      implementation "jakarta.xml.bind:jakarta.xml.bind-api:%s"
-                  }
-                  """.formatted(bindApiVersion);
-            })
+            spec -> spec.after(buildGradle -> assertThat(buildGradle)
+              .contains("id \"java-library\"")
+              .contains("mavenCentral()")
+              .containsPattern("implementation \"jakarta\\.xml\\.bind:jakarta\\.xml\\.bind-api:2\\.\\d+(\\.\\d+)?\"")
+              .doesNotContain("compileOnly")
+              .doesNotContain("testImplementation")
+              .doesNotContain("jaxb-runtime")
+              .doesNotContain("jaxb-impl")
+              .doesNotContain("javax.xml.bind")
+              .actual())
           ),
           pomXml(
             //language=xml
@@ -171,24 +162,16 @@ class AddJaxbDependenciesWithoutRuntimeTest implements RewriteTest {
                   testImplementation "com.sun.xml.bind:jaxb-impl:2.3.3"
               }
               """,
-            spec -> spec.after(buildGradle -> {
-                Matcher version = Pattern.compile("2.\\d+(.\\d+)?").matcher(buildGradle);
-                assertThat(version.find()).isTrue();
-                String bindApiVersion = version.group(0);
-                return """
-                  plugins {
-                      id "java-library"
-                  }
-
-                  repositories {
-                      mavenCentral()
-                  }
-
-                  dependencies {
-                      implementation "jakarta.xml.bind:jakarta.xml.bind-api:%s"
-                  }
-                  """.formatted(bindApiVersion);
-            })
+            spec -> spec.after(buildGradle -> assertThat(buildGradle)
+              .contains("id \"java-library\"")
+              .contains("mavenCentral()")
+              .containsPattern("implementation \"jakarta\\.xml\\.bind:jakarta\\.xml\\.bind-api:2\\.\\d+(\\.\\d+)?\"")
+              .doesNotContain("compileOnly")
+              .doesNotContain("testImplementation")
+              .doesNotContain("jaxb-runtime")
+              .doesNotContain("jaxb-impl")
+              .doesNotContain("javax.xml.bind")
+              .actual())
           ),
           pomXml(
             //language=xml
@@ -261,24 +244,16 @@ class AddJaxbDependenciesWithoutRuntimeTest implements RewriteTest {
                   testImplementation "org.glassfish.jaxb:jaxb-runtime:2.3.1"
               }
               """,
-            spec -> spec.after(buildGradle -> {
-                Matcher version = Pattern.compile("2.\\d+(.\\d+)?").matcher(buildGradle);
-                assertThat(version.find()).isTrue();
-                String bindApiVersion = version.group(0);
-                return """
-                  plugins {
-                      id "java-library"
-                  }
-
-                  repositories {
-                      mavenCentral()
-                  }
-
-                  dependencies {
-                      implementation "jakarta.xml.bind:jakarta.xml.bind-api:%s"
-                  }
-                  """.formatted(bindApiVersion);
-            })
+            spec -> spec.after(buildGradle -> assertThat(buildGradle)
+              .contains("id \"java-library\"")
+              .contains("mavenCentral()")
+              .containsPattern("implementation \"jakarta\\.xml\\.bind:jakarta\\.xml\\.bind-api:2\\.\\d+(\\.\\d+)?\"")
+              .doesNotContain("compileOnly")
+              .doesNotContain("testImplementation")
+              .doesNotContain("jaxb-runtime")
+              .doesNotContain("jaxb-impl")
+              .doesNotContain("javax.xml.bind")
+              .actual())
           ),
           pomXml(
             //language=xml

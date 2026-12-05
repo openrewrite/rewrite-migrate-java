@@ -15,6 +15,9 @@
  */
 package org.openrewrite.java.migrate.javax;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 import lombok.EqualsAndHashCode;
 import lombok.Value;
 import org.jspecify.annotations.Nullable;
@@ -22,6 +25,7 @@ import org.openrewrite.ExecutionContext;
 import org.openrewrite.Recipe;
 import org.openrewrite.Tree;
 import org.openrewrite.TreeVisitor;
+import org.openrewrite.gradle.RemoveDependency;
 import org.openrewrite.gradle.marker.GradleDependencyConfiguration;
 import org.openrewrite.gradle.marker.GradleProject;
 import org.openrewrite.maven.MavenIsoVisitor;
@@ -32,10 +36,6 @@ import org.openrewrite.maven.tree.ResolvedManagedDependency;
 import org.openrewrite.semver.Semver;
 import org.openrewrite.xml.RemoveContentVisitor;
 import org.openrewrite.xml.tree.Xml;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
 
 @Value
 @EqualsAndHashCode(callSuper = false)
@@ -111,7 +111,7 @@ public class RemoveLegacyJaxwsRi extends Recipe {
                             }
                         }
                         if (!preserve && (resolved || isLegacy(requested.getVersion()))) {
-                            tree = new org.openrewrite.gradle.RemoveDependency("com.sun.xml.ws", "jaxws-ri", configuration.getName())
+                            tree = new RemoveDependency("com.sun.xml.ws", "jaxws-ri", configuration.getName())
                                     .getVisitor().visit(tree, ctx);
                         }
                     }

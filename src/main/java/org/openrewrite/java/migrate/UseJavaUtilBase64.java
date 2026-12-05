@@ -16,6 +16,7 @@
 package org.openrewrite.java.migrate;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
+import java.util.Base64;
 import lombok.Getter;
 import org.jspecify.annotations.Nullable;
 import org.openrewrite.*;
@@ -30,8 +31,6 @@ import org.openrewrite.java.tree.JavaSourceFile;
 import org.openrewrite.java.tree.JavaType;
 import org.openrewrite.marker.Markup;
 import org.openrewrite.staticanalysis.UnnecessaryCatch;
-
-import java.util.Base64;
 
 public class UseJavaUtilBase64 extends Recipe {
     @Getter
@@ -121,7 +120,6 @@ public class UseJavaUtilBase64 extends Recipe {
             public J visitNewClass(J.NewClass newClass, ExecutionContext ctx) {
                 J.NewClass c = (J.NewClass) super.visitNewClass(newClass, ctx);
                 if (newBase64Encoder.matches(c)) {
-                    // noinspection Convert2MethodRef
                     JavaTemplate.Builder encoderTemplate = useMimeCoder ?
                             Semantics.expression(this, "getMimeEncoder", () -> Base64.getMimeEncoder()) :
                             Semantics.expression(this, "getEncoder", () -> Base64.getEncoder());
@@ -144,7 +142,7 @@ public class UseJavaUtilBase64 extends Recipe {
     private boolean alreadyUsingIncompatibleBase64(JavaSourceFile cu) {
         return cu.getClasses().stream().anyMatch(it -> "Base64".equals(it.getSimpleName())) ||
                cu.getTypesInUse().getTypesInUse().stream()
-                       .filter(org.openrewrite.java.tree.JavaType.FullyQualified.class::isInstance)
+                       .filter(JavaType.FullyQualified.class::isInstance)
                        .map(JavaType.FullyQualified.class::cast)
                        .map(JavaType.FullyQualified::getFullyQualifiedName)
                        .filter(it -> !"java.util.Base64".equals(it))

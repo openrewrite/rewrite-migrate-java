@@ -15,6 +15,12 @@
  */
 package org.openrewrite.java.migrate.jakarta;
 
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
 import lombok.EqualsAndHashCode;
 import lombok.Value;
 import org.openrewrite.ExecutionContext;
@@ -30,13 +36,6 @@ import org.openrewrite.maven.tree.MavenResolutionResult;
 import org.openrewrite.maven.tree.ResolvedDependency;
 import org.openrewrite.maven.tree.Scope;
 import org.openrewrite.xml.tree.Xml;
-
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
 
 @Value
 @EqualsAndHashCode(callSuper = false)
@@ -82,7 +81,7 @@ public class AddJakartaXmlBindRuntime extends ScanningRecipe<AddJakartaXmlBindRu
                 } else if (tree instanceof J.CompilationUnit) {
                     J.CompilationUnit cu = (J.CompilationUnit) tree;
                     boolean imported = cu.getImports().stream().anyMatch(i -> {
-                        String name = i.getQualid().printTrimmed();
+                        String name = i.isStatic() ? "" : i.getTypeName();
                         return "javax.xml.bind.JAXBContext".equals(name) || "jakarta.xml.bind.JAXBContext".equals(name) ||
                                "javax.xml.bind.*".equals(name) || "jakarta.xml.bind.*".equals(name);
                     });
@@ -92,7 +91,7 @@ public class AddJakartaXmlBindRuntime extends ScanningRecipe<AddJakartaXmlBindRu
                             if ("newInstance".equals(method.getSimpleName())) {
                                 String owner = method.getMethodType() == null ? "" :
                                         method.getMethodType().getDeclaringType().getFullyQualifiedName();
-                                String select = method.getSelect() == null ? "" : method.getSelect().printTrimmed();
+                                String select = method.getSelect() == null ? "" : method.getSelect().printTrimmed(getCursor());
                                 if ("javax.xml.bind.JAXBContext".equals(owner) || "jakarta.xml.bind.JAXBContext".equals(owner) ||
                                     "javax.xml.bind.JAXBContext".equals(select) || "jakarta.xml.bind.JAXBContext".equals(select) ||
                                     imported && "JAXBContext".equals(select)) {

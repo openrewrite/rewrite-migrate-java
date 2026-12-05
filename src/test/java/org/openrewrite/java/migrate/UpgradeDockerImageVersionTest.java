@@ -71,6 +71,21 @@ class UpgradeDockerImageVersionTest implements RewriteTest {
       // Arbitrary suffix preserved via $1 capture (previously lost through wildcard fallback)
       "openjdk, 11-jdk-custom-suffix, eclipse-temurin, 17-jdk-custom-suffix, 17",
       "eclipse-temurin, 11-jdk-custom-suffix, eclipse-temurin, 17-jdk-custom-suffix, 17",
+      // Variants that eclipse-temurin never published, or no longer publishes, are dropped so that the tag exists
+      "adoptopenjdk, 11-jre-hotspot, eclipse-temurin, 25-jre, 25",
+      "openjdk, 11-jre-slim-stretch, eclipse-temurin, 25-jre, 25",
+      "openjdk, 17-jdk-slim-buster, eclipse-temurin, 25-jdk, 25",
+      "openjdk, 8-jre-slim, eclipse-temurin, 25-jre, 25",
+      "openjdk, 17-slim, eclipse-temurin, 25, 25",
+      "openjdk, 17-alpine, eclipse-temurin, 25-alpine, 25",
+      "eclipse-temurin, 17-jre-focal, eclipse-temurin, 25-jre, 25",
+      "eclipse-temurin, 11-jre-focal, eclipse-temurin, 17-jre-focal, 17",
+      // The adoptopenjdk/openjdkN images carry their Java version in the name rather than the tag
+      "adoptopenjdk/openjdk11, alpine-jre, eclipse-temurin, 25-jre-alpine, 25",
+      "adoptopenjdk/openjdk11, alpine-slim, eclipse-temurin, 25-alpine, 25",
+      "adoptopenjdk/openjdk8, alpine, eclipse-temurin, 25-alpine, 25",
+      "adoptopenjdk/openjdk11, jre, eclipse-temurin, 25-jre, 25",
+      "adoptopenjdk/openjdk8, latest, eclipse-temurin, 25, 25",
       // A pinned patch or update version is dropped, as it is not published for the new version
       "eclipse-temurin, 17.0.9_9-jdk, eclipse-temurin, 25-jdk, 25",
       "eclipse-temurin, 17.0.20.1_1-jre-alpine, eclipse-temurin, 25-jre-alpine, 25",
@@ -83,6 +98,13 @@ class UpgradeDockerImageVersionTest implements RewriteTest {
       "bellsoft/liberica-openjdk-debian, 17.0.20.1-1-cds, bellsoft/liberica-openjdk-debian, 25-cds, 25",
       "bellsoft/liberica-openjdk-debian, 17.0.19-11, bellsoft/liberica-openjdk-debian, 25, 25",
       "sapmachine, 17.0.21.0.2-jre, sapmachine, 25-jre, 25",
+      // Build images move to a published tag for the new Java version
+      "maven, 3-jdk-8, maven, 3.9-eclipse-temurin-25, 25",
+      "maven, 3-eclipse-temurin-17, maven, 3-eclipse-temurin-25, 25",
+      "maven, 3.8.6-eclipse-temurin-17-alpine, maven, 3.9-eclipse-temurin-25-alpine, 25",
+      "maven, 3-amazoncorretto-17-debian, maven, 3-amazoncorretto-25-debian, 25",
+      "gradle, 8-jdk17, gradle, 8-jdk21, 21",
+      "gradle, 8-jdk17, gradle, 9-jdk25, 25",
     })
     @ParameterizedTest
     void upgradeDockerImage(String fromImage, String fromTag, String toImage, String toTag, int targetVersion) {
@@ -378,6 +400,9 @@ class UpgradeDockerImageVersionTest implements RewriteTest {
       // A registry the FROM spells out
       "docker.io/eclipse-temurin:11-jre, docker.io/eclipse-temurin:25-jre",
       "docker.io/openjdk:11-jre, docker.io/eclipse-temurin:25-jre",
+      // Docker Hub keeps its official images in the library namespace
+      "docker.io/library/openjdk:11-jre, docker.io/library/eclipse-temurin:25-jre",
+      "library/eclipse-temurin:11-jre, library/eclipse-temurin:25-jre",
       "myregistry:5000/openjdk:11-jre, myregistry:5000/eclipse-temurin:25-jre",
       "localhost/eclipse-temurin:11-jre, localhost/eclipse-temurin:25-jre",
       // A repository name may not be uppercase, so an uppercase segment can only be a registry

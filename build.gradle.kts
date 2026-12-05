@@ -14,7 +14,7 @@ recipeDependencies {
     parserClasspath("javax.persistence:javax.persistence-api:2.2")
     parserClasspath("org.glassfish:javax.servlet:3.0")
     parserClasspath("javax.annotation:javax.annotation-api:1.3.2")
-    parserClasspath("com.google.guava:guava:33.7.0-jre")
+    parserClasspath("com.google.guava:guava:33.8.0-jre")
     parserClasspath("com.google.errorprone:error_prone_core:2.+")
 
     testParserClasspath("com.alibaba:fastjson:1.2.83")
@@ -66,6 +66,12 @@ recipeDependencies {
 
 val rewriteVersion = rewriteRecipe.rewriteVersion.get()
 dependencies {
+    constraints {
+        runtimeOnly("com.google.guava:guava:33.8.0-jre") {
+            because("CVE-2026-102554, fixed in Guava 33.7.2")
+        }
+    }
+
     compileOnly("org.projectlombok:lombok:latest.release")
     compileOnly("org.apache.groovy:groovy:4.+")
 
@@ -88,9 +94,11 @@ dependencies {
     implementation("org.openrewrite:rewrite-gradle")
     implementation("org.openrewrite:rewrite-docker")
     implementation("org.openrewrite.recipe:rewrite-github-actions:$rewriteVersion")
+    implementation("org.openrewrite.recipe:rewrite-gitlab:$rewriteVersion")
     implementation("org.openrewrite.recipe:rewrite-java-dependencies:$rewriteVersion")
     implementation("org.openrewrite.recipe:rewrite-static-analysis:$rewriteVersion")
     runtimeOnly("org.openrewrite.recipe:rewrite-testing-frameworks:$rewriteVersion")
+    runtimeOnly("org.openrewrite.recipe:rewrite-migrate-gradle:$rewriteVersion")
     implementation("org.openrewrite.recipe:rewrite-joda:$rewriteVersion")
     implementation("org.openrewrite.recipe:rewrite-jenkins:$rewriteVersion")
     implementation("org.openrewrite:rewrite-templating:$rewriteVersion")

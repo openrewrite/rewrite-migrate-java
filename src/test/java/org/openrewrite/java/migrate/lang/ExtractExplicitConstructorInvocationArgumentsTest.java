@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate.lang;
 
+import java.util.ArrayList;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledForJreRange;
 import org.openrewrite.DocumentExample;
@@ -25,8 +26,6 @@ import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.TypeUtils;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
-
-import java.util.ArrayList;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.condition.JRE.JAVA_25;
@@ -509,6 +508,41 @@ class ExtractExplicitConstructorInvocationArgumentsTest implements RewriteTest {
     }
 
     @Test
+    void countOnFromTheTrailingNumberOfATakenName() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              class Parent {
+                  Parent(String e1, String e2) {
+                  }
+              }
+
+              class Child extends Parent {
+                  Child(String e1, String e2) {
+                      super(e1.trim(), e2.trim());
+                  }
+              }
+              """,
+            """
+              class Parent {
+                  Parent(String e1, String e2) {
+                  }
+              }
+
+              class Child extends Parent {
+                  Child(String e1, String e2) {
+                      String e3 = e1.trim();
+                      String e4 = e2.trim();
+                      super(e3, e4);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void extractWithSourcePathParameterType() {
         rewriteRun(
           //language=java
@@ -764,6 +798,147 @@ class ExtractExplicitConstructorInvocationArgumentsTest implements RewriteTest {
               class Child extends Parent {
                   Child(String name) {
                       super(name.trim())
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void nameExtractedNestedTypeArgumentsBySimpleName() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import javax.tools.JavaFileObject;
+
+              class Parent {
+                  Parent(String arg0, Runnable arg1, JavaFileObject.Kind arg2) {
+                  }
+              }
+
+              class Child extends Parent {
+                  Child() {
+                      super(String.valueOf(1), new Task(), JavaFileObject.Kind.SOURCE);
+                  }
+
+                  static class Task implements Runnable {
+                      public void run() {
+                      }
+                  }
+              }
+              """,
+            """
+              import javax.tools.JavaFileObject;
+
+              class Parent {
+                  Parent(String arg0, Runnable arg1, JavaFileObject.Kind arg2) {
+                  }
+              }
+
+              class Child extends Parent {
+                  Child() {
+                      String valueOf = String.valueOf(1);
+                      Runnable task = new Task();
+                      JavaFileObject.Kind kind = JavaFileObject.Kind.SOURCE;
+                      super(valueOf, task, kind);
+                  }
+
+                  static class Task implements Runnable {
+                      public void run() {
+                      }
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void importOuterTypeOfExtractedNestedParameterType() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              package foo;
+
+              import javax.tools.JavaFileObject;
+
+              public class Parent {
+                  public Parent(JavaFileObject.Kind kind) {
+                  }
+
+                  public static JavaFileObject.Kind source() {
+                      return JavaFileObject.Kind.SOURCE;
+                  }
+              }
+              """
+          ),
+          //language=java
+          java(
+            """
+              package bar;
+
+              import foo.Parent;
+
+              class Child extends Parent {
+                  Child() {
+                      super(Parent.source());
+                  }
+              }
+              """,
+            """
+              package bar;
+
+              import foo.Parent;
+
+              import javax.tools.JavaFileObject;
+
+              class Child extends Parent {
+                  Child() {
+                      JavaFileObject.Kind kind = Parent.source();
+                      super(kind);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void nameAnonymousClassArgumentByFallback() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              class Parent {
+                  Parent(Runnable arg0) {
+                  }
+              }
+
+              class Child extends Parent {
+                  Child() {
+                      super(new Runnable() {
+                          public void run() {
+                          }
+                      });
+                  }
+              }
+              """,
+            """
+              class Parent {
+                  Parent(Runnable arg0) {
+                  }
+              }
+
+              class Child extends Parent {
+                  Child() {
+                      Runnable value = new Runnable() {
+                          public void run() {
+                          }
+                      };
+                      super(value);
                   }
               }
               """

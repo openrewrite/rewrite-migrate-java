@@ -49,6 +49,7 @@ recipeList:
   # Detach plugin versions such as ${lombok.version}.0 before the Lombok dependency upgrade changes that property.
   - org.openrewrite.java.migrate.UpgradeLombokMavenPluginForJava25
   - org.openrewrite.java.migrate.UpgradeGmavenGroovyForJava25
+  - org.openrewrite.java.migrate.UpgradeIanalGroovyForJava25
   - org.openrewrite.java.migrate.UpgradeToJava21
   - org.openrewrite.java.migrate.UpgradeKotlinForJava25
   - org.openrewrite.java.migrate.UpgradeBuildToJava24ForKotlin1x
@@ -57,9 +58,7 @@ recipeList:
   - org.openrewrite.java.migrate.AlignGradleKotlinTargetsForJava25
   - org.openrewrite.java.migrate.UpgradePluginsForJava25
   - org.openrewrite.java.migrate.io.ReplaceSystemOutWithIOPrint
-  - org.openrewrite.java.migrate.lang.MigrateProcessWaitForDuration
-  - org.openrewrite.java.migrate.util.MigrateInflaterDeflaterToClose
-  - org.openrewrite.java.migrate.util.MigrateStringReaderToReaderOf
+  - org.openrewrite.java.migrate.HandwrittenJava25Cleanups
   - org.openrewrite.java.migrate.AccessController
   - org.openrewrite.java.migrate.RemoveSecurityPolicy
   - org.openrewrite.java.migrate.RemoveSecurityManager
@@ -71,6 +70,18 @@ recipeList:
   # Run last, once every module has reached its final Java version: comment the Kotlin modules that truly stayed at
   # Java 24 (a Kotlin 1.x cap, or a 2.0-2.2 module whose Kotlin upgrade could not be applied).
   - org.openrewrite.java.migrate.CommentKotlinModulesCappedAtJava24
+
+---
+type: specs.openrewrite.org/v1beta/recipe
+name: org.openrewrite.java.migrate.HandwrittenJava25Cleanups
+displayName: Adopt optional Java 25 APIs in handwritten Java
+description: Replace equivalent process, compression, and reader APIs in handwritten Java files.
+preconditions:
+  - org.openrewrite.java.migrate.search.IsHandwrittenJava
+recipeList:
+  - org.openrewrite.java.migrate.lang.MigrateProcessWaitForDuration
+  - org.openrewrite.java.migrate.util.MigrateInflaterDeflaterToClose
+  - org.openrewrite.java.migrate.util.MigrateStringReaderToReaderOf
 
 ---
 type: specs.openrewrite.org/v1beta/recipe
@@ -148,7 +159,9 @@ recipeList:
 type: specs.openrewrite.org/v1beta/recipe
 name: org.openrewrite.java.migrate.RemoveSecurityManager
 displayName: Remove `SecurityManager` permission checks
-description: The Security Manager API is unsupported in Java 24. This recipe removes calls to the `java.lang.SecurityManager#check*(..)` methods.
+description: >-
+  The Security Manager API is unsupported in Java 24. This recipe removes calls to the `java.lang.SecurityManager#check*(..)` methods
+  on the system `SecurityManager`, and keeps checks on other `SecurityManager` instances, which still enforce their own policy.
 tags:
   - java25
   - security
@@ -160,8 +173,7 @@ preconditions:
       methodPattern: java.lang.SecurityManager#check*(..)
   - org.openrewrite.Singleton
 recipeList:
-  - org.openrewrite.java.RemoveMethodInvocations:
-      methodPattern: java.lang.SecurityManager#check*(..)
+  - org.openrewrite.java.migrate.RemoveSystemSecurityManagerChecks
   - org.openrewrite.staticanalysis.UnnecessaryCatch
   - org.openrewrite.staticanalysis.UnnecessaryThrows
 
@@ -220,6 +232,8 @@ recipeList:
       groupId: org.projectlombok
       artifactId: lombok
       version: 1.18.40
+  # A new `annotationProcessorPaths` list turns off classpath discovery, so keep the Spring Boot processors running.
+  - org.openrewrite.java.migrate.AddSpringBootAnnotationProcessorPaths
   - org.openrewrite.gradle.AddDependency:
       groupId: org.projectlombok
       artifactId: lombok
@@ -246,26 +260,8 @@ recipeList:
   - org.openrewrite.java.migrate.UpgradeLombokMavenPluginForJava25
   - org.openrewrite.github.SetupJavaUpgradeJavaVersion:
       minimumJavaMajorVersion: 25
-  - org.openrewrite.gradle.MigrateToGradle9
-  # Older resolvers reference JvmVendorSpec.IBM_SEMERU, removed in Gradle 9.
-  - org.openrewrite.gradle.plugins.UpgradePluginVersion:
-      pluginIdPattern: org.gradle.toolchains.foojay-resolver*
-      newVersion: 1.0.0
-  # The legacy id stops at 7.x; 9.x removes the MavenPlugin API reference while preserving optional POM behavior.
-  - org.openrewrite.gradle.plugins.ChangePlugin:
-      pluginId: nebula.optional-base
-      newPluginId: com.netflix.nebula.optional-base
-      newVersion: 9.0.0
-  - org.openrewrite.gradle.plugins.UpgradePluginVersion:
-      pluginIdPattern: com.netflix.nebula.optional-base
-      newVersion: 9.0.0
-  # Version 11.x brings plugins compiled against Gradle APIs removed in Gradle 9.
-  - org.openrewrite.gradle.plugins.UpgradePluginVersion:
-      pluginIdPattern: nebula.netflixoss
-      newVersion: 12.0.0
-  - org.openrewrite.gradle.plugins.UpgradePluginVersion:
-      pluginIdPattern: com.netflix.nebula.netflixoss
-      newVersion: 12.0.0
+  - org.openrewrite.gradle.migrate.MigrateToGradle9
+  - org.openrewrite.gradle.migrate.plugins.UpgradePluginsForJava25
   - org.openrewrite.maven.UpgradePluginVersion:
       groupId: org.apache.maven.plugins
       artifactId: maven-compiler-plugin
@@ -329,7 +325,18 @@ recipeList:
       groupId: org.aspectj
       artifactId: aspectj*
       newVersion: 1.9.x
+  # An old transitive AspectJ weaver can prevent javac from opening the classpath at all.
+  - org.openrewrite.maven.UpgradeTransitiveDependencyVersion:
+      groupId: org.aspectj
+      artifactId: aspectjweaver
+      version: 1.9.x
+  - org.openrewrite.java.migrate.UpgradeTomcatForJava25
   - org.openrewrite.java.migrate.UpgradeMockito1ForJava25
+  - org.openrewrite.java.dependencies.ChangeDependency:
+      oldGroupId: org.mockito
+      oldArtifactId: mockito-all
+      newArtifactId: mockito-core
+      newVersion: 5.x
   # mockito-inline was last published as 5.2.0 and inline mocking is the default in mockito-core 5.x, so fold it in
   # before the bump below rather than leaving a coordinate that no longer resolves.
   - org.openrewrite.java.dependencies.ChangeDependency:
@@ -340,7 +347,7 @@ recipeList:
   - org.openrewrite.java.dependencies.UpgradeDependencyVersion:
       groupId: org.mockito
       artifactId: mockito-*
-      newVersion: 5.20.x
+      newVersion: 5.x
   - org.openrewrite.java.migrate.AddMockitoJavaAgentToMavenSurefirePlugin
   # The agent recipe can introduce Surefire; upgrade after it, including versions inherited from old parents.
   - org.openrewrite.maven.UpgradePluginVersion:
@@ -352,17 +359,19 @@ recipeList:
 ---
 type: specs.openrewrite.org/v1beta/recipe
 name: org.openrewrite.java.migrate.UpgradeMockito1ForJava25
-displayName: Upgrade Mockito 1 APIs and dependencies for Java 25
+displayName: Upgrade Mockito 1 to 4 APIs and dependencies for Java 25
 description: >-
-  Replace obsolete Mockito 1 dependencies, including mockito-all, and migrate removed APIs before upgrading to Mockito 5.
-  Scope the legacy API migrations to modules directly declaring Mockito 1 so modern matcher semantics remain unchanged.
-  Transitive-only Mockito 1 (for example from an external framework parent) is excluded: its dependency cannot safely
-  be upgraded here, so migrating APIs would leave incompatible Mockito 1 on the classpath. Upgrade that dependency manually.
+  Replace obsolete Mockito 1 dependencies, including mockito-all, and migrate APIs removed up to Mockito 5 (such as
+  `Matchers` and `anyListOf`) before upgrading to Mockito 5. Scope the legacy API migrations to modules directly declaring
+  Mockito 1 to 4 so modern matcher semantics remain unchanged; the Mockito 1 matcher null-semantics migration only
+  applies to mockito-all. Transitive-only legacy Mockito (for example from an external framework parent) is excluded:
+  its dependency cannot safely be upgraded here, so migrating APIs would leave incompatible Mockito on the classpath.
+  Upgrade that dependency manually.
 preconditions:
   - org.openrewrite.java.dependencies.search.ModuleHasDependency:
       groupIdPattern: org.mockito
       artifactIdPattern: mockito-*
-      version: "[1,2)"
+      version: "[1,5)"
       onlyDirect: true
 recipeList:
   - org.openrewrite.java.testing.mockito.Mockito1to5Migration
@@ -559,3 +568,25 @@ preconditions:
 recipeList:
   - org.openrewrite.java.migrate.UpgradeGradleJavaVersion:
       version: 25
+
+---
+type: specs.openrewrite.org/v1beta/recipe
+name: org.openrewrite.java.migrate.UpgradeTomcatForJava25
+displayName: Upgrade standalone embedded Tomcat 8.0 for Java 25
+description: Upgrade standalone embedded Tomcat 8.0 Maven modules to Tomcat 9.0 to avoid reflective teardown failures while retaining the javax.servlet API.
+preconditions:
+  - org.openrewrite.java.migrate.search.HasStandaloneTomcat8
+recipeList:
+  - org.openrewrite.maven.UpgradeDependencyVersion:
+      groupId: org.apache.tomcat
+      artifactId: tomcat-catalina
+      newVersion: 9.0.x
+  - org.openrewrite.maven.UpgradeDependencyVersion:
+      groupId: org.apache.tomcat
+      artifactId: tomcat-util
+      newVersion: 9.0.x
+  - org.openrewrite.maven.UpgradeDependencyVersion:
+      groupId: org.apache.tomcat.embed
+      artifactId: tomcat-embed-core
+      newVersion: 9.0.x
+  - org.openrewrite.java.migrate.MigrateTomcatServletMapping

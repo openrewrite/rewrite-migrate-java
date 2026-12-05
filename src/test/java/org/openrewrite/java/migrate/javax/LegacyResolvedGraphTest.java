@@ -15,6 +15,8 @@
  */
 package org.openrewrite.java.migrate.javax;
 
+import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.openrewrite.ExecutionContext;
@@ -28,9 +30,6 @@ import org.openrewrite.maven.tree.Dependency;
 import org.openrewrite.maven.tree.GroupArtifactVersion;
 import org.openrewrite.maven.tree.ResolvedDependency;
 import org.openrewrite.maven.tree.ResolvedGroupArtifactVersion;
-
-import java.util.List;
-import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -51,8 +50,9 @@ class LegacyResolvedGraphTest {
                                                                 List<GradleDependencyConfiguration> parents,
                                                                 List<Dependency> requested,
                                                                 List<ResolvedDependency> resolved) {
-        return new GradleDependencyConfiguration(name, null, true, resolve, false, true,
-          parents, requested, resolved, null, null);
+        return GradleDependencyConfiguration.builder().name(name)
+          .isTransitive(true).isCanBeResolved(resolve).isCanBeDeclared(true)
+          .extendsFrom(parents).requested(requested).directResolved(resolved).build();
     }
 
     private static SourceFile script(Map<String, GradleDependencyConfiguration> configurations, String name) {

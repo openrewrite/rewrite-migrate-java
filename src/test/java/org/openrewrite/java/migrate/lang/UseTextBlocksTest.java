@@ -15,6 +15,10 @@
  */
 package org.openrewrite.java.migrate.lang;
 
+import java.util.List;
+import java.util.Set;
+import java.util.function.Consumer;
+import java.util.function.UnaryOperator;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.Issue;
@@ -23,11 +27,6 @@ import org.openrewrite.java.style.TabsAndIndentsStyle;
 import org.openrewrite.style.NamedStyles;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
-
-import java.util.List;
-import java.util.Set;
-import java.util.function.Consumer;
-import java.util.function.UnaryOperator;
 
 import static org.openrewrite.Tree.randomId;
 import static org.openrewrite.java.Assertions.java;
@@ -41,6 +40,140 @@ class UseTextBlocksTest implements RewriteTest {
     public void defaults(RecipeSpec spec) {
         spec.recipe(new UseTextBlocks())
           .allSources(s -> s.markers(javaVersion(17)));
+    }
+
+    @Test
+    void keepsEncodedDataInOrdinarySource() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              class Table {
+                  String withControls = "\\1\\37\\12" +
+                          "\\1\\10";
+                  String withNoncharacter = "a\\uFFFF\\12" +
+                          "b";
+                  String withOnlyOctalNewlines = "\\12" +
+                          "\\012";
+                  String withUnpairedHighSurrogate = "one\\n" +
+                          "\\uD800\\ntwo\\n";
+                  String withUnpairedLowSurrogate = "one\\n" +
+                          "\\uDFFF\\ntwo\\n";
+                  String withBidiEmbedding = "one\\n" +
+                          "\\u202E\\ntwo\\n";
+                  String withBidiIsolate = "one\\n" +
+                          "\\u2066\\ntwo\\n";
+                  String withZeroWidthSpace = "one\\n" +
+                          "\\u200B\\ntwo\\n";
+                  String withLineSeparator = "one\\n" +
+                          "\\u2028\\ntwo\\n";
+                  String withParagraphSeparator = "one\\n" +
+                          "\\u2029\\ntwo\\n";
+                  String withPrivateUse = "one\\n" +
+                          "\\uE000\\ntwo\\n";
+                  String withUnassigned = "one\\n" +
+                          "\\u0378\\ntwo\\n";
+                  String withBinaryTail = "one\\n" +
+                          "two\\n" +
+                          "\\1";
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void skipsGeneratedSourceDirectory() {
+        rewriteRun(
+          //language=java
+          java("""
+              class Table {
+                  String message = "first\\n" +
+                          "second";
+              }
+              """, spec -> spec.path("module/src-gen/example/Table.java")),
+          java("""
+              class XtendTable {
+                  String message = "first\\n" +
+                          "second";
+              }
+              """, spec -> spec.path("module/xtend-gen/example/XtendTable.java"))
+        );
+    }
+
+    @Test
+    void skipsAntlrHeaders() {
+        rewriteRun(
+          //language=java
+          java("""
+              // $ANTLR 3.5 Example.g 2020-01-01
+              class OldParser {
+                  String message = "first\\n" +
+                          "second";
+              }
+              """),
+          //language=java
+          java("""
+              // Generated from Example.g4 by ANTLR 4.13.2
+              package example;
+
+              class NewParser {
+                  String message = "first\\n" +
+                          "second";
+              }
+              """)
+        );
+    }
+
+    @Test
+    void skipsEntireFileContainingGeneratedDeclarations() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import javax.annotation.processing.Generated;
+
+              class Mixed {
+                  @Generated("example")
+                  String generated() {
+                      return "first\\n" +
+                              "second";
+                  }
+
+                  String handwritten() {
+                      return "first\\n" +
+                              "second";
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void preservesLocalTabsAndLeavesBlankLinesEmptyWithoutStyle() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              class Dialog {
+              \tString message =
+              \t\t"First\\n\\n" +
+              \t\t"Second\\n";
+              }
+              """,
+            """
+              class Dialog {
+              \tString message =
+              \t\t\"""
+              \t\tFirst
+
+              \t\tSecond
+              \t\t\""";
+              }
+              """
+          )
+        );
     }
 
     @DocumentExample
@@ -93,7 +226,7 @@ class UseTextBlocksTest implements RewriteTest {
               class A {
                   void welcome() {
                       log(\"""
-                         \s
+
                           =========================================================
                                                                                   \\s
                                     Welcome to Spring Integration!                \\s
@@ -490,25 +623,25 @@ class UseTextBlocksTest implements RewriteTest {
     }
 
     @Test
-    void indentationsWithTabsOnlyAndReplaceToSpaces() {
+    void preservesLocalTabsWithExplicitSpacesStyle() {
         rewriteRun(
           tabsAndIndents(style -> style.withUseTabCharacter(false), 4),
           //language=java
           java(
             """
               class Test {
-              	String query = "SELECT * FROM\\n" +
-              			"my_table\\n" +
-              			"WHERE something = 1;\\n";
+              \tString query = "SELECT * FROM\\n" +
+              \t\t\t"my_table\\n" +
+              \t\t\t"WHERE something = 1;\\n";
               }
               """,
             """
               class Test {
-              	String query = \"""
-                          SELECT * FROM
-                          my_table
-                          WHERE something = 1;
-                          \""";
+              \tString query = \"""
+              \t\t\tSELECT * FROM
+              \t\t\tmy_table
+              \t\t\tWHERE something = 1;
+              \t\t\t\""";
               }
               """
           )
@@ -670,10 +803,10 @@ class UseTextBlocksTest implements RewriteTest {
               class Test {
                   String s1 = \"""
                               line1
-                             \s
+
                               line3
-                             \s
-                             \s
+
+
                               line6
                               \""";
               }
@@ -1035,7 +1168,6 @@ class UseTextBlocksTest implements RewriteTest {
         // supplementary characters encoded as surrogate pairs. Until that is fixed upstream, the recipe
         // must bail out rather than emit a broken text block that drops or re-escapes content.
         rewriteRun(
-          spec -> spec.recipe(new UseTextBlocks()),
           java(
             """
              class Test {
@@ -1053,7 +1185,6 @@ class UseTextBlocksTest implements RewriteTest {
     @Test
     void textBlockTrailingEscape() {
         rewriteRun(
-          spec -> spec.recipe(new UseTextBlocks()),
           java(
             """
              package com.helloworld;
@@ -1072,6 +1203,40 @@ class UseTextBlocksTest implements RewriteTest {
                      hello
                      world\""";
             }""",
+            src -> src.markers(javaVersion(17))));
+    }
+
+    @Test
+    void doNotStripTrailingWhitespaceThatCannotBeEscaped() {
+        // A text block strips the U+3000 at the end of the line, so the string would lose it
+        rewriteRun(
+          java(
+            """
+             class Test {
+                 String s = "class A {\\n" +
+                         "\\t\\tfoo\\n" +
+                         "\\t\\tbar\\u3000\\n" +
+                         "}\\n";
+             }""",
+            src -> src.markers(javaVersion(17))));
+    }
+
+    @Test
+    void whitespaceThatCannotBeEscapedWithinALine() {
+        rewriteRun(
+          java(
+            """
+             class Test {
+                 String s = "foo\\u3000bar\\n" +
+                         "baz\\n";
+             }""",
+            """
+             class Test {
+                 String s = \"""
+                         foo\u3000bar
+                         baz
+                         \""";
+             }""",
             src -> src.markers(javaVersion(17))));
     }
 }

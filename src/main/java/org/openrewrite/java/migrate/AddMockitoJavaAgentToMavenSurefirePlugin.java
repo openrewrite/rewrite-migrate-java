@@ -15,6 +15,9 @@
  */
 package org.openrewrite.java.migrate;
 
+import java.util.List;
+import java.util.Optional;
+import java.util.concurrent.atomic.AtomicBoolean;
 import lombok.Getter;
 import org.intellij.lang.annotations.Language;
 import org.jspecify.annotations.Nullable;
@@ -38,10 +41,6 @@ import org.openrewrite.xml.XPathMatcher;
 import org.openrewrite.xml.XmlIsoVisitor;
 import org.openrewrite.xml.tree.Content;
 import org.openrewrite.xml.tree.Xml;
-
-import java.util.List;
-import java.util.Optional;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 import static java.util.Collections.emptyList;
 
@@ -176,7 +175,6 @@ public class AddMockitoJavaAgentToMavenSurefirePlugin extends Recipe {
                 if (argLineJavaAgentParam == null) {
                     return t;
                 }
-                //noinspection unchecked
                 List<Content> pluginContents = (List<Content>) t.getContent();
                 Optional<Xml.Tag> configuration = t.getChild("configuration");
                 if (!configuration.isPresent()) {
@@ -185,7 +183,6 @@ public class AddMockitoJavaAgentToMavenSurefirePlugin extends Recipe {
                 }
 
                 Xml.Tag config = configuration.get();
-                //noinspection unchecked
                 List<Content> configContents = (List<Content>) config.getContent();
                 List<Xml.Tag> argLineTagChildren = config.getChildren("argLine");
                 if (argLineTagChildren.isEmpty()) {

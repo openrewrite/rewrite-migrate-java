@@ -33,8 +33,7 @@ recipeList:
   - org.openrewrite.java.migrate.EnableLombokAnnotationProcessor
   - org.openrewrite.java.migrate.Java8toJava11
   - org.openrewrite.java.migrate.UpgradeBuildToJava17
-  - org.openrewrite.staticanalysis.InstanceOfPatternMatch
-  - org.openrewrite.staticanalysis.AddSerialAnnotationToSerialVersionUID
+  - org.openrewrite.java.migrate.HandwrittenJava17Cleanups
   - org.openrewrite.java.migrate.RemovedRuntimeTraceMethods
   - org.openrewrite.java.migrate.RemovedToolProviderConstructor
   - org.openrewrite.java.migrate.RemovedModifierAndConstantBootstrapsConstructors
@@ -79,6 +78,17 @@ recipeList:
       artifactId: mapstruct*
       newVersion: 1.6.x
   - org.openrewrite.java.migrate.AddLombokMapstructBinding
+
+---
+type: specs.openrewrite.org/v1beta/recipe
+name: org.openrewrite.java.migrate.HandwrittenJava17Cleanups
+displayName: Apply optional Java 17 cleanups to handwritten source
+description: Adopt optional Java 17 language and library features in handwritten Java files.
+preconditions:
+  - org.openrewrite.java.migrate.search.IsHandwrittenJava
+recipeList:
+  - org.openrewrite.staticanalysis.InstanceOfPatternMatch
+  - org.openrewrite.staticanalysis.AddSerialAnnotationToSerialVersionUID
 
 ---
 type: specs.openrewrite.org/v1beta/recipe
@@ -171,12 +181,12 @@ tags:
 preconditions:
   - org.openrewrite.Singleton
 recipeList:
+  - org.openrewrite.java.ChangeMethodInvocationReturnType:
+      methodPattern: java.util.logging.LogRecord getThreadID()
+      newReturnType: long
   - org.openrewrite.java.ChangeMethodName:
       methodPattern: java.util.logging.LogRecord getThreadID()
       newMethodName: getLongThreadID
-  - org.openrewrite.java.ChangeMethodInvocationReturnType:
-      methodPattern: java.util.logging.LogRecord getLongThreadID()
-      newReturnType: long
   - org.openrewrite.java.ChangeMethodName:
       methodPattern: java.util.logging.LogRecord setThreadID(int)
       newMethodName: setLongThreadID
@@ -379,3 +389,4 @@ recipeList:
       artifactId: lombok-mapstruct-binding
       version: 0.2.0
   - org.openrewrite.java.migrate.AddMapstructAnnotationProcessorPath
+  - org.openrewrite.java.migrate.AddSpringBootAnnotationProcessorPaths

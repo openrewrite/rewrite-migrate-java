@@ -20,6 +20,8 @@ import org.openrewrite.DocumentExample;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
+import static org.openrewrite.java.Assertions.java;
+import static org.openrewrite.java.Assertions.javaVersion;
 import static org.openrewrite.java.Assertions.mavenProject;
 import static org.openrewrite.maven.Assertions.pomXml;
 
@@ -58,6 +60,25 @@ class JavaBestPracticesTest implements RewriteTest {
                 </project>
                 """
             )
+          )
+        );
+    }
+
+    @Test
+    void keepExplicitPrimitiveAndStringTypes() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              class A {
+                  int length(int n) {
+                      int factor = 2;
+                      String unit = "px";
+                      return (n * factor + unit).length();
+                  }
+              }
+              """,
+            spec -> spec.markers(javaVersion(25))
           )
         );
     }

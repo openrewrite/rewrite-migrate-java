@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate.javax;
 
+import java.util.Comparator;
 import lombok.EqualsAndHashCode;
 import lombok.Value;
 import org.openrewrite.ExecutionContext;
@@ -26,14 +27,11 @@ import org.openrewrite.java.JavaParser;
 import org.openrewrite.java.JavaTemplate;
 import org.openrewrite.java.search.UsesType;
 import org.openrewrite.java.tree.J;
-
-import java.util.Comparator;
-import java.util.regex.Pattern;
+import org.openrewrite.java.tree.TypeUtils;
 
 @EqualsAndHashCode(callSuper = false)
 @Value
 public class AddTransientAnnotationToCollections extends Recipe {
-    private static final Pattern COLLECTION = Pattern.compile("java.util.Collection");
 
     String displayName = "Add `@Transient` to unannotated collection attributes";
 
@@ -56,7 +54,7 @@ public class AddTransientAnnotationToCollections extends Recipe {
                     @Override
                     public J.VariableDeclarations visitVariableDeclarations(J.VariableDeclarations multiVariable, ExecutionContext ctx) {
                         // Exit if not Collection
-                        if (!multiVariable.getType().isAssignableFrom(COLLECTION)) {
+                        if (!TypeUtils.isAssignableTo("java.util.Collection", multiVariable.getType())) {
                             return multiVariable;
                         }
                         // Exit if already has JPA annotation

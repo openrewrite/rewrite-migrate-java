@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate.javax;
 
+import lombok.Getter;
 import org.openrewrite.ExecutionContext;
 import org.openrewrite.Recipe;
 import org.openrewrite.TreeVisitor;
@@ -23,17 +24,15 @@ import org.openrewrite.maven.MavenIsoVisitor;
 import org.openrewrite.maven.tree.Plugin;
 import org.openrewrite.xml.tree.Xml;
 
-public class AddApisForJaxwsCodegen extends Recipe {
-    @Override
-    public String getDisplayName() {
-        return "Add APIs for javax JAX-WS generated sources";
-    }
+import java.util.Collection;
 
-    @Override
-    public String getDescription() {
-        return "Add compile APIs for an explicitly configured MojoHaus 2.6 wsimport or Codecentric 2.3.0.RELEASE generate execution, " +
-               "even when generated sources are absent from the LST. Customized tool dependencies, external executables and test generation are excluded.";
-    }
+public class AddApisForJaxwsCodegen extends Recipe {
+    @Getter
+    final String displayName = "Add APIs for javax JAX-WS generated sources";
+
+    @Getter
+    final String description = "Add compile APIs for an explicitly configured MojoHaus 2.6 wsimport or Codecentric 2.3.0.RELEASE generate execution, " +
+            "even when generated sources are absent from the LST. Customized tool dependencies, external executables and test generation are excluded.";
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
@@ -41,7 +40,7 @@ public class AddApisForJaxwsCodegen extends Recipe {
             @Override
             public Xml.Document visitDocument(Xml.Document document, ExecutionContext ctx) {
                 // A modern project API is evidence that this module needs a namespace migration instead.
-                if (getResolutionResult().getDependencies().values().stream().flatMap(java.util.Collection::stream)
+                if (getResolutionResult().getDependencies().values().stream().flatMap(Collection::stream)
                         .anyMatch(d -> modernApi(d.getGroupId(), d.getVersion())) ||
                     getResolutionResult().getPom().getDependencyManagement().stream()
                         .anyMatch(d -> modernApi(d.getGroupId(), d.getVersion()))) {

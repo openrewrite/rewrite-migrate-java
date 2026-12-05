@@ -16,6 +16,7 @@
 package org.openrewrite.java.migrate.jakarta;
 
 import org.intellij.lang.annotations.Language;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.Issue;
@@ -235,6 +236,142 @@ class JavaxXmlBindMigrationToJakartaXmlBindTest implements RewriteTest {
     }
 
     @Test
+    void addJakartaApiNextToJaxbApiForLegacyJjwt() {
+        rewriteRun(
+          spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(XML_ELEMENT_STUB, JAKARTA_XML_ELEMENT_STUB)),
+          //language=java
+          java(
+            """
+              import javax.xml.bind.annotation.XmlElement;
+
+              public class Test {
+                  @XmlElement
+                  private String name;
+              }
+              """,
+            """
+              import jakarta.xml.bind.annotation.XmlElement;
+
+              public class Test {
+                  @XmlElement
+                  private String name;
+              }
+              """
+          ),
+          pomXml(
+            //language=xml
+            """
+              <project>
+                  <groupId>com.example</groupId>
+                  <artifactId>jwt-example</artifactId>
+                  <version>1.0.0</version>
+                  <dependencies>
+                      <dependency>
+                          <groupId>io.jsonwebtoken</groupId>
+                          <artifactId>jjwt</artifactId>
+                          <version>0.9.1</version>
+                      </dependency>
+                      <dependency>
+                          <groupId>javax.xml.bind</groupId>
+                          <artifactId>jaxb-api</artifactId>
+                          <version>2.3.0</version>
+                      </dependency>
+                  </dependencies>
+              </project>
+              """,
+            spec -> spec.after(pom ->
+                assertThat(pom)
+                  .contains("<artifactId>jakarta.xml.bind-api</artifactId>")
+                  .contains("<artifactId>jaxb-api</artifactId>")
+                  .actual())
+          )
+        );
+    }
+
+    @Test
+    void addJaxbApiForLegacyJjwtGradle() {
+        rewriteRun(
+          spec -> spec.beforeRecipe(withToolingApi()),
+          buildGradle(
+            //language=gradle
+            """
+              plugins {
+                  id "java-library"
+              }
+
+              repositories {
+                  mavenCentral()
+              }
+
+              dependencies {
+                  implementation "io.jsonwebtoken:jjwt:0.9.1"
+              }
+              """,
+            //language=gradle
+            """
+              plugins {
+                  id "java-library"
+              }
+
+              repositories {
+                  mavenCentral()
+              }
+
+              dependencies {
+                  implementation "io.jsonwebtoken:jjwt:0.9.1"
+
+                  runtimeOnly "javax.xml.bind:jaxb-api:2.3.1"
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void addJaxbApiForLegacyJjwt() {
+        rewriteRun(
+          pomXml(
+            //language=xml
+            """
+              <project>
+                  <groupId>com.example</groupId>
+                  <artifactId>jwt-example</artifactId>
+                  <version>1.0.0</version>
+                  <dependencies>
+                      <dependency>
+                          <groupId>io.jsonwebtoken</groupId>
+                          <artifactId>jjwt</artifactId>
+                          <version>0.9.1</version>
+                      </dependency>
+                  </dependencies>
+              </project>
+              """,
+            //language=xml
+            """
+              <project>
+                  <groupId>com.example</groupId>
+                  <artifactId>jwt-example</artifactId>
+                  <version>1.0.0</version>
+                  <dependencies>
+                      <dependency>
+                          <groupId>io.jsonwebtoken</groupId>
+                          <artifactId>jjwt</artifactId>
+                          <version>0.9.1</version>
+                      </dependency>
+                      <dependency>
+                          <groupId>javax.xml.bind</groupId>
+                          <artifactId>jaxb-api</artifactId>
+                          <version>2.3.1</version>
+                          <scope>runtime</scope>
+                      </dependency>
+                  </dependencies>
+              </project>
+              """
+          )
+        );
+    }
+
+    @Test
     void migrateNamespacePrefixMapper() {
         rewriteRun(
           spec -> spec.parser(JavaParser.fromJavaVersion()
@@ -327,7 +464,8 @@ class JavaxXmlBindMigrationToJakartaXmlBindTest implements RewriteTest {
     @Test
     void addApiForUnattributedJdkAnnotation() {
         rewriteRun(
-          spec -> spec.typeValidationOptions(TypeValidation.none()),
+          // The input refers to `XmlTransient`, which is not on the classpath, so it has no type.
+          spec -> spec.typeValidationOptions(TypeValidation.all().identifiers(false)),
           mavenProject("app",
             srcMainJava(
               java(
@@ -491,5 +629,83 @@ class JavaxXmlBindMigrationToJakartaXmlBindTest implements RewriteTest {
             )
           )
         );
+    }
+
+    @Nested
+    class NoChange {
+        @Test
+        void keepJaxbApiForLegacyJjwt() {
+            rewriteRun(
+              pomXml(
+                //language=xml
+                """
+                  <project>
+                      <groupId>com.example</groupId>
+                      <artifactId>jwt-example</artifactId>
+                      <version>1.0.0</version>
+                      <dependencies>
+                          <dependency>
+                              <groupId>io.jsonwebtoken</groupId>
+                              <artifactId>jjwt</artifactId>
+                              <version>0.9.1</version>
+                          </dependency>
+                          <dependency>
+                              <groupId>javax.xml.bind</groupId>
+                              <artifactId>jaxb-api</artifactId>
+                              <version>2.3.0</version>
+                          </dependency>
+                      </dependencies>
+                  </project>
+                  """
+              )
+            );
+        }
+
+        @Test
+        void keepJaxbApiForLegacyJjwtGradle() {
+            rewriteRun(
+              spec -> spec.beforeRecipe(withToolingApi()),
+              buildGradle(
+                //language=gradle
+                """
+                  plugins {
+                      id "java-library"
+                  }
+
+                  repositories {
+                      mavenCentral()
+                  }
+
+                  dependencies {
+                      implementation "io.jsonwebtoken:jjwt:0.9.1"
+                      implementation "javax.xml.bind:jaxb-api:2.3.1"
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noJaxbApiForModernJjwt() {
+            rewriteRun(
+              pomXml(
+                //language=xml
+                """
+                  <project>
+                      <groupId>com.example</groupId>
+                      <artifactId>jwt-example</artifactId>
+                      <version>1.0.0</version>
+                      <dependencies>
+                          <dependency>
+                              <groupId>io.jsonwebtoken</groupId>
+                              <artifactId>jjwt</artifactId>
+                              <version>0.12.6</version>
+                          </dependency>
+                      </dependencies>
+                  </project>
+                  """
+              )
+            );
+        }
     }
 }

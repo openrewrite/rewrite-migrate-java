@@ -15,6 +15,8 @@
  */
 package org.openrewrite.java.migrate.lombok;
 
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.config.Environment;
@@ -22,13 +24,11 @@ import org.openrewrite.java.JavaParser;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.openrewrite.gradle.Assertions.buildGradle;
 import static org.openrewrite.java.Assertions.java;
 import static org.openrewrite.maven.Assertions.pomXml;
+import static org.openrewrite.test.SourceSpecs.text;
 
 class UpdateLombokToJava11Test implements RewriteTest {
 
@@ -69,6 +69,20 @@ class UpdateLombokToJava11Test implements RewriteTest {
                 """
             )
           );
+    }
+
+    @Test
+    void preservesExistingLombokUsagePolicy() {
+        rewriteRun(
+          text(
+            """
+              config.stopBubbling = true
+              lombok.val.flagUsage = warning
+              """,
+            spec -> spec.path("module/lombok.config")
+          ),
+          text("# Defaults apply", spec -> spec.path("lombok.config"))
+        );
     }
 
     @DocumentExample

@@ -79,7 +79,7 @@ class BeansXmlNamespaceTest implements RewriteTest {
     }
 
     @Nested
-    class NoChanges {
+    class NoChange {
         @Test
         void fileNotNamedBeansXml() {
             rewriteRun(

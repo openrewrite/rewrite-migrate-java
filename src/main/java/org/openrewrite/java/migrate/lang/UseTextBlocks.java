@@ -15,6 +15,14 @@
  */
 package org.openrewrite.java.migrate.lang;
 
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.Base64;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import lombok.EqualsAndHashCode;
 import lombok.Value;
 import org.openrewrite.*;
@@ -31,20 +39,16 @@ import org.openrewrite.marker.Markers;
 import org.openrewrite.staticanalysis.kotlin.KotlinFileChecker;
 import org.openrewrite.style.Style;
 
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.time.Duration;
-import java.util.ArrayList;
-import java.util.Base64;
-import java.util.List;
-
 import static java.util.Objects.requireNonNull;
 import static java.util.stream.Collectors.toList;
 import static org.openrewrite.Tree.randomId;
+import static org.openrewrite.java.migrate.internal.GeneratedJavaSource.isGeneratedSource;
 
 @EqualsAndHashCode(callSuper = false)
 @Value
 public class UseTextBlocks extends Recipe {
+    private static final Pattern CONCATENATION_INDENT = Pattern.compile("\n([ \t]*)-");
+
     @Option(displayName = "Convert strings without newlines",
             description = "Whether strings without newlines should be converted to text blocks. " +
                           "The default value is true.",
@@ -89,6 +93,14 @@ public class UseTextBlocks extends Recipe {
         );
         return Preconditions.check(preconditions, new JavaVisitor<ExecutionContext>() {
             @Override
+            public J visitCompilationUnit(J.CompilationUnit cu, ExecutionContext ctx) {
+                if (isGeneratedSource(cu)) {
+                    return cu;
+                }
+                return super.visitCompilationUnit(cu, ctx);
+            }
+
+            @Override
             public J visitBinary(J.Binary binary, ExecutionContext ctx) {
                 List<J.Literal> stringLiterals = new ArrayList<>();
 
@@ -115,9 +127,11 @@ public class UseTextBlocks extends Recipe {
                 }
 
                 String content = contentSb.toString();
-                if (content.contains("\r")) {
-                    // Carriage returns aren't yet carried over into text blocks, which always end with a newline \n
-                    return super.visitBinary(binary, ctx);
+                if (containsNonTextCharacters(content) || endsLineWithStrippedWhitespace(content) ||
+                    stringLiterals.stream().anyMatch(UseTextBlocks::hasOctalEscape)) {
+                    // A decoded octal newline can occur inside an encoded table. Keep the entire
+                    // concatenation intact so a nested prefix isn't converted on its own.
+                    return binary;
                 }
 
                 if (!convertStringsWithoutNewlines && !containsNewLineInContent(content)) {
@@ -155,11 +169,9 @@ public class UseTextBlocks extends Recipe {
                     }
                 }
 
-                TabsAndIndentsStyle tabsAndIndentsStyle = Style.from(TabsAndIndentsStyle.class, getCursor().firstEnclosingOrThrow(SourceFile.class), IntelliJ::tabsAndIndents);
-                boolean useTab = tabsAndIndentsStyle.getUseTabCharacter();
-                int tabSize = tabsAndIndentsStyle.getTabSize();
-
-                String indentation = getIndents(concatenation, useTab, tabSize);
+                TabsAndIndentsStyle style = Style.from(TabsAndIndentsStyle.class, getCursor().firstEnclosingOrThrow(SourceFile.class));
+                String indentation = getIndents(concatenation,
+                        style == null ? IntelliJ.tabsAndIndents().getTabSize() : style.getTabSize());
 
                 // references:
                 //  - https://docs.oracle.com/en/java/javase/14/docs/specs/text-blocks-jls.html
@@ -183,13 +195,13 @@ public class UseTextBlocks extends Recipe {
                 if (endsWithTrailingSpace) {
                     content = content.substring(0, content.length() - 1) + "\\s";
                 }
-                // handle preceding indentation
-                content = content.replace("\n", "\n" + indentation);
+                // Indent content and the closing delimiter without adding whitespace to empty lines.
+                content = content.replaceAll("\n(?!\n)", "\n" + indentation);
                 // handle line continuations
                 content = content.replace(passPhrase, "\\\n" + indentation);
 
                 // add first line
-                content = "\n" + indentation + content;
+                content = "\n" + (content.startsWith("\n") ? "" : indentation) + content;
 
                 // add last line to ensure the closing delimiter is in a new line to manage indentation & remove the
                 // need to escape ending quote in the content. A trailing space additionally requires a line
@@ -209,6 +221,41 @@ public class UseTextBlocks extends Recipe {
                        content.endsWith(";");
             }
         });
+    }
+
+    private static boolean containsNonTextCharacters(String content) {
+        return content.codePoints().anyMatch(c -> {
+            int type = Character.getType(c);
+            return (Character.isISOControl(c) && c != '\n' && c != '\t' && c != '\f') ||
+                   type == Character.FORMAT || type == Character.LINE_SEPARATOR ||
+                   type == Character.PARAGRAPH_SEPARATOR || type == Character.PRIVATE_USE ||
+                   type == Character.UNASSIGNED || type == Character.SURROGATE;
+        });
+    }
+
+    // A text block strips trailing `Character.isWhitespace` from each line. Spaces, tabs and form feeds are escaped
+    // to survive that, but whitespace such as U+3000 cannot be, as a unicode escape is translated before stripping.
+    private static boolean endsLineWithStrippedWhitespace(String content) {
+        for (String line : content.split("\n", -1)) {
+            if (!line.isEmpty()) {
+                int last = line.codePointBefore(line.length());
+                if (Character.isWhitespace(last) && last != ' ' && last != '\t' && last != '\f') {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean hasOctalEscape(J.Literal literal) {
+        String source = requireNonNull(literal.getValueSource());
+        for (int i = source.indexOf('\\'); i >= 0 && i + 1 < source.length(); i = source.indexOf('\\', i + 2)) {
+            char escaped = source.charAt(i + 1);
+            if (escaped >= '0' && escaped <= '7') {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static boolean containsComments(Expression expression) {
@@ -279,66 +326,20 @@ public class UseTextBlocks extends Recipe {
         return false;
     }
 
-    private static String getIndents(String concatenation, boolean useTabCharacter, int tabSize) {
-        int[] tabAndSpaceCounts = shortestPrefixAfterNewline(concatenation, tabSize);
-        int tabCount = tabAndSpaceCounts[0];
-        int spaceCount = tabAndSpaceCounts[1];
-        if (useTabCharacter) {
-            return StringUtils.repeat("\t", tabCount) +
-                    StringUtils.repeat(" ", spaceCount);
-        }
-        // replace tab with spaces if the style is using spaces
-        return StringUtils.repeat(" ", tabCount * tabSize + spaceCount);
-    }
-
-    /**
-     * @param concatenation a string to present concatenation context
-     * @param tabSize       from autoDetect
-     * @return an int array of size 2, 1st value is tab count, 2nd value is space count
-     */
-    private static int[] shortestPrefixAfterNewline(String concatenation, int tabSize) {
-        int shortest = Integer.MAX_VALUE;
-        int[] shortestPair = new int[]{0, 0};
-        int tabCount = 0;
-        int spaceCount = 0;
-
-        boolean afterNewline = false;
-        for (int i = 0; i < concatenation.length(); i++) {
-            char c = concatenation.charAt(i);
-            if (c != ' ' && c != '\t' && afterNewline) {
-                if ((spaceCount + tabCount * tabSize) < shortest) {
-                    shortest = spaceCount + tabCount;
-                    shortestPair[0] = tabCount;
-                    shortestPair[1] = spaceCount;
-                }
-                afterNewline = false;
-            }
-
-            if (c == '\n') {
-                afterNewline = true;
-                spaceCount = 0;
-                tabCount = 0;
-            } else if (c == ' ') {
-                if (afterNewline) {
-                    spaceCount++;
-                }
-            } else if (c == '\t') {
-                if (afterNewline) {
-                    tabCount++;
-                }
-            } else {
-                afterNewline = false;
-                spaceCount = 0;
-                tabCount = 0;
+    private static String getIndents(String concatenation, int tabSize) {
+        String tabAsSpaces = StringUtils.repeat(" ", tabSize);
+        String indentation = "";
+        int shortestWidth = Integer.MAX_VALUE;
+        Matcher matcher = CONCATENATION_INDENT.matcher(concatenation);
+        while (matcher.find()) {
+            String prefix = matcher.group(1);
+            String expanded = prefix.replace("\t", tabAsSpaces);
+            if (expanded.length() < shortestWidth) {
+                shortestWidth = expanded.length();
+                indentation = prefix;
             }
         }
-
-        if ((spaceCount + tabCount > 0) && ((spaceCount + tabCount) < shortest)) {
-            shortestPair[0] = tabCount;
-            shortestPair[1] = spaceCount;
-        }
-
-        return shortestPair;
+        return indentation;
     }
 
     private static String generatePassword(String originalStr) throws NoSuchAlgorithmException {

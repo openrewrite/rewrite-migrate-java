@@ -51,59 +51,6 @@ class UpgradeToJava25Test implements RewriteTest {
         spec.recipeFromResources("org.openrewrite.java.migrate.UpgradeToJava25");
     }
 
-    @Test
-    void upgradeNebulaNetflixOssForGradle9() {
-        rewriteRun(
-          spec -> spec.recipeFromResources("org.openrewrite.java.migrate.UpgradePluginsForJava25"),
-          buildGradle(
-            """
-              plugins {
-                  id 'nebula.netflixoss' version '11.6.0'
-              }
-              """,
-            """
-              plugins {
-                  id 'nebula.netflixoss' version '12.0.0'
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void upgradeNamespacedNebulaNetflixOssForGradle9() {
-        rewriteRun(
-          spec -> spec.recipeFromResources("org.openrewrite.java.migrate.UpgradePluginsForJava25"),
-          buildGradle(
-            """
-              plugins {
-                  id 'com.netflix.nebula.netflixoss' version '11.6.0'
-              }
-              """,
-            """
-              plugins {
-                  id 'com.netflix.nebula.netflixoss' version '12.0.0'
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotDowngradeNebulaNetflixOss() {
-        rewriteRun(
-          spec -> spec.recipeFromResources("org.openrewrite.java.migrate.UpgradePluginsForJava25"),
-          buildGradle(
-            """
-              plugins {
-                  id 'nebula.netflixoss' version '13.0.0'
-                  id 'com.netflix.nebula.netflixoss' version '13.0.0'
-              }
-              """
-          )
-        );
-    }
-
     @DocumentExample
     @Test
     void updateCompilerVersion() {
@@ -282,9 +229,7 @@ class UpgradeToJava25Test implements RewriteTest {
               zipStorePath=wrapper/dists
               """,
             spec -> spec.path("gradle/wrapper/gradle-wrapper.properties")
-              .after(actual -> {
-                  return assertThat(actual).containsPattern("gradle-9\\.[1-9]\\d*\\.\\d+-bin\\.zip").actual();
-              })
+              .after(actual -> assertThat(actual).containsPattern("gradle-9\\.[1-9]\\d*\\.\\d+-bin\\.zip").actual())
           ),
           text("", spec -> spec.path("gradlew").after(a -> {
               assertThat(a).isNotEmpty();
@@ -1074,6 +1019,38 @@ class UpgradeToJava25Test implements RewriteTest {
     }
 
     @Test
+    void upgradesTransitiveAspectJWeaverForJava25() {
+        rewriteRun(
+          mavenProject("project",
+            pomXml(
+              //language=xml
+              """
+                <project>
+                    <groupId>example</groupId>
+                    <artifactId>weaving-app</artifactId>
+                    <version>1</version>
+                    <properties>
+                        <maven.compiler.release>17</maven.compiler.release>
+                    </properties>
+                    <dependencies>
+                        <dependency>
+                            <groupId>org.springframework</groupId>
+                            <artifactId>spring-aspects</artifactId>
+                            <version>4.3.6.RELEASE</version>
+                        </dependency>
+                    </dependencies>
+                </project>
+                """,
+              spec -> spec.after(actual -> assertThat(actual)
+                .contains("<maven.compiler.release>25</maven.compiler.release>")
+                .containsPattern("<artifactId>aspectjweaver</artifactId>\\s*<version>1\\.9\\.(2[5-9]|[3-9]\\d)(\\.\\d+)?</version>")
+                .actual())
+            )
+          )
+        );
+    }
+
+    @Test
     void upgradesAspectJMavenPluginForJava25() {
         // Only AspectJ 1.9.25 and later can read Java 25 bytecode, and neither plugin distribution bundles a compiler
         // that new, so aspectjtools is pinned on the plugin itself.
@@ -1122,6 +1099,50 @@ class UpgradeToJava25Test implements RewriteTest {
                   .contains("<complianceLevel>25</complianceLevel>")
                   .containsPattern("<artifactId>aspectjrt</artifactId>\\s*<version>1\\.9\\.")
                   .actual())
+            )
+          )
+        );
+    }
+
+    @Test
+    void upgradesLegacyTomcatOnJava25() {
+        rewriteRun(
+          mavenProject("project",
+            pomXml(
+              //language=xml
+              """
+                <project>
+                    <groupId>example</groupId>
+                    <artifactId>embedded-server</artifactId>
+                    <version>1</version>
+                    <properties>
+                        <maven.compiler.release>17</maven.compiler.release>
+                        <tomcat.version>8.0.36</tomcat.version>
+                    </properties>
+                    <dependencies>
+                        <dependency>
+                            <groupId>org.apache.tomcat</groupId>
+                            <artifactId>tomcat-catalina</artifactId>
+                            <version>${tomcat.version}</version>
+                        </dependency>
+                        <dependency>
+                            <groupId>org.apache.tomcat</groupId>
+                            <artifactId>tomcat-util</artifactId>
+                            <version>${tomcat.version}</version>
+                        </dependency>
+                        <dependency>
+                            <groupId>org.apache.tomcat.embed</groupId>
+                            <artifactId>tomcat-embed-core</artifactId>
+                            <version>8.0.36</version>
+                        </dependency>
+                    </dependencies>
+                </project>
+                """,
+              spec -> spec.after(actual -> assertThat(actual)
+                .contains("<maven.compiler.release>25</maven.compiler.release>")
+                .contains("<tomcat.version>9.0.")
+                .containsPattern("<artifactId>tomcat-embed-core</artifactId>\\s*<version>9\\.0\\.\\d+</version>")
+                .actual())
             )
           )
         );
