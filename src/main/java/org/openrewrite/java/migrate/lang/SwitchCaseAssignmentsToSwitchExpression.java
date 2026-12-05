@@ -227,7 +227,6 @@ public class SwitchCaseAssignmentsToSwitchExpression extends Recipe {
                         }.reduce(expression, new AtomicBoolean()).get();
                     }
 
-                    // Might the initializer affect the input or output of the switch expression?
                     private boolean canHaveSideEffects(@Nullable Expression expression) {
                         if (expression == null) {
                             return false;
