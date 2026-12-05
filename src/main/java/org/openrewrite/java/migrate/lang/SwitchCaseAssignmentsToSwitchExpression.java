@@ -92,7 +92,8 @@ public class SwitchCaseAssignmentsToSwitchExpression extends Recipe {
 
                     private J.@Nullable SwitchExpression buildNewSwitchExpression(J.Switch originalSwitch, J.VariableDeclarations.NamedVariable originalVariable) {
                         J.Identifier originalVariableId = originalVariable.getName();
-                        // `T x = switch (x)` reads `x` before it is initialized
+                        // Converting `String s = "a"; switch (s) { ... }` would yield `String s = switch (s) { ... }`,
+                        // which does not compile because the selector reads `s` before it is assigned
                         if (containsIdentifier(originalVariableId, originalSwitch.getSelector())) {
                             return null;
                         }
