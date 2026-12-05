@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate.lang;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.test.RecipeSpec;
@@ -90,28 +91,6 @@ class SwitchCaseAssignmentsToSwitchExpressionTest implements RewriteTest {
                           case Long l -> String.format("long %d", l);
                           default -> "unknown";
                       };
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void notConvertSimpleColonCasesAssignmentWithExtraCodeInBlock() {
-        // Only one statement [+break;] per case is currently supported
-        rewriteRun(
-          //language=java
-          java(
-            """
-              class Test {
-                  void doFormat(Object obj) {
-                      String formatted = "initialValue";
-                      switch (obj) {
-                          case Integer i: formatted = String.format("int %d", i); break;
-                          case Long l: System.out.println("long"); formatted = String.format("long %d", l); break;
-                          default: formatted = "unknown"; break;
-                      }
                   }
               }
               """
@@ -224,69 +203,6 @@ class SwitchCaseAssignmentsToSwitchExpressionTest implements RewriteTest {
     }
 
     @Test
-    void notConvertCasesWithMissingAssignment() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              class Test {
-                  void doFormat(Object obj) {
-                      String formatted = "initialValue";
-                      switch (obj) {
-                          case String s: formatted = String.format("String %s", s); break;
-                          case Integer i: System.out.println("Integer!"); break;
-                          default: formatted = "unknown"; break;
-                      }
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void notConvertCasesWithAssignmentToDifferentVariables() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              class Test {
-                  void doFormat(Object obj) {
-                      String formatted = "initialValue";
-                      String formatted2 = "anotherInitialValue";
-                      switch (obj) {
-                          case String s: formatted = String.format("String %s", s); break;
-                          case Integer i: formatted2 = String.format("Integer %d", i); break;
-                          default: formatted = "unknown"; break;
-                      }
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void notConvertCasesWhenColonCaseHasNoStatementsAndNextCaseIsntAssignment() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              class Test {
-                  void doFormat(Object obj) {
-                      String status = "initialValue";
-                      switch (obj) {
-                          case null:
-                          default: System.out.println("default"); break;
-                      }
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void convertCasesWhenColonCaseHasNoStatementsAndNextCaseIsAssignment() {
         rewriteRun(
           //language=java
@@ -364,32 +280,6 @@ class SwitchCaseAssignmentsToSwitchExpressionTest implements RewriteTest {
     }
 
     @Test
-    void notConvertColonCasesWithMultipleBlocks() {
-        // More than one block statement per case is not yet supported.
-        rewriteRun(
-          //language=java
-          java(
-            """
-              class Test {
-                  void doFormat(Object obj) {
-                      String status = "initialValue";
-                      switch (obj) {
-                          case null: {
-                              status = "none";
-                          }
-                          {
-                              break;
-                          }
-                          default: status = "default status"; break;
-                      }
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void noDefaultAddedIfAlreadyExhaustive() {
         rewriteRun(
           //language=java
@@ -428,93 +318,6 @@ class SwitchCaseAssignmentsToSwitchExpressionTest implements RewriteTest {
     }
 
     @Test
-    void notConvertWhenOriginalVariableIsUsedInCaseAssignment() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              class Test {
-                  void doFormat(int i) {
-                      String orig = "initialValue";
-                      switch (i) {
-                          default: orig = orig.toLowerCase(); break;
-                      }
-                  }
-
-                  void doFormat2(int i) {
-                      String orig = "initialValue";
-                      switch (i) {
-                          default: orig = String.format("%s %s", orig, "foo"); break;
-                      }
-                  }
-
-                  void doFormat3(int i) {
-                      String orig = "initialValue";
-                      switch (i) {
-                          default: orig = "foo" + orig; break;
-                      }
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void notConvertWhenOriginalVariableAssignmentHasSideEffects() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              class Test {
-                  void methodInvocation(int i) {
-                      String orig = "initialValue".toLowerCase();
-                      switch (i) {
-                          default: orig = "hello"; break;
-                      }
-                  }
-
-                  void newClass(int i) {
-                      String orig = new String("initialValue");
-                      switch (i) {
-                          default: orig = "hello"; break;
-                      }
-                  }
-
-                  void newClassInBinaryExpression(int i) {
-                      String orig = "initialValue" + new String("more");
-                      switch (i) {
-                          default: orig = "hello"; break;
-                      }
-                  }
-
-                  void implicitToStringInvocation(int i, Test o) {
-                      String orig = "initialValue" + o;
-                      switch (i) {
-                          default: orig = "hello"; break;
-                      }
-                  }
-
-                  void incrementOperator(int i) {
-                      int n = i++;
-                      switch (i) {
-                          default: n = 5; break;
-                      }
-                  }
-
-                  void assignment(int i) {
-                      int n = ( i = 2 );
-                      switch (i) {
-                          default: n = 5; break;
-                      }
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void convertWhenOriginalVariableAssignmentIsComplexExpressionButNoSideEffects() {
         rewriteRun(
           //language=java
@@ -539,73 +342,6 @@ class SwitchCaseAssignmentsToSwitchExpressionTest implements RewriteTest {
                       String orig = switch (i) {
                           default -> "hello";
                       };
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void notConvertColonSwitchWithEmptyLastCase() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              class Test {
-                  enum TrafficLight {
-                      RED, GREEN, YELLOW
-                  }
-                  void doFormat(TrafficLight light) {
-                      String status = "initialValue";
-                      switch (light) {
-                          case RED: status = "stop"; break;
-                          case GREEN: status = "go"; break;
-                          case YELLOW:
-                      }
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void notConvertSwitchOnUninitializedOriginalVariableAndNonExhaustiveSwitch() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              class Test {
-                  enum TrafficLight {
-                      RED, GREEN, YELLOW
-                  }
-                  void exhaustiveButCantAddDefaultAndMissingAssignment(TrafficLight light) {
-                      String status;
-                      switch (light) {
-                          case RED: status = "stop"; break;
-                          case GREEN: status = "go"; break;
-                          case YELLOW:
-                      }
-                  }
-
-                  void exhaustiveButCantAddDefaultAfterEmptyLabel(TrafficLight light) {
-                      String status = "initialValue";
-                      switch (light) {
-                          case RED: status = "stop"; break;
-                          case GREEN: status = "go"; break;
-                          case YELLOW:
-                      }
-                  }
-
-                  void exhaustiveButMissingAssignment(TrafficLight light) {
-                      String status;
-                      switch (light) {
-                          case RED: status = "stop"; break;
-                          case GREEN: status = "go"; break;
-                          case YELLOW:
-                          default: System.out.println("foo");
-                      }
                   }
               }
               """
@@ -876,117 +612,6 @@ class SwitchCaseAssignmentsToSwitchExpressionTest implements RewriteTest {
     }
 
     @Test
-    void notConvertWhenFallThrough() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              class Test {
-                  void doFormat(String str) {
-                      String formatted = "initialValue";
-                      switch (str) {
-                          case "A": formatted = "A"; // no break
-                          case "B": formatted = "B"; // no break
-                          case "C": formatted = "C"; // no break
-                          default: formatted = "Z";
-                      }
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void notConvertWhenFallThroughAppends() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              class Test {
-                  void doFormat(String str) {
-                      String formatted = "initialValue";
-                      switch (str) {
-                          case "A": formatted = "A";
-                          case "B": formatted = formatted + "B";
-                          case "C": formatted = formatted + "C";
-                          default: formatted = "Z"; break;
-                      }
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void notConvertWhenBreakIsLabeled() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              class Test {
-                  void doFormat(int[] keys) {
-                      outer:
-                      for (int key : keys) {
-                          String formatted = "initialValue";
-                          switch (key) {
-                              case 1:
-                                  formatted = "one";
-                                  break outer;
-                              default:
-                                  formatted = "other";
-                          }
-                          System.out.println(formatted);
-                      }
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void notConvertWhenSelectorReadsTheVariable() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              class Test {
-                  void doFormat() {
-                      String formatted = "a";
-                      switch (formatted) {
-                          case "a": formatted = "b"; break;
-                          default: formatted = "c"; break;
-                      }
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void notConvertWhenSelectorSideEffectsReachTheDefault() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              class Test {
-                  void doFormat(int i) {
-                      int formatted = i;
-                      switch (i++) {
-                          case 1: formatted = 10; break;
-                          case 2: formatted = 20; break;
-                      }
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void convertWhenSelectorSideEffectsCannotReachLiteralDefault() {
         rewriteRun(
           //language=java
@@ -1015,5 +640,384 @@ class SwitchCaseAssignmentsToSwitchExpressionTest implements RewriteTest {
               """
           )
         );
+    }
+
+    @Nested
+    class NoChange {
+        @Test
+        void notConvertSimpleColonCasesAssignmentWithExtraCodeInBlock() {
+            // Only one statement [+break;] per case is currently supported
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  class Test {
+                      void doFormat(Object obj) {
+                          String formatted = "initialValue";
+                          switch (obj) {
+                              case Integer i: formatted = String.format("int %d", i); break;
+                              case Long l: System.out.println("long"); formatted = String.format("long %d", l); break;
+                              default: formatted = "unknown"; break;
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void notConvertCasesWithMissingAssignment() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  class Test {
+                      void doFormat(Object obj) {
+                          String formatted = "initialValue";
+                          switch (obj) {
+                              case String s: formatted = String.format("String %s", s); break;
+                              case Integer i: System.out.println("Integer!"); break;
+                              default: formatted = "unknown"; break;
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void notConvertCasesWithAssignmentToDifferentVariables() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  class Test {
+                      void doFormat(Object obj) {
+                          String formatted = "initialValue";
+                          String formatted2 = "anotherInitialValue";
+                          switch (obj) {
+                              case String s: formatted = String.format("String %s", s); break;
+                              case Integer i: formatted2 = String.format("Integer %d", i); break;
+                              default: formatted = "unknown"; break;
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void notConvertCasesWhenColonCaseHasNoStatementsAndNextCaseIsntAssignment() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  class Test {
+                      void doFormat(Object obj) {
+                          String status = "initialValue";
+                          switch (obj) {
+                              case null:
+                              default: System.out.println("default"); break;
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void notConvertColonCasesWithMultipleBlocks() {
+            // More than one block statement per case is not yet supported.
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  class Test {
+                      void doFormat(Object obj) {
+                          String status = "initialValue";
+                          switch (obj) {
+                              case null: {
+                                  status = "none";
+                              }
+                              {
+                                  break;
+                              }
+                              default: status = "default status"; break;
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void notConvertWhenOriginalVariableIsUsedInCaseAssignment() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  class Test {
+                      void doFormat(int i) {
+                          String orig = "initialValue";
+                          switch (i) {
+                              default: orig = orig.toLowerCase(); break;
+                          }
+                      }
+
+                      void doFormat2(int i) {
+                          String orig = "initialValue";
+                          switch (i) {
+                              default: orig = String.format("%s %s", orig, "foo"); break;
+                          }
+                      }
+
+                      void doFormat3(int i) {
+                          String orig = "initialValue";
+                          switch (i) {
+                              default: orig = "foo" + orig; break;
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void notConvertWhenOriginalVariableAssignmentHasSideEffects() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  class Test {
+                      void methodInvocation(int i) {
+                          String orig = "initialValue".toLowerCase();
+                          switch (i) {
+                              default: orig = "hello"; break;
+                          }
+                      }
+
+                      void newClass(int i) {
+                          String orig = new String("initialValue");
+                          switch (i) {
+                              default: orig = "hello"; break;
+                          }
+                      }
+
+                      void newClassInBinaryExpression(int i) {
+                          String orig = "initialValue" + new String("more");
+                          switch (i) {
+                              default: orig = "hello"; break;
+                          }
+                      }
+
+                      void implicitToStringInvocation(int i, Test o) {
+                          String orig = "initialValue" + o;
+                          switch (i) {
+                              default: orig = "hello"; break;
+                          }
+                      }
+
+                      void incrementOperator(int i) {
+                          int n = i++;
+                          switch (i) {
+                              default: n = 5; break;
+                          }
+                      }
+
+                      void assignment(int i) {
+                          int n = ( i = 2 );
+                          switch (i) {
+                              default: n = 5; break;
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void notConvertColonSwitchWithEmptyLastCase() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  class Test {
+                      enum TrafficLight {
+                          RED, GREEN, YELLOW
+                      }
+                      void doFormat(TrafficLight light) {
+                          String status = "initialValue";
+                          switch (light) {
+                              case RED: status = "stop"; break;
+                              case GREEN: status = "go"; break;
+                              case YELLOW:
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void notConvertSwitchOnUninitializedOriginalVariableAndNonExhaustiveSwitch() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  class Test {
+                      enum TrafficLight {
+                          RED, GREEN, YELLOW
+                      }
+                      void exhaustiveButCantAddDefaultAndMissingAssignment(TrafficLight light) {
+                          String status;
+                          switch (light) {
+                              case RED: status = "stop"; break;
+                              case GREEN: status = "go"; break;
+                              case YELLOW:
+                          }
+                      }
+
+                      void exhaustiveButCantAddDefaultAfterEmptyLabel(TrafficLight light) {
+                          String status = "initialValue";
+                          switch (light) {
+                              case RED: status = "stop"; break;
+                              case GREEN: status = "go"; break;
+                              case YELLOW:
+                          }
+                      }
+
+                      void exhaustiveButMissingAssignment(TrafficLight light) {
+                          String status;
+                          switch (light) {
+                              case RED: status = "stop"; break;
+                              case GREEN: status = "go"; break;
+                              case YELLOW:
+                              default: System.out.println("foo");
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void notConvertWhenFallThrough() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  class Test {
+                      void doFormat(String str) {
+                          String formatted = "initialValue";
+                          switch (str) {
+                              case "A": formatted = "A"; // no break
+                              case "B": formatted = "B"; // no break
+                              case "C": formatted = "C"; // no break
+                              default: formatted = "Z";
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void notConvertWhenFallThroughAppends() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  class Test {
+                      void doFormat(String str) {
+                          String formatted = "initialValue";
+                          switch (str) {
+                              case "A": formatted = "A";
+                              case "B": formatted = formatted + "B";
+                              case "C": formatted = formatted + "C";
+                              default: formatted = "Z"; break;
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void notConvertWhenBreakIsLabeled() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  class Test {
+                      void doFormat(int[] keys) {
+                          outer:
+                          for (int key : keys) {
+                              String formatted = "initialValue";
+                              switch (key) {
+                                  case 1:
+                                      formatted = "one";
+                                      break outer;
+                                  default:
+                                      formatted = "other";
+                              }
+                              System.out.println(formatted);
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void notConvertWhenSelectorReadsTheVariable() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  class Test {
+                      void doFormat() {
+                          String formatted = "a";
+                          switch (formatted) {
+                              case "a": formatted = "b"; break;
+                              default: formatted = "c"; break;
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void notConvertWhenSelectorSideEffectsReachTheDefault() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  class Test {
+                      void doFormat(int i) {
+                          int formatted = i;
+                          switch (i++) {
+                              case 1: formatted = 10; break;
+                              case 2: formatted = 20; break;
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }
