@@ -48,7 +48,7 @@ public class MigrateLoggerLogrbToUseResourceBundle extends Recipe {
             public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
                 J.MethodInvocation m = method;
                 if (MATCHER.matches(m)) {
-                    m = JavaTemplate.builder("#{any(java.util.logging.Level)}, #{any(String)}, #{any(String)}, ResourceBundle.getBundle(#{any(String)}), #{any(String)}" + (m.getArguments().size() == 6 ? ", #{any()}" : ""))
+                    m = JavaTemplate.builder("#{any(java.util.logging.Level)}, #{any(String)}, #{any(String)}, ResourceBundle.getBundle(#{any(String)}), #{any(String)}" + (m.getArguments().size() == 6 ? ", #{any(java.lang.Object)}" : ""))
                             .contextSensitive()
                             .imports("java.util.ResourceBundle")
                             .build().apply(
