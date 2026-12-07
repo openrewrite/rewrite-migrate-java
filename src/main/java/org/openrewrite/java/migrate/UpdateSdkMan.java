@@ -48,6 +48,12 @@ public class UpdateSdkMan extends Recipe {
      */
     private static final String BUILD_METADATA = "(\\+[^-]*)?";
 
+    /**
+     * A JavaFX or CRaC variant sits ahead of the build: older candidates spell it `11.0.25.fx-zulu`, newer ones
+     * `11.0.33.0-fx+10-zulu`, so either spelling of the variant matches both.
+     */
+    private static final Pattern DISTRIBUTION = Pattern.compile("(?:[.-](?<variant>fx|crac))?(?:\\+[^-]*)?(?<vendor>-.*)");
+
     private static final Pattern JAVA_VERSION = Pattern.compile("java=(.*?)([.a-z]*-.*)");
 
     @Option(displayName = "Java version",
@@ -101,8 +107,8 @@ public class UpdateSdkMan extends Recipe {
                     }
                     String dist = newDistribution == null ? matcher.group(2) : "-" + newDistribution;
                     String newBasis = ver + dist;
-                    Pattern majorPattern = Pattern.compile("^" + ver + "[.-].*");
-                    String distPattern = BUILD_METADATA + dist;
+                    Pattern majorPattern = Pattern.compile("^" + Pattern.quote(ver) + "[.+-].*");
+                    String distPattern = distributionPattern(dist);
                     LatestRelease releaseComparator = new LatestRelease(distPattern);
                     String idealCandidate = readSdkmanJavaCandidates().stream()
                             .filter(candidate -> majorPattern.matcher(candidate).matches())
@@ -114,6 +120,15 @@ public class UpdateSdkMan extends Recipe {
                     }
                 }
                 return sourceFile;
+            }
+
+            private String distributionPattern(String dist) {
+                Matcher distribution = DISTRIBUTION.matcher(dist);
+                if (!distribution.matches()) {
+                    return BUILD_METADATA + Pattern.quote(dist);
+                }
+                String variant = distribution.group("variant");
+                return (variant == null ? "" : "[.-]" + variant) + BUILD_METADATA + Pattern.quote(distribution.group("vendor"));
             }
 
             private boolean isRequestedDowngrade(String currentVersionWithNewDist, String requestedVersionWithDist, String dist) {
