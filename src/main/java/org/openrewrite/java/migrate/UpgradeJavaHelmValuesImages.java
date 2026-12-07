@@ -72,7 +72,10 @@ public class UpgradeJavaHelmValuesImages extends ScanningRecipe<Set<String>> {
         return Preconditions.check(new FindSourceFiles("**/values*.yaml;**/values*.yml"), new YamlIsoVisitor<ExecutionContext>() {
             @Override
             public Yaml.Documents visitDocuments(Yaml.Documents documents, ExecutionContext ctx) {
-                return isInChart(documents.getSourcePath(), chartDirectories) ? super.visitDocuments(documents, ctx) : documents;
+                if (isInChart(documents.getSourcePath(), chartDirectories)) {
+                    return super.visitDocuments(documents, ctx);
+                }
+                return documents;
             }
 
             @Override
@@ -87,7 +90,10 @@ public class UpgradeJavaHelmValuesImages extends ScanningRecipe<Set<String>> {
                             JavaImageReference.upgrade(reference.getValue(), version);
                     return upgraded == null ? e : e.withValue(reference.withValue(upgraded));
                 }
-                return e.getValue() instanceof Yaml.Mapping ? e.withValue(upgradedImage((Yaml.Mapping) e.getValue())) : e;
+                if (e.getValue() instanceof Yaml.Mapping) {
+                    return e.withValue(upgradedImage((Yaml.Mapping) e.getValue()));
+                }
+                return e;
             }
 
             private Yaml.Mapping upgradedImage(Yaml.Mapping image) {
@@ -110,7 +116,10 @@ public class UpgradeJavaHelmValuesImages extends ScanningRecipe<Set<String>> {
                     if ("repository".equals(key)) {
                         return entry.withValue(repository.withValue(repositoryAndTag[0]));
                     }
-                    return "tag".equals(key) ? entry.withValue(tag.withValue(repositoryAndTag[1])) : entry;
+                    if ("tag".equals(key)) {
+                        return entry.withValue(tag.withValue(repositoryAndTag[1]));
+                    }
+                    return entry;
                 }));
             }
         });
