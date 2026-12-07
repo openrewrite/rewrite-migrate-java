@@ -18,11 +18,9 @@ package org.openrewrite.java.migrate;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
-import org.openrewrite.java.migrate.table.UnsupportedLambdaRuntimeTargets;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.openrewrite.yaml.Assertions.yaml;
 
 class UpgradeJavaLambdaRuntimeTest implements RewriteTest {
@@ -267,53 +265,6 @@ class UpgradeJavaLambdaRuntimeTest implements RewriteTest {
                     - java21
               """,
             spec -> spec.path("serverless.yml")
-          )
-        );
-    }
-
-    @Test
-    void targetWithoutLambdaRuntimeIsRecorded() {
-        rewriteRun(
-          spec -> spec.recipe(new UpgradeJavaLambdaRuntime(24))
-            .dataTable(UnsupportedLambdaRuntimeTargets.Row.class, rows ->
-              assertThat(rows).singleElement().satisfies(row -> {
-                  assertThat(row.getSourcePath()).isEqualTo("template.yaml");
-                  assertThat(row.getRuntime()).isEqualTo("java17");
-                  assertThat(row.getTargetVersion()).isEqualTo(24);
-              })),
-          yaml(
-            """
-              AWSTemplateFormatVersion: '2010-09-09'
-              Resources:
-                Handler:
-                  Type: AWS::Lambda::Function
-                  Properties:
-                    Runtime: java17
-              """,
-            spec -> spec.path("template.yaml")
-          )
-        );
-    }
-
-    @Test
-    void anchoredRuntimeWithUnsupportedTargetIsRecordedOnce() {
-        rewriteRun(
-          spec -> spec.recipe(new UpgradeJavaLambdaRuntime(24))
-            .dataTable(UnsupportedLambdaRuntimeTargets.Row.class, rows -> assertThat(rows).hasSize(1)),
-          yaml(
-            """
-              AWSTemplateFormatVersion: '2010-09-09'
-              Resources:
-                First:
-                  Type: AWS::Lambda::Function
-                  Properties:
-                    Runtime: &runtime java11
-                Second:
-                  Type: AWS::Lambda::Function
-                  Properties:
-                    Runtime: *runtime
-              """,
-            spec -> spec.path("template.yaml")
           )
         );
     }

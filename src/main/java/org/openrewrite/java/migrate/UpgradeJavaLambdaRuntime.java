@@ -28,7 +28,6 @@ import org.openrewrite.Option;
 import org.openrewrite.Recipe;
 import org.openrewrite.TreeVisitor;
 import org.openrewrite.internal.ListUtils;
-import org.openrewrite.java.migrate.table.UnsupportedLambdaRuntimeTargets;
 import org.openrewrite.yaml.JsonPathMatcher;
 import org.openrewrite.yaml.YamlIsoVisitor;
 import org.openrewrite.yaml.tree.Yaml;
@@ -58,8 +57,6 @@ public class UpgradeJavaLambdaRuntime extends Recipe {
             example = "21")
     Integer version;
 
-    transient UnsupportedLambdaRuntimeTargets unsupportedTargets = new UnsupportedLambdaRuntimeTargets(this);
-
     String displayName = "Upgrade Java Lambda runtimes";
     String description = "Upgrade Java Lambda runtimes such as `java11` to the runtime of the target Java version in " +
             "CloudFormation and SAM templates, including the SAM `Globals` section and `CompatibleRuntimes` of layer " +
@@ -67,8 +64,8 @@ public class UpgradeJavaLambdaRuntime extends Recipe {
             "A YAML anchor aliased from a runtime is upgraded where it is defined, and a parameter referenced with " +
             "`!Ref` or `Ref:` has its `Default` and `AllowedValues` upgraded. " +
             "CloudFormation templates are recognized by their content rather than their file name. " +
-            "Runtimes are never downgraded. Where AWS Lambda offers no runtime for the target version, the value is " +
-            "left unchanged and recorded in a data table instead.";
+            "Runtimes are never downgraded, and are left unchanged where AWS Lambda offers no runtime for the target " +
+            "version.";
 
     /// What the runtime values of a template point at, which therefore has to be upgraded where it is defined.
     private static final class Indirection {
@@ -83,6 +80,9 @@ public class UpgradeJavaLambdaRuntime extends Recipe {
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
+        if (!LAMBDA_JAVA_VERSIONS.contains(version)) {
+            return TreeVisitor.noop();
+        }
         return new YamlIsoVisitor<ExecutionContext>() {
             @Override
             public Yaml.Documents visitDocuments(Yaml.Documents documents, ExecutionContext ctx) {
@@ -110,7 +110,7 @@ public class UpgradeJavaLambdaRuntime extends Recipe {
             @Override
             public Yaml.Scalar visitScalar(Yaml.Scalar scalar, ExecutionContext ctx) {
                 Yaml.Scalar s = super.visitScalar(scalar, ctx);
-                return isAliased(s) ? upgraded(s, ctx) : s;
+                return isAliased(s) ? upgraded(s) : s;
             }
 
             @Override
@@ -118,10 +118,10 @@ public class UpgradeJavaLambdaRuntime extends Recipe {
                 Yaml.Mapping.Entry e = super.visitMappingEntry(entry, ctx);
                 boolean serverless = indirection().serverless;
                 if (isRuntime(e, serverless, getCursor()) && e.getValue() instanceof Yaml.Scalar) {
-                    return e.withValue(upgradedUnlessAliased((Yaml.Scalar) e.getValue(), ctx));
+                    return e.withValue(upgradedUnlessAliased((Yaml.Scalar) e.getValue()));
                 }
                 if (isRuntimeList(e, serverless, getCursor()) && e.getValue() instanceof Yaml.Sequence) {
-                    return e.withValue(upgradedList((Yaml.Sequence) e.getValue(), ctx));
+                    return e.withValue(upgradedList((Yaml.Sequence) e.getValue()));
                 }
                 if (!serverless && !indirection().parameters.isEmpty() &&
                     "Parameters".equals(e.getKey().getValue()) && e.getValue() instanceof Yaml.Mapping &&
@@ -129,36 +129,36 @@ public class UpgradeJavaLambdaRuntime extends Recipe {
                     Yaml.Mapping parameters = (Yaml.Mapping) e.getValue();
                     return e.withValue(parameters.withEntries(ListUtils.map(parameters.getEntries(), parameter ->
                             indirection().parameters.contains(parameter.getKey().getValue()) ?
-                                    upgradedParameter(parameter, ctx) : parameter)));
+                                    upgradedParameter(parameter) : parameter)));
                 }
                 return e;
             }
 
-            private Yaml.Mapping.Entry upgradedParameter(Yaml.Mapping.Entry parameter, ExecutionContext ctx) {
+            private Yaml.Mapping.Entry upgradedParameter(Yaml.Mapping.Entry parameter) {
                 if (!(parameter.getValue() instanceof Yaml.Mapping)) {
                     return parameter;
                 }
                 Yaml.Mapping attributes = (Yaml.Mapping) parameter.getValue();
                 return parameter.withValue(attributes.withEntries(ListUtils.map(attributes.getEntries(), attribute -> {
                     if ("Default".equals(attribute.getKey().getValue()) && attribute.getValue() instanceof Yaml.Scalar) {
-                        return attribute.withValue(upgradedUnlessAliased((Yaml.Scalar) attribute.getValue(), ctx));
+                        return attribute.withValue(upgradedUnlessAliased((Yaml.Scalar) attribute.getValue()));
                     }
                     if ("AllowedValues".equals(attribute.getKey().getValue()) && attribute.getValue() instanceof Yaml.Sequence) {
-                        return attribute.withValue(upgradedList((Yaml.Sequence) attribute.getValue(), ctx));
+                        return attribute.withValue(upgradedList((Yaml.Sequence) attribute.getValue()));
                     }
                     return attribute;
                 })));
             }
 
             /// Upgrades each Java runtime of a list, dropping an entry that ends up a duplicate of an earlier one.
-            private Yaml.Sequence upgradedList(Yaml.Sequence runtimes, ExecutionContext ctx) {
+            private Yaml.Sequence upgradedList(Yaml.Sequence runtimes) {
                 Set<String> seen = new HashSet<>();
                 List<Yaml.Sequence.Entry> original = runtimes.getEntries();
                 List<Yaml.Sequence.Entry> mapped = ListUtils.map(original, entry -> {
                     if (!(entry.getBlock() instanceof Yaml.Scalar)) {
                         return entry;
                     }
-                    Yaml.Scalar runtime = upgradedUnlessAliased((Yaml.Scalar) entry.getBlock(), ctx);
+                    Yaml.Scalar runtime = upgradedUnlessAliased((Yaml.Scalar) entry.getBlock());
                     boolean isJava = JAVA_RUNTIME.matcher(runtime.getValue()).matches();
                     return isJava && !seen.add(runtime.getValue()) ? null : entry.withBlock(runtime);
                 });
@@ -175,20 +175,13 @@ public class UpgradeJavaLambdaRuntime extends Recipe {
             }
 
             /// A runtime that is aliased has been upgraded already, by `visitScalar`.
-            private Yaml.Scalar upgradedUnlessAliased(Yaml.Scalar runtime, ExecutionContext ctx) {
-                return isAliased(runtime) ? runtime : upgraded(runtime, ctx);
+            private Yaml.Scalar upgradedUnlessAliased(Yaml.Scalar runtime) {
+                return isAliased(runtime) ? runtime : upgraded(runtime);
             }
 
-            private Yaml.Scalar upgraded(Yaml.Scalar runtime, ExecutionContext ctx) {
+            private Yaml.Scalar upgraded(Yaml.Scalar runtime) {
                 Matcher matcher = JAVA_RUNTIME.matcher(runtime.getValue());
                 if (!matcher.matches() || Integer.parseInt(matcher.group(1)) >= version) {
-                    return runtime;
-                }
-                if (!LAMBDA_JAVA_VERSIONS.contains(version)) {
-                    unsupportedTargets.insertRow(ctx, new UnsupportedLambdaRuntimeTargets.Row(
-                            getCursor().firstEnclosingOrThrow(Yaml.Documents.class).getSourcePath().toString(),
-                            runtime.getValue(),
-                            version));
                     return runtime;
                 }
                 return runtime.withValue("java" + version);
