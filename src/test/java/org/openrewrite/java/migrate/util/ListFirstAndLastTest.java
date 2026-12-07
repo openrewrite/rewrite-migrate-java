@@ -391,6 +391,43 @@ class ListFirstAndLastTest implements RewriteTest {
               )
             );
         }
+
+        @Test
+        void lastOfFields() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import java.util.*;
+
+                  class Foo {
+                      List<String> items;
+                      Foo other;
+
+                      String bar() {
+                          String a = this.items.get(this.items.size() - 1);
+                          String b = other.items.remove((other.items.size() - 1));
+                          return items.get(items.size() - 1);
+                      }
+                  }
+                  """,
+                """
+                  import java.util.*;
+
+                  class Foo {
+                      List<String> items;
+                      Foo other;
+
+                      String bar() {
+                          String a = this.items.getLast();
+                          String b = other.items.removeLast();
+                          return items.getLast();
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 
     @Nested
@@ -442,6 +479,93 @@ class ListFirstAndLastTest implements RewriteTest {
                   class Foo {
                       String bar(List<String> a, List<String> b) {
                           return a.get(b.size() - 1);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void getLastOfDifferentField() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import java.util.*;
+
+                  class Foo {
+                      List<String> items;
+                      Foo other;
+
+                      String bar() {
+                          return other.items.get(this.items.size() - 1);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void getLastOfFieldShadowedByLocal() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import java.util.*;
+
+                  class Foo {
+                      List<String> items;
+
+                      String bar(List<String> items) {
+                          return this.items.get(items.size() - 1) + items.get(this.items.size() - 1);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void getLastOfFieldOnMethodInvocation() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import java.util.*;
+
+                  class Foo {
+                      List<String> items;
+
+                      Foo next() {
+                          return new Foo();
+                      }
+
+                      String bar() {
+                          return next().items.get(next().items.size() - 1);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void getLastOfMethodInvocation() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import java.util.*;
+
+                  class Foo {
+                      List<String> items() {
+                          return new ArrayList<>();
+                      }
+
+                      String bar() {
+                          return items().get(items().size() - 1);
                       }
                   }
                   """
