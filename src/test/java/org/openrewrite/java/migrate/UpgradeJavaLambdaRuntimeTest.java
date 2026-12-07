@@ -320,6 +320,32 @@ class UpgradeJavaLambdaRuntimeTest implements RewriteTest {
         );
     }
 
+    @Test
+    void futureLtsTarget() {
+        rewriteRun(
+          spec -> spec.recipe(new UpgradeJavaLambdaRuntime(29)),
+          yaml(
+            """
+              AWSTemplateFormatVersion: '2010-09-09'
+              Resources:
+                Handler:
+                  Type: AWS::Lambda::Function
+                  Properties:
+                    Runtime: java25
+              """,
+            """
+              AWSTemplateFormatVersion: '2010-09-09'
+              Resources:
+                Handler:
+                  Type: AWS::Lambda::Function
+                  Properties:
+                    Runtime: java29
+              """,
+            spec -> spec.path("template.yaml")
+          )
+        );
+    }
+
     @Nested
     class NoChange {
         @Test

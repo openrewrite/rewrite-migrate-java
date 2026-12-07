@@ -32,16 +32,9 @@ import org.openrewrite.yaml.JsonPathMatcher;
 import org.openrewrite.yaml.YamlIsoVisitor;
 import org.openrewrite.yaml.tree.Yaml;
 
-import static java.util.Arrays.asList;
-
 @Value
 @EqualsAndHashCode(callSuper = false)
 public class UpgradeJavaLambdaRuntime extends Recipe {
-
-    /// The Java versions AWS Lambda offers a managed runtime for, as `java8.al2`, `java11`, `java17`, `java21` and
-    /// `java25`. Lambda only adds runtimes for LTS releases, so there is none for versions such as 22 through 24.
-    /// See https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html.
-    private static final Set<Integer> LAMBDA_JAVA_VERSIONS = new HashSet<>(asList(8, 11, 17, 21, 25));
 
     private static final Pattern JAVA_RUNTIME = Pattern.compile("java(\\d+)(?:\\.al2(?:023)?)?");
     private static final Pattern SERVERLESS_FILE = Pattern.compile("serverless[^/]*\\.ya?ml");
@@ -80,7 +73,7 @@ public class UpgradeJavaLambdaRuntime extends Recipe {
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
-        if (!LAMBDA_JAVA_VERSIONS.contains(version)) {
+        if (!hasLambdaRuntime(version)) {
             return TreeVisitor.noop();
         }
         return new YamlIsoVisitor<ExecutionContext>() {
@@ -191,6 +184,14 @@ public class UpgradeJavaLambdaRuntime extends Recipe {
                 return getCursor().getNearestMessage(INDIRECTION, new Indirection(false));
             }
         };
+    }
+
+    /// AWS Lambda only adds runtimes for LTS releases, as `java8.al2`, `java11`, `java17`, `java21` and `java25` so
+    /// far, so there is none for versions such as 22 through 24. Since Java 17 an LTS release comes every four
+    /// feature releases, which anticipates the runtimes Lambda adds next.
+    /// See https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html.
+    private static boolean hasLambdaRuntime(int javaVersion) {
+        return javaVersion == 8 || javaVersion == 11 || javaVersion >= 17 && (javaVersion - 17) % 4 == 0;
     }
 
     private static boolean isRuntime(Yaml.Mapping.Entry entry, boolean serverless, Cursor cursor) {
