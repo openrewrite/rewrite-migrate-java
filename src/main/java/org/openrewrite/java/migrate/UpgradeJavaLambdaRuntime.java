@@ -21,6 +21,7 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import lombok.EqualsAndHashCode;
+import lombok.RequiredArgsConstructor;
 import lombok.Value;
 import org.openrewrite.Cursor;
 import org.openrewrite.ExecutionContext;
@@ -61,14 +62,11 @@ public class UpgradeJavaLambdaRuntime extends Recipe {
             "version.";
 
     /// What the runtime values of a template point at, which therefore has to be upgraded where it is defined.
+    @RequiredArgsConstructor
     private static final class Indirection {
         final boolean serverless;
         final Set<String> anchors = new HashSet<>();
         final Set<String> parameters = new HashSet<>();
-
-        Indirection(boolean serverless) {
-            this.serverless = serverless;
-        }
     }
 
     @Override
