@@ -16,11 +16,13 @@
 package org.openrewrite.java.migrate.search;
 
 import org.junit.jupiter.api.Test;
+import org.openrewrite.DocumentExample;
 import org.openrewrite.java.migrate.table.ObsoleteJvmOptionsReport;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 import static org.openrewrite.docker.Assertions.docker;
 import static org.openrewrite.properties.Assertions.properties;
 
@@ -31,16 +33,17 @@ class FindObsoleteJvmOptionsTest implements RewriteTest {
         spec.recipe(new FindObsoleteJvmOptions(17));
     }
 
+    @DocumentExample
     @Test
     void reportsStatusReplacementAndEditability() {
         rewriteRun(
           spec -> spec.dataTable(ObsoleteJvmOptionsReport.Row.class, rows -> {
               assertThat(rows).extracting(ObsoleteJvmOptionsReport.Row::getFlag, ObsoleteJvmOptionsReport.Row::getStatus, ObsoleteJvmOptionsReport.Row::getEditable)
                 .containsExactlyInAnyOrder(
-                  org.assertj.core.groups.Tuple.tuple("-XX:MaxPermSize=256m", "fatal", "yes"),
-                  org.assertj.core.groups.Tuple.tuple("-XX:+UseConcMarkSweepGC", "fatal", "yes"),
-                  org.assertj.core.groups.Tuple.tuple("-XX:+PrintGCDateStamps", "fatal", "no: needs a migration, not a removal"),
-                  org.assertj.core.groups.Tuple.tuple("-XX:PermSize=${perm}", "fatal", "no: dynamic value"));
+                  tuple("-XX:MaxPermSize=256m", "fatal", "yes"),
+                  tuple("-XX:+UseConcMarkSweepGC", "fatal", "yes"),
+                  tuple("-XX:+PrintGCDateStamps", "fatal", "no: needs a migration, not a removal"),
+                  tuple("-XX:PermSize=${perm}", "fatal", "no: dynamic value"));
               assertThat(rows).filteredOn(r -> r.getFlag().startsWith("-XX:MaxPermSize")).singleElement()
                 .extracting(ObsoleteJvmOptionsReport.Row::getReplacement).isEqualTo("-XX:MaxMetaspaceSize");
           }),

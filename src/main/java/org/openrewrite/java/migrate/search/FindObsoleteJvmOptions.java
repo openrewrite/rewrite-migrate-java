@@ -15,6 +15,9 @@
  */
 package org.openrewrite.java.migrate.search;
 
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
 import lombok.EqualsAndHashCode;
 import lombok.Value;
 import org.openrewrite.ExecutionContext;
@@ -24,10 +27,6 @@ import org.openrewrite.TreeVisitor;
 import org.openrewrite.java.migrate.jvmoptions.JvmOptionsVisitor;
 import org.openrewrite.java.migrate.jvmoptions.ObsoleteJvmOptions;
 import org.openrewrite.java.migrate.table.ObsoleteJvmOptionsReport;
-
-import java.util.Arrays;
-import java.util.HashSet;
-import java.util.Set;
 
 @EqualsAndHashCode(callSuper = false)
 @Value

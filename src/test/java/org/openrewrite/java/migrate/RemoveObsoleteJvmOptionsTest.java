@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -170,7 +171,6 @@ class RemoveObsoleteJvmOptionsTest implements RewriteTest {
         );
     }
 
-    @ParameterizedTest
     @CsvSource(delimiter = '|', textBlock = """
       -XX:+UseParNewGC -Xmx1g                          | -Xmx1g
       -XX:-UseParNewGC -Xmx1g                          | -Xmx1g
@@ -184,19 +184,12 @@ class RemoveObsoleteJvmOptionsTest implements RewriteTest {
       -XX:+UseG1GC -XX:+PrintGCDateStamps              | -XX:+UseG1GC -XX:+PrintGCDateStamps
       -Xmx1g -XX:MaxPermSizeOther=5                    | -Xmx1g -XX:MaxPermSizeOther=5
       """)
+    @ParameterizedTest
     void forms(String before, String after) {
         rewriteRun(
           before.trim().equals(after.trim()) ?
             properties("org.gradle.jvmargs=" + before.trim()) :
             properties("org.gradle.jvmargs=" + before.trim(), "org.gradle.jvmargs=" + after.trim())
-        );
-    }
-
-    @Test
-    void belowObsoleteVersionIsUntouched() {
-        rewriteRun(
-          spec -> spec.recipe(new RemoveObsoleteJvmOptions(11)),
-          properties("org.gradle.jvmargs=-XX:+UseConcMarkSweepGC -XX:+UseBiasedLocking -XX:+AggressiveOpts -XX:+UseG1GC")
         );
     }
 
@@ -307,19 +300,6 @@ class RemoveObsoleteJvmOptionsTest implements RewriteTest {
     }
 
     @Test
-    void dockerfilePlaceholdersAreLeftAlone() {
-        rewriteRun(
-          docker(
-            """
-              FROM eclipse-temurin:17
-              ENV JAVA_OPTS="-XX:MaxPermSize=${PERM} -Xmx512m"
-              ENTRYPOINT java $JAVA_OPTS -jar app.jar
-              """
-          )
-        );
-    }
-
-    @Test
     void yamlEnvAndArgs() {
         rewriteRun(
           yaml(
@@ -399,37 +379,6 @@ class RemoveObsoleteJvmOptionsTest implements RewriteTest {
     }
 
     @Test
-    void ignoreUnrecognizedVMOptionsIsRespected() {
-        rewriteRun(
-          properties(
-            "org.gradle.jvmargs=-XX:+IgnoreUnrecognizedVMOptions -XX:MaxPermSize=256m -Xmx1g"
-          )
-        );
-    }
-
-    @Test
-    void gcLoggingNeedsAMigrationNotARemoval() {
-        rewriteRun(
-          properties(
-            "org.gradle.jvmargs=-XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+UseGCLogFileRotation -Xmx1g"
-          )
-        );
-    }
-
-    @Test
-    void interpolatedGroovyStringsAreLeftAlone() {
-        rewriteRun(
-          buildGradle(
-            """
-              test {
-                  jvmArgs = "-server -XX:+TieredCompilation -XX:+AggressiveOpts -javaagent:${configurations.agent.singleFile}"
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void precedingCommentIsKeptWhenAnEmptiedTagIsDropped() {
         rewriteRun(
           pomXml(
@@ -503,26 +452,82 @@ class RemoveObsoleteJvmOptionsTest implements RewriteTest {
         );
     }
 
-    @Test
-    void comparisonsAndConditionalsAreNotEdited() {
-        rewriteRun(
-          text(
-            """
-              if [ "$opt" = "-XX:+UseConcMarkSweepGC" ]; then echo cms; fi
-              if "!p!" == "-XX:+UseCGroupMemoryLimitForHeap" set found=1
-              grep -q -XX:MaxPermSize=64m /tmp/x
-              """,
-            spec -> spec.path("bin/run.sh")
-          )
-        );
-    }
+    @Nested
+    class NoChange {
 
-    @Test
-    void multiLinePropertyValuesAreNotReflowed() {
-        rewriteRun(
-          properties(
-            "JVM_OPTS=-Xms6g \\\n  -XX:+UseParNewGC \\\n  -Xmx6g"
-          )
-        );
+        @Test
+        void belowObsoleteVersionIsUntouched() {
+            rewriteRun(
+              spec -> spec.recipe(new RemoveObsoleteJvmOptions(11)),
+              properties("org.gradle.jvmargs=-XX:+UseConcMarkSweepGC -XX:+UseBiasedLocking -XX:+AggressiveOpts -XX:+UseG1GC")
+            );
+        }
+
+        @Test
+        void dockerfilePlaceholdersAreLeftAlone() {
+            rewriteRun(
+              docker(
+                """
+                  FROM eclipse-temurin:17
+                  ENV JAVA_OPTS="-XX:MaxPermSize=${PERM} -Xmx512m"
+                  ENTRYPOINT java $JAVA_OPTS -jar app.jar
+                  """
+              )
+            );
+        }
+
+        @Test
+        void ignoreUnrecognizedVMOptionsIsRespected() {
+            rewriteRun(
+              properties(
+                "org.gradle.jvmargs=-XX:+IgnoreUnrecognizedVMOptions -XX:MaxPermSize=256m -Xmx1g"
+              )
+            );
+        }
+
+        @Test
+        void gcLoggingNeedsAMigrationNotARemoval() {
+            rewriteRun(
+              properties(
+                "org.gradle.jvmargs=-XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+UseGCLogFileRotation -Xmx1g"
+              )
+            );
+        }
+
+        @Test
+        void interpolatedGroovyStringsAreLeftAlone() {
+            rewriteRun(
+              buildGradle(
+                """
+                  test {
+                      jvmArgs = "-server -XX:+TieredCompilation -XX:+AggressiveOpts -javaagent:${configurations.agent.singleFile}"
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void comparisonsAndConditionalsAreNotEdited() {
+            rewriteRun(
+              text(
+                """
+                  if [ "$opt" = "-XX:+UseConcMarkSweepGC" ]; then echo cms; fi
+                  if "!p!" == "-XX:+UseCGroupMemoryLimitForHeap" set found=1
+                  grep -q -XX:MaxPermSize=64m /tmp/x
+                  """,
+                spec -> spec.path("bin/run.sh")
+              )
+            );
+        }
+
+        @Test
+        void multiLinePropertyValuesAreNotReflowed() {
+            rewriteRun(
+              properties(
+                "JVM_OPTS=-Xms6g \\\n  -XX:+UseParNewGC \\\n  -Xmx6g"
+              )
+            );
+        }
     }
 }

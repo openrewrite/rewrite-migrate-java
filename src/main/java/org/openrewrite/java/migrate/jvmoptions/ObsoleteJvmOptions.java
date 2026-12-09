@@ -15,18 +15,14 @@
  */
 package org.openrewrite.java.migrate.jvmoptions;
 
-import lombok.Value;
-
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.UncheckedIOException;
+import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
+import lombok.Value;
+
+import static java.util.stream.Collectors.joining;
 
 /**
  * Catalog of JVM options that stopped working, together with a tokenizer that finds them in the text of an
@@ -98,7 +94,7 @@ public final class ObsoleteJvmOptions {
         this.xx = xx;
         this.launcher = launcher;
         String launchers = launcher.keySet().stream().sorted(Comparator.comparingInt(String::length).reversed())
-                .map(Pattern::quote).collect(Collectors.joining("|"));
+                .map(Pattern::quote).collect(joining("|"));
         this.token = Pattern.compile("(?<![^\\s\"'=,\\[(])(?:-XX:([+-]?)(\\w+)|(" + launchers + "))(?:[=:]([^" + SEPARATORS + "]*))?");
     }
 

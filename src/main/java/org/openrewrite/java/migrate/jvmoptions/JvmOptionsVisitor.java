@@ -15,11 +15,13 @@
  */
 package org.openrewrite.java.migrate.jvmoptions;
 
+import java.util.*;
+import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
 import org.openrewrite.*;
 import org.openrewrite.docker.DockerIsoVisitor;
-import org.openrewrite.groovy.tree.G;
 import org.openrewrite.docker.tree.Docker;
+import org.openrewrite.groovy.tree.G;
 import org.openrewrite.internal.ListUtils;
 import org.openrewrite.java.DeleteStatement;
 import org.openrewrite.java.JavaIsoVisitor;
@@ -37,9 +39,6 @@ import org.openrewrite.xml.XmlIsoVisitor;
 import org.openrewrite.xml.tree.Xml;
 import org.openrewrite.yaml.YamlIsoVisitor;
 import org.openrewrite.yaml.tree.Yaml;
-
-import java.util.*;
-import java.util.regex.Pattern;
 
 /**
  * Finds, or removes, obsolete JVM options in the literal values of the files that hold them.
@@ -74,7 +73,7 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
     public @Nullable Tree visit(@Nullable Tree tree, ExecutionContext ctx) {
         if (tree instanceof Xml.Document) {
             String name = fileName((SourceFile) tree);
-            if (name.equals("pom.xml") || name.endsWith(".pom")) {
+            if ("pom.xml".equals(name) || name.endsWith(".pom")) {
                 return new PomEditor().visit(tree, ctx);
             }
         } else if (tree instanceof Properties.File) {
