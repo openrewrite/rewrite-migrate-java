@@ -150,7 +150,8 @@ public final class ObsoleteJvmOptions {
     }
 
     /**
-     * Removes the literal occurrences that are no-ops at the target, with one adjacent space each.
+     * Removes the literal occurrences that are no-ops at the target, together with quotes that only wrap the
+     * occurrence and one adjacent space or comma, so that no empty argument or list element is left behind.
      */
     public String remove(String text, int target) {
         if (isGuarded(text)) {
@@ -165,14 +166,27 @@ public final class ObsoleteJvmOptions {
             }
             int start = o.getStart();
             int end = o.getEnd();
+            if (start > 0 && end < sb.length() && isQuote(sb.charAt(start - 1)) && sb.charAt(end) == sb.charAt(start - 1) &&
+                (start > 1 || end + 1 < sb.length())) {
+                start--;
+                end++;
+            }
             if (end < sb.length() && isBlank(sb.charAt(end))) {
                 end++;
             } else if (start > 0 && isBlank(sb.charAt(start - 1))) {
+                start--;
+            } else if (end < sb.length() && sb.charAt(end) == ',') {
+                end++;
+            } else if (start > 0 && sb.charAt(start - 1) == ',') {
                 start--;
             }
             sb.delete(start, end);
         }
         return sb.toString();
+    }
+
+    private static boolean isQuote(char c) {
+        return c == '"' || c == '\'';
     }
 
     private static boolean isSeparator(char c) {

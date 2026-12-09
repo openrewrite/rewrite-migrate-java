@@ -453,6 +453,37 @@ class RemoveObsoleteJvmOptionsTest implements RewriteTest {
     }
 
     @Test
+    void quotedOptionIsRemovedWithItsQuotes() {
+        rewriteRun(
+          text(
+            """
+              exec java "-XX:+UseConcMarkSweepGC" '-XX:MaxPermSize=64m' -jar app.jar
+              """,
+            """
+              exec java -jar app.jar
+              """,
+            spec -> spec.path("bin/start.sh")
+          )
+        );
+    }
+
+    @Test
+    void commaSeparatedOptionIsRemovedWithItsComma() {
+        rewriteRun(
+          properties(
+            """
+              jib.container.jvmFlags=-XX:MaxPermSize=256m,-Xms512m
+              other.jvmFlags=-Xms512m,-XX:MaxPermSize=256m
+              """,
+            """
+              jib.container.jvmFlags=-Xms512m
+              other.jvmFlags=-Xms512m
+              """
+          )
+        );
+    }
+
+    @Test
     void optionsThatExpiredBeforeJava11AreRemovedAtJava11() {
         rewriteRun(
           spec -> spec.recipe(new RemoveObsoleteJvmOptions(11)),
