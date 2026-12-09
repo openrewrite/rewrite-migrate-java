@@ -26,7 +26,6 @@ import org.openrewrite.ScanningRecipe;
 import org.openrewrite.TreeVisitor;
 import org.openrewrite.java.migrate.jvmoptions.JvmOptionsVisitor;
 import org.openrewrite.java.migrate.jvmoptions.ObsoleteJvmOptions;
-import org.openrewrite.java.migrate.table.ObsoleteJvmOptionsReport;
 
 @EqualsAndHashCode(callSuper = false)
 @Value
@@ -36,8 +35,6 @@ public class RemoveObsoleteJvmOptions extends ScanningRecipe<ObsoleteJvmOptions>
             description = "Options that are obsolete or removed at this version are removed.",
             example = "17")
     Integer version;
-
-    transient ObsoleteJvmOptionsReport report = new ObsoleteJvmOptionsReport(this);
 
     String displayName = "Remove JVM options that are obsolete at a Java version";
 
@@ -63,6 +60,6 @@ public class RemoveObsoleteJvmOptions extends ScanningRecipe<ObsoleteJvmOptions>
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor(ObsoleteJvmOptions catalog) {
-        return new JvmOptionsVisitor(catalog, version, true, report);
+        return new JvmOptionsVisitor(catalog, version, null);
     }
 }

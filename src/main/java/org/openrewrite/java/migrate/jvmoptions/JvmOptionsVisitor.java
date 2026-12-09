@@ -16,6 +16,7 @@
 package org.openrewrite.java.migrate.jvmoptions;
 
 import java.util.*;
+import java.util.function.Supplier;
 import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
 import org.openrewrite.*;
@@ -40,6 +41,8 @@ import org.openrewrite.xml.tree.Xml;
 import org.openrewrite.yaml.YamlIsoVisitor;
 import org.openrewrite.yaml.tree.Yaml;
 
+import static org.openrewrite.internal.StringUtils.isBlank;
+
 /**
  * Finds, or removes, obsolete JVM options in the literal values of the files that hold them.
  */
@@ -52,21 +55,23 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
     private static final Pattern ENV_NAME = Pattern.compile("(?i)(_?java_?opts|java_tool_options|jdk_java_options|_java_options|jvm_?args|jvm_?opts|jvm_?options|maven_opts|gradle_opts|catalina_opts|javaopts|jvmargs|jvmoptions|.*_java_opts)");
     private static final Pattern ARG_LIST_KEY = Pattern.compile("(?i)(args|command|jvmargs|jvmoptions|javaopts|java_opts)");
     private static final Pattern PLAIN_TEXT_FILE = Pattern.compile("(?i)(.*\\.(sh|bash|zsh|ksh|cmd|bat|vmoptions|options)|jvm\\.config|maven\\.config|\\.?jvmopts|\\.?sbtopts|procfile)");
-    private static final Pattern LINE_PER_OPTION_FILE = Pattern.compile("(?i)(.*\\.vmoptions|.*\\.options|jvm\\.config|maven\\.config|\\.?jvmopts|\\.?sbtopts)");
-    private static final Pattern CONTINUATION_ONLY = Pattern.compile("\\s*[\\\\^]\\s*");
+    private static final Pattern BLANK_OR_CONTINUATION = Pattern.compile("\\s*[\\\\^]?\\s*");
     private static final Pattern CONDITIONAL = Pattern.compile("(?i)\\s*(if|elif|case|while|until|\\[\\[?)\\b.*|.*(==|!=|=~|\\bgrep\\b|\\bfindstr\\b|\\bsed\\b|\\bawk\\b).*");
     private static final Pattern COMMENT_OR_ECHO = Pattern.compile("(?i)\\s*(#|//|::|rem\\b|echo\\b|printf\\b)");
 
     private final ObsoleteJvmOptions catalog;
     private final int target;
+    private final @Nullable ObsoleteJvmOptionsReport report;
     private final boolean remove;
-    private final ObsoleteJvmOptionsReport report;
 
-    public JvmOptionsVisitor(ObsoleteJvmOptions catalog, int target, boolean remove, ObsoleteJvmOptionsReport report) {
+    /**
+     * @param report the table to report obsolete options in, or {@code null} to remove them instead
+     */
+    public JvmOptionsVisitor(ObsoleteJvmOptions catalog, int target, @Nullable ObsoleteJvmOptionsReport report) {
         this.catalog = catalog;
         this.target = target;
-        this.remove = remove;
         this.report = report;
+        this.remove = report == null;
     }
 
     @Override
@@ -100,7 +105,7 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
     }
 
     private String edit(String text, SourceFile file, String setting, ExecutionContext ctx, boolean[] found) {
-        return edit(text, text, file, setting, ctx, found);
+        return edit(text, () -> text, file, setting, ctx, found);
     }
 
     /**
@@ -110,28 +115,24 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
      * @param scope the text that holds this text together with its sibling options, which decides whether they are
      *              tolerated on purpose or meant for OpenJ9
      */
-    private String edit(String text, String scope, SourceFile file, String setting, ExecutionContext ctx, boolean[] found) {
-        List<ObsoleteJvmOptions.Occurrence> occurrences = catalog.scan(text);
-        boolean guarded = ObsoleteJvmOptions.isGuarded(scope);
-        for (ObsoleteJvmOptions.Occurrence o : occurrences) {
-            String status = o.getOption().statusAt(target);
-            if (status.isEmpty()) {
-                continue;
-            }
-            found[0] = true;
-            if (!remove) {
-                String editable = guarded ? "no: tolerated on purpose or OpenJ9" :
-                        !o.isLiteral() ? "no: dynamic value" :
-                                o.getOption().isRemovableAt(target) ? "yes" : "no: needs a migration, not a removal";
-                report.insertRow(ctx, new ObsoleteJvmOptionsReport.Row(file.getSourcePath().toString(), setting, o.getText(), status,
-                        o.getOption().getReplacement(), editable));
-            }
+    private String edit(String text, Supplier<String> scope, SourceFile file, String setting, ExecutionContext ctx, boolean[] found) {
+        List<ObsoleteJvmOptions.Occurrence> occurrences = ListUtils.filter(catalog.scan(text), o -> !o.getOption().statusAt(target).isEmpty());
+        if (occurrences.isEmpty()) {
+            return text;
         }
-        return remove && found[0] && !guarded ? catalog.remove(text, target) : text;
-    }
-
-    private static boolean isBlank(String s) {
-        return s.trim().isEmpty();
+        found[0] = true;
+        boolean guarded = ObsoleteJvmOptions.isGuarded(scope.get());
+        if (report == null) {
+            return guarded ? text : catalog.remove(text, occurrences, target);
+        }
+        for (ObsoleteJvmOptions.Occurrence o : occurrences) {
+            String editable = guarded ? "no: tolerated on purpose or OpenJ9" :
+                    !o.isLiteral() ? "no: dynamic value" :
+                            o.getOption().isRemovableAt(target) ? "yes" : "no: needs a migration, not a removal";
+            report.insertRow(ctx, new ObsoleteJvmOptionsReport.Row(file.getSourcePath().toString(), setting, o.getText(),
+                    o.getOption().statusAt(target), o.getOption().getReplacement(), editable));
+        }
+        return text;
     }
 
     private class PomEditor extends XmlIsoVisitor<ExecutionContext> {
@@ -147,7 +148,7 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
             }
             boolean[] found = new boolean[1];
             Cursor parent = getCursor().getParentTreeCursor();
-            String scope = parent.getValue() instanceof Xml.Tag ? ((Xml.Tag) parent.getValue()).printTrimmed(parent.getParentTreeCursor()) : value.get();
+            Supplier<String> scope = () -> parent.getValue() instanceof Xml.Tag ? ((Xml.Tag) parent.getValue()).printTrimmed(parent.getParentTreeCursor()) : value.get();
             String edited = edit(value.get(), scope, getCursor().firstEnclosingOrThrow(Xml.Document.class), t.getName(), ctx, found);
             if (!found[0]) {
                 return t;
@@ -208,7 +209,7 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
             Object parent = parentCursor.getValue();
             boolean inList = parent instanceof J.MethodInvocation && isListSetter((J.MethodInvocation) parent) ||
                              parent instanceof J.NewArray || parent instanceof G.ListLiteral;
-            String scope = inList ? ((J) parent).printTrimmed(parentCursor.getParentTreeCursor()) : value;
+            Supplier<String> scope = () -> inList ? ((J) parent).printTrimmed(parentCursor.getParentTreeCursor()) : value;
             boolean[] found = new boolean[1];
             String edited = edit(value, scope, getCursor().firstEnclosingOrThrow(JavaSourceFile.class), settingName(), ctx, found);
             if (!found[0]) {
@@ -237,10 +238,10 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
         @Override
         public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
             J.MethodInvocation m = super.visitMethodInvocation(method, ctx);
-            if (emptied.isEmpty() || m.getArguments().stream().noneMatch(a -> emptied.contains(a.getId()))) {
+            List<Expression> remaining = dropEmptied(m.getArguments());
+            if (remaining == m.getArguments()) {
                 return m;
             }
-            List<Expression> remaining = dropEmptied(m.getArguments());
             if (remaining.isEmpty() || remaining.size() == 1 && remaining.get(0) instanceof J.Empty) {
                 if (getCursor().getParentTreeCursor().getValue() instanceof J.Block) {
                     doAfterVisit(new DeleteStatement<>(m));
@@ -253,15 +254,12 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
         @Override
         public J.NewArray visitNewArray(J.NewArray newArray, ExecutionContext ctx) {
             J.NewArray n = super.visitNewArray(newArray, ctx);
-            if (emptied.isEmpty() || n.getInitializer() == null) {
-                return n;
-            }
-            return n.withInitializer(dropEmptied(n.getInitializer()));
+            return n.getInitializer() == null ? n : n.withInitializer(dropEmptied(n.getInitializer()));
         }
 
         @Override
         public J postVisit(J tree, ExecutionContext ctx) {
-            if (tree instanceof G.ListLiteral && !emptied.isEmpty()) {
+            if (tree instanceof G.ListLiteral) {
                 G.ListLiteral list = (G.ListLiteral) tree;
                 return list.withElements(dropEmptied(list.getElements()));
             }
@@ -269,7 +267,7 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
         }
 
         private List<Expression> dropEmptied(List<Expression> elements) {
-            if (elements.stream().noneMatch(e -> emptied.contains(e.getId()))) {
+            if (emptied.isEmpty() || elements.stream().noneMatch(e -> emptied.contains(e.getId()))) {
                 return elements;
             }
             Expression first = elements.get(0);
@@ -382,7 +380,8 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
                 return s;
             }
             String key = ((Yaml.Mapping.Entry) parent).getKey().getValue();
-            String scope = s.printTrimmed(getCursor().getParentOrThrow());
+            Cursor cursor = getCursor();
+            Supplier<String> scope = () -> s.printTrimmed(cursor.getParentOrThrow());
             Yaml.Sequence.Entry first = s.getEntries().isEmpty() ? null : s.getEntries().get(0);
             Yaml.Sequence result = s.withEntries(ListUtils.map(s.getEntries(), e -> {
                 if (!(e.getBlock() instanceof Yaml.Scalar)) {
@@ -435,7 +434,7 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
             boolean[] found = new boolean[1];
             Docker.File file = getCursor().firstEnclosingOrThrow(Docker.File.class);
             List<Docker.ArgumentContent> contents = p.getValue().getContents();
-            String scope = literalTexts(contents);
+            Supplier<String> scope = () -> literalTexts(contents);
             List<Docker.ArgumentContent> edited = ListUtils.map(contents, c -> {
                 if (!(c instanceof Docker.Literal)) {
                     return c;
@@ -486,7 +485,7 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
             }
             if (form instanceof Docker.ExecForm) {
                 Docker.ExecForm exec = (Docker.ExecForm) form;
-                String scope = literalTexts(exec.getArguments());
+                Supplier<String> scope = () -> literalTexts(exec.getArguments());
                 boolean[] any = new boolean[1];
                 List<Docker.Literal> edited = ListUtils.map(exec.getArguments(), a -> {
                     boolean[] found = new boolean[1];
@@ -519,19 +518,21 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
     private class PlainTextEditor extends PlainTextVisitor<ExecutionContext> {
         @Override
         public PlainText visitText(PlainText text, ExecutionContext ctx) {
+            if (catalog.scan(text.getText()).isEmpty()) {
+                return text;
+            }
             String name = fileName(text);
-            boolean linePerOption = LINE_PER_OPTION_FILE.matcher(name).matches();
             boolean[] found = new boolean[1];
             StringBuilder out = new StringBuilder();
             for (String line : text.getText().split("(?<=\n)")) {
-                if (COMMENT_OR_ECHO.matcher(line).lookingAt() || CONDITIONAL.matcher(line.replaceAll("\\R$", "")).matches()) {
+                String body = line.endsWith("\r\n") ? line.substring(0, line.length() - 2) : line.endsWith("\n") ? line.substring(0, line.length() - 1) : line;
+                if (COMMENT_OR_ECHO.matcher(body).lookingAt() || CONDITIONAL.matcher(body).matches()) {
                     out.append(line);
                     continue;
                 }
-                String body = line.endsWith("\r\n") ? line.substring(0, line.length() - 2) : line.endsWith("\n") ? line.substring(0, line.length() - 1) : line;
                 String ending = line.substring(body.length());
-                String edited = edit(body, text.getText(), text, name, ctx, found);
-                if (!body.equals(edited) && (linePerOption && isBlank(edited) || CONTINUATION_ONLY.matcher(edited).matches())) {
+                String edited = edit(body, text::getText, text, name, ctx, found);
+                if (!body.equals(edited) && BLANK_OR_CONTINUATION.matcher(edited).matches()) {
                     continue;
                 }
                 out.append(edited).append(ending);

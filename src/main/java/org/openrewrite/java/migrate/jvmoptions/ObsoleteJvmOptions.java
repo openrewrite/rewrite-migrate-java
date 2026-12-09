@@ -41,7 +41,6 @@ public final class ObsoleteJvmOptions {
 
     @Value
     public static class Option {
-        String kind;
         String name;
         int obsoleteIn;
         int expiredIn;
@@ -95,7 +94,7 @@ public final class ObsoleteJvmOptions {
         this.launcher = launcher;
         String launchers = launcher.keySet().stream().sorted(Comparator.comparingInt(String::length).reversed())
                 .map(Pattern::quote).collect(joining("|"));
-        this.token = Pattern.compile("(?<![^\\s\"'=,\\[(])(?:-XX:([+-]?)(\\w+)|(" + launchers + "))(?:[=:]([^" + SEPARATORS + "]*))?");
+        this.token = Pattern.compile("(?<![^\\s\"'=,\\[(])(?:-XX:([+-]?)(\\w+)|(" + launchers + "))(?:[=:]([^" + SEPARATORS + "]*))?(?=[" + SEPARATORS + "]|$)");
     }
 
     public static ObsoleteJvmOptions load() {
@@ -111,8 +110,8 @@ public final class ObsoleteJvmOptions {
             while ((line = reader.readLine()) != null) {
                 String[] c = line.split(",", -1);
                 String replacement = c.length > 10 ? String.join(",", Arrays.copyOfRange(c, 10, c.length)).replaceAll("^\"|\"$", "") : "";
-                Option o = new Option(c[0], c[1], num(c[2]), num(c[3]), Arrays.copyOfRange(c, 4, 9), num(c[9]), replacement);
-                ("XX".equals(o.getKind()) ? xx : launcher).put(o.getName(), o);
+                Option o = new Option(c[1], num(c[2]), num(c[3]), Arrays.copyOfRange(c, 4, 9), num(c[9]), replacement);
+                ("XX".equals(c[0]) ? xx : launcher).put(o.getName(), o);
             }
             return new ObsoleteJvmOptions(xx, launcher);
         } catch (IOException e) {
@@ -140,9 +139,6 @@ public final class ObsoleteJvmOptions {
             if (option == null) {
                 continue;
             }
-            if (m.end() < text.length() && !isSeparator(text.charAt(m.end()))) {
-                continue;
-            }
             String token = m.group();
             found.add(new Occurrence(option, m.start(), m.end(), token, !DYNAMIC.matcher(token).find()));
         }
@@ -153,11 +149,7 @@ public final class ObsoleteJvmOptions {
      * Removes the literal occurrences that are no-ops at the target, together with quotes that only wrap the
      * occurrence and one adjacent space or comma, so that no empty argument or list element is left behind.
      */
-    public String remove(String text, int target) {
-        if (isGuarded(text)) {
-            return text;
-        }
-        List<Occurrence> found = scan(text);
+    public String remove(String text, List<Occurrence> found, int target) {
         StringBuilder sb = new StringBuilder(text);
         for (int i = found.size() - 1; i >= 0; i--) {
             Occurrence o = found.get(i);
@@ -187,10 +179,6 @@ public final class ObsoleteJvmOptions {
 
     private static boolean isQuote(char c) {
         return c == '"' || c == '\'';
-    }
-
-    private static boolean isSeparator(char c) {
-        return Character.isWhitespace(c) || "\"',;)]<>^\\".indexOf(c) >= 0;
     }
 
     private static boolean isBlank(char c) {

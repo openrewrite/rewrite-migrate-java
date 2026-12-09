@@ -60,6 +60,6 @@ public class FindObsoleteJvmOptions extends ScanningRecipe<ObsoleteJvmOptions> {
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor(ObsoleteJvmOptions catalog) {
-        return new JvmOptionsVisitor(catalog, version, false, report);
+        return new JvmOptionsVisitor(catalog, version, report);
     }
 }
