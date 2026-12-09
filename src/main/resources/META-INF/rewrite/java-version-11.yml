@@ -62,10 +62,6 @@ recipeList:
   # Runs before the Java version marker is upgraded, to only pin the keystore type for projects coming from Java 8
   - org.openrewrite.java.migrate.ChangeDefaultKeyStore
   - org.openrewrite.java.migrate.UpgradeBuildToJava11
-  - org.openrewrite.java.migrate.RemoveObsoleteJvmOptions:
-      version: 11
-  - org.openrewrite.java.migrate.search.FindObsoleteJvmOptions:
-      version: 11
 # Disabled due to null safety issues in the current implementation
 # https://github.com/openrewrite/rewrite-migrate-java/issues/250
 #  - org.openrewrite.java.migrate.util.JavaUtilAPIs

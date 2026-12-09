@@ -194,6 +194,17 @@ class RemoveObsoleteJvmOptionsTest implements RewriteTest {
     }
 
     @Test
+    void removedAsPartOfUpgradeJavaVersion() {
+        rewriteRun(
+          spec -> spec.recipe(new UpgradeJavaVersion(17)),
+          properties(
+            "org.gradle.jvmargs=-XX:MaxPermSize=256m -Xmx1g",
+            "org.gradle.jvmargs=-Xmx1g"
+          )
+        );
+    }
+
+    @Test
     void biasedLockingIsRemovedOnlyWhenObsolete() {
         rewriteRun(
           spec -> spec.recipe(new RemoveObsoleteJvmOptions(21)),
