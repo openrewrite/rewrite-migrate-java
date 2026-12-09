@@ -452,6 +452,17 @@ class RemoveObsoleteJvmOptionsTest implements RewriteTest {
         );
     }
 
+    @Test
+    void optionsThatExpiredBeforeJava11AreRemovedAtJava11() {
+        rewriteRun(
+          spec -> spec.recipe(new RemoveObsoleteJvmOptions(11)),
+          properties(
+            "org.gradle.jvmargs=-XX:+UseCMSCompactAtFullCollection -XX:CMSFullGCsBeforeCompaction=1 -Xmx1g",
+            "org.gradle.jvmargs=-Xmx1g"
+          )
+        );
+    }
+
     @Nested
     class NoChange {
 
