@@ -498,6 +498,60 @@ class RemoveObsoleteJvmOptionsTest implements RewriteTest {
     class NoChange {
 
         @Test
+        void ignoreUnrecognizedVMOptionsInASiblingArgumentIsRespected() {
+            rewriteRun(
+              buildGradleKts(
+                """
+                  tasks.test {
+                      jvmArgs("-XX:+IgnoreUnrecognizedVMOptions", "-XX:MaxPermSize=256m")
+                  }
+                  """
+              ),
+              text(
+                """
+                  -XX:+IgnoreUnrecognizedVMOptions
+                  -XX:MaxPermSize=256m
+                  """,
+                spec -> spec.path(".mvn/jvm.config")
+              ),
+              docker(
+                """
+                  FROM eclipse-temurin:17
+                  ENTRYPOINT ["java", "-XX:+IgnoreUnrecognizedVMOptions", "-XX:+UseConcMarkSweepGC", "-jar", "app.jar"]
+                  """
+              )
+            );
+        }
+
+        @Test
+        void escapedGradleStringsAreLeftAlone() {
+            rewriteRun(
+              buildGradle(
+                """
+                  test {
+                      jvmArgs "-Dgreeting=\\"hi\\" -XX:MaxPermSize=256m"
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void optionPassedToAQueryIsLeftAlone() {
+            rewriteRun(
+              buildGradle(
+                """
+                  test {
+                      if (jvmArgs.contains('-XX:+UseConcMarkSweepGC')) {
+                          println 'cms'
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
         void belowObsoleteVersionIsUntouched() {
             rewriteRun(
               spec -> spec.recipe(new RemoveObsoleteJvmOptions(11)),
