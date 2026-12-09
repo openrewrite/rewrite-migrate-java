@@ -57,11 +57,13 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
     private static final Pattern CONDITIONAL = Pattern.compile("(?i)\\s*(if|elif|case|while|until|\\[\\[?)\\b.*|.*(==|!=|=~|\\bgrep\\b|\\bfindstr\\b|\\bsed\\b|\\bawk\\b).*");
     private static final Pattern COMMENT_OR_ECHO = Pattern.compile("(?i)\\s*(#|//|::|rem\\b|echo\\b|printf\\b)");
 
+    private final ObsoleteJvmOptions catalog;
     private final int target;
     private final boolean remove;
     private final ObsoleteJvmOptionsReport report;
 
-    public JvmOptionsVisitor(int target, boolean remove, ObsoleteJvmOptionsReport report) {
+    public JvmOptionsVisitor(ObsoleteJvmOptions catalog, int target, boolean remove, ObsoleteJvmOptionsReport report) {
+        this.catalog = catalog;
         this.target = target;
         this.remove = remove;
         this.report = report;
@@ -102,7 +104,7 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
      * The first element of {@code found} is set when the text holds an obsolete option.
      */
     private String edit(String text, SourceFile file, String setting, boolean startsAtBoundary, ExecutionContext ctx, boolean[] found) {
-        List<ObsoleteJvmOptions.Occurrence> occurrences = ObsoleteJvmOptions.scan(text, startsAtBoundary);
+        List<ObsoleteJvmOptions.Occurrence> occurrences = catalog.scan(text, startsAtBoundary);
         boolean guarded = ObsoleteJvmOptions.isGuarded(text);
         for (ObsoleteJvmOptions.Occurrence o : occurrences) {
             String status = o.getOption().statusAt(target);
@@ -118,7 +120,7 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
                         o.getOption().getReplacement(), editable));
             }
         }
-        return remove && found[0] ? ObsoleteJvmOptions.remove(text, target, startsAtBoundary) : text;
+        return remove && found[0] ? catalog.remove(text, target, startsAtBoundary) : text;
     }
 
     private static boolean isBlank(String s) {

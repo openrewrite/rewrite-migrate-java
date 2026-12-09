@@ -19,9 +19,10 @@ import lombok.EqualsAndHashCode;
 import lombok.Value;
 import org.openrewrite.ExecutionContext;
 import org.openrewrite.Option;
-import org.openrewrite.Recipe;
+import org.openrewrite.ScanningRecipe;
 import org.openrewrite.TreeVisitor;
 import org.openrewrite.java.migrate.jvmoptions.JvmOptionsVisitor;
+import org.openrewrite.java.migrate.jvmoptions.ObsoleteJvmOptions;
 import org.openrewrite.java.migrate.table.ObsoleteJvmOptionsReport;
 
 import java.util.Arrays;
@@ -30,7 +31,7 @@ import java.util.Set;
 
 @EqualsAndHashCode(callSuper = false)
 @Value
-public class RemoveObsoleteJvmOptions extends Recipe {
+public class RemoveObsoleteJvmOptions extends ScanningRecipe<ObsoleteJvmOptions> {
 
     @Option(displayName = "Target Java version",
             description = "Options that are obsolete or removed at this version are removed.",
@@ -52,7 +53,17 @@ public class RemoveObsoleteJvmOptions extends Recipe {
     Set<String> tags = new HashSet<>(Arrays.asList("java", "jvm"));
 
     @Override
-    public TreeVisitor<?, ExecutionContext> getVisitor() {
-        return new JvmOptionsVisitor(version, true, report);
+    public ObsoleteJvmOptions getInitialValue(ExecutionContext ctx) {
+        return ObsoleteJvmOptions.load();
+    }
+
+    @Override
+    public TreeVisitor<?, ExecutionContext> getScanner(ObsoleteJvmOptions catalog) {
+        return TreeVisitor.noop();
+    }
+
+    @Override
+    public TreeVisitor<?, ExecutionContext> getVisitor(ObsoleteJvmOptions catalog) {
+        return new JvmOptionsVisitor(catalog, version, true, report);
     }
 }
