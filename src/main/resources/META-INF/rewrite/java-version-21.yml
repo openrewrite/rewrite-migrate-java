@@ -29,6 +29,10 @@ preconditions:
 recipeList:
   - org.openrewrite.java.migrate.UpgradeToJava17
   - org.openrewrite.java.migrate.UpgradeBuildToJava21
+  - org.openrewrite.java.migrate.RemoveObsoleteJvmOptions:
+      version: 21
+  - org.openrewrite.java.migrate.search.FindObsoleteJvmOptions:
+      version: 21
   - org.openrewrite.java.migrate.RemoveExtraSemicolonsFromHandwrittenJava
   - org.openrewrite.java.migrate.lang.ThreadStopUnsupported
   - org.openrewrite.java.migrate.net.URLConstructorToURICreate

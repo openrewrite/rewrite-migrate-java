@@ -54,6 +54,10 @@ recipeList:
   - org.openrewrite.java.migrate.UpgradeKotlinForJava25
   - org.openrewrite.java.migrate.UpgradeBuildToJava24ForKotlin1x
   - org.openrewrite.java.migrate.UpgradeBuildToJava25
+  - org.openrewrite.java.migrate.RemoveObsoleteJvmOptions:
+      version: 25
+  - org.openrewrite.java.migrate.search.FindObsoleteJvmOptions:
+      version: 25
   - org.openrewrite.java.migrate.UpgradeBuildToJava25ForKotlin
   - org.openrewrite.java.migrate.AlignGradleKotlinTargetsForJava25
   - org.openrewrite.java.migrate.UpgradePluginsForJava25
