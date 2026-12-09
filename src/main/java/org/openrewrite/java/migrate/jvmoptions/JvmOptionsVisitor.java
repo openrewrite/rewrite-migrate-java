@@ -54,6 +54,7 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
     private static final Pattern ARG_LIST_KEY = Pattern.compile("(?i)(args|command|jvmargs|jvmoptions|javaopts|java_opts)");
     private static final Pattern PLAIN_TEXT_FILE = Pattern.compile("(?i)(.*\\.(sh|bash|zsh|ksh|cmd|bat|vmoptions|options)|jvm\\.config|maven\\.config|\\.?jvmopts|\\.?sbtopts|procfile)");
     private static final Pattern LINE_PER_OPTION_FILE = Pattern.compile("(?i)(.*\\.vmoptions|.*\\.options|jvm\\.config|maven\\.config|\\.?jvmopts|\\.?sbtopts)");
+    private static final Pattern CONTINUATION_ONLY = Pattern.compile("\\s*[\\\\^]\\s*");
     private static final Pattern CONDITIONAL = Pattern.compile("(?i)\\s*(if|elif|case|while|until|\\[\\[?)\\b.*|.*(==|!=|=~|\\bgrep\\b|\\bfindstr\\b|\\bsed\\b|\\bawk\\b).*");
     private static final Pattern COMMENT_OR_ECHO = Pattern.compile("(?i)\\s*(#|//|::|rem\\b|echo\\b|printf\\b)");
 
@@ -497,7 +498,7 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
                 String body = line.endsWith("\r\n") ? line.substring(0, line.length() - 2) : line.endsWith("\n") ? line.substring(0, line.length() - 1) : line;
                 String ending = line.substring(body.length());
                 String edited = edit(body, text, name, ctx, found);
-                if (linePerOption && !body.equals(edited) && isBlank(edited)) {
+                if (!body.equals(edited) && (linePerOption && isBlank(edited) || CONTINUATION_ONLY.matcher(edited).matches())) {
                     continue;
                 }
                 out.append(edited).append(ending);

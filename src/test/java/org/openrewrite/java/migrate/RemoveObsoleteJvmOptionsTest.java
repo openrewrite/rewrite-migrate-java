@@ -479,8 +479,26 @@ class RemoveObsoleteJvmOptionsTest implements RewriteTest {
         rewriteRun(
           text(
             "java -Xmx1g ^\r\n -XX:CMSInitiatingOccupancyFraction=75^\r\n -jar app.jar\r\n",
-            "java -Xmx1g ^\r\n^\r\n -jar app.jar\r\n",
+            "java -Xmx1g ^\r\n -jar app.jar\r\n",
             spec -> spec.path("bin/start.bat")
+          )
+        );
+    }
+
+    @Test
+    void shellLineLeftWithOnlyAContinuationIsDropped() {
+        rewriteRun(
+          text(
+            """
+              java -Xmx1g \\
+                -XX:+UseConcMarkSweepGC \\
+                -jar app.jar
+              """,
+            """
+              java -Xmx1g \\
+                -jar app.jar
+              """,
+            spec -> spec.path("bin/start.sh")
           )
         );
     }
