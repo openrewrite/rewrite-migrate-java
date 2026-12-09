@@ -114,8 +114,8 @@ public final class ObsoleteJvmOptions {
             String line;
             while ((line = reader.readLine()) != null) {
                 String[] c = line.split(",", -1);
-                String replacement = c.length > 11 ? String.join(",", Arrays.copyOfRange(c, 11, c.length)).replaceAll("^\"|\"$", "") : "";
-                Option o = new Option(c[0], c[1], num(c[3]), num(c[4]), Arrays.copyOfRange(c, 5, 10), num(c[10]), replacement);
+                String replacement = c.length > 10 ? String.join(",", Arrays.copyOfRange(c, 10, c.length)).replaceAll("^\"|\"$", "") : "";
+                Option o = new Option(c[0], c[1], num(c[2]), num(c[3]), Arrays.copyOfRange(c, 4, 9), num(c[9]), replacement);
                 ("XX".equals(o.getKind()) ? xx : launcher).put(o.getName(), o);
             }
             return new ObsoleteJvmOptions(xx, launcher);
@@ -136,13 +136,10 @@ public final class ObsoleteJvmOptions {
         return GUARD.matcher(text).find();
     }
 
-    public List<Occurrence> scan(String text, boolean startsAtBoundary) {
+    public List<Occurrence> scan(String text) {
         List<Occurrence> found = new ArrayList<>();
         Matcher m = token.matcher(text);
         while (m.find()) {
-            if (m.start() == 0 && !startsAtBoundary) {
-                continue;
-            }
             Option option = m.group(3) != null ? launcher.get(m.group(3)) : xx.get(m.group(2));
             if (option == null) {
                 continue;
@@ -159,11 +156,11 @@ public final class ObsoleteJvmOptions {
     /**
      * Removes the literal occurrences that are no-ops at the target, with one adjacent space each.
      */
-    public String remove(String text, int target, boolean startsAtBoundary) {
+    public String remove(String text, int target) {
         if (isGuarded(text)) {
             return text;
         }
-        List<Occurrence> found = scan(text, startsAtBoundary);
+        List<Occurrence> found = scan(text);
         StringBuilder sb = new StringBuilder(text);
         for (int i = found.size() - 1; i >= 0; i--) {
             Occurrence o = found.get(i);

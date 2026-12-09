@@ -298,7 +298,7 @@ class RemoveObsoleteJvmOptionsTest implements RewriteTest {
             """
               FROM eclipse-temurin:17
               ENV JAVA_OPTS="-Xmx512m"
-              ENV OTHER=1
+              ENV OTHER=1 JAVA_TOOL_OPTIONS=""
               ENTRYPOINT ["java", "-jar", "app.jar"]
               CMD java -jar app.jar
               """

@@ -103,8 +103,8 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
      * Reports the obsolete options in the text when finding, and returns the text without the removable ones when removing.
      * The first element of {@code found} is set when the text holds an obsolete option.
      */
-    private String edit(String text, SourceFile file, String setting, boolean startsAtBoundary, ExecutionContext ctx, boolean[] found) {
-        List<ObsoleteJvmOptions.Occurrence> occurrences = catalog.scan(text, startsAtBoundary);
+    private String edit(String text, SourceFile file, String setting, ExecutionContext ctx, boolean[] found) {
+        List<ObsoleteJvmOptions.Occurrence> occurrences = catalog.scan(text);
         boolean guarded = ObsoleteJvmOptions.isGuarded(text);
         for (ObsoleteJvmOptions.Occurrence o : occurrences) {
             String status = o.getOption().statusAt(target);
@@ -120,7 +120,7 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
                         o.getOption().getReplacement(), editable));
             }
         }
-        return remove && found[0] ? catalog.remove(text, target, startsAtBoundary) : text;
+        return remove && found[0] ? catalog.remove(text, target) : text;
     }
 
     private static boolean isBlank(String s) {
@@ -139,7 +139,7 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
                 return t;
             }
             boolean[] found = new boolean[1];
-            String edited = edit(value.get(), getCursor().firstEnclosingOrThrow(Xml.Document.class), t.getName(), true, ctx, found);
+            String edited = edit(value.get(), getCursor().firstEnclosingOrThrow(Xml.Document.class), t.getName(), ctx, found);
             if (!found[0]) {
                 return t;
             }
@@ -166,7 +166,7 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
             }
             String value = e.getValue().getText();
             boolean[] found = new boolean[1];
-            String edited = edit(value, getCursor().firstEnclosingOrThrow(Properties.File.class), e.getKey(), true, ctx, found);
+            String edited = edit(value, getCursor().firstEnclosingOrThrow(Properties.File.class), e.getKey(), ctx, found);
             if (!found[0]) {
                 return e;
             }
@@ -196,7 +196,7 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
             }
             String value = (String) l.getValue();
             boolean[] found = new boolean[1];
-            String edited = edit(value, getCursor().firstEnclosingOrThrow(JavaSourceFile.class), settingName(), true, ctx, found);
+            String edited = edit(value, getCursor().firstEnclosingOrThrow(JavaSourceFile.class), settingName(), ctx, found);
             if (!found[0]) {
                 return l;
             }
@@ -368,7 +368,7 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
                 }
                 Yaml.Scalar scalar = (Yaml.Scalar) e.getBlock();
                 boolean[] found = new boolean[1];
-                String edited = edit(scalar.getValue(), getCursor().firstEnclosingOrThrow(Yaml.Documents.class), key, true, ctx, found);
+                String edited = edit(scalar.getValue(), getCursor().firstEnclosingOrThrow(Yaml.Documents.class), key, ctx, found);
                 if (!found[0]) {
                     return e;
                 }
@@ -389,7 +389,7 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
 
         private Yaml.Scalar editScalar(Yaml.Scalar scalar, String setting, ExecutionContext ctx) {
             boolean[] found = new boolean[1];
-            String edited = edit(scalar.getValue(), getCursor().firstEnclosingOrThrow(Yaml.Documents.class), setting, true, ctx, found);
+            String edited = edit(scalar.getValue(), getCursor().firstEnclosingOrThrow(Yaml.Documents.class), setting, ctx, found);
             if (!found[0]) {
                 return scalar;
             }
@@ -404,18 +404,6 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
     }
 
     private class DockerEditor extends DockerIsoVisitor<ExecutionContext> {
-        private final Set<UUID> emptied = new HashSet<>();
-
-        @Override
-        public Docker.@Nullable Env visitEnv(Docker.Env env, ExecutionContext ctx) {
-            Docker.Env e = super.visitEnv(env, ctx);
-            if (!remove || e == null || emptied.isEmpty() || e.getPairs().stream().noneMatch(p -> emptied.contains(p.getId()))) {
-                return e;
-            }
-            List<Docker.Env.EnvPair> pairs = ListUtils.map(e.getPairs(), p -> emptied.contains(p.getId()) ? null : p);
-            return pairs.isEmpty() ? null : e.withPairs(pairs);
-        }
-
         @Override
         public Docker.Env.EnvPair visitEnvPair(Docker.Env.EnvPair pair, ExecutionContext ctx) {
             Docker.Env.EnvPair p = super.visitEnvPair(pair, ctx);
@@ -425,12 +413,12 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
             boolean[] found = new boolean[1];
             Docker.File file = getCursor().firstEnclosingOrThrow(Docker.File.class);
             List<Docker.ArgumentContent> contents = p.getValue().getContents();
-            List<Docker.ArgumentContent> edited = ListUtils.map(contents, (i, c) -> {
+            List<Docker.ArgumentContent> edited = ListUtils.map(contents, c -> {
                 if (!(c instanceof Docker.Literal)) {
                     return c;
                 }
                 Docker.Literal lit = (Docker.Literal) c;
-                String text = edit(lit.getText(), file, "ENV " + p.getKey().getText(), i == 0, ctx, found);
+                String text = edit(lit.getText(), file, "ENV " + p.getKey().getText(), ctx, found);
                 return text.equals(lit.getText()) ? c : lit.withText(text);
             });
             if (!found[0]) {
@@ -440,10 +428,6 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
                 return p.withValue(SearchResult.found(p.getValue()));
             }
             if (edited == contents) {
-                return p;
-            }
-            if (edited.stream().allMatch(c -> c instanceof Docker.Literal && isBlank(((Docker.Literal) c).getText().replaceAll("[\"']", "")))) {
-                emptied.add(p.getId());
                 return p;
             }
             return p.withValue(p.getValue().withContents(edited));
@@ -468,7 +452,7 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
             if (form instanceof Docker.ShellForm) {
                 Docker.Literal arg = ((Docker.ShellForm) form).getArgument();
                 boolean[] found = new boolean[1];
-                String edited = edit(arg.getText(), file, setting, true, ctx, found);
+                String edited = edit(arg.getText(), file, setting, ctx, found);
                 if (!found[0]) {
                     return form;
                 }
@@ -482,7 +466,7 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
                 boolean[] any = new boolean[1];
                 List<Docker.Literal> edited = ListUtils.map(exec.getArguments(), a -> {
                     boolean[] found = new boolean[1];
-                    String text = edit(a.getText(), file, setting, true, ctx, found);
+                    String text = edit(a.getText(), file, setting, ctx, found);
                     any[0] |= found[0];
                     if (!remove || text.equals(a.getText())) {
                         return a;
@@ -512,7 +496,7 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
                 }
                 String body = line.endsWith("\r\n") ? line.substring(0, line.length() - 2) : line.endsWith("\n") ? line.substring(0, line.length() - 1) : line;
                 String ending = line.substring(body.length());
-                String edited = edit(body, text, name, true, ctx, found);
+                String edited = edit(body, text, name, ctx, found);
                 if (linePerOption && !body.equals(edited) && isBlank(edited)) {
                     continue;
                 }
