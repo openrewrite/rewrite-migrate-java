@@ -22,6 +22,7 @@ import org.jspecify.annotations.Nullable;
 import org.openrewrite.*;
 import org.openrewrite.docker.DockerIsoVisitor;
 import org.openrewrite.docker.tree.Docker;
+import org.openrewrite.gradle.IsBuildGradle;
 import org.openrewrite.groovy.tree.G;
 import org.openrewrite.internal.ListUtils;
 import org.openrewrite.java.DeleteStatement;
@@ -31,12 +32,12 @@ import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JavaSourceFile;
 import org.openrewrite.marker.SearchResult;
+import org.openrewrite.maven.MavenIsoVisitor;
 import org.openrewrite.properties.PropertiesIsoVisitor;
 import org.openrewrite.properties.tree.Properties;
 import org.openrewrite.text.PlainText;
 import org.openrewrite.text.PlainTextVisitor;
 import org.openrewrite.xml.RemoveContentVisitor;
-import org.openrewrite.xml.XmlIsoVisitor;
 import org.openrewrite.xml.tree.Xml;
 import org.openrewrite.yaml.YamlIsoVisitor;
 import org.openrewrite.yaml.tree.Yaml;
@@ -77,17 +78,11 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
     @Override
     public @Nullable Tree visit(@Nullable Tree tree, ExecutionContext ctx) {
         if (tree instanceof Xml.Document) {
-            String name = fileName((SourceFile) tree);
-            if ("pom.xml".equals(name) || name.endsWith(".pom")) {
-                return new PomEditor().visit(tree, ctx);
-            }
+            return new PomEditor().visit(tree, ctx);
         } else if (tree instanceof Properties.File) {
             return new PropertiesEditor().visit(tree, ctx);
-        } else if (tree instanceof JavaSourceFile) {
-            String path = ((SourceFile) tree).getSourcePath().toString();
-            if (path.endsWith(".gradle") || path.endsWith(".gradle.kts")) {
-                return new GradleEditor().visit(tree, ctx);
-            }
+        } else if (tree instanceof JavaSourceFile && IsBuildGradle.matches(((SourceFile) tree).getSourcePath())) {
+            return new GradleEditor().visit(tree, ctx);
         } else if (tree instanceof Yaml.Documents) {
             return new YamlEditor().visit(tree, ctx);
         } else if (tree instanceof Docker.File) {
@@ -135,7 +130,7 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
         return text;
     }
 
-    private class PomEditor extends XmlIsoVisitor<ExecutionContext> {
+    private class PomEditor extends MavenIsoVisitor<ExecutionContext> {
         @Override
         public Xml.Tag visitTag(Xml.Tag tag, ExecutionContext ctx) {
             Xml.Tag t = super.visitTag(tag, ctx);

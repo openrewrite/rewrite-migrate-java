@@ -29,6 +29,7 @@ import static org.openrewrite.gradle.Assertions.buildGradleKts;
 import static org.openrewrite.maven.Assertions.pomXml;
 import static org.openrewrite.properties.Assertions.properties;
 import static org.openrewrite.test.SourceSpecs.text;
+import static org.openrewrite.xml.Assertions.xml;
 import static org.openrewrite.yaml.Assertions.yaml;
 
 class RemoveObsoleteJvmOptionsTest implements RewriteTest {
@@ -507,6 +508,20 @@ class RemoveObsoleteJvmOptionsTest implements RewriteTest {
 
     @Nested
     class NoChange {
+        @Test
+        void xmlThatIsNotAPomIsLeftAlone() {
+            rewriteRun(
+              xml(
+                """
+                  <config>
+                      <argLine>-XX:MaxPermSize=256m</argLine>
+                  </config>
+                  """,
+                spec -> spec.path("src/main/resources/config.xml")
+              )
+            );
+        }
+
 
         @Test
         void ignoreUnrecognizedVMOptionsInASiblingArgumentIsRespected() {
