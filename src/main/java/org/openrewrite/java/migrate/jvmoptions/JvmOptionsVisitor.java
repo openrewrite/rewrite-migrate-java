@@ -52,22 +52,8 @@ import static org.openrewrite.internal.StringUtils.isBlank;
  */
 public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
 
-    private static final Pattern POM_SETTING = Pattern.compile("(?i).*(argline|jvmargs?|jvmarguments|jvmflags|jvmoptions|javaopts|java[._]opts|maven_opts|vmargs).*|argument|arg|commandlineargs");
-    private static final Pattern PROPERTY_KEY = Pattern.compile("(?i).*(argline|jvmargs?|jvmarguments|jvmflags|jvmoptions|javaopts|java[._]opts|maven_opts|vmargs|_opts|_options).*");
-    private static final String JAVA_FORK_OPTIONS = "org.gradle.process.JavaForkOptions";
-    private static final String JAVA_APPLICATION = "org.gradle.api.plugins.JavaApplication";
-    private static final MethodMatcher JVM_ARGS = new MethodMatcher(JAVA_FORK_OPTIONS + " *vmArgs(..)", true);
-    private static final MethodMatcher APPLICATION_DEFAULT_JVM_ARGS = new MethodMatcher(JAVA_APPLICATION + " setApplicationDefaultJvmArgs(..)", true);
-    private static final MethodMatcher ADD_TO_COLLECTION = new MethodMatcher("java.util.Collection add*(..)", true);
-    private static final MethodMatcher KOTLIN_LIST_OF = new MethodMatcher("kotlin.collections.CollectionsKt *istOf(..)");
-    private static final MethodMatcher ARRAYS_AS_LIST = new MethodMatcher("java.util.Arrays asList(..)");
-    private static final MethodMatcher LIST_OF = new MethodMatcher("java.util.List of(..)");
     private static final Pattern ENV_NAME = Pattern.compile("(?i)(_?java_?opts|java_tool_options|jdk_java_options|_java_options|jvm_?args|jvm_?opts|jvm_?options|maven_opts|gradle_opts|catalina_opts|javaopts|jvmargs|jvmoptions|.*_java_opts)");
-    private static final Pattern ARG_LIST_KEY = Pattern.compile("(?i)(args|command|jvmargs|jvmoptions|javaopts|java_opts)");
     private static final Pattern PLAIN_TEXT_FILE = Pattern.compile("(?i)(.*\\.(sh|bash|zsh|ksh|cmd|bat|vmoptions|options)|jvm\\.config|maven\\.config|\\.?jvmopts|\\.?sbtopts|procfile)");
-    private static final Pattern BLANK_OR_CONTINUATION = Pattern.compile("\\s*[\\\\^]?\\s*");
-    private static final Pattern CONDITIONAL = Pattern.compile("(?i)\\s*(if|elif|case|while|until|\\[\\[?)\\b.*|.*(==|!=|=~|\\bgrep\\b|\\bfindstr\\b|\\bsed\\b|\\bawk\\b).*");
-    private static final Pattern COMMENT_OR_ECHO = Pattern.compile("(?i)\\s*(#|//|::|rem\\b|echo\\b|printf\\b)");
 
     private final ObsoleteJvmOptions catalog;
     private final int target;
@@ -87,18 +73,18 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
     @Override
     public @Nullable Tree visit(@Nullable Tree tree, ExecutionContext ctx) {
         if (tree instanceof Xml.Document) {
-            return new PomEditor().visit(tree, ctx);
+            return new PomEditor(this).visit(tree, ctx);
         } else if (tree instanceof Properties.File) {
-            return new PropertiesEditor().visit(tree, ctx);
+            return new PropertiesEditor(this).visit(tree, ctx);
         } else if (tree instanceof JavaSourceFile && IsBuildGradle.matches(((SourceFile) tree).getSourcePath())) {
-            return new GradleEditor().visit(tree, ctx);
+            return new GradleEditor(this).visit(tree, ctx);
         } else if (tree instanceof Yaml.Documents) {
-            return new YamlEditor().visit(tree, ctx);
+            return new YamlEditor(this).visit(tree, ctx);
         } else if (tree instanceof Docker.File) {
-            return new DockerEditor().visit(tree, ctx);
+            return new DockerEditor(this).visit(tree, ctx);
         } else if (tree instanceof PlainText) {
             if (PLAIN_TEXT_FILE.matcher(fileName((SourceFile) tree)).matches()) {
-                return new PlainTextEditor().visit(tree, ctx);
+                return new PlainTextEditor(this).visit(tree, ctx);
             }
         }
         return tree;
@@ -139,7 +125,15 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
         return text;
     }
 
-    private class PomEditor extends MavenIsoVisitor<ExecutionContext> {
+    private static class PomEditor extends MavenIsoVisitor<ExecutionContext> {
+        private static final Pattern POM_SETTING = Pattern.compile("(?i).*(argline|jvmargs?|jvmarguments|jvmflags|jvmoptions|javaopts|java[._]opts|maven_opts|vmargs).*|argument|arg|commandlineargs");
+
+        private final JvmOptionsVisitor options;
+
+        PomEditor(JvmOptionsVisitor options) {
+            this.options = options;
+        }
+
         @Override
         public Xml.Tag visitTag(Xml.Tag tag, ExecutionContext ctx) {
             Xml.Tag t = super.visitTag(tag, ctx);
@@ -153,11 +147,11 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
             boolean[] found = new boolean[1];
             Cursor parent = getCursor().getParentTreeCursor();
             Supplier<String> scope = () -> parent.getValue() instanceof Xml.Tag ? ((Xml.Tag) parent.getValue()).printTrimmed(parent.getParentTreeCursor()) : value.get();
-            String edited = edit(value.get(), scope, getCursor().firstEnclosingOrThrow(Xml.Document.class), t.getName(), ctx, found);
+            String edited = options.edit(value.get(), scope, getCursor().firstEnclosingOrThrow(Xml.Document.class), t.getName(), ctx, found);
             if (!found[0]) {
                 return t;
             }
-            if (!remove) {
+            if (!options.remove) {
                 return SearchResult.found(t);
             }
             if (edited.equals(value.get())) {
@@ -171,7 +165,15 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
         }
     }
 
-    private class PropertiesEditor extends PropertiesIsoVisitor<ExecutionContext> {
+    private static class PropertiesEditor extends PropertiesIsoVisitor<ExecutionContext> {
+        private static final Pattern PROPERTY_KEY = Pattern.compile("(?i).*(argline|jvmargs?|jvmarguments|jvmflags|jvmoptions|javaopts|java[._]opts|maven_opts|vmargs|_opts|_options).*");
+
+        private final JvmOptionsVisitor options;
+
+        PropertiesEditor(JvmOptionsVisitor options) {
+            this.options = options;
+        }
+
         @Override
         public Properties.@Nullable Entry visitEntry(Properties.Entry entry, ExecutionContext ctx) {
             Properties.Entry e = super.visitEntry(entry, ctx);
@@ -180,11 +182,11 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
             }
             String value = e.getValue().getText();
             boolean[] found = new boolean[1];
-            String edited = edit(value, getCursor().firstEnclosingOrThrow(Properties.File.class), e.getKey(), ctx, found);
+            String edited = options.edit(value, getCursor().firstEnclosingOrThrow(Properties.File.class), e.getKey(), ctx, found);
             if (!found[0]) {
                 return e;
             }
-            if (!remove) {
+            if (!options.remove) {
                 return SearchResult.found(e);
             }
             if (edited.equals(value) || isMultiLine(e)) {
@@ -199,8 +201,22 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
         }
     }
 
-    private class GradleEditor extends JavaIsoVisitor<ExecutionContext> {
+    private static class GradleEditor extends JavaIsoVisitor<ExecutionContext> {
+        private static final String JAVA_FORK_OPTIONS = "org.gradle.process.JavaForkOptions";
+        private static final String JAVA_APPLICATION = "org.gradle.api.plugins.JavaApplication";
+        private static final MethodMatcher JVM_ARGS = new MethodMatcher(JAVA_FORK_OPTIONS + " *vmArgs(..)", true);
+        private static final MethodMatcher APPLICATION_DEFAULT_JVM_ARGS = new MethodMatcher(JAVA_APPLICATION + " setApplicationDefaultJvmArgs(..)", true);
+        private static final MethodMatcher ADD_TO_COLLECTION = new MethodMatcher("java.util.Collection add*(..)", true);
+        private static final MethodMatcher KOTLIN_LIST_OF = new MethodMatcher("kotlin.collections.CollectionsKt *istOf(..)");
+        private static final MethodMatcher ARRAYS_AS_LIST = new MethodMatcher("java.util.Arrays asList(..)");
+        private static final MethodMatcher LIST_OF = new MethodMatcher("java.util.List of(..)");
+
+        private final JvmOptionsVisitor options;
         private final Set<UUID> emptied = new HashSet<>();
+
+        GradleEditor(JvmOptionsVisitor options) {
+            this.options = options;
+        }
 
         @Override
         public J.Literal visitLiteral(J.Literal literal, ExecutionContext ctx) {
@@ -219,11 +235,11 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
                              parent instanceof J.NewArray || parent instanceof G.ListLiteral;
             Supplier<String> scope = () -> inList ? ((J) parent).printTrimmed(parentCursor.getParentTreeCursor()) : value;
             boolean[] found = new boolean[1];
-            String edited = edit(value, scope, getCursor().firstEnclosingOrThrow(JavaSourceFile.class), setting, ctx, found);
+            String edited = options.edit(value, scope, getCursor().firstEnclosingOrThrow(JavaSourceFile.class), setting, ctx, found);
             if (!found[0]) {
                 return l;
             }
-            if (!remove) {
+            if (!options.remove) {
                 return SearchResult.found(l);
             }
             String source = l.getValueSource();
@@ -338,7 +354,15 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
         }
     }
 
-    private class YamlEditor extends YamlIsoVisitor<ExecutionContext> {
+    private static class YamlEditor extends YamlIsoVisitor<ExecutionContext> {
+        private static final Pattern ARG_LIST_KEY = Pattern.compile("(?i)(args|command|jvmargs|jvmoptions|javaopts|java_opts)");
+
+        private final JvmOptionsVisitor options;
+
+        YamlEditor(JvmOptionsVisitor options) {
+            this.options = options;
+        }
+
         @Override
         public Yaml.Mapping.Entry visitMappingEntry(Yaml.Mapping.Entry entry, ExecutionContext ctx) {
             Yaml.Mapping.Entry e = super.visitMappingEntry(entry, ctx);
@@ -391,11 +415,11 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
                 }
                 Yaml.Scalar scalar = (Yaml.Scalar) e.getBlock();
                 boolean[] found = new boolean[1];
-                String edited = edit(scalar.getValue(), scope, getCursor().firstEnclosingOrThrow(Yaml.Documents.class), key, ctx, found);
+                String edited = options.edit(scalar.getValue(), scope, getCursor().firstEnclosingOrThrow(Yaml.Documents.class), key, ctx, found);
                 if (!found[0]) {
                     return e;
                 }
-                if (!remove) {
+                if (!options.remove) {
                     return e.withBlock(SearchResult.found(scalar));
                 }
                 if (edited.equals(scalar.getValue())) {
@@ -412,11 +436,11 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
 
         private Yaml.Scalar editScalar(Yaml.Scalar scalar, String setting, ExecutionContext ctx) {
             boolean[] found = new boolean[1];
-            String edited = edit(scalar.getValue(), getCursor().firstEnclosingOrThrow(Yaml.Documents.class), setting, ctx, found);
+            String edited = options.edit(scalar.getValue(), getCursor().firstEnclosingOrThrow(Yaml.Documents.class), setting, ctx, found);
             if (!found[0]) {
                 return scalar;
             }
-            if (!remove) {
+            if (!options.remove) {
                 return SearchResult.found(scalar);
             }
             if (edited.equals(scalar.getValue()) || isBlank(edited) && scalar.getStyle() == Yaml.Scalar.Style.PLAIN) {
@@ -426,7 +450,13 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
         }
     }
 
-    private class DockerEditor extends DockerIsoVisitor<ExecutionContext> {
+    private static class DockerEditor extends DockerIsoVisitor<ExecutionContext> {
+        private final JvmOptionsVisitor options;
+
+        DockerEditor(JvmOptionsVisitor options) {
+            this.options = options;
+        }
+
         @Override
         public Docker.Env.EnvPair visitEnvPair(Docker.Env.EnvPair pair, ExecutionContext ctx) {
             Docker.Env.EnvPair p = super.visitEnvPair(pair, ctx);
@@ -442,13 +472,13 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
                     return c;
                 }
                 Docker.Literal lit = (Docker.Literal) c;
-                String text = edit(lit.getText(), scope, file, "ENV " + p.getKey().getText(), ctx, found);
+                String text = options.edit(lit.getText(), scope, file, "ENV " + p.getKey().getText(), ctx, found);
                 return text.equals(lit.getText()) ? c : lit.withText(text);
             });
             if (!found[0]) {
                 return p;
             }
-            if (!remove) {
+            if (!options.remove) {
                 return p.withValue(SearchResult.found(p.getValue()));
             }
             if (edited == contents) {
@@ -476,11 +506,11 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
             if (form instanceof Docker.ShellForm) {
                 Docker.Literal arg = ((Docker.ShellForm) form).getArgument();
                 boolean[] found = new boolean[1];
-                String edited = edit(arg.getText(), file, setting, ctx, found);
+                String edited = options.edit(arg.getText(), file, setting, ctx, found);
                 if (!found[0]) {
                     return form;
                 }
-                if (!remove) {
+                if (!options.remove) {
                     return SearchResult.found(form);
                 }
                 return edited.equals(arg.getText()) ? form : ((Docker.ShellForm) form).withArgument(arg.withText(edited));
@@ -491,9 +521,9 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
                 boolean[] any = new boolean[1];
                 List<Docker.Literal> edited = ListUtils.map(exec.getArguments(), a -> {
                     boolean[] found = new boolean[1];
-                    String text = edit(a.getText(), scope, file, setting, ctx, found);
+                    String text = options.edit(a.getText(), scope, file, setting, ctx, found);
                     any[0] |= found[0];
-                    if (!remove || text.equals(a.getText())) {
+                    if (!options.remove || text.equals(a.getText())) {
                         return a;
                     }
                     return isBlank(text) ? null : a.withText(text);
@@ -501,7 +531,7 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
                 if (!any[0]) {
                     return form;
                 }
-                return remove ? exec.withArguments(edited) : SearchResult.found(form);
+                return options.remove ? exec.withArguments(edited) : SearchResult.found(form);
             }
             return form;
         }
@@ -517,10 +547,20 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
         }
     }
 
-    private class PlainTextEditor extends PlainTextVisitor<ExecutionContext> {
+    private static class PlainTextEditor extends PlainTextVisitor<ExecutionContext> {
+        private static final Pattern BLANK_OR_CONTINUATION = Pattern.compile("\\s*[\\\\^]?\\s*");
+        private static final Pattern CONDITIONAL = Pattern.compile("(?i)\\s*(if|elif|case|while|until|\\[\\[?)\\b.*|.*(==|!=|=~|\\bgrep\\b|\\bfindstr\\b|\\bsed\\b|\\bawk\\b).*");
+        private static final Pattern COMMENT_OR_ECHO = Pattern.compile("(?i)\\s*(#|//|::|rem\\b|echo\\b|printf\\b)");
+
+        private final JvmOptionsVisitor options;
+
+        PlainTextEditor(JvmOptionsVisitor options) {
+            this.options = options;
+        }
+
         @Override
         public PlainText visitText(PlainText text, ExecutionContext ctx) {
-            if (catalog.scan(text.getText()).isEmpty()) {
+            if (options.catalog.scan(text.getText()).isEmpty()) {
                 return text;
             }
             String name = fileName(text);
@@ -533,7 +573,7 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
                     continue;
                 }
                 String ending = line.substring(body.length());
-                String edited = edit(body, text::getText, text, name, ctx, found);
+                String edited = options.edit(body, text::getText, text, name, ctx, found);
                 if (!body.equals(edited) && BLANK_OR_CONTINUATION.matcher(edited).matches()) {
                     continue;
                 }
@@ -542,7 +582,7 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
             if (!found[0]) {
                 return text;
             }
-            return remove ? text.withText(out.toString()) : SearchResult.found(text);
+            return options.remove ? text.withText(out.toString()) : SearchResult.found(text);
         }
     }
 }
