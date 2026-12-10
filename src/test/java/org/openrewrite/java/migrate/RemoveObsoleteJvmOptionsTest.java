@@ -237,7 +237,9 @@ class RemoveObsoleteJvmOptionsTest implements RewriteTest {
           buildGradle(
             """
               plugins { id 'application' }
-              applicationDefaultJvmArgs = ['-XX:MaxPermSize=256m', '-Xmx1g']
+              application {
+                  applicationDefaultJvmArgs = ['-XX:MaxPermSize=256m', '-Xmx1g']
+              }
               tasks.withType(JavaExec) {
                   jvmArgs '-XX:+UseConcMarkSweepGC', '-Xmx2g'
               }
@@ -248,12 +250,37 @@ class RemoveObsoleteJvmOptionsTest implements RewriteTest {
               """,
             """
               plugins { id 'application' }
-              applicationDefaultJvmArgs = ['-Xmx1g']
+              application {
+                  applicationDefaultJvmArgs = ['-Xmx1g']
+              }
               tasks.withType(JavaExec) {
                   jvmArgs '-Xmx2g'
               }
               test {
                   jvmArgs "-XX:MaxPermSize=${project.perm}"
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void collectionCallsOnJvmArgs() {
+        rewriteRun(
+          buildGradle(
+            """
+              plugins { id 'java' }
+              test {
+                  jvmArgs.add('-XX:+UseConcMarkSweepGC')
+                  jvmArgs.addAll(['-XX:MaxPermSize=256m', '-Xmx1g'])
+                  setJvmArgs(Arrays.asList('-XX:+UseParNewGC', '-Xmx2g'))
+              }
+              """,
+            """
+              plugins { id 'java' }
+              test {
+                  jvmArgs.addAll(['-Xmx1g'])
+                  setJvmArgs(Arrays.asList('-Xmx2g'))
               }
               """
           )

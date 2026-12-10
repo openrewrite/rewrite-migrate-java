@@ -27,10 +27,13 @@ import org.openrewrite.groovy.tree.G;
 import org.openrewrite.internal.ListUtils;
 import org.openrewrite.java.DeleteStatement;
 import org.openrewrite.java.JavaIsoVisitor;
+import org.openrewrite.java.MethodMatcher;
 import org.openrewrite.java.migrate.table.ObsoleteJvmOptionsReport;
 import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
+import org.openrewrite.java.tree.JavaType;
 import org.openrewrite.java.tree.JavaSourceFile;
+import org.openrewrite.java.tree.TypeUtils;
 import org.openrewrite.marker.SearchResult;
 import org.openrewrite.maven.MavenIsoVisitor;
 import org.openrewrite.properties.PropertiesIsoVisitor;
@@ -51,8 +54,14 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
 
     private static final Pattern POM_SETTING = Pattern.compile("(?i).*(argline|jvmargs?|jvmarguments|jvmflags|jvmoptions|javaopts|java[._]opts|maven_opts|vmargs).*|argument|arg|commandlineargs");
     private static final Pattern PROPERTY_KEY = Pattern.compile("(?i).*(argline|jvmargs?|jvmarguments|jvmflags|jvmoptions|javaopts|java[._]opts|maven_opts|vmargs|_opts|_options).*");
-    private static final Pattern GRADLE_NAME = Pattern.compile("(?i).*(jvmargs?|jvmarguments|jvmflags|javaopts|java_opts|jvmoptions|argline|vmargs).*");
-    private static final Pattern LIST_BUILDER = Pattern.compile("listOf|mutableListOf|arrayListOf|arrayOf|asList|of");
+    private static final String JAVA_FORK_OPTIONS = "org.gradle.process.JavaForkOptions";
+    private static final String JAVA_APPLICATION = "org.gradle.api.plugins.JavaApplication";
+    private static final MethodMatcher JVM_ARGS = new MethodMatcher(JAVA_FORK_OPTIONS + " *vmArgs(..)", true);
+    private static final MethodMatcher APPLICATION_DEFAULT_JVM_ARGS = new MethodMatcher(JAVA_APPLICATION + " setApplicationDefaultJvmArgs(..)", true);
+    private static final MethodMatcher ADD_TO_COLLECTION = new MethodMatcher("java.util.Collection add*(..)", true);
+    private static final MethodMatcher KOTLIN_LIST_OF = new MethodMatcher("kotlin.collections.CollectionsKt *istOf(..)");
+    private static final MethodMatcher ARRAYS_AS_LIST = new MethodMatcher("java.util.Arrays asList(..)");
+    private static final MethodMatcher LIST_OF = new MethodMatcher("java.util.List of(..)");
     private static final Pattern ENV_NAME = Pattern.compile("(?i)(_?java_?opts|java_tool_options|jdk_java_options|_java_options|jvm_?args|jvm_?opts|jvm_?options|maven_opts|gradle_opts|catalina_opts|javaopts|jvmargs|jvmoptions|.*_java_opts)");
     private static final Pattern ARG_LIST_KEY = Pattern.compile("(?i)(args|command|jvmargs|jvmoptions|javaopts|java_opts)");
     private static final Pattern PLAIN_TEXT_FILE = Pattern.compile("(?i)(.*\\.(sh|bash|zsh|ksh|cmd|bat|vmoptions|options)|jvm\\.config|maven\\.config|\\.?jvmopts|\\.?sbtopts|procfile)");
@@ -178,16 +187,16 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
             if (!remove) {
                 return SearchResult.found(e);
             }
-            if (edited.equals(value) || isMultiLine(e, getCursor().getParentOrThrow())) {
+            if (edited.equals(value) || isMultiLine(e)) {
                 return e;
             }
             return isBlank(edited) ? null : e.withValue(e.getValue().withText(edited));
         }
-    }
 
-    private static boolean isMultiLine(Properties.Entry entry, Cursor parent) {
-        String printed = entry.printTrimmed(parent);
-        return printed.contains("\\\n") || printed.contains("\\\r");
+        private boolean isMultiLine(Properties.Entry entry) {
+            String printed = entry.printTrimmed(getCursor().getParentOrThrow());
+            return printed.contains("\\\n") || printed.contains("\\\r");
+        }
     }
 
     private class GradleEditor extends JavaIsoVisitor<ExecutionContext> {
@@ -196,17 +205,21 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
         @Override
         public J.Literal visitLiteral(J.Literal literal, ExecutionContext ctx) {
             J.Literal l = super.visitLiteral(literal, ctx);
-            if (!(l.getValue() instanceof String) || !isJvmArgsContext()) {
+            if (!(l.getValue() instanceof String)) {
+                return l;
+            }
+            String setting = jvmArgsSetting();
+            if (setting == null) {
                 return l;
             }
             String value = (String) l.getValue();
             Cursor parentCursor = getCursor().getParentTreeCursor();
             Object parent = parentCursor.getValue();
-            boolean inList = parent instanceof J.MethodInvocation && isListSetter((J.MethodInvocation) parent) ||
+            boolean inList = parent instanceof J.MethodInvocation ||
                              parent instanceof J.NewArray || parent instanceof G.ListLiteral;
             Supplier<String> scope = () -> inList ? ((J) parent).printTrimmed(parentCursor.getParentTreeCursor()) : value;
             boolean[] found = new boolean[1];
-            String edited = edit(value, scope, getCursor().firstEnclosingOrThrow(JavaSourceFile.class), settingName(), ctx, found);
+            String edited = edit(value, scope, getCursor().firstEnclosingOrThrow(JavaSourceFile.class), setting, ctx, found);
             if (!found[0]) {
                 return l;
             }
@@ -273,12 +286,6 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
             return result;
         }
 
-        private boolean isListSetter(J.MethodInvocation method) {
-            String name = method.getSimpleName();
-            return GRADLE_NAME.matcher(name).matches() || LIST_BUILDER.matcher(name).matches() ||
-                   "add".equals(name) || "addAll".equals(name);
-        }
-
         private boolean isPlainQuoted(@Nullable String source) {
             if (source == null || source.length() < 2 || source.startsWith("\"\"\"") || source.startsWith("'''")) {
                 return false;
@@ -287,47 +294,47 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
             return (quote == '"' || quote == '\'') && source.charAt(source.length() - 1) == quote;
         }
 
-        private boolean isJvmArgsContext() {
+        /**
+         * @return the name of the setting the literal is an option of, or {@code null} when it is not a JVM option
+         */
+        private @Nullable String jvmArgsSetting() {
             int depth = 0;
             for (Cursor c = getCursor().getParent(); c != null && depth < 8; c = c.getParent(), depth++) {
                 Object v = c.getValue();
                 if (v instanceof J.MethodInvocation) {
                     J.MethodInvocation mi = (J.MethodInvocation) v;
-                    if (GRADLE_NAME.matcher(mi.getSimpleName()).matches() ||
-                        mi.getSelect() != null && GRADLE_NAME.matcher(mi.getSelect().toString()).matches()) {
-                        return true;
+                    if (JVM_ARGS.matches(mi) || APPLICATION_DEFAULT_JVM_ARGS.matches(mi)) {
+                        return mi.getSimpleName();
                     }
-                    if (!LIST_BUILDER.matcher(mi.getSimpleName()).matches()) {
-                        return false;
+                    if (ADD_TO_COLLECTION.matches(mi)) {
+                        return jvmArgsProperty(mi.getSelect());
+                    }
+                    if (!KOTLIN_LIST_OF.matches(mi) && !ARRAYS_AS_LIST.matches(mi) && !LIST_OF.matches(mi)) {
+                        return null;
                     }
                 } else if (v instanceof J.Assignment) {
-                    return GRADLE_NAME.matcher(((J.Assignment) v).getVariable().toString()).matches();
+                    return jvmArgsProperty(((J.Assignment) v).getVariable());
                 } else if (v instanceof J.AssignmentOperation) {
-                    return GRADLE_NAME.matcher(((J.AssignmentOperation) v).getVariable().toString()).matches();
-                } else if (v instanceof J.VariableDeclarations.NamedVariable) {
-                    return GRADLE_NAME.matcher(((J.VariableDeclarations.NamedVariable) v).getSimpleName()).matches();
+                    return jvmArgsProperty(((J.AssignmentOperation) v).getVariable());
                 } else if (v instanceof J.Block || v instanceof J.Lambda || v instanceof JavaSourceFile) {
-                    return false;
+                    return null;
                 }
             }
-            return false;
+            return null;
         }
 
-        private String settingName() {
-            int depth = 0;
-            for (Cursor c = getCursor().getParent(); c != null && depth < 8; c = c.getParent(), depth++) {
-                Object v = c.getValue();
-                if (v instanceof J.MethodInvocation && GRADLE_NAME.matcher(((J.MethodInvocation) v).getSimpleName()).matches()) {
-                    return ((J.MethodInvocation) v).getSimpleName();
-                }
-                if (v instanceof J.Assignment) {
-                    return ((J.Assignment) v).getVariable().toString();
-                }
-                if (v instanceof J.AssignmentOperation) {
-                    return ((J.AssignmentOperation) v).getVariable().toString();
-                }
+        private @Nullable String jvmArgsProperty(@Nullable Expression property) {
+            JavaType.Variable field = property instanceof J.Identifier ? ((J.Identifier) property).getFieldType() :
+                    property instanceof J.FieldAccess ? ((J.FieldAccess) property).getName().getFieldType() : null;
+            if (field == null) {
+                return null;
             }
-            return "jvmArgs";
+            String name = field.getName();
+            if (("jvmArgs".equals(name) || "allJvmArgs".equals(name)) && TypeUtils.isAssignableTo(JAVA_FORK_OPTIONS, field.getOwner()) ||
+                "applicationDefaultJvmArgs".equals(name) && TypeUtils.isAssignableTo(JAVA_APPLICATION, field.getOwner())) {
+                return name;
+            }
+            return null;
         }
     }
 
