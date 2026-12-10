@@ -18,6 +18,7 @@ package org.openrewrite.java.migrate.jvmoptions;
 import java.util.*;
 import java.util.function.Supplier;
 import java.util.regex.Pattern;
+import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
 import org.openrewrite.*;
 import org.openrewrite.docker.DockerIsoVisitor;
@@ -125,14 +126,11 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
         return text;
     }
 
+    @RequiredArgsConstructor
     private static class PomEditor extends MavenIsoVisitor<ExecutionContext> {
         private static final Pattern POM_SETTING = Pattern.compile("(?i).*(argline|jvmargs?|jvmarguments|jvmflags|jvmoptions|javaopts|java[._]opts|maven_opts|vmargs).*|argument|arg|commandlineargs");
 
         private final JvmOptionsVisitor options;
-
-        PomEditor(JvmOptionsVisitor options) {
-            this.options = options;
-        }
 
         @Override
         public Xml.Tag visitTag(Xml.Tag tag, ExecutionContext ctx) {
@@ -165,14 +163,11 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
         }
     }
 
+    @RequiredArgsConstructor
     private static class PropertiesEditor extends PropertiesIsoVisitor<ExecutionContext> {
         private static final Pattern PROPERTY_KEY = Pattern.compile("(?i).*(argline|jvmargs?|jvmarguments|jvmflags|jvmoptions|javaopts|java[._]opts|maven_opts|vmargs|_opts|_options).*");
 
         private final JvmOptionsVisitor options;
-
-        PropertiesEditor(JvmOptionsVisitor options) {
-            this.options = options;
-        }
 
         @Override
         public Properties.@Nullable Entry visitEntry(Properties.Entry entry, ExecutionContext ctx) {
@@ -201,6 +196,7 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
         }
     }
 
+    @RequiredArgsConstructor
     private static class GradleEditor extends JavaIsoVisitor<ExecutionContext> {
         private static final String JAVA_FORK_OPTIONS = "org.gradle.process.JavaForkOptions";
         private static final String JAVA_APPLICATION = "org.gradle.api.plugins.JavaApplication";
@@ -213,10 +209,6 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
 
         private final JvmOptionsVisitor options;
         private final Set<UUID> emptied = new HashSet<>();
-
-        GradleEditor(JvmOptionsVisitor options) {
-            this.options = options;
-        }
 
         @Override
         public J.Literal visitLiteral(J.Literal literal, ExecutionContext ctx) {
@@ -354,14 +346,11 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
         }
     }
 
+    @RequiredArgsConstructor
     private static class YamlEditor extends YamlIsoVisitor<ExecutionContext> {
         private static final Pattern ARG_LIST_KEY = Pattern.compile("(?i)(args|command|jvmargs|jvmoptions|javaopts|java_opts)");
 
         private final JvmOptionsVisitor options;
-
-        YamlEditor(JvmOptionsVisitor options) {
-            this.options = options;
-        }
 
         @Override
         public Yaml.Mapping.Entry visitMappingEntry(Yaml.Mapping.Entry entry, ExecutionContext ctx) {
@@ -450,12 +439,9 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
         }
     }
 
+    @RequiredArgsConstructor
     private static class DockerEditor extends DockerIsoVisitor<ExecutionContext> {
         private final JvmOptionsVisitor options;
-
-        DockerEditor(JvmOptionsVisitor options) {
-            this.options = options;
-        }
 
         @Override
         public Docker.Env.EnvPair visitEnvPair(Docker.Env.EnvPair pair, ExecutionContext ctx) {
@@ -547,16 +533,13 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
         }
     }
 
+    @RequiredArgsConstructor
     private static class PlainTextEditor extends PlainTextVisitor<ExecutionContext> {
         private static final Pattern BLANK_OR_CONTINUATION = Pattern.compile("\\s*[\\\\^]?\\s*");
         private static final Pattern CONDITIONAL = Pattern.compile("(?i)\\s*(if|elif|case|while|until|\\[\\[?)\\b.*|.*(==|!=|=~|\\bgrep\\b|\\bfindstr\\b|\\bsed\\b|\\bawk\\b).*");
         private static final Pattern COMMENT_OR_ECHO = Pattern.compile("(?i)\\s*(#|//|::|rem\\b|echo\\b|printf\\b)");
 
         private final JvmOptionsVisitor options;
-
-        PlainTextEditor(JvmOptionsVisitor options) {
-            this.options = options;
-        }
 
         @Override
         public PlainText visitText(PlainText text, ExecutionContext ctx) {
