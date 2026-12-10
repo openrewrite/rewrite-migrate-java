@@ -590,6 +590,23 @@ class RemoveObsoleteJvmOptionsTest implements RewriteTest {
         }
 
         @Test
+        void callsWithoutArgumentsAreKeptInKotlinDsl() {
+            rewriteRun(
+              buildGradleKts(
+                """
+                  plugins { java }
+                  repositories {
+                      mavenCentral()
+                  }
+                  tasks.withType<Test>().configureEach {
+                      useJUnitPlatform()
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
         void optionPassedToAQueryIsLeftAlone() {
             rewriteRun(
               buildGradle(
