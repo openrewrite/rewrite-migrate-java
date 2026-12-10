@@ -254,8 +254,9 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
         @Override
         public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
             J.MethodInvocation m = super.visitMethodInvocation(method, ctx);
-            List<Expression> remaining = dropEmptied(m.getArguments());
-            if (remaining == m.getArguments()) {
+            List<Expression> arguments = m.getArguments();
+            List<Expression> remaining = dropEmptied(arguments);
+            if (remaining == arguments) {
                 return m;
             }
             if (remaining.isEmpty() || remaining.size() == 1 && remaining.get(0) instanceof J.Empty) {
