@@ -25,6 +25,7 @@ import org.openrewrite.Recipe;
 import org.openrewrite.TreeVisitor;
 import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.marker.JavaVersion;
+import org.openrewrite.java.migrate.search.FindObsoleteJvmOptions;
 import org.openrewrite.java.tree.J;
 import org.openrewrite.maven.UpdateMavenProjectPropertyJavaVersion;
 import org.openrewrite.maven.UseMavenCompilerPluginReleaseConfiguration;
@@ -44,6 +45,7 @@ public class UpgradeJavaVersion extends Recipe {
             "This recipe changes `java.toolchain.languageVersion` in `build.gradle(.kts)` of Gradle projects, " +
             "Java-authored Gradle compiler release configuration, `maven-compiler-plugin` target version and related settings, " +
             "the Java version of Maven toolchains and of the `maven-enforcer-plugin` `requireJavaVersion` rule, or Eclipse JDT project metadata. " +
+            "Removes JVM options that are obsolete at the specified version, and reports those that still need a migration. " +
             "Will not downgrade if the version is newer than the specified version.";
 
     @Override
@@ -63,7 +65,9 @@ public class UpgradeJavaVersion extends Recipe {
                 new UpgradeDockerImageVersion(version),
                 new UpgradeJibBaseImage(version),
                 new UpgradeKotlinJvmTargetVersion(version),
-                new UpgradeEclipseJavaVersion(version)
+                new UpgradeEclipseJavaVersion(version),
+                new RemoveObsoleteJvmOptions(version),
+                new FindObsoleteJvmOptions(version)
         );
     }
 
