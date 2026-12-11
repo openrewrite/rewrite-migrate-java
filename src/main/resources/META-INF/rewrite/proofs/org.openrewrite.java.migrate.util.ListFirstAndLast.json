@@ -1,0 +1,1895 @@
+{
+ "format": 1,
+ "kind": "recipe",
+ "recipe": {
+  "name": "org.openrewrite.java.migrate.util.ListFirstAndLast",
+  "package": "org.openrewrite.recipe:rewrite-migrate-java",
+  "version": "3.84.0",
+  "implementation": {
+   "jar": {
+    "sha256": "9edc4010bc6070836e4f00067697b5b7f7ce9f8e629afc42992519e2fe6db3c7"
+   },
+   "pluginPin": {
+    "checkedBy": "the build plugin, at every build",
+    "asm": "org.ow2.asm:asm:9.9.1",
+    "parsingOptions": 0,
+    "writerFlags": 0,
+    "removedAttributes": [
+     "LineNumberTable",
+     "LocalVariableTable",
+     "LocalVariableTypeTable",
+     "SourceFile",
+     "SourceDebugExtension"
+    ],
+    "tool": "ASM ClassReader with parsing options 0 and ClassWriter(0); a ClassVisitor removes the five attributes (not SKIP_DEBUG, which would also remove MethodParameters); a class with an attribute ASM does not know is refused",
+    "classes": [
+     {
+      "class": "org/openrewrite/java/migrate/util/ListFirstAndLast.class",
+      "sha256": "d298a9a3f95d4f21ca9a62e766c7eb279d254e080f74de021c3374cfcbcb0fcc",
+      "plainSha256": "f2b28e7e894104481cc192af99682724e613e625610ba88ce44cca930e7e6b10"
+     },
+     {
+      "class": "org/openrewrite/java/migrate/util/ListFirstAndLast$1.class",
+      "sha256": "511018365b59a36bd00c39d6930ad6ebe79f06b293727adaf1bc8a0f6c953fcb",
+      "plainSha256": "d3a2d706eeaff37643bceb5c13dbb39531c6ce384df4735a09873de40f470fcb"
+     },
+     {
+      "class": "org/openrewrite/java/migrate/util/ListFirstAndLast$FirstLastVisitor.class",
+      "sha256": "2c92334320a2474cd908671e3608a86deaf5e5ef7d2530984f8883347f06c917",
+      "plainSha256": "07b2c15aac709949fb672040e7e080aa016ba1766d8d3a90ba445a5a4e85678e"
+     }
+    ],
+    "tests": [
+     {
+      "path": "src/test/java/org/openrewrite/java/migrate/util/ListFirstAndLastTest.java",
+      "sha256": "e30b8aa40f32f315b80352b91243129e2e96af6f96c0e05aed51b1a4849839b6"
+     }
+    ]
+   },
+   "generatorPin": {
+    "checkedBy": "CGP, from the published JAR, as the stronger check",
+    "generator": 8,
+    "bodyDigest": 1,
+    "definitionBundle": 4,
+    "declarations": [
+     {
+      "class": "org/openrewrite/java/migrate/util/ListFirstAndLast",
+      "declaration": "feff34187b838a088bb58838f47286018b26e97b3ef786b1c96635a99145693a",
+      "nesting": "04c4828794d92e54697ec29fd1360cfc30526ef57097e42a6d388d9b2d0011b2"
+     },
+     {
+      "class": "org/openrewrite/java/migrate/util/ListFirstAndLast$1",
+      "declaration": "cf08e87165f444b5f3f91d9b279a046489c184b4b1b29b6aee0e3883a7b4170d",
+      "nesting": "c89b317060a83eb2eb55a8b19a094db0c478758365bf149ada4a89ec42cca306"
+     },
+     {
+      "class": "org/openrewrite/java/migrate/util/ListFirstAndLast$FirstLastVisitor",
+      "declaration": "b41f50f873b2986bb07361da98412655e30cfd8c9b72eef93e6d674dae32711d",
+      "nesting": "bc437395ca3c59335c7244b79374f9ff9d4a95839a3395648d5d15cb55ff5c20"
+     }
+    ],
+    "bodies": [
+     {
+      "class": "org/openrewrite/java/migrate/util/ListFirstAndLast",
+      "name": "<init>",
+      "descriptor": "()V",
+      "digest": "fb357903bf88f14c1721aeaf7848530c3e612d3ff0ab498c22fae0bf98d9be93"
+     },
+     {
+      "class": "org/openrewrite/java/migrate/util/ListFirstAndLast",
+      "name": "getVisitor",
+      "descriptor": "()Lorg/openrewrite/TreeVisitor;",
+      "digest": "e0d35226cfcab110599b4e7cbe6cf2f6c1fe7d58a17e7bcd82938fa26beae2d9"
+     },
+     {
+      "class": "org/openrewrite/java/migrate/util/ListFirstAndLast",
+      "name": "getDisplayName",
+      "descriptor": "()Ljava/lang/String;",
+      "digest": "f8c284c75d6157d34ca476f1c33fac87a6bfbc93e20e6b9807c02ee2225715c5"
+     },
+     {
+      "class": "org/openrewrite/java/migrate/util/ListFirstAndLast",
+      "name": "getDescription",
+      "descriptor": "()Ljava/lang/String;",
+      "digest": "9629c5306b625176a9ef14f24609a4e9ba61d5a7dec292807b11229cdadeadb8"
+     },
+     {
+      "class": "org/openrewrite/java/migrate/util/ListFirstAndLast",
+      "name": "access$100",
+      "descriptor": "()Lorg/openrewrite/java/MethodMatcher;",
+      "digest": "0f9cf901b262461f1014f17db0d096ea8cd5bdfa68c05c40bb40a5555bc711e3"
+     },
+     {
+      "class": "org/openrewrite/java/migrate/util/ListFirstAndLast",
+      "name": "access$200",
+      "descriptor": "()Lorg/openrewrite/java/MethodMatcher;",
+      "digest": "18f52a8dad8db557200bc835892c32bcd50f9652cbd851f6e4d62be1a8a2c089"
+     },
+     {
+      "class": "org/openrewrite/java/migrate/util/ListFirstAndLast",
+      "name": "access$300",
+      "descriptor": "()Lorg/openrewrite/java/MethodMatcher;",
+      "digest": "d1acb53ebde6158080970914d2fc68d889bcb45490a3ca085f47ac74342b6ddc"
+     },
+     {
+      "class": "org/openrewrite/java/migrate/util/ListFirstAndLast",
+      "name": "access$400",
+      "descriptor": "()Lorg/openrewrite/java/MethodMatcher;",
+      "digest": "d3a0cb2f2410de99cac2c0df403a054b8f66bb6bc01ddcaf26b3a5821f331f02"
+     },
+     {
+      "class": "org/openrewrite/java/migrate/util/ListFirstAndLast",
+      "name": "<clinit>",
+      "descriptor": "()V",
+      "digest": "7d7fd7bfdde697dea7e114cb5e77de935f365f1362f99203a31d280f85af642c"
+     },
+     {
+      "class": "org/openrewrite/java/migrate/util/ListFirstAndLast$FirstLastVisitor",
+      "name": "<init>",
+      "descriptor": "()V",
+      "digest": "533f19aa7283f75ba99f0fa06f05bf28544197dbd51a1b269a4046b0923c3feb"
+     },
+     {
+      "class": "org/openrewrite/java/migrate/util/ListFirstAndLast$FirstLastVisitor",
+      "name": "visitMethodInvocation",
+      "descriptor": "(Lorg/openrewrite/java/tree/J$MethodInvocation;Lorg/openrewrite/ExecutionContext;)Lorg/openrewrite/java/tree/J$MethodInvocation;",
+      "digest": "7800a42a557510b8208e4a255299a48ddfbc281033487e9b5aa59c0ec736934f"
+     },
+     {
+      "class": "org/openrewrite/java/migrate/util/ListFirstAndLast$FirstLastVisitor",
+      "name": "hasObservingCatch",
+      "descriptor": "(Lorg/openrewrite/Cursor;)Z",
+      "digest": "09aed687266d39cef1b08359c3b99875dcb08e441488793ec208d1d2cc1dde47"
+     },
+     {
+      "class": "org/openrewrite/java/migrate/util/ListFirstAndLast$FirstLastVisitor",
+      "name": "observesEmptyListException",
+      "descriptor": "(Lorg/openrewrite/java/tree/J$Try$Catch;)Z",
+      "digest": "34348e7f8d1133172e813d2eac10bd4813499b6bb485ca52a20525af88d1ad43"
+     },
+     {
+      "class": "org/openrewrite/java/migrate/util/ListFirstAndLast$FirstLastVisitor",
+      "name": "observesEmptyListException",
+      "descriptor": "(Lorg/openrewrite/java/tree/JavaType;)Z",
+      "digest": "84fc68c50f7278ffe92fab9a189821c48e1759fa0e4ead886bc0df56083d9ec8"
+     },
+     {
+      "class": "org/openrewrite/java/migrate/util/ListFirstAndLast$FirstLastVisitor",
+      "name": "getMethodInvocation",
+      "descriptor": "(Lorg/openrewrite/java/tree/J$MethodInvocation;Ljava/lang/String;Ljava/lang/String;)Lorg/openrewrite/java/tree/J$MethodInvocation;",
+      "digest": "2bfd19586902fef7c8d40ea5e6e81b96a439c7b5999e5898f726986bae3af2ae"
+     },
+     {
+      "class": "org/openrewrite/java/migrate/util/ListFirstAndLast$FirstLastVisitor",
+      "name": "isSizeMinusOne",
+      "descriptor": "(Lorg/openrewrite/java/tree/Expression;Lorg/openrewrite/java/tree/Expression;)Z",
+      "digest": "d0d8ea63ecac98f6e0ad4091698cc01db737c41d2cf450496e56f6ad829588a2"
+     },
+     {
+      "class": "org/openrewrite/java/migrate/util/ListFirstAndLast$FirstLastVisitor",
+      "name": "isSideEffectFree",
+      "descriptor": "(Lorg/openrewrite/java/tree/Expression;)Z",
+      "digest": "cb46bae747913e23d0e50c5c5fa5d96bd5c6a68249f8746f71a54b62202f7599"
+     },
+     {
+      "class": "org/openrewrite/java/migrate/util/ListFirstAndLast$FirstLastVisitor",
+      "name": "visitMethodInvocation",
+      "descriptor": "(Lorg/openrewrite/java/tree/J$MethodInvocation;Ljava/lang/Object;)Lorg/openrewrite/java/tree/J$MethodInvocation;",
+      "digest": "f3e004c06644131516aeabea8ad89dc6f09019a75ff684ce0ae58e699948b5dc"
+     },
+     {
+      "class": "org/openrewrite/java/migrate/util/ListFirstAndLast$FirstLastVisitor",
+      "name": "visitMethodInvocation",
+      "descriptor": "(Lorg/openrewrite/java/tree/J$MethodInvocation;Ljava/lang/Object;)Lorg/openrewrite/java/tree/J;",
+      "digest": "dcd8ea9fcf9a39648970c2e69c3fa82dda92358f9becb5e5ce02e8be898be39e"
+     },
+     {
+      "class": "org/openrewrite/java/migrate/util/ListFirstAndLast$FirstLastVisitor",
+      "name": "<init>",
+      "descriptor": "(Lorg/openrewrite/java/migrate/util/ListFirstAndLast$1;)V",
+      "digest": "17b484ea43b81089921931631d6a0c4af73b15f9d67697e46601cbab59b70598"
+     }
+    ]
+   }
+  }
+ },
+ "conclusion": {
+  "text": "Wherever the recipe rewrites get(0), remove(0), add(0, e), get(size() - 1) or remove(size() - 1) on a List into getFirst(), removeFirst(), addFirst(e), getLast() or removeLast(), no caller can tell the two programs apart, where the list is not empty and its class runs List's own new method or is an ArrayList that holds an element."
+ },
+ "catches": [
+  {
+   "id": "list-not-empty",
+   "kind": "condition",
+   "text": "Guaranteed where the list is not empty, and asking it so changes nothing.",
+   "sites": "every rewritten call; the condition is asked of the list at the old call"
+  },
+  {
+   "id": "list-own-method-or-arraylist",
+   "kind": "condition",
+   "text": "Guaranteed where the list's class runs List's own new method, or is an ArrayList that holds an element.",
+   "sites": "every rewritten call; the condition is on the class of the list at the old call"
+  }
+ ],
+ "assumptions": [
+  "java-observation:class-initialization-insensitive:v1"
+ ],
+ "requires": [
+  {
+   "term": "7df497b5c8ba0d3dc14c668e182a2f9ec40ba667b18ad85af1eac651306553e7",
+   "relation": "hidden",
+   "record": {
+    "form": "Forms.ReplacesCall",
+    "edition": 1,
+    "relation": "hidden",
+    "filling": [
+     {
+      "invoke": "interface",
+      "name": "k₁"
+     },
+     {
+      "method": {
+       "owner": "java/util/List",
+       "name": "get",
+       "descriptor": "(I)Ljava/lang/Object;"
+      },
+      "name": "m₁"
+     },
+     {
+      "list": [
+       {
+        "ctor": "Forms.Arg.pos",
+        "args": [
+         {
+          "nat": 0
+         }
+        ]
+       },
+       {
+        "ctor": "Forms.Arg.int",
+        "args": [
+         {
+          "int": 0
+         }
+        ]
+       }
+      ],
+      "name": "args₁"
+     },
+     {
+      "invoke": "interface",
+      "name": "k₂"
+     },
+     {
+      "method": {
+       "owner": "java/util/List",
+       "name": "getFirst",
+       "descriptor": "()Ljava/lang/Object;"
+      },
+      "name": "m₂"
+     },
+     {
+      "list": [
+       {
+        "ctor": "Forms.Arg.pos",
+        "args": [
+         {
+          "nat": 0
+         }
+        ]
+       }
+      ],
+      "name": "args₂"
+     },
+     {
+      "list": [
+       {
+        "ctor": "Forms.Pair.addr"
+       }
+      ],
+      "name": "ps"
+     },
+     {
+      "nat": 0,
+      "name": "ints"
+     },
+     {
+      "list": [
+       {
+        "term": {
+         "form": "Forms.asks",
+         "filling": [
+          {
+           "method": {
+            "owner": "java/util/List",
+            "name": "get",
+            "descriptor": "(I)Ljava/lang/Object;"
+           },
+           "name": "m"
+          },
+          {
+           "term": {
+            "form": "Forms.AnswersInt",
+            "filling": [
+             {
+              "invoke": "interface",
+              "name": "kind"
+             },
+             {
+              "method": {
+               "owner": "java/util/List",
+               "name": "isEmpty",
+               "descriptor": "()Z"
+              },
+              "name": "m"
+             },
+             {
+              "int": 0,
+              "name": "v"
+             }
+            ]
+           },
+           "name": "q"
+          }
+         ]
+        }
+       },
+       {
+        "term": {
+         "form": "Forms.enters",
+         "filling": [
+          {
+           "invoke": "interface",
+           "name": "kind"
+          },
+          {
+           "method": {
+            "owner": "java/util/List",
+            "name": "getFirst",
+            "descriptor": "()Ljava/lang/Object;"
+           },
+           "name": "m"
+          },
+          {
+           "list": [
+            {
+             "ctor": "Forms.Arg.pos",
+             "args": [
+              {
+               "nat": 0
+              }
+             ]
+            }
+           ],
+           "name": "args"
+          },
+          {
+           "method": {
+            "owner": "java/util/List",
+            "name": "getFirst",
+            "descriptor": "()Ljava/lang/Object;"
+           },
+           "name": "o"
+          }
+         ]
+        }
+       }
+      ],
+      "name": "pre"
+     },
+     {
+      "bool": false,
+      "name": "heapsFirst"
+     },
+     {
+      "ctor": "Forms.Res.vals",
+      "name": "res"
+     }
+    ]
+   },
+   "text": "`list.get(0)` acts like `list.getFirst()` where asking `list.isEmpty()` there would answer `false` and change nothing, and the list runs the default `List.getFirst()`."
+  },
+  {
+   "term": "9bf44b39582dc7551796aa02a6e3969642199bb30ae74c7044dffc845f322827",
+   "relation": "hidden",
+   "record": {
+    "form": "Forms.ReplacesCall",
+    "edition": 1,
+    "relation": "hidden",
+    "filling": [
+     {
+      "invoke": "interface",
+      "name": "k₁"
+     },
+     {
+      "method": {
+       "owner": "java/util/List",
+       "name": "remove",
+       "descriptor": "(I)Ljava/lang/Object;"
+      },
+      "name": "m₁"
+     },
+     {
+      "list": [
+       {
+        "ctor": "Forms.Arg.pos",
+        "args": [
+         {
+          "nat": 0
+         }
+        ]
+       },
+       {
+        "ctor": "Forms.Arg.int",
+        "args": [
+         {
+          "int": 0
+         }
+        ]
+       }
+      ],
+      "name": "args₁"
+     },
+     {
+      "invoke": "interface",
+      "name": "k₂"
+     },
+     {
+      "method": {
+       "owner": "java/util/List",
+       "name": "removeFirst",
+       "descriptor": "()Ljava/lang/Object;"
+      },
+      "name": "m₂"
+     },
+     {
+      "list": [
+       {
+        "ctor": "Forms.Arg.pos",
+        "args": [
+         {
+          "nat": 0
+         }
+        ]
+       }
+      ],
+      "name": "args₂"
+     },
+     {
+      "list": [
+       {
+        "ctor": "Forms.Pair.addr"
+       }
+      ],
+      "name": "ps"
+     },
+     {
+      "nat": 0,
+      "name": "ints"
+     },
+     {
+      "list": [
+       {
+        "term": {
+         "form": "Forms.asks",
+         "filling": [
+          {
+           "method": {
+            "owner": "java/util/List",
+            "name": "remove",
+            "descriptor": "(I)Ljava/lang/Object;"
+           },
+           "name": "m"
+          },
+          {
+           "term": {
+            "form": "Forms.AnswersInt",
+            "filling": [
+             {
+              "invoke": "interface",
+              "name": "kind"
+             },
+             {
+              "method": {
+               "owner": "java/util/List",
+               "name": "isEmpty",
+               "descriptor": "()Z"
+              },
+              "name": "m"
+             },
+             {
+              "int": 0,
+              "name": "v"
+             }
+            ]
+           },
+           "name": "q"
+          }
+         ]
+        }
+       },
+       {
+        "term": {
+         "form": "Forms.enters",
+         "filling": [
+          {
+           "invoke": "interface",
+           "name": "kind"
+          },
+          {
+           "method": {
+            "owner": "java/util/List",
+            "name": "removeFirst",
+            "descriptor": "()Ljava/lang/Object;"
+           },
+           "name": "m"
+          },
+          {
+           "list": [
+            {
+             "ctor": "Forms.Arg.pos",
+             "args": [
+              {
+               "nat": 0
+              }
+             ]
+            }
+           ],
+           "name": "args"
+          },
+          {
+           "method": {
+            "owner": "java/util/List",
+            "name": "removeFirst",
+            "descriptor": "()Ljava/lang/Object;"
+           },
+           "name": "o"
+          }
+         ]
+        }
+       }
+      ],
+      "name": "pre"
+     },
+     {
+      "bool": false,
+      "name": "heapsFirst"
+     },
+     {
+      "ctor": "Forms.Res.vals",
+      "name": "res"
+     }
+    ]
+   },
+   "text": "`list.remove(0)` acts like `list.removeFirst()` where asking `list.isEmpty()` there would answer `false` and change nothing, and the list runs the default `List.removeFirst()`."
+  },
+  {
+   "term": "7d53575f90b3f15c2043a97d324b3f2fa527a6a40917f87f107c7ce3c4998bac",
+   "relation": "hidden",
+   "record": {
+    "form": "Forms.ReplacesCall",
+    "edition": 1,
+    "relation": "hidden",
+    "filling": [
+     {
+      "invoke": "interface",
+      "name": "k₁"
+     },
+     {
+      "method": {
+       "owner": "java/util/List",
+       "name": "add",
+       "descriptor": "(ILjava/lang/Object;)V"
+      },
+      "name": "m₁"
+     },
+     {
+      "list": [
+       {
+        "ctor": "Forms.Arg.pos",
+        "args": [
+         {
+          "nat": 0
+         }
+        ]
+       },
+       {
+        "ctor": "Forms.Arg.int",
+        "args": [
+         {
+          "int": 0
+         }
+        ]
+       },
+       {
+        "ctor": "Forms.Arg.pos",
+        "args": [
+         {
+          "nat": 1
+         }
+        ]
+       }
+      ],
+      "name": "args₁"
+     },
+     {
+      "invoke": "interface",
+      "name": "k₂"
+     },
+     {
+      "method": {
+       "owner": "java/util/List",
+       "name": "addFirst",
+       "descriptor": "(Ljava/lang/Object;)V"
+      },
+      "name": "m₂"
+     },
+     {
+      "list": [
+       {
+        "ctor": "Forms.Arg.pos",
+        "args": [
+         {
+          "nat": 0
+         }
+        ]
+       },
+       {
+        "ctor": "Forms.Arg.pos",
+        "args": [
+         {
+          "nat": 1
+         }
+        ]
+       }
+      ],
+      "name": "args₂"
+     },
+     {
+      "list": [
+       {
+        "ctor": "Forms.Pair.addr"
+       },
+       {
+        "ctor": "Forms.Pair.ref"
+       }
+      ],
+      "name": "ps"
+     },
+     {
+      "nat": 0,
+      "name": "ints"
+     },
+     {
+      "list": [
+       {
+        "term": {
+         "form": "Forms.enters",
+         "filling": [
+          {
+           "invoke": "interface",
+           "name": "kind"
+          },
+          {
+           "method": {
+            "owner": "java/util/List",
+            "name": "addFirst",
+            "descriptor": "(Ljava/lang/Object;)V"
+           },
+           "name": "m"
+          },
+          {
+           "list": [
+            {
+             "ctor": "Forms.Arg.pos",
+             "args": [
+              {
+               "nat": 0
+              }
+             ]
+            },
+            {
+             "ctor": "Forms.Arg.pos",
+             "args": [
+              {
+               "nat": 1
+              }
+             ]
+            }
+           ],
+           "name": "args"
+          },
+          {
+           "method": {
+            "owner": "java/util/List",
+            "name": "addFirst",
+            "descriptor": "(Ljava/lang/Object;)V"
+           },
+           "name": "o"
+          }
+         ]
+        }
+       }
+      ],
+      "name": "pre"
+     },
+     {
+      "bool": false,
+      "name": "heapsFirst"
+     },
+     {
+      "ctor": "Forms.Res.vals",
+      "name": "res"
+     }
+    ]
+   },
+   "text": "`list.add(0, e)` acts like `list.addFirst(e)` where the list runs the default `List.addFirst(e)`."
+  },
+  {
+   "term": "b647bcb269d1d71e92e7d2306dc98e76063274d5032740393fea5fbd1105d800",
+   "relation": "hidden",
+   "record": {
+    "form": "Forms.ReplacesSizeLess",
+    "edition": 1,
+    "relation": "hidden",
+    "filling": [
+     {
+      "invoke": "interface",
+      "name": "kind"
+     },
+     {
+      "method": {
+       "owner": "java/util/List",
+       "name": "size",
+       "descriptor": "()I"
+      },
+      "name": "size"
+     },
+     {
+      "method": {
+       "owner": "java/util/List",
+       "name": "get",
+       "descriptor": "(I)Ljava/lang/Object;"
+      },
+      "name": "m₁"
+     },
+     {
+      "method": {
+       "owner": "java/util/List",
+       "name": "getLast",
+       "descriptor": "()Ljava/lang/Object;"
+      },
+      "name": "m₂"
+     },
+     {
+      "nat": 0,
+      "name": "ints"
+     },
+     {
+      "list": [
+       {
+        "term": {
+         "form": "Forms.asks",
+         "filling": [
+          {
+           "method": {
+            "owner": "java/util/List",
+            "name": "size",
+            "descriptor": "()I"
+           },
+           "name": "m"
+          },
+          {
+           "term": {
+            "form": "Forms.AnswersInt",
+            "filling": [
+             {
+              "invoke": "interface",
+              "name": "kind"
+             },
+             {
+              "method": {
+               "owner": "java/util/List",
+               "name": "isEmpty",
+               "descriptor": "()Z"
+              },
+              "name": "m"
+             },
+             {
+              "int": 0,
+              "name": "v"
+             }
+            ]
+           },
+           "name": "q"
+          }
+         ]
+        }
+       },
+       {
+        "term": {
+         "form": "Forms.enters",
+         "filling": [
+          {
+           "invoke": "interface",
+           "name": "kind"
+          },
+          {
+           "method": {
+            "owner": "java/util/List",
+            "name": "getLast",
+            "descriptor": "()Ljava/lang/Object;"
+           },
+           "name": "m"
+          },
+          {
+           "list": [
+            {
+             "ctor": "Forms.Arg.pos",
+             "args": [
+              {
+               "nat": 0
+              }
+             ]
+            }
+           ],
+           "name": "args"
+          },
+          {
+           "method": {
+            "owner": "java/util/List",
+            "name": "getLast",
+            "descriptor": "()Ljava/lang/Object;"
+           },
+           "name": "o"
+          }
+         ]
+        }
+       }
+      ],
+      "name": "pre"
+     }
+    ]
+   },
+   "text": "`list.get(list.size() - 1)` acts like `list.getLast()` where asking `list.isEmpty()` there would answer `false` and change nothing, and the list runs the default `List.getLast()`."
+  },
+  {
+   "term": "f715f081c159ea80141ec02aa19ee41e937323c998b007885f3cf739e90323a1",
+   "relation": "hidden",
+   "record": {
+    "form": "Forms.ReplacesSizeLess",
+    "edition": 1,
+    "relation": "hidden",
+    "filling": [
+     {
+      "invoke": "interface",
+      "name": "kind"
+     },
+     {
+      "method": {
+       "owner": "java/util/List",
+       "name": "size",
+       "descriptor": "()I"
+      },
+      "name": "size"
+     },
+     {
+      "method": {
+       "owner": "java/util/List",
+       "name": "remove",
+       "descriptor": "(I)Ljava/lang/Object;"
+      },
+      "name": "m₁"
+     },
+     {
+      "method": {
+       "owner": "java/util/List",
+       "name": "removeLast",
+       "descriptor": "()Ljava/lang/Object;"
+      },
+      "name": "m₂"
+     },
+     {
+      "nat": 0,
+      "name": "ints"
+     },
+     {
+      "list": [
+       {
+        "term": {
+         "form": "Forms.asks",
+         "filling": [
+          {
+           "method": {
+            "owner": "java/util/List",
+            "name": "size",
+            "descriptor": "()I"
+           },
+           "name": "m"
+          },
+          {
+           "term": {
+            "form": "Forms.AnswersInt",
+            "filling": [
+             {
+              "invoke": "interface",
+              "name": "kind"
+             },
+             {
+              "method": {
+               "owner": "java/util/List",
+               "name": "isEmpty",
+               "descriptor": "()Z"
+              },
+              "name": "m"
+             },
+             {
+              "int": 0,
+              "name": "v"
+             }
+            ]
+           },
+           "name": "q"
+          }
+         ]
+        }
+       },
+       {
+        "term": {
+         "form": "Forms.enters",
+         "filling": [
+          {
+           "invoke": "interface",
+           "name": "kind"
+          },
+          {
+           "method": {
+            "owner": "java/util/List",
+            "name": "removeLast",
+            "descriptor": "()Ljava/lang/Object;"
+           },
+           "name": "m"
+          },
+          {
+           "list": [
+            {
+             "ctor": "Forms.Arg.pos",
+             "args": [
+              {
+               "nat": 0
+              }
+             ]
+            }
+           ],
+           "name": "args"
+          },
+          {
+           "method": {
+            "owner": "java/util/List",
+            "name": "removeLast",
+            "descriptor": "()Ljava/lang/Object;"
+           },
+           "name": "o"
+          }
+         ]
+        }
+       }
+      ],
+      "name": "pre"
+     }
+    ]
+   },
+   "text": "`list.remove(list.size() - 1)` acts like `list.removeLast()` where asking `list.isEmpty()` there would answer `false` and change nothing, and the list runs the default `List.removeLast()`."
+  },
+  {
+   "term": "fe75ff1553f445e15ab0d343d9f2ec3210f7740e753ef92bacc9dffba453f2f4",
+   "relation": "hidden",
+   "record": {
+    "form": "Forms.ReplacesCall",
+    "edition": 1,
+    "relation": "hidden",
+    "filling": [
+     {
+      "invoke": "interface",
+      "name": "k₁"
+     },
+     {
+      "method": {
+       "owner": "java/util/List",
+       "name": "get",
+       "descriptor": "(I)Ljava/lang/Object;"
+      },
+      "name": "m₁"
+     },
+     {
+      "list": [
+       {
+        "ctor": "Forms.Arg.pos",
+        "args": [
+         {
+          "nat": 0
+         }
+        ]
+       },
+       {
+        "ctor": "Forms.Arg.int",
+        "args": [
+         {
+          "int": 0
+         }
+        ]
+       }
+      ],
+      "name": "args₁"
+     },
+     {
+      "invoke": "interface",
+      "name": "k₂"
+     },
+     {
+      "method": {
+       "owner": "java/util/List",
+       "name": "getFirst",
+       "descriptor": "()Ljava/lang/Object;"
+      },
+      "name": "m₂"
+     },
+     {
+      "list": [
+       {
+        "ctor": "Forms.Arg.pos",
+        "args": [
+         {
+          "nat": 0
+         }
+        ]
+       }
+      ],
+      "name": "args₂"
+     },
+     {
+      "list": [
+       {
+        "ctor": "Forms.Pair.addr"
+       }
+      ],
+      "name": "ps"
+     },
+     {
+      "nat": 1,
+      "name": "ints"
+     },
+     {
+      "list": [
+       {
+        "term": {
+         "form": "Forms.enters",
+         "filling": [
+          {
+           "invoke": "interface",
+           "name": "kind"
+          },
+          {
+           "method": {
+            "owner": "java/util/List",
+            "name": "get",
+            "descriptor": "(I)Ljava/lang/Object;"
+           },
+           "name": "m"
+          },
+          {
+           "list": [
+            {
+             "ctor": "Forms.Arg.pos",
+             "args": [
+              {
+               "nat": 0
+              }
+             ]
+            },
+            {
+             "ctor": "Forms.Arg.int",
+             "args": [
+              {
+               "int": 0
+              }
+             ]
+            }
+           ],
+           "name": "args"
+          },
+          {
+           "method": {
+            "owner": "java/util/ArrayList",
+            "name": "get",
+            "descriptor": "(I)Ljava/lang/Object;"
+           },
+           "name": "o"
+          }
+         ]
+        }
+       },
+       {
+        "term": {
+         "form": "Forms.enters",
+         "filling": [
+          {
+           "invoke": "interface",
+           "name": "kind"
+          },
+          {
+           "method": {
+            "owner": "java/util/List",
+            "name": "getFirst",
+            "descriptor": "()Ljava/lang/Object;"
+           },
+           "name": "m"
+          },
+          {
+           "list": [
+            {
+             "ctor": "Forms.Arg.pos",
+             "args": [
+              {
+               "nat": 0
+              }
+             ]
+            }
+           ],
+           "name": "args"
+          },
+          {
+           "method": {
+            "owner": "java/util/ArrayList",
+            "name": "getFirst",
+            "descriptor": "()Ljava/lang/Object;"
+           },
+           "name": "o"
+          }
+         ]
+        }
+       },
+       {
+        "term": {
+         "form": "Forms.fieldInt",
+         "filling": [
+          {
+           "class": "java/util/ArrayList",
+           "name": "c"
+          },
+          {
+           "string": "size",
+           "name": "f"
+          },
+          {
+           "nat": 0,
+           "name": "i"
+          },
+          {
+           "nat": 0,
+           "name": "j"
+          }
+         ]
+        }
+       },
+       {
+        "term": {
+         "form": "Forms.positive",
+         "filling": [
+          {
+           "nat": 0,
+           "name": "j"
+          }
+         ]
+        }
+       }
+      ],
+      "name": "pre"
+     },
+     {
+      "bool": false,
+      "name": "heapsFirst"
+     },
+     {
+      "ctor": "Forms.Res.vals",
+      "name": "res"
+     }
+    ]
+   },
+   "text": "`list.get(0)` acts like `list.getFirst()` on a list that runs `ArrayList`'s own methods and holds at least one element."
+  },
+  {
+   "term": "7321e8fece9e2e3f153712017a45eb4b3f20c4464a82197c0a12f22b74e47af1",
+   "relation": "hidden",
+   "record": {
+    "form": "Forms.ReplacesCall",
+    "edition": 1,
+    "relation": "hidden",
+    "filling": [
+     {
+      "invoke": "interface",
+      "name": "k₁"
+     },
+     {
+      "method": {
+       "owner": "java/util/List",
+       "name": "remove",
+       "descriptor": "(I)Ljava/lang/Object;"
+      },
+      "name": "m₁"
+     },
+     {
+      "list": [
+       {
+        "ctor": "Forms.Arg.pos",
+        "args": [
+         {
+          "nat": 0
+         }
+        ]
+       },
+       {
+        "ctor": "Forms.Arg.int",
+        "args": [
+         {
+          "int": 0
+         }
+        ]
+       }
+      ],
+      "name": "args₁"
+     },
+     {
+      "invoke": "interface",
+      "name": "k₂"
+     },
+     {
+      "method": {
+       "owner": "java/util/List",
+       "name": "removeFirst",
+       "descriptor": "()Ljava/lang/Object;"
+      },
+      "name": "m₂"
+     },
+     {
+      "list": [
+       {
+        "ctor": "Forms.Arg.pos",
+        "args": [
+         {
+          "nat": 0
+         }
+        ]
+       }
+      ],
+      "name": "args₂"
+     },
+     {
+      "list": [
+       {
+        "ctor": "Forms.Pair.addr"
+       }
+      ],
+      "name": "ps"
+     },
+     {
+      "nat": 1,
+      "name": "ints"
+     },
+     {
+      "list": [
+       {
+        "term": {
+         "form": "Forms.enters",
+         "filling": [
+          {
+           "invoke": "interface",
+           "name": "kind"
+          },
+          {
+           "method": {
+            "owner": "java/util/List",
+            "name": "remove",
+            "descriptor": "(I)Ljava/lang/Object;"
+           },
+           "name": "m"
+          },
+          {
+           "list": [
+            {
+             "ctor": "Forms.Arg.pos",
+             "args": [
+              {
+               "nat": 0
+              }
+             ]
+            },
+            {
+             "ctor": "Forms.Arg.int",
+             "args": [
+              {
+               "int": 0
+              }
+             ]
+            }
+           ],
+           "name": "args"
+          },
+          {
+           "method": {
+            "owner": "java/util/ArrayList",
+            "name": "remove",
+            "descriptor": "(I)Ljava/lang/Object;"
+           },
+           "name": "o"
+          }
+         ]
+        }
+       },
+       {
+        "term": {
+         "form": "Forms.enters",
+         "filling": [
+          {
+           "invoke": "interface",
+           "name": "kind"
+          },
+          {
+           "method": {
+            "owner": "java/util/List",
+            "name": "removeFirst",
+            "descriptor": "()Ljava/lang/Object;"
+           },
+           "name": "m"
+          },
+          {
+           "list": [
+            {
+             "ctor": "Forms.Arg.pos",
+             "args": [
+              {
+               "nat": 0
+              }
+             ]
+            }
+           ],
+           "name": "args"
+          },
+          {
+           "method": {
+            "owner": "java/util/ArrayList",
+            "name": "removeFirst",
+            "descriptor": "()Ljava/lang/Object;"
+           },
+           "name": "o"
+          }
+         ]
+        }
+       },
+       {
+        "term": {
+         "form": "Forms.fieldInt",
+         "filling": [
+          {
+           "class": "java/util/ArrayList",
+           "name": "c"
+          },
+          {
+           "string": "size",
+           "name": "f"
+          },
+          {
+           "nat": 0,
+           "name": "i"
+          },
+          {
+           "nat": 0,
+           "name": "j"
+          }
+         ]
+        }
+       },
+       {
+        "term": {
+         "form": "Forms.positive",
+         "filling": [
+          {
+           "nat": 0,
+           "name": "j"
+          }
+         ]
+        }
+       }
+      ],
+      "name": "pre"
+     },
+     {
+      "bool": false,
+      "name": "heapsFirst"
+     },
+     {
+      "ctor": "Forms.Res.vals",
+      "name": "res"
+     }
+    ]
+   },
+   "text": "`list.remove(0)` acts like `list.removeFirst()` on a list that runs `ArrayList`'s own methods and holds at least one element."
+  },
+  {
+   "term": "7be377c0f3a8b7d74c6e6a4d0a6bf969d7b90e4191f80cbba8e96346c3df2864",
+   "relation": "hidden",
+   "record": {
+    "form": "Forms.ReplacesSizeLess",
+    "edition": 1,
+    "relation": "hidden",
+    "filling": [
+     {
+      "invoke": "interface",
+      "name": "kind"
+     },
+     {
+      "method": {
+       "owner": "java/util/List",
+       "name": "size",
+       "descriptor": "()I"
+      },
+      "name": "size"
+     },
+     {
+      "method": {
+       "owner": "java/util/List",
+       "name": "get",
+       "descriptor": "(I)Ljava/lang/Object;"
+      },
+      "name": "m₁"
+     },
+     {
+      "method": {
+       "owner": "java/util/List",
+       "name": "getLast",
+       "descriptor": "()Ljava/lang/Object;"
+      },
+      "name": "m₂"
+     },
+     {
+      "nat": 1,
+      "name": "ints"
+     },
+     {
+      "list": [
+       {
+        "term": {
+         "form": "Forms.enters",
+         "filling": [
+          {
+           "invoke": "interface",
+           "name": "kind"
+          },
+          {
+           "method": {
+            "owner": "java/util/List",
+            "name": "size",
+            "descriptor": "()I"
+           },
+           "name": "m"
+          },
+          {
+           "list": [
+            {
+             "ctor": "Forms.Arg.pos",
+             "args": [
+              {
+               "nat": 0
+              }
+             ]
+            }
+           ],
+           "name": "args"
+          },
+          {
+           "method": {
+            "owner": "java/util/ArrayList",
+            "name": "size",
+            "descriptor": "()I"
+           },
+           "name": "o"
+          }
+         ]
+        }
+       },
+       {
+        "term": {
+         "form": "Forms.enters",
+         "filling": [
+          {
+           "invoke": "interface",
+           "name": "kind"
+          },
+          {
+           "method": {
+            "owner": "java/util/List",
+            "name": "get",
+            "descriptor": "(I)Ljava/lang/Object;"
+           },
+           "name": "m"
+          },
+          {
+           "list": [
+            {
+             "ctor": "Forms.Arg.pos",
+             "args": [
+              {
+               "nat": 0
+              }
+             ]
+            },
+            {
+             "ctor": "Forms.Arg.intLess",
+             "args": [
+              {
+               "nat": 0
+              },
+              {
+               "int": 1
+              }
+             ]
+            }
+           ],
+           "name": "args"
+          },
+          {
+           "method": {
+            "owner": "java/util/ArrayList",
+            "name": "get",
+            "descriptor": "(I)Ljava/lang/Object;"
+           },
+           "name": "o"
+          }
+         ]
+        }
+       },
+       {
+        "term": {
+         "form": "Forms.enters",
+         "filling": [
+          {
+           "invoke": "interface",
+           "name": "kind"
+          },
+          {
+           "method": {
+            "owner": "java/util/List",
+            "name": "getLast",
+            "descriptor": "()Ljava/lang/Object;"
+           },
+           "name": "m"
+          },
+          {
+           "list": [
+            {
+             "ctor": "Forms.Arg.pos",
+             "args": [
+              {
+               "nat": 0
+              }
+             ]
+            }
+           ],
+           "name": "args"
+          },
+          {
+           "method": {
+            "owner": "java/util/ArrayList",
+            "name": "getLast",
+            "descriptor": "()Ljava/lang/Object;"
+           },
+           "name": "o"
+          }
+         ]
+        }
+       },
+       {
+        "term": {
+         "form": "Forms.fieldInt",
+         "filling": [
+          {
+           "class": "java/util/ArrayList",
+           "name": "c"
+          },
+          {
+           "string": "size",
+           "name": "f"
+          },
+          {
+           "nat": 0,
+           "name": "i"
+          },
+          {
+           "nat": 0,
+           "name": "j"
+          }
+         ]
+        }
+       },
+       {
+        "term": {
+         "form": "Forms.positive",
+         "filling": [
+          {
+           "nat": 0,
+           "name": "j"
+          }
+         ]
+        }
+       }
+      ],
+      "name": "pre"
+     }
+    ]
+   },
+   "text": "`list.get(list.size() - 1)` acts like `list.getLast()` on a list that runs `ArrayList`'s own methods and holds at least one element."
+  },
+  {
+   "term": "3603d4cb19f3eac755ac5ce2f595faee9ecd71c5862b827c49d06572e1e72033",
+   "relation": "hidden",
+   "record": {
+    "form": "Forms.ReplacesSizeLess",
+    "edition": 1,
+    "relation": "hidden",
+    "filling": [
+     {
+      "invoke": "interface",
+      "name": "kind"
+     },
+     {
+      "method": {
+       "owner": "java/util/List",
+       "name": "size",
+       "descriptor": "()I"
+      },
+      "name": "size"
+     },
+     {
+      "method": {
+       "owner": "java/util/List",
+       "name": "remove",
+       "descriptor": "(I)Ljava/lang/Object;"
+      },
+      "name": "m₁"
+     },
+     {
+      "method": {
+       "owner": "java/util/List",
+       "name": "removeLast",
+       "descriptor": "()Ljava/lang/Object;"
+      },
+      "name": "m₂"
+     },
+     {
+      "nat": 1,
+      "name": "ints"
+     },
+     {
+      "list": [
+       {
+        "term": {
+         "form": "Forms.enters",
+         "filling": [
+          {
+           "invoke": "interface",
+           "name": "kind"
+          },
+          {
+           "method": {
+            "owner": "java/util/List",
+            "name": "size",
+            "descriptor": "()I"
+           },
+           "name": "m"
+          },
+          {
+           "list": [
+            {
+             "ctor": "Forms.Arg.pos",
+             "args": [
+              {
+               "nat": 0
+              }
+             ]
+            }
+           ],
+           "name": "args"
+          },
+          {
+           "method": {
+            "owner": "java/util/ArrayList",
+            "name": "size",
+            "descriptor": "()I"
+           },
+           "name": "o"
+          }
+         ]
+        }
+       },
+       {
+        "term": {
+         "form": "Forms.enters",
+         "filling": [
+          {
+           "invoke": "interface",
+           "name": "kind"
+          },
+          {
+           "method": {
+            "owner": "java/util/List",
+            "name": "remove",
+            "descriptor": "(I)Ljava/lang/Object;"
+           },
+           "name": "m"
+          },
+          {
+           "list": [
+            {
+             "ctor": "Forms.Arg.pos",
+             "args": [
+              {
+               "nat": 0
+              }
+             ]
+            },
+            {
+             "ctor": "Forms.Arg.intLess",
+             "args": [
+              {
+               "nat": 0
+              },
+              {
+               "int": 1
+              }
+             ]
+            }
+           ],
+           "name": "args"
+          },
+          {
+           "method": {
+            "owner": "java/util/ArrayList",
+            "name": "remove",
+            "descriptor": "(I)Ljava/lang/Object;"
+           },
+           "name": "o"
+          }
+         ]
+        }
+       },
+       {
+        "term": {
+         "form": "Forms.enters",
+         "filling": [
+          {
+           "invoke": "interface",
+           "name": "kind"
+          },
+          {
+           "method": {
+            "owner": "java/util/List",
+            "name": "removeLast",
+            "descriptor": "()Ljava/lang/Object;"
+           },
+           "name": "m"
+          },
+          {
+           "list": [
+            {
+             "ctor": "Forms.Arg.pos",
+             "args": [
+              {
+               "nat": 0
+              }
+             ]
+            }
+           ],
+           "name": "args"
+          },
+          {
+           "method": {
+            "owner": "java/util/ArrayList",
+            "name": "removeLast",
+            "descriptor": "()Ljava/lang/Object;"
+           },
+           "name": "o"
+          }
+         ]
+        }
+       },
+       {
+        "term": {
+         "form": "Forms.fieldInt",
+         "filling": [
+          {
+           "class": "java/util/ArrayList",
+           "name": "c"
+          },
+          {
+           "string": "size",
+           "name": "f"
+          },
+          {
+           "nat": 0,
+           "name": "i"
+          },
+          {
+           "nat": 0,
+           "name": "j"
+          }
+         ]
+        }
+       },
+       {
+        "term": {
+         "form": "Forms.positive",
+         "filling": [
+          {
+           "nat": 0,
+           "name": "j"
+          }
+         ]
+        }
+       }
+      ],
+      "name": "pre"
+     }
+    ]
+   },
+   "text": "`list.remove(list.size() - 1)` acts like `list.removeLast()` on a list that runs `ArrayList`'s own methods and holds at least one element."
+  }
+ ],
+ "lean": {
+  "statement": "Forms.RecipeSafe (Forms.Requires [Targets.GetFirstStepD, Targets.RemoveFirstStepD, Targets.AddFirstStepD, Targets.GetLastStepD, Targets.RemoveLastStepD, Targets.GetFirstStepAL, Targets.RemoveFirstStepAL, Targets.GetLastStepAL, Targets.RemoveLastStepAL])",
+  "proof": "Forms.recipe_safe",
+  "edition": 1,
+  "identity": "8d15797074afd3bf919fae0d0c3d3eef7ea4e4805b9f93c4d0404791a9b798da"
+ },
+ "witnesses": [
+  {
+   "test": "ListFirstAndLastTest.First.getFirst",
+   "result": "proved",
+   "anchor": {
+    "jdk": "21.0.12.1+1-LTS",
+    "classPath": []
+   },
+   "bodies": [
+    "Foo.<init>()V",
+    "Foo.bar(Ljava/util/List;)Ljava/lang/String;",
+    "java/lang/Object.<init>()V",
+    "java/util/ArrayList.addFirst(Ljava/lang/Object;)V",
+    "java/util/ArrayList.elementData(I)Ljava/lang/Object;",
+    "java/util/ArrayList.get(I)Ljava/lang/Object;",
+    "java/util/ArrayList.getFirst()Ljava/lang/Object;",
+    "java/util/ArrayList.getLast()Ljava/lang/Object;",
+    "java/util/ArrayList.remove(I)Ljava/lang/Object;",
+    "java/util/ArrayList.removeFirst()Ljava/lang/Object;",
+    "java/util/ArrayList.removeLast()Ljava/lang/Object;",
+    "java/util/ArrayList.size()I",
+    "java/util/List.addFirst(Ljava/lang/Object;)V",
+    "java/util/List.getFirst()Ljava/lang/Object;",
+    "java/util/List.getLast()Ljava/lang/Object;",
+    "java/util/List.removeFirst()Ljava/lang/Object;",
+    "java/util/List.removeLast()Ljava/lang/Object;",
+    "java/util/Objects.checkIndex(II)I",
+    "jdk/internal/util/Preconditions.checkIndex(IILjava/util/function/BiFunction;)I"
+   ],
+   "claimsCheckedAsTheirTerms": 9
+  }
+ ],
+ "receipt": {
+  "checkedBy": [
+   "lemmacheck conclusion",
+   "kernel"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ }
+}

@@ -1,0 +1,359 @@
+{
+ "format": 1,
+ "kind": "recipe",
+ "recipe": {
+  "name": "org.openrewrite.java.migrate.guava.NoGuavaStringsIsNullOrEmpty",
+  "package": "org.openrewrite.recipe:rewrite-migrate-java",
+  "version": "3.84.0",
+  "implementation": {
+   "classFiles": [
+    {
+     "class": "org/openrewrite/java/migrate/guava/NoGuavaStringsIsNullOrEmpty$1.class",
+     "sha256": "f9d291de56cde841f2e8fe239fb743267f2d9fcf261cf103bca1961230169bb8"
+    },
+    {
+     "class": "org/openrewrite/java/migrate/guava/NoGuavaStringsIsNullOrEmpty.class",
+     "sha256": "f3f7ceb715a00c0dfd281bc5d67749e2f45abecdfd68d6ec6ea5f8a5f295933e"
+    }
+   ],
+   "jar": {
+    "sha256": "9edc4010bc6070836e4f00067697b5b7f7ce9f8e629afc42992519e2fe6db3c7",
+    "manifestFullChange": "d3b80e7f263360691798938c3aa09549e763ae3c"
+   },
+   "pluginPin": {
+    "checkedBy": "the build plugin, at every build",
+    "asm": "org.ow2.asm:asm:9.9.1",
+    "parsingOptions": 0,
+    "writerFlags": 0,
+    "removedAttributes": [
+     "LineNumberTable",
+     "LocalVariableTable",
+     "LocalVariableTypeTable",
+     "SourceFile",
+     "SourceDebugExtension"
+    ],
+    "tool": "ASM ClassReader with parsing options 0 and ClassWriter(0); a ClassVisitor removes the five attributes (not SKIP_DEBUG, which would also remove MethodParameters); a class with an attribute ASM does not know is refused",
+    "digest": "SHA-256 of each class file after ASM removes its LineNumberTable, LocalVariableTable, LocalVariableTypeTable, SourceFile and SourceDebugExtension attributes",
+    "classes": [
+     {
+      "class": "org/openrewrite/java/migrate/guava/NoGuavaStringsIsNullOrEmpty$1.class",
+      "sha256": "57765917d977256e75af0c80330d9469a650609ecf6f1b25eb6ff2154e6fd64c"
+     },
+     {
+      "class": "org/openrewrite/java/migrate/guava/NoGuavaStringsIsNullOrEmpty.class",
+      "sha256": "a0e5122a2f0c909094cdb66dbd325a5ae2d74d18e57e357a2f7fcd081632355a"
+     }
+    ],
+    "tests": [
+     {
+      "path": "src/test/java/org/openrewrite/java/migrate/guava/NoGuavaStringsIsNullOrEmptyTest.java",
+      "sha256": "7a065c6a03f4240236ef799c03bb456abdc6167b8c439127528b67636c569416"
+     }
+    ]
+   },
+   "generatorPin": {
+    "checkedBy": "CGP, from the published JAR, as the stronger check",
+    "generator": 8,
+    "bodyDigest": 1,
+    "definitionBundle": 4,
+    "declarations": [
+     {
+      "class": "org/openrewrite/java/migrate/guava/NoGuavaStringsIsNullOrEmpty",
+      "declaration": "53b372543dd8adccb4f5ec831bfa47aab91cf7b3c2b79f29d1df3f48915bf2d7",
+      "nesting": "41466f3c795ea52922df86c0e6248585e578e146e55f2db77e93acbf2dc2066f"
+     },
+     {
+      "class": "org/openrewrite/java/migrate/guava/NoGuavaStringsIsNullOrEmpty$1",
+      "declaration": "351b5798853a27019486f37425f1918cc38a8a2a4e95c6e6e6f891df2c15e7e0",
+      "nesting": "80f1c8f2fbc187fadf039470df202f6856fba6cf2bfabc1f3cb52a4c4faf62d1"
+     }
+    ],
+    "bodies": [
+     {
+      "class": "org/openrewrite/java/migrate/guava/NoGuavaStringsIsNullOrEmpty",
+      "name": "<init>",
+      "descriptor": "()V",
+      "digest": "fbff4d727c23691dc82fa5ac046a29dd3da75f29ec05589ce3a0f1f3b25d8036"
+     },
+     {
+      "class": "org/openrewrite/java/migrate/guava/NoGuavaStringsIsNullOrEmpty",
+      "name": "getVisitor",
+      "descriptor": "()Lorg/openrewrite/TreeVisitor;",
+      "digest": "b18463d4a7dbbeedb77498c3fe4c6ac906b9a4fa393b2671bc798843108db25c"
+     },
+     {
+      "class": "org/openrewrite/java/migrate/guava/NoGuavaStringsIsNullOrEmpty",
+      "name": "convertibleArgument",
+      "descriptor": "(Lorg/openrewrite/java/tree/Expression;)Lorg/openrewrite/java/tree/Expression;",
+      "digest": "e1415333e37c113bf72d0915ee94484f95153a800fcb950ff75b3d6cfd522ae2"
+     },
+     {
+      "class": "org/openrewrite/java/migrate/guava/NoGuavaStringsIsNullOrEmpty",
+      "name": "readsSameValueTwice",
+      "descriptor": "(Lorg/openrewrite/java/tree/Expression;)Z",
+      "digest": "b93cd0f9268a3fb77c382bb6b458c569c7a9f725c12ecb4cb38dd9be8e6a92a5"
+     },
+     {
+      "class": "org/openrewrite/java/migrate/guava/NoGuavaStringsIsNullOrEmpty",
+      "name": "isClassName",
+      "descriptor": "(Lorg/openrewrite/java/tree/Expression;)Z",
+      "digest": "ef377527e7cf40e8d6eada9d0648a982660021a5f905fc82e955679bafb7b325"
+     },
+     {
+      "class": "org/openrewrite/java/migrate/guava/NoGuavaStringsIsNullOrEmpty",
+      "name": "isNonVolatileVariable",
+      "descriptor": "(Lorg/openrewrite/java/tree/JavaType$Variable;)Z",
+      "digest": "155a9fc5d55468d7a93f4aaaf6bcf32d33c1adbb25b8943054fdcbb74f10bba3"
+     },
+     {
+      "class": "org/openrewrite/java/migrate/guava/NoGuavaStringsIsNullOrEmpty",
+      "name": "getDisplayName",
+      "descriptor": "()Ljava/lang/String;",
+      "digest": "01912449a3a7c6e783a0fc79a92e140d4f05d60f3ed4dfbe5932c5bcb67c46b9"
+     },
+     {
+      "class": "org/openrewrite/java/migrate/guava/NoGuavaStringsIsNullOrEmpty",
+      "name": "getDescription",
+      "descriptor": "()Ljava/lang/String;",
+      "digest": "e2c3bd733e84eb009de577c2a2a274156f4fc104afad5120111690d1021dbbad"
+     },
+     {
+      "class": "org/openrewrite/java/migrate/guava/NoGuavaStringsIsNullOrEmpty",
+      "name": "getTags",
+      "descriptor": "()Ljava/util/Set;",
+      "digest": "fd279be305f818980956716120d1fb1a9f4da14f5fe5f446372046c7f2ca5522"
+     },
+     {
+      "class": "org/openrewrite/java/migrate/guava/NoGuavaStringsIsNullOrEmpty",
+      "name": "access$000",
+      "descriptor": "(Lorg/openrewrite/java/tree/Expression;)Lorg/openrewrite/java/tree/Expression;",
+      "digest": "c41b2ee5373f47e78884f861aece677c18a8b413299c912b6696c25989fa31a2"
+     },
+     {
+      "class": "org/openrewrite/java/migrate/guava/NoGuavaStringsIsNullOrEmpty",
+      "name": "<clinit>",
+      "descriptor": "()V",
+      "digest": "411df3cf70e7037c3f9dc2ae6f324fcd6f29d20bb0989f903480404e4034e5ef"
+     },
+     {
+      "class": "org/openrewrite/java/migrate/guava/NoGuavaStringsIsNullOrEmpty$1",
+      "name": "<init>",
+      "descriptor": "(Lorg/openrewrite/java/migrate/guava/NoGuavaStringsIsNullOrEmpty;)V",
+      "digest": "0afed32f2d033cf5fa4ef09f74a879fd31c55ac62955780b2c74e7a81d1c6068"
+     },
+     {
+      "class": "org/openrewrite/java/migrate/guava/NoGuavaStringsIsNullOrEmpty$1",
+      "name": "visitUnary",
+      "descriptor": "(Lorg/openrewrite/java/tree/J$Unary;Lorg/openrewrite/ExecutionContext;)Lorg/openrewrite/java/tree/J;",
+      "digest": "fc1781691d9b9eaf6d635f118d8aab1c958dadfedaa46d2a6664e5f5d3e496ae"
+     },
+     {
+      "class": "org/openrewrite/java/migrate/guava/NoGuavaStringsIsNullOrEmpty$1",
+      "name": "visitMethodInvocation",
+      "descriptor": "(Lorg/openrewrite/java/tree/J$MethodInvocation;Lorg/openrewrite/ExecutionContext;)Lorg/openrewrite/java/tree/J;",
+      "digest": "4eaf0f5ad7ac88d473c1341dd39b6babc12cbbda92c7b36d71cef1db5a11616a"
+     },
+     {
+      "class": "org/openrewrite/java/migrate/guava/NoGuavaStringsIsNullOrEmpty$1",
+      "name": "visitUnary",
+      "descriptor": "(Lorg/openrewrite/java/tree/J$Unary;Ljava/lang/Object;)Lorg/openrewrite/java/tree/J;",
+      "digest": "808a055a56d62d7c73637d51310ed865f12f2d966fd45a78fae8d8b206c1644a"
+     },
+     {
+      "class": "org/openrewrite/java/migrate/guava/NoGuavaStringsIsNullOrEmpty$1",
+      "name": "visitMethodInvocation",
+      "descriptor": "(Lorg/openrewrite/java/tree/J$MethodInvocation;Ljava/lang/Object;)Lorg/openrewrite/java/tree/J;",
+      "digest": "141c1f2242904565691b282104ee44292a21caa5dc71c0f8c17a4873c9f0f451"
+     }
+    ]
+   }
+  }
+ },
+ "conclusion": {
+  "text": "Wherever the recipe rewrites Strings.isNullOrEmpty(s) to s == null || s.isEmpty(), no caller on one thread can tell the program before from the program after, where guava offers the two terms it requires."
+ },
+ "catches": [],
+ "assumptions": [
+  "java-observation:class-initialization-insensitive:v1"
+ ],
+ "requires": [
+  {
+   "term": "2d561d1ba4d097edc3e29ddce4250e4f8dfe1d1e79b9093f9109dfdb47ef4e10",
+   "relation": "hidden",
+   "record": {
+    "form": "Forms.ActsAsValue",
+    "edition": 1,
+    "relation": "hidden",
+    "filling": [
+     {
+      "invoke": "static",
+      "name": "kind"
+     },
+     {
+      "method": {
+       "owner": "com/google/common/base/Strings",
+       "name": "isNullOrEmpty",
+       "descriptor": "(Ljava/lang/String;)Z"
+      },
+      "name": "m"
+     },
+     {
+      "list": [],
+      "name": "bs"
+     },
+     {
+      "list": [
+       {
+        "ctor": "Forms.Arg.null"
+       }
+      ],
+      "name": "args"
+     },
+     {
+      "list": [],
+      "name": "pre"
+     },
+     {
+      "ctor": "Forms.Result.value",
+      "args": [
+       {
+        "option": {
+         "int": 1
+        }
+       }
+      ],
+      "name": "r"
+     }
+    ]
+   },
+   "text": "`Strings.isNullOrEmpty(null)` returns `true` and changes nothing."
+  },
+  {
+   "term": "d92325203f51d735850a99c88305531ef4b88b6af479f9e209b85412da803fc3",
+   "relation": "hidden",
+   "record": {
+    "form": "Forms.ReplacesCall",
+    "edition": 1,
+    "relation": "hidden",
+    "filling": [
+     {
+      "invoke": "static",
+      "name": "k₁"
+     },
+     {
+      "method": {
+       "owner": "com/google/common/base/Strings",
+       "name": "isNullOrEmpty",
+       "descriptor": "(Ljava/lang/String;)Z"
+      },
+      "name": "m₁"
+     },
+     {
+      "list": [
+       {
+        "ctor": "Forms.Arg.pos",
+        "args": [
+         {
+          "nat": 0
+         }
+        ]
+       }
+      ],
+      "name": "args₁"
+     },
+     {
+      "invoke": "virtual",
+      "name": "k₂"
+     },
+     {
+      "method": {
+       "owner": "java/lang/String",
+       "name": "isEmpty",
+       "descriptor": "()Z"
+      },
+      "name": "m₂"
+     },
+     {
+      "list": [
+       {
+        "ctor": "Forms.Arg.pos",
+        "args": [
+         {
+          "nat": 0
+         }
+        ]
+       }
+      ],
+      "name": "args₂"
+     },
+     {
+      "list": [
+       {
+        "ctor": "Forms.Pair.addr"
+       }
+      ],
+      "name": "ps"
+     },
+     {
+      "nat": 0,
+      "name": "ints"
+     },
+     {
+      "list": [],
+      "name": "pre"
+     },
+     {
+      "bool": false,
+      "name": "heapsFirst"
+     },
+     {
+      "ctor": "Forms.Res.intMap",
+      "args": [
+       {
+        "named": "Forms.asBool"
+       }
+      ],
+      "name": "res"
+     }
+    ]
+   },
+   "text": "`Strings.isNullOrEmpty(s)` with a string `s` that is not null acts like `s.isEmpty()`."
+  }
+ ],
+ "lean": {
+  "statement": "Forms.RecipeSafe (Forms.Requires [Targets.IsNullOrEmptyNullStep, Targets.IsNullOrEmptyStringStep])",
+  "proof": "Forms.recipe_safe",
+  "edition": 1,
+  "identity": "985e24b389eae25dfe080d6269696f2bfa20ca7b1bb4f0c8cfc94d0081719a11"
+ },
+ "witnesses": [
+  {
+   "test": "NoGuavaStringsIsNullOrEmptyTest.isNullOrEmptyOfParameter",
+   "result": "proved",
+   "anchor": {
+    "jdk": "17.0.20.1+1-LTS",
+    "classPath": [
+     "com.google.guava:guava:29.0-jre"
+    ]
+   },
+   "bodies": [
+    "A.<init>()V",
+    "A.orDefault(Ljava/lang/String;)Ljava/lang/String;",
+    "com/google/common/base/Platform.stringIsNullOrEmpty(Ljava/lang/String;)Z",
+    "com/google/common/base/Strings.isNullOrEmpty(Ljava/lang/String;)Z"
+   ],
+   "claimsCheckedAsTheirTerms": 2
+  }
+ ],
+ "receipt": {
+  "checkedBy": [
+   "lemmacheck conclusion",
+   "kernel"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ }
+}
