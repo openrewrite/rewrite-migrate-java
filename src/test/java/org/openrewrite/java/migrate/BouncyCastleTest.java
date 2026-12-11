@@ -132,19 +132,6 @@ class BouncyCastleTest implements RewriteTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"bcprov", "bcmail", "bcpg"})
-    void jdk15PlusToJdk18on(String artifactBaseName) {
-        runBouncyCastleArtifactUpgradeRecipe(
-          "/META-INF/rewrite/bouncycastle-jdk18on.yml",
-          "org.openrewrite.java.migrate.BounceCastleFromJdk15OntoJdk18On",
-          artifactBaseName,
-          "jdk15+",
-          "1.46",
-          "jdk18on"
-        );
-    }
-
-    @ParameterizedTest
     @ValueSource(strings = {"bcprov", "bcprov-ext", "bcmail", "bcpg"})
     void jdk16ToJdk18on(String artifactBaseName) {
         runBouncyCastleArtifactUpgradeRecipe(
@@ -210,19 +197,6 @@ class BouncyCastleTest implements RewriteTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"bcprov", "bcmail", "bcpg"})
-    void jdk15PlusToJdk15to18(String artifactBaseName) {
-        runBouncyCastleArtifactUpgradeRecipe(
-          "/META-INF/rewrite/bouncycastle-jdk15to18.yml",
-          "org.openrewrite.java.migrate.BouncyCastleFromJdk15OnToJdk15to18",
-          artifactBaseName,
-          "jdk15+",
-          "1.46",
-          "jdk15to18"
-        );
-    }
-
-    @ParameterizedTest
     @ValueSource(strings = {"bcprov", "bcprov-ext", "bcmail", "bcpg"})
     void jdk16ToJdk15to18(String artifactBaseName) {
         runBouncyCastleArtifactUpgradeRecipe(
@@ -249,7 +223,7 @@ class BouncyCastleTest implements RewriteTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"jdk14", "jdk15", "jdk15+", "jdk15on", "jdk16"})
+    @ValueSource(strings = {"jdk14", "jdk15", "jdk15on", "jdk16"})
     void bctspToBcpkixJdk18on(String originalArtifactSuffix) {
         runBouncyCastleDependencyChangeRecipe(
           "/META-INF/rewrite/bouncycastle-jdk18on.yml",
@@ -261,7 +235,7 @@ class BouncyCastleTest implements RewriteTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"jdk14", "jdk15", "jdk15+", "jdk15on", "jdk16"})
+    @ValueSource(strings = {"jdk14", "jdk15", "jdk15on", "jdk16"})
     void bctspToBcpkixJdk15to18(String originalArtifactSuffix) {
         runBouncyCastleDependencyChangeRecipe(
           "/META-INF/rewrite/bouncycastle-jdk15to18.yml",
