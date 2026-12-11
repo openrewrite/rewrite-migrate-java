@@ -41,7 +41,7 @@ public class JettyConnectorGetPort extends Recipe {
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
         return Preconditions.check(new UsesMethod<>(GET_PORT), new JavaIsoVisitor<ExecutionContext>() {
-            final JavaTemplate template = JavaTemplate.builder("((NetworkConnector) #{any()}).getPort()")
+            final JavaTemplate template = JavaTemplate.builder("((NetworkConnector) #{any(org.eclipse.jetty.server.Connector)}).getPort()")
                     .imports("org.eclipse.jetty.server.NetworkConnector")
                     .javaParser(JavaParser.fromJavaVersion().dependsOn(
                             "package org.eclipse.jetty.server; public interface NetworkConnector { int getPort(); }"))

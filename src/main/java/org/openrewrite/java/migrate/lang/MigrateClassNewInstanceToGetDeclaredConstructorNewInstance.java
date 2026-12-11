@@ -66,7 +66,7 @@ public class MigrateClassNewInstanceToGetDeclaredConstructorNewInstance extends 
                 J.MethodDeclaration md = getCursor().firstEnclosing(J.MethodDeclaration.class);
                 if ((catch_ == null && tri != null && tri.getCatches().stream().anyMatch(c -> isExceptionType(c.getParameter().getType()))) ||
                     (md != null && md.getThrows() != null && md.getThrows().stream().anyMatch(nt -> isExceptionType(nt.getType())))) {
-                    mi = JavaTemplate.apply("#{any()}.getDeclaredConstructor().newInstance()",
+                    mi = JavaTemplate.apply("#{any(java.lang.Class)}.getDeclaredConstructor().newInstance()",
                             updateCursor(mi), mi.getCoordinates().replace(), mi.getSelect());
                 }
             }

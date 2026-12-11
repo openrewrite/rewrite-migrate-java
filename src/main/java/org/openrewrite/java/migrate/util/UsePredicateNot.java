@@ -64,7 +64,7 @@ public class UsePredicateNot extends Recipe {
                             return m;
                         }
                         maybeAddImport(PREDICATE_FQN);
-                        return JavaTemplate.builder("Predicate.not(#{any()})")
+                        return JavaTemplate.builder("Predicate.not(#{any(java.util.function.Predicate)})")
                                 .imports(PREDICATE_FQN)
                                 .build()
                                 .apply(getCursor(), m.getCoordinates().replace(), cast.getExpression());
