@@ -219,6 +219,7 @@ class UpgradeLegacyMockitoForJava25Test implements RewriteTest {
                   <groupId>org.example</groupId>
                   <artifactId>parent</artifactId>
                   <version>1</version>
+                  <packaging>pom</packaging>
                   <properties>
                       <version.mockito>1.10.19</version.mockito>
                   </properties>

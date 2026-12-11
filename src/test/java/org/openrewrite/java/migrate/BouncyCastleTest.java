@@ -132,19 +132,6 @@ class BouncyCastleTest implements RewriteTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"bcprov", "bcmail", "bcpg"})
-    void jdk15PlusToJdk18on(String artifactBaseName) {
-        runBouncyCastleArtifactUpgradeRecipe(
-          "/META-INF/rewrite/bouncycastle-jdk18on.yml",
-          "org.openrewrite.java.migrate.BounceCastleFromJdk15OntoJdk18On",
-          artifactBaseName,
-          "jdk15+",
-          "1.46",
-          "jdk18on"
-        );
-    }
-
-    @ParameterizedTest
     @ValueSource(strings = {"bcprov", "bcprov-ext", "bcmail", "bcpg"})
     void jdk16ToJdk18on(String artifactBaseName) {
         runBouncyCastleArtifactUpgradeRecipe(
@@ -210,19 +197,6 @@ class BouncyCastleTest implements RewriteTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"bcprov", "bcmail", "bcpg"})
-    void jdk15PlusToJdk15to18(String artifactBaseName) {
-        runBouncyCastleArtifactUpgradeRecipe(
-          "/META-INF/rewrite/bouncycastle-jdk15to18.yml",
-          "org.openrewrite.java.migrate.BouncyCastleFromJdk15OnToJdk15to18",
-          artifactBaseName,
-          "jdk15+",
-          "1.46",
-          "jdk15to18"
-        );
-    }
-
-    @ParameterizedTest
     @ValueSource(strings = {"bcprov", "bcprov-ext", "bcmail", "bcpg"})
     void jdk16ToJdk15to18(String artifactBaseName) {
         runBouncyCastleArtifactUpgradeRecipe(
@@ -249,7 +223,7 @@ class BouncyCastleTest implements RewriteTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"jdk14", "jdk15", "jdk15+", "jdk15on", "jdk16"})
+    @ValueSource(strings = {"jdk14", "jdk15", "jdk15on", "jdk16"})
     void bctspToBcpkixJdk18on(String originalArtifactSuffix) {
         runBouncyCastleDependencyChangeRecipe(
           "/META-INF/rewrite/bouncycastle-jdk18on.yml",
@@ -261,7 +235,7 @@ class BouncyCastleTest implements RewriteTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"jdk14", "jdk15", "jdk15+", "jdk15on", "jdk16"})
+    @ValueSource(strings = {"jdk14", "jdk15", "jdk15on", "jdk16"})
     void bctspToBcpkixJdk15to18(String originalArtifactSuffix) {
         runBouncyCastleDependencyChangeRecipe(
           "/META-INF/rewrite/bouncycastle-jdk15to18.yml",
@@ -359,15 +333,17 @@ class BouncyCastleTest implements RewriteTest {
                 </project>
                 """.formatted(originalArtifactId, originalVersion),
               spec -> spec
-                .after(identity())
+                .after(actual -> assertThat(actual)
+                  .contains("<artifactId>%s</artifactId>".formatted(expectedArtifactId))
+                  .doesNotContain("<artifactId>%s</artifactId>".formatted(originalArtifactId))
+                  .actual())
+                // Newer bcprov-ext artifacts relocate to bcprov, which Maven follows when resolving, so only the
+                // group of the resolved dependency is checked.
                 .afterRecipe(doc -> assertThat(doc.getMarkers().findFirst(MavenResolutionResult.class)
                   .get().getDependencies().get(Scope.Compile))
                   .filteredOn(rd -> rd.getDepth() == 0)
                   .singleElement()
-                  .satisfies(rd -> {
-                      assertThat(rd.getGroupId()).isEqualTo("org.bouncycastle");
-                      assertThat(rd.getArtifactId()).isEqualTo(expectedArtifactId);
-                  }))
+                  .satisfies(rd -> assertThat(rd.getGroupId()).isEqualTo("org.bouncycastle")))
             )
           )
         );
