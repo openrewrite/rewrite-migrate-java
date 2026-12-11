@@ -333,15 +333,17 @@ class BouncyCastleTest implements RewriteTest {
                 </project>
                 """.formatted(originalArtifactId, originalVersion),
               spec -> spec
-                .after(identity())
+                .after(actual -> assertThat(actual)
+                  .contains("<artifactId>%s</artifactId>".formatted(expectedArtifactId))
+                  .doesNotContain("<artifactId>%s</artifactId>".formatted(originalArtifactId))
+                  .actual())
+                // Newer bcprov-ext artifacts relocate to bcprov, which Maven follows when resolving, so only the
+                // group of the resolved dependency is checked.
                 .afterRecipe(doc -> assertThat(doc.getMarkers().findFirst(MavenResolutionResult.class)
                   .get().getDependencies().get(Scope.Compile))
                   .filteredOn(rd -> rd.getDepth() == 0)
                   .singleElement()
-                  .satisfies(rd -> {
-                      assertThat(rd.getGroupId()).isEqualTo("org.bouncycastle");
-                      assertThat(rd.getArtifactId()).isEqualTo(expectedArtifactId);
-                  }))
+                  .satisfies(rd -> assertThat(rd.getGroupId()).isEqualTo("org.bouncycastle")))
             )
           )
         );
