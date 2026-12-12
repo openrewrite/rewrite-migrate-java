@@ -613,6 +613,7 @@ class AddMockitoJavaAgentToMavenSurefirePluginTest implements RewriteTest {
               <groupId>org.sample</groupId>
               <artifactId>test</artifactId>
               <version>1.0</version>
+              <packaging>pom</packaging>
 
               <modules>
                 <module>test-module1</module>
@@ -1547,6 +1548,7 @@ class AddMockitoJavaAgentToMavenSurefirePluginTest implements RewriteTest {
               <groupId>org.sample</groupId>
               <artifactId>test</artifactId>
               <version>1.0</version>
+              <packaging>pom</packaging>
 
               <modules>
                 <module>test-module1</module>
@@ -1633,6 +1635,7 @@ class AddMockitoJavaAgentToMavenSurefirePluginTest implements RewriteTest {
               <groupId>org.sample</groupId>
               <artifactId>test</artifactId>
               <version>1.0</version>
+              <packaging>pom</packaging>
 
               <modules>
                 <module>test-module1</module>
