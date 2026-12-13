@@ -48,23 +48,23 @@
    },
    "generatorPin": {
     "checkedBy": "CGP, from the published JAR, as the stronger check",
-    "generator": 8,
+    "generator": 10,
     "bodyDigest": 1,
     "definitionBundle": 4,
     "declarations": [
      {
       "class": "org/openrewrite/java/migrate/util/ListFirstAndLast",
-      "declaration": "feff34187b838a088bb58838f47286018b26e97b3ef786b1c96635a99145693a",
+      "declaration": "4aeadef3e0983b5e673ccd1aeba8e703e84fe148b3e5bd2844cb1a7e098f5c4e",
       "nesting": "04c4828794d92e54697ec29fd1360cfc30526ef57097e42a6d388d9b2d0011b2"
      },
      {
       "class": "org/openrewrite/java/migrate/util/ListFirstAndLast$1",
-      "declaration": "cf08e87165f444b5f3f91d9b279a046489c184b4b1b29b6aee0e3883a7b4170d",
+      "declaration": "bfed02c0af158214b34ca5cb1f577ed13693aba0d90d488dca5e159b600ae293",
       "nesting": "c89b317060a83eb2eb55a8b19a094db0c478758365bf149ada4a89ec42cca306"
      },
      {
       "class": "org/openrewrite/java/migrate/util/ListFirstAndLast$FirstLastVisitor",
-      "declaration": "b41f50f873b2986bb07361da98412655e30cfd8c9b72eef93e6d674dae32711d",
+      "declaration": "488a58d6dad2c0e374ddf3ed7aa1aba4e696b95144206deb74e994cb78b4c1d0",
       "nesting": "bc437395ca3c59335c7244b79374f9ff9d4a95839a3395648d5d15cb55ff5c20"
      }
     ],
@@ -194,7 +194,7 @@
   }
  },
  "conclusion": {
-  "text": "Wherever the recipe rewrites get(0), remove(0), add(0, e), get(size() - 1) or remove(size() - 1) on a List into getFirst(), removeFirst(), addFirst(e), getLast() or removeLast(), no caller can tell the two programs apart, where the list is not empty and its class runs List's own new method or is an ArrayList that holds an element."
+  "text": "Wherever the recipe rewrites get(0), remove(0), add(0, e), get(size() - 1) or remove(size() - 1) on a List into getFirst(), removeFirst(), addFirst(e), getLast() or removeLast(), no caller can tell the two programs apart, where the list is not empty and its class runs List's own new method or is an ArrayList that holds an element. This conclusion compares caller-invocable roots after JVM startup, with the call boundary of Forms.CallerRecipeSafe."
  },
  "catches": [
   {
@@ -208,6 +208,11 @@
    "kind": "condition",
    "text": "Guaranteed where the list's class runs List's own new method, or is an ArrayList that holds an element.",
    "sites": "every rewritten call; the condition is on the class of the list at the old call"
+  },
+  {
+   "id": "caller-entry-boundary",
+   "kind": "limit",
+   "text": "Class initializers and JDK boot entries are excluded as roots. Covered calls exclude boot entries and initializers of classes assumed initialized; all other bodies remain required."
   }
  ],
  "assumptions": [
@@ -215,11 +220,11 @@
  ],
  "requires": [
   {
-   "term": "7df497b5c8ba0d3dc14c668e182a2f9ec40ba667b18ad85af1eac651306553e7",
+   "term": "0f6cf2ac526af1d0336633dfbc5ae8db983cfbbfc9c6eeee120e1d9350844e2b",
    "relation": "hidden",
    "record": {
     "form": "Forms.ReplacesCall",
-    "edition": 1,
+    "edition": 2,
     "relation": "hidden",
     "filling": [
      {
@@ -389,11 +394,11 @@
    "text": "`list.get(0)` acts like `list.getFirst()` where asking `list.isEmpty()` there would answer `false` and change nothing, and the list runs the default `List.getFirst()`."
   },
   {
-   "term": "9bf44b39582dc7551796aa02a6e3969642199bb30ae74c7044dffc845f322827",
+   "term": "c3995334d6027a1fcf155408bf7615ce3680165e037e15262658217493db7264",
    "relation": "hidden",
    "record": {
     "form": "Forms.ReplacesCall",
-    "edition": 1,
+    "edition": 2,
     "relation": "hidden",
     "filling": [
      {
@@ -563,11 +568,11 @@
    "text": "`list.remove(0)` acts like `list.removeFirst()` where asking `list.isEmpty()` there would answer `false` and change nothing, and the list runs the default `List.removeFirst()`."
   },
   {
-   "term": "7d53575f90b3f15c2043a97d324b3f2fa527a6a40917f87f107c7ce3c4998bac",
+   "term": "85f5f93917e1deb0ef8b6996e21bb98257d0c14aa4dc2f40848d85cf9cc11af6",
    "relation": "hidden",
    "record": {
     "form": "Forms.ReplacesCall",
-    "edition": 1,
+    "edition": 2,
     "relation": "hidden",
     "filling": [
      {
@@ -725,11 +730,11 @@
    "text": "`list.add(0, e)` acts like `list.addFirst(e)` where the list runs the default `List.addFirst(e)`."
   },
   {
-   "term": "b647bcb269d1d71e92e7d2306dc98e76063274d5032740393fea5fbd1105d800",
+   "term": "e81eb254e212aee9a42c288ceef5a44cd9b09ab8b19915d2b5120c00bb83b760",
    "relation": "hidden",
    "record": {
     "form": "Forms.ReplacesSizeLess",
-    "edition": 1,
+    "edition": 2,
     "relation": "hidden",
     "filling": [
      {
@@ -853,11 +858,11 @@
    "text": "`list.get(list.size() - 1)` acts like `list.getLast()` where asking `list.isEmpty()` there would answer `false` and change nothing, and the list runs the default `List.getLast()`."
   },
   {
-   "term": "f715f081c159ea80141ec02aa19ee41e937323c998b007885f3cf739e90323a1",
+   "term": "a76231d49a231cd588003accd57ba1e1e3b99664745c9eed89651759bb87325d",
    "relation": "hidden",
    "record": {
     "form": "Forms.ReplacesSizeLess",
-    "edition": 1,
+    "edition": 2,
     "relation": "hidden",
     "filling": [
      {
@@ -981,11 +986,11 @@
    "text": "`list.remove(list.size() - 1)` acts like `list.removeLast()` where asking `list.isEmpty()` there would answer `false` and change nothing, and the list runs the default `List.removeLast()`."
   },
   {
-   "term": "fe75ff1553f445e15ab0d343d9f2ec3210f7740e753ef92bacc9dffba453f2f4",
+   "term": "59f2ca8c1ead9e83bb97b9ed9532d25023b1a1f6cd420ac10e29a270951306cb",
    "relation": "hidden",
    "record": {
     "form": "Forms.ReplacesCall",
-    "edition": 1,
+    "edition": 2,
     "relation": "hidden",
     "filling": [
      {
@@ -1198,11 +1203,11 @@
    "text": "`list.get(0)` acts like `list.getFirst()` on a list that runs `ArrayList`'s own methods and holds at least one element."
   },
   {
-   "term": "7321e8fece9e2e3f153712017a45eb4b3f20c4464a82197c0a12f22b74e47af1",
+   "term": "fe4f01d81921dc8436862d503c188745c01f9456784c32dae6be202cfb5e2429",
    "relation": "hidden",
    "record": {
     "form": "Forms.ReplacesCall",
-    "edition": 1,
+    "edition": 2,
     "relation": "hidden",
     "filling": [
      {
@@ -1415,11 +1420,11 @@
    "text": "`list.remove(0)` acts like `list.removeFirst()` on a list that runs `ArrayList`'s own methods and holds at least one element."
   },
   {
-   "term": "7be377c0f3a8b7d74c6e6a4d0a6bf969d7b90e4191f80cbba8e96346c3df2864",
+   "term": "846af8b1476a1a1f39f15009b7f2a9802c16c57feaa0a9f0e45ba113e9add317",
    "relation": "hidden",
    "record": {
     "form": "Forms.ReplacesSizeLess",
-    "edition": 1,
+    "edition": 2,
     "relation": "hidden",
     "filling": [
      {
@@ -1629,11 +1634,11 @@
    "text": "`list.get(list.size() - 1)` acts like `list.getLast()` on a list that runs `ArrayList`'s own methods and holds at least one element."
   },
   {
-   "term": "3603d4cb19f3eac755ac5ce2f595faee9ecd71c5862b827c49d06572e1e72033",
+   "term": "9873b1d31b9344b75531bf1dbaac956e961c37740724f9ff2c3221ea0432324a",
    "relation": "hidden",
    "record": {
     "form": "Forms.ReplacesSizeLess",
-    "edition": 1,
+    "edition": 2,
     "relation": "hidden",
     "filling": [
      {
@@ -1844,10 +1849,10 @@
   }
  ],
  "lean": {
-  "statement": "Forms.RecipeSafe (Forms.Requires [Targets.GetFirstStepD, Targets.RemoveFirstStepD, Targets.AddFirstStepD, Targets.GetLastStepD, Targets.RemoveLastStepD, Targets.GetFirstStepAL, Targets.RemoveFirstStepAL, Targets.GetLastStepAL, Targets.RemoveLastStepAL])",
-  "proof": "Forms.recipe_safe",
-  "edition": 1,
-  "identity": "8d15797074afd3bf919fae0d0c3d3eef7ea4e4805b9f93c4d0404791a9b798da"
+  "statement": "Forms.CallerRecipeSafe (Forms.Requires [Targets.GetFirstStepD, Targets.RemoveFirstStepD, Targets.AddFirstStepD, Targets.GetLastStepD, Targets.RemoveLastStepD, Targets.GetFirstStepAL, Targets.RemoveFirstStepAL, Targets.GetLastStepAL, Targets.RemoveLastStepAL])",
+  "proof": "Forms.caller_recipe_safe _",
+  "edition": 2,
+  "identity": "b2ca034d3285cddb099f851c1c49ae95964ed687d74fbab40ffadbf07db933c4"
  },
  "witnesses": [
   {

@@ -53,18 +53,18 @@
    },
    "generatorPin": {
     "checkedBy": "CGP, from the published JAR, as the stronger check",
-    "generator": 8,
+    "generator": 10,
     "bodyDigest": 1,
     "definitionBundle": 4,
     "declarations": [
      {
       "class": "org/openrewrite/java/migrate/guava/NoGuavaStringsIsNullOrEmpty",
-      "declaration": "53b372543dd8adccb4f5ec831bfa47aab91cf7b3c2b79f29d1df3f48915bf2d7",
+      "declaration": "17059c42df26a9ee3342a835d001265e691461e38770632ccfda56e2cda19280",
       "nesting": "41466f3c795ea52922df86c0e6248585e578e146e55f2db77e93acbf2dc2066f"
      },
      {
       "class": "org/openrewrite/java/migrate/guava/NoGuavaStringsIsNullOrEmpty$1",
-      "declaration": "351b5798853a27019486f37425f1918cc38a8a2a4e95c6e6e6f891df2c15e7e0",
+      "declaration": "1eaee86b2ef9850fa77dacab9389b044dee86c8a44aab144895dc403270224b3",
       "nesting": "80f1c8f2fbc187fadf039470df202f6856fba6cf2bfabc1f3cb52a4c4faf62d1"
      }
     ],
@@ -170,19 +170,25 @@
   }
  },
  "conclusion": {
-  "text": "Wherever the recipe rewrites Strings.isNullOrEmpty(s) to s == null || s.isEmpty(), no caller on one thread can tell the program before from the program after, where guava offers the two terms it requires."
+  "text": "Wherever the recipe rewrites Strings.isNullOrEmpty(s) to s == null || s.isEmpty(), no caller on one thread can tell the program before from the program after, where guava offers the two terms it requires. This conclusion compares caller-invocable roots after JVM startup, with the call boundary of Forms.CallerRecipeSafe."
  },
- "catches": [],
+ "catches": [
+  {
+   "id": "caller-entry-boundary",
+   "kind": "limit",
+   "text": "Class initializers and JDK boot entries are excluded as roots. Covered calls exclude boot entries and initializers of classes assumed initialized; all other bodies remain required."
+  }
+ ],
  "assumptions": [
   "java-observation:class-initialization-insensitive:v1"
  ],
  "requires": [
   {
-   "term": "2d561d1ba4d097edc3e29ddce4250e4f8dfe1d1e79b9093f9109dfdb47ef4e10",
+   "term": "2345a5e7fbb2745671901dfaedc263e68e2b1dbecf9a7fad0bcde62c15c34bb9",
    "relation": "hidden",
    "record": {
     "form": "Forms.ActsAsValue",
-    "edition": 1,
+    "edition": 2,
     "relation": "hidden",
     "filling": [
      {
@@ -229,11 +235,11 @@
    "text": "`Strings.isNullOrEmpty(null)` returns `true` and changes nothing."
   },
   {
-   "term": "d92325203f51d735850a99c88305531ef4b88b6af479f9e209b85412da803fc3",
+   "term": "d66fd3d0e733c0a20126d483faf7f1c0408fceb4571f18b2e7d594f1eb649c9f",
    "relation": "hidden",
    "record": {
     "form": "Forms.ReplacesCall",
-    "edition": 1,
+    "edition": 2,
     "relation": "hidden",
     "filling": [
      {
@@ -321,10 +327,10 @@
   }
  ],
  "lean": {
-  "statement": "Forms.RecipeSafe (Forms.Requires [Targets.IsNullOrEmptyNullStep, Targets.IsNullOrEmptyStringStep])",
-  "proof": "Forms.recipe_safe",
-  "edition": 1,
-  "identity": "985e24b389eae25dfe080d6269696f2bfa20ca7b1bb4f0c8cfc94d0081719a11"
+  "statement": "Forms.CallerRecipeSafe (Forms.Requires [Targets.IsNullOrEmptyNullStep, Targets.IsNullOrEmptyStringStep])",
+  "proof": "Forms.caller_recipe_safe _",
+  "edition": 2,
+  "identity": "74db3cefd4f7491922c0c739ee7ce1936f788db11e8492834b014e8d73b3d735"
  },
  "witnesses": [
   {
