@@ -26,6 +26,7 @@ import org.openrewrite.Tree;
 import org.openrewrite.TreeVisitor;
 import org.openrewrite.gradle.marker.GradleProject;
 import org.openrewrite.marker.SearchResult;
+import org.openrewrite.maven.MavenExecutionContextView;
 import org.openrewrite.maven.tree.MavenResolutionResult;
 
 @Value
@@ -47,7 +48,7 @@ public class HasJettyDependency extends ScanningRecipe<AtomicBoolean> {
             @Override
             public Tree preVisit(Tree tree, ExecutionContext ctx) {
                 stopAfterPreVisit();
-                tree.getMarkers().findFirst(MavenResolutionResult.class).ifPresent(model -> {
+                tree.getMarkers().findFirst(MavenResolutionResult.class).map(currentMrr -> MavenExecutionContextView.view(ctx).getResolutionResult(currentMrr)).ifPresent(model -> {
                     if (model.getDependencies().values().stream().flatMap(Collection::stream)
                             .filter(d -> d.getDepth() == 0)
                             .anyMatch(d -> isLegacyJetty(d.getGroupId(), d.getArtifactId(), d.getVersion()))) {

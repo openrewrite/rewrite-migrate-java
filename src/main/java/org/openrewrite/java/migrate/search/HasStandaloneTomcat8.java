@@ -22,6 +22,7 @@ import org.openrewrite.SourceFile;
 import org.openrewrite.Tree;
 import org.openrewrite.TreeVisitor;
 import org.openrewrite.marker.SearchResult;
+import org.openrewrite.maven.MavenExecutionContextView;
 import org.openrewrite.maven.tree.Dependency;
 import org.openrewrite.maven.tree.MavenResolutionResult;
 import org.openrewrite.maven.tree.ResolvedPom;
@@ -61,7 +62,7 @@ public class HasStandaloneTomcat8 extends ScanningRecipe<Map<Path, Boolean>> {
                 if (tree instanceof SourceFile) {
                     Path path = ((SourceFile) tree).getSourcePath();
                     if (POM_XML.equals(path.getFileName().toString())) {
-                        modules.put(path, tree.getMarkers().findFirst(MavenResolutionResult.class)
+                        modules.put(path, tree.getMarkers().findFirst(MavenResolutionResult.class).map(currentMrr -> MavenExecutionContextView.view(ctx).getResolutionResult(currentMrr))
                                 .map(HasStandaloneTomcat8::isStandaloneTomcat8)
                                 .orElse(false));
                     }

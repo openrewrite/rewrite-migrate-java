@@ -27,6 +27,7 @@ import org.openrewrite.TreeVisitor;
 import org.openrewrite.gradle.marker.GradleDependencyConfiguration;
 import org.openrewrite.gradle.marker.GradleProject;
 import org.openrewrite.marker.SearchResult;
+import org.openrewrite.maven.MavenExecutionContextView;
 import org.openrewrite.maven.tree.MavenResolutionResult;
 
 @Value
@@ -48,7 +49,7 @@ public class DoesNotHaveProvidedApiDependency extends Recipe {
             @Override
             public Tree preVisit(Tree tree, ExecutionContext ctx) {
                 stopAfterPreVisit();
-                MavenResolutionResult maven = tree.getMarkers().findFirst(MavenResolutionResult.class).orElse(null);
+                MavenResolutionResult maven = tree.getMarkers().findFirst(MavenResolutionResult.class).map(currentMrr -> MavenExecutionContextView.view(ctx).getResolutionResult(currentMrr)).orElse(null);
                 if (maven != null && maven.getDependencies().values().stream().flatMap(Collection::stream)
                         .anyMatch(d -> d.getDepth() == 0 &&
                                 "provided".equals(maven.getPom().getValue(d.getRequested().getScope())) &&
