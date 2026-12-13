@@ -33,6 +33,7 @@ import org.openrewrite.java.tree.JavaSourceFile;
 import org.openrewrite.marker.Markers;
 import org.openrewrite.marker.SearchResult;
 import org.openrewrite.maven.AddDependencyVisitor;
+import org.openrewrite.maven.MavenExecutionContextView;
 import org.openrewrite.maven.MavenIsoVisitor;
 import org.openrewrite.maven.tree.MavenResolutionResult;
 import org.openrewrite.maven.tree.ResolvedDependency;
@@ -367,7 +368,7 @@ public class AddJaxwsRuntime extends Recipe {
                 return tree;
             }
             Markers markers = ((SourceFile) tree).getMarkers();
-            boolean found = markers.findFirst(MavenResolutionResult.class).map(FindJakartaNamespaceApi::usesJakartaNamespaceApi).orElse(false) ||
+            boolean found = markers.findFirst(MavenResolutionResult.class).map(currentMrr -> MavenExecutionContextView.view(ctx).getResolutionResult(currentMrr)).map(FindJakartaNamespaceApi::usesJakartaNamespaceApi).orElse(false) ||
                             markers.findFirst(GradleProject.class).map(FindJakartaNamespaceApi::usesJakartaNamespaceApi).orElse(false);
             return found ? SearchResult.found(tree) : tree;
         }

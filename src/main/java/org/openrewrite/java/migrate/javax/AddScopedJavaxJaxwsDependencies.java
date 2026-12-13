@@ -32,6 +32,7 @@ import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JavaSourceFile;
 import org.openrewrite.maven.AddDependencyVisitor;
 import org.openrewrite.maven.ChangeDependencyScope;
+import org.openrewrite.maven.MavenExecutionContextView;
 import org.openrewrite.maven.UpdateMavenModel;
 import org.openrewrite.maven.tree.Dependency;
 import org.openrewrite.maven.tree.MavenResolutionResult;
@@ -134,7 +135,7 @@ public class AddScopedJavaxJaxwsDependencies extends ScanningRecipe<AddScopedJav
                 if (sourceSets == null || new JaxwsNamespace(true).getVisitor().visit(file, ctx) == file) {
                     return tree;
                 }
-                MavenResolutionResult maven = file.getMarkers().findFirst(MavenResolutionResult.class).orElse(null);
+                MavenResolutionResult maven = MavenExecutionContextView.view(ctx).getResolutionResult(file).orElse(null);
                 if (maven != null) {
                     return supplyMaven(file, maven, sourceSets.contains("main") ? "main" : "test", ctx);
                 }

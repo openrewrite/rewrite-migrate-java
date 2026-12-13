@@ -26,6 +26,7 @@ import org.openrewrite.Tree;
 import org.openrewrite.TreeVisitor;
 import org.openrewrite.gradle.marker.GradleProject;
 import org.openrewrite.marker.SearchResult;
+import org.openrewrite.maven.MavenExecutionContextView;
 import org.openrewrite.maven.tree.MavenResolutionResult;
 import org.openrewrite.semver.Semver;
 import org.openrewrite.semver.VersionComparator;
@@ -52,7 +53,7 @@ public class AnnotationNamespace extends Recipe {
                 if (!(tree instanceof SourceFile)) {
                     return tree;
                 }
-                boolean found = tree.getMarkers().findFirst(MavenResolutionResult.class).map(m ->
+                boolean found = tree.getMarkers().findFirst(MavenResolutionResult.class).map(currentMrr -> MavenExecutionContextView.view(ctx).getResolutionResult(currentMrr)).map(m ->
                         m.getDependencies().values().stream().anyMatch(dependencies ->
                                 ResolvedDependencyGraph.anyMatch(dependencies, d ->
                                         isModern(d.getGroupId(), d.getArtifactId(), d.getVersion()))) ||
