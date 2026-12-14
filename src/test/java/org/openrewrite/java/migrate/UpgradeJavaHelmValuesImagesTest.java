@@ -258,6 +258,26 @@ class UpgradeJavaHelmValuesImagesTest implements RewriteTest {
     }
 
     @Test
+    void aliasedImageFollowsItsAnchor() {
+        rewriteRun(
+          yaml(CHART, BUMPED_CHART, spec -> spec.path("charts/app/Chart.yaml")),
+          yaml(
+            """
+              image: &java openjdk:11
+              worker:
+                image: *java
+              """,
+            """
+              image: &java eclipse-temurin:21
+              worker:
+                image: *java
+              """,
+            spec -> spec.path("charts/app/values.yaml")
+          )
+        );
+    }
+
+    @Test
     void registryIsUsedToRecogniseTheImageButLeftAsWritten() {
         rewriteRun(
           yaml(CHART, BUMPED_CHART, spec -> spec.path("charts/app/Chart.yaml")),
@@ -281,6 +301,68 @@ class UpgradeJavaHelmValuesImagesTest implements RewriteTest {
               worker:
                 image:
                   registry: "{{ .Values.global.imageRegistry }}"
+                  repository: eclipse-temurin
+                  tag: 21-jre
+              """,
+            spec -> spec.path("charts/app/values.yaml")
+          )
+        );
+    }
+
+    @Test
+    void nullOrTemplatedDigestIsLeftAsWritten() {
+        rewriteRun(
+          yaml(CHART, BUMPED_CHART, spec -> spec.path("charts/app/Chart.yaml")),
+          yaml(
+            """
+              image:
+                repository: openjdk
+                tag: "11"
+                digest: ~
+              worker:
+                repository: eclipse-temurin
+                tag: 17-jre
+                digest: "{{ .Values.global.workerDigest }}"
+              """,
+            """
+              image:
+                repository: eclipse-temurin
+                tag: "21"
+                digest: ~
+              worker:
+                repository: eclipse-temurin
+                tag: 21-jre
+                digest: "{{ .Values.global.workerDigest }}"
+              """,
+            spec -> spec.path("charts/app/values.yaml")
+          )
+        );
+    }
+
+    @Test
+    void nullOrSlashTerminatedRegistryIsIgnored() {
+        rewriteRun(
+          yaml(CHART, BUMPED_CHART, spec -> spec.path("charts/app/Chart.yaml")),
+          yaml(
+            """
+              image:
+                registry: null
+                repository: openjdk
+                tag: "11"
+              worker:
+                image:
+                  registry: docker.io/
+                  repository: eclipse-temurin
+                  tag: 17-jre
+              """,
+            """
+              image:
+                registry: null
+                repository: eclipse-temurin
+                tag: "21"
+              worker:
+                image:
+                  registry: docker.io/
                   repository: eclipse-temurin
                   tag: 21-jre
               """,
