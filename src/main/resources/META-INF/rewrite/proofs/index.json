@@ -1,20 +1,34 @@
 {
-  "format": 1,
+  "format": 2,
   "package": "org.openrewrite.recipe:rewrite-migrate-java",
   "version": "3.84.0",
-  "conclusions": [
+  "laws": [
     {
       "recipe": "org.openrewrite.java.migrate.guava.NoGuavaStringsIsNullOrEmpty",
-      "file": "META-INF/rewrite/proofs/org.openrewrite.java.migrate.guava.NoGuavaStringsIsNullOrEmpty.json",
-      "sha256": "465684b37c19b7af74e1b00acd5f24777abb2abf1775763fc059b7503be1860e",
-      "kind": "recipe",
+      "law": "d2c00da6954bfb5c987d3498142cb7c0611d52a8381fb7faeb4717c828bad7d4",
+      "relation": "hidden",
+      "statement": {
+        "file": "META-INF/rewrite/proofs/org.openrewrite.java.migrate.guava.NoGuavaStringsIsNullOrEmpty.intoto.json",
+        "sha256": "6a373934bc59a52f4719f11c4f85624580aba575c24c87875d1c1e03bd997752"
+      },
+      "blueprint": {
+        "file": "META-INF/rewrite/proofs/org.openrewrite.java.migrate.guava.NoGuavaStringsIsNullOrEmpty.md",
+        "sha256": "782a57d2ea91d7b1ed480d926d197ea2bcd22e61ba947d1aa056fa54ba4e7d36"
+      },
       "status": "current"
     },
     {
       "recipe": "org.openrewrite.java.migrate.util.ListFirstAndLast",
-      "file": "META-INF/rewrite/proofs/org.openrewrite.java.migrate.util.ListFirstAndLast.json",
-      "sha256": "4f1502e4ee8a649918136df6bec8361b3ec2ca2569a627036abe0abc5e491244",
-      "kind": "recipe",
+      "law": "2cc6bea836f80f86ab0df7f3d72efaf512c9af3200658d80381e10ed1522fae1",
+      "relation": "hidden",
+      "statement": {
+        "file": "META-INF/rewrite/proofs/org.openrewrite.java.migrate.util.ListFirstAndLast.intoto.json",
+        "sha256": "16b2637097f24eb9037173597b5e13342e9c362a044daabd58fe2651d5ac10c8"
+      },
+      "blueprint": {
+        "file": "META-INF/rewrite/proofs/org.openrewrite.java.migrate.util.ListFirstAndLast.md",
+        "sha256": "2998673871e6540291e207175e32de42cc7e5d8a5a33bfca2c9ce139b6e7627f"
+      },
       "status": "current"
     }
   ]
