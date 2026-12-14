@@ -283,6 +283,38 @@ class UpgradeJavaHelmValuesImagesTest implements RewriteTest {
         );
     }
 
+    @Test
+    void nullOrSlashTerminatedRegistryIsIgnored() {
+        rewriteRun(
+          yaml(CHART, spec -> spec.path("charts/app/Chart.yaml")),
+          yaml(
+            """
+              image:
+                registry: null
+                repository: openjdk
+                tag: "11"
+              worker:
+                image:
+                  registry: docker.io/
+                  repository: eclipse-temurin
+                  tag: 17-jre
+              """,
+            """
+              image:
+                registry: null
+                repository: eclipse-temurin
+                tag: "21"
+              worker:
+                image:
+                  registry: docker.io/
+                  repository: eclipse-temurin
+                  tag: 21-jre
+              """,
+            spec -> spec.path("charts/app/values.yaml")
+          )
+        );
+    }
+
     @Nested
     class NoChange {
         @Test
