@@ -111,7 +111,7 @@ public class UpgradeJavaHelmValuesImages extends ScanningRecipe<Set<String>> {
                 String registry = registryPrefix(scalar(image, "registry"));
                 String upgraded = JavaImageReference.upgrade(registry + repository.getValue() + ':' + tag.getValue(), version);
                 String[] repositoryAndTag = upgraded == null ? null : JavaImageReference.splitReference(upgraded);
-                if (repositoryAndTag == null || !repositoryAndTag[0].startsWith(registry)) {
+                if (repositoryAndTag == null) {
                     return image;
                 }
                 String newRepository = repositoryAndTag[0].substring(registry.length());
