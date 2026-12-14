@@ -37,6 +37,11 @@ final class JavaImageReference {
     private static final Set<String> BUILD_IMAGES = new HashSet<>(asList("maven", "gradle", "cimg/openjdk"));
     private static final Set<String> DOCKER_HUB = new HashSet<>(asList(
             "docker.io", "index.docker.io", "registry-1.docker.io", "registry.hub.docker.com"));
+    /// Registries that host images of their own rather than mirror Docker Hub, where a namespace names an
+    /// organisation, as `container-registry.oracle.com/java/openjdk` is Oracle's own build.
+    private static final Set<String> HOSTING_REGISTRIES = new HashSet<>(asList(
+            "gcr.io", "us.gcr.io", "eu.gcr.io", "asia.gcr.io", "ghcr.io", "quay.io", "registry.gitlab.com",
+            "container-registry.oracle.com", "mcr.microsoft.com", "registry.access.redhat.com", "registry.redhat.io"));
 
     private static final Set<String> UNPUBLISHED_TEMURIN_VARIANTS = new HashSet<>(asList(
             "hotspot", "slim", "stretch", "buster", "bullseye", "bookworm", "trixie", "bionic", "xenial"));
@@ -227,12 +232,12 @@ final class JavaImageReference {
     /// @return The repository `imageName` names on Docker Hub, without the `library/` namespace Docker Hub keeps its
     /// official images in. Behind any registry other than Docker Hub, a known Java image is recognised as the last one
     /// or two components of the path, so that `artifactory.example.com/docker-remote/library/openjdk`, pulled through
-    /// a mirror or proxy, names `openjdk`. On Docker Hub itself a leading namespace is an organisation of its own, so
-    /// `myorg/eclipse-temurin` is not the official image.
+    /// a mirror or proxy, names `openjdk`. On Docker Hub itself, and on registries that host images of their own, a
+    /// leading namespace is an organisation, so `myorg/eclipse-temurin` is not the official image.
     private static String repository(String imageName) {
         String path = path(imageName);
         String registry = registry(imageName);
-        if (registry != null && !DOCKER_HUB.contains(registry)) {
+        if (registry != null && !DOCKER_HUB.contains(registry) && !HOSTING_REGISTRIES.contains(registry)) {
             String mirrored = mirroredRepository(path);
             if (mirrored != null) {
                 return mirrored;

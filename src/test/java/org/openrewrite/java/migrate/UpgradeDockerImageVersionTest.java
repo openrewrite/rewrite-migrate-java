@@ -554,6 +554,10 @@ class UpgradeDockerImageVersionTest implements RewriteTest {
           "FROM myorg/eclipse-temurin:17",
           "FROM docker.io/myorg/openjdk:11",
           "FROM registry.hub.docker.com/myorg/openjdk:11",
+          // Registries that host images of their own are not mirrors of Docker Hub
+          "FROM container-registry.oracle.com/java/openjdk:17",
+          "FROM gcr.io/google-appengine/openjdk:8",
+          "FROM ghcr.io/myorg/maven:3.9-eclipse-temurin-17",
           // Behind a mirror only the last path components name the image
           "FROM artifactory.example.com/docker-remote/myorg/eclipse-temurin-custom:17",
           "FROM registry.example.com/eclipse-temurin/app:17",
