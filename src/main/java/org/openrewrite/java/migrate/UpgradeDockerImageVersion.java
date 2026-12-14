@@ -53,10 +53,11 @@ public class UpgradeDockerImageVersion extends Recipe {
             "preserving any tag suffix such as `-jre-alpine`. Images pulled through a registry mirror or proxy, such as " +
             "`artifactory.example.com/docker-remote/eclipse-temurin`, are recognised by the last components of their " +
             "path, while the registry and any prefix are kept as written. The Microsoft Build of OpenJDK on " +
-            "`mcr.microsoft.com`, Corretto on ECR Public, and the distroless and Red Hat UBI images that carry the Java " +
-            "version in their name, such as `gcr.io/distroless/java17-debian12` and `ubi9/openjdk-17`, are upgraded " +
-            "only where an image is published for the new Java version, on the same operating system release. The `eclipse-temurin` and `amazoncorretto` based `maven` " +
-            "build images move to the `3` or maintained `3.9` line, including from the deprecated `maven:3-jdk-8`, " +
+            "`mcr.microsoft.com`, Corretto on Docker Hub and ECR Public, and the distroless and Red Hat UBI images " +
+            "that carry the Java version in their name, such as `gcr.io/distroless/java17-debian12` and " +
+            "`ubi9/openjdk-17`, are upgraded only where an image is published for the new Java version, on the same " +
+            "operating system release. The `eclipse-temurin` and `amazoncorretto` based `maven` build images move to " +
+            "the `3` or maintained `3.9` line, including from the deprecated `maven:3-jdk-8`, " +
             "while the `gradle` build images " +
             "move to a Gradle release that runs on the new Java version where the old one can not, as in `gradle:8-jdk17` " +
             "becoming `gradle:9-jdk25`. A pinned patch or update version is dropped, as in " +
