@@ -74,7 +74,7 @@ public class UpgradeJavaContainerImages extends Recipe {
         for (String[] image : IMAGES) {
             recipes.add(new UpgradeJavaContainerImage(version, image[0], image[1]));
         }
-        recipes.add(new UpgradeJavaHelmValuesImages(version));
+        recipes.add(new UpgradeJavaHelmValuesImages(version, null));
         return recipes;
     }
 }

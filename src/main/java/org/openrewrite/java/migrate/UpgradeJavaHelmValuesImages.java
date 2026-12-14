@@ -18,6 +18,9 @@ package org.openrewrite.java.migrate;
 import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import lombok.EqualsAndHashCode;
 import lombok.Value;
 import org.jspecify.annotations.Nullable;
@@ -34,12 +37,26 @@ import org.openrewrite.yaml.tree.Yaml;
 
 @Value
 @EqualsAndHashCode(callSuper = false)
-public class UpgradeJavaHelmValuesImages extends ScanningRecipe<Set<String>> {
+public class UpgradeJavaHelmValuesImages extends ScanningRecipe<UpgradeJavaHelmValuesImages.Accumulator> {
+
+    private static final String CHART = "**/Chart.yaml";
+    private static final String VALUES = "**/values*.yaml;**/values*.yml";
+    /// Composites upgrade through several Java versions in one run, as in `UpgradeToJava21` including
+    /// `UpgradeToJava17`, while a chart is released once per run.
+    private static final String BUMPED_CHARTS = UpgradeJavaHelmValuesImages.class.getName() + ".BUMPED_CHARTS";
+    private static final Pattern CHART_VERSION = Pattern.compile("(\\d+\\.\\d+\\.)(\\d+)");
 
     @Option(displayName = "Java version",
             description = "The Java version to upgrade to.",
             example = "21")
     Integer version;
+
+    @Option(displayName = "Bump chart version",
+            description = "Whether to increment the patch version of a chart whose values change, so that it is " +
+                    "published as a new release. Defaults to `true`.",
+            required = false)
+    @Nullable
+    Boolean bumpChartVersion;
 
     String displayName = "Upgrade Java container images in Helm values";
     String description = "Upgrade the Java version of the images in the `values*.yaml` files of Helm charts, given either " +
@@ -48,84 +65,153 @@ public class UpgradeJavaHelmValuesImages extends ScanningRecipe<Set<String>> {
             "used to recognise the image, but is left as written. Images are upgraded as by `UpgradeDockerImageVersion`, " +
             "which also moves deprecated `openjdk` images to `eclipse-temurin`; a `digest` is emptied when its image " +
             "is upgraded, rather than removed, as templates and values schemas may expect the key. Only values " +
-            "files with a `Chart.yaml` in the same or a parent directory are changed. Images that are not Java images, " +
+            "files with a `Chart.yaml` in the same or a parent directory are changed, and the patch component of the " +
+            "`version` of the nearest such chart is incremented, so that the chart is published as a new release; " +
+            "a `version` that is not a plain `X.Y.Z` is left as written. Images that are not Java images, " +
             "and templated values, are left untouched.";
 
-    @Override
-    public Set<String> getInitialValue(ExecutionContext ctx) {
-        return new HashSet<>();
+    public static class Accumulator {
+        final Set<String> chartDirectories = new HashSet<>();
+        final Set<Path> upgradedValuesFiles = new HashSet<>();
     }
 
     @Override
-    public TreeVisitor<?, ExecutionContext> getScanner(Set<String> chartDirectories) {
-        return Preconditions.check(new FindSourceFiles("**/Chart.yaml"), new TreeVisitor<Tree, ExecutionContext>() {
+    public Accumulator getInitialValue(ExecutionContext ctx) {
+        return new Accumulator();
+    }
+
+    @Override
+    public TreeVisitor<?, ExecutionContext> getScanner(Accumulator acc) {
+        TreeVisitor<?, ExecutionContext> charts = Preconditions.check(new FindSourceFiles(CHART), new TreeVisitor<Tree, ExecutionContext>() {
             @Override
             public @Nullable Tree visit(@Nullable Tree tree, ExecutionContext ctx) {
                 if (tree instanceof Yaml.Documents) {
-                    chartDirectories.add(directory(((Yaml.Documents) tree).getSourcePath()));
+                    acc.chartDirectories.add(directory(((Yaml.Documents) tree).getSourcePath()));
                 }
                 return tree;
             }
         });
+        TreeVisitor<?, ExecutionContext> values = Preconditions.check(new FindSourceFiles(VALUES), new TreeVisitor<Tree, ExecutionContext>() {
+            @Override
+            public @Nullable Tree visit(@Nullable Tree tree, ExecutionContext ctx) {
+                if (tree instanceof Yaml.Documents && new ValuesVisitor().visit(tree, ctx) != tree) {
+                    acc.upgradedValuesFiles.add(((Yaml.Documents) tree).getSourcePath());
+                }
+                return tree;
+            }
+        });
+        return new TreeVisitor<Tree, ExecutionContext>() {
+            @Override
+            public @Nullable Tree visit(@Nullable Tree tree, ExecutionContext ctx) {
+                charts.visit(tree, ctx);
+                values.visit(tree, ctx);
+                return tree;
+            }
+        };
     }
 
     @Override
-    public TreeVisitor<?, ExecutionContext> getVisitor(Set<String> chartDirectories) {
-        return Preconditions.check(new FindSourceFiles("**/values*.yaml;**/values*.yml"), new YamlIsoVisitor<ExecutionContext>() {
+    public TreeVisitor<?, ExecutionContext> getVisitor(Accumulator acc) {
+        Set<String> upgradedCharts = new HashSet<>();
+        for (Path valuesFile : acc.upgradedValuesFiles) {
+            String chart = nearestChart(valuesFile, acc.chartDirectories);
+            if (chart != null) {
+                upgradedCharts.add(chart);
+            }
+        }
+        TreeVisitor<?, ExecutionContext> values = Preconditions.check(new FindSourceFiles(VALUES), new ValuesVisitor() {
             @Override
             public Yaml.Documents visitDocuments(Yaml.Documents documents, ExecutionContext ctx) {
-                if (isInChart(documents.getSourcePath(), chartDirectories)) {
-                    return super.visitDocuments(documents, ctx);
-                }
-                return documents;
-            }
-
-            @Override
-            public Yaml.Mapping.Entry visitMappingEntry(Yaml.Mapping.Entry entry, ExecutionContext ctx) {
-                Yaml.Mapping.Entry e = super.visitMappingEntry(entry, ctx);
-                if (!isImageKey(e.getKey().getValue()) || !(e.getValue() instanceof Yaml.Scalar)) {
-                    return e;
-                }
-                Yaml.Scalar reference = (Yaml.Scalar) e.getValue();
-                String upgraded = isTemplated(reference.getValue()) ? null :
-                        JavaImageReference.upgrade(reference.getValue(), version);
-                return upgraded == null ? e : e.withValue(reference.withValue(upgraded));
-            }
-
-            @Override
-            public Yaml.Mapping visitMapping(Yaml.Mapping mapping, ExecutionContext ctx) {
-                return upgradedImage(super.visitMapping(mapping, ctx));
-            }
-
-            private Yaml.Mapping upgradedImage(Yaml.Mapping image) {
-                Yaml.Scalar repository = scalar(image, "repository");
-                Yaml.Scalar tag = scalar(image, "tag");
-                if (repository == null || tag == null || isTemplated(repository.getValue()) || isTemplated(tag.getValue()) ||
-                    JavaImageReference.splitReference(repository.getValue()) != null) {
-                    return image;
-                }
-                String registry = registryPrefix(scalar(image, "registry"));
-                String upgraded = JavaImageReference.upgrade(registry + repository.getValue() + ':' + tag.getValue(), version);
-                String[] repositoryAndTag = upgraded == null ? null : JavaImageReference.splitReference(upgraded);
-                if (repositoryAndTag == null || !repositoryAndTag[0].startsWith(registry)) {
-                    return image;
-                }
-                String newRepository = repositoryAndTag[0].substring(registry.length());
-                return image.withEntries(ListUtils.map(image.getEntries(), entry -> {
-                    String key = entry.getKey().getValue();
-                    if ("digest".equals(key) && entry.getValue() instanceof Yaml.Scalar) {
-                        return entry.withValue(emptied((Yaml.Scalar) entry.getValue()));
-                    }
-                    if ("repository".equals(key)) {
-                        return entry.withValue(repository.withValue(newRepository));
-                    }
-                    if ("tag".equals(key)) {
-                        return entry.withValue(tag.withValue(repositoryAndTag[1]));
-                    }
-                    return entry;
-                }));
+                return nearestChart(documents.getSourcePath(), acc.chartDirectories) == null ?
+                        documents : super.visitDocuments(documents, ctx);
             }
         });
+        TreeVisitor<?, ExecutionContext> charts = Boolean.FALSE.equals(bumpChartVersion) ? TreeVisitor.noop() :
+                Preconditions.check(new FindSourceFiles(CHART), new ChartVersionVisitor(upgradedCharts));
+        return new TreeVisitor<Tree, ExecutionContext>() {
+            @Override
+            public @Nullable Tree visit(@Nullable Tree tree, ExecutionContext ctx) {
+                return charts.visit(values.visit(tree, ctx), ctx);
+            }
+        };
+    }
+
+    private static class ChartVersionVisitor extends YamlIsoVisitor<ExecutionContext> {
+        private final Set<String> upgradedCharts;
+
+        ChartVersionVisitor(Set<String> upgradedCharts) {
+            this.upgradedCharts = upgradedCharts;
+        }
+
+        @Override
+        public Yaml.Documents visitDocuments(Yaml.Documents documents, ExecutionContext ctx) {
+            return upgradedCharts.contains(directory(documents.getSourcePath())) ?
+                    super.visitDocuments(documents, ctx) : documents;
+        }
+
+        @Override
+        public Yaml.Mapping.Entry visitMappingEntry(Yaml.Mapping.Entry entry, ExecutionContext ctx) {
+            Yaml.Mapping.Entry e = super.visitMappingEntry(entry, ctx);
+            if (!"version".equals(e.getKey().getValue()) || !(e.getValue() instanceof Yaml.Scalar) ||
+                !(getCursor().getParentTreeCursor().getParentTreeCursor().getValue() instanceof Yaml.Document)) {
+                return e;
+            }
+            Yaml.Scalar version = (Yaml.Scalar) e.getValue();
+            Matcher semver = CHART_VERSION.matcher(version.getValue());
+            Set<UUID> bumpedCharts = ctx.computeMessageIfAbsent(BUMPED_CHARTS, k -> new HashSet<>());
+            if (!semver.matches() || !bumpedCharts.add(getCursor().firstEnclosingOrThrow(Yaml.Documents.class).getId())) {
+                return e;
+            }
+            return e.withValue(version.withValue(semver.group(1) + (Long.parseLong(semver.group(2)) + 1)));
+        }
+    }
+
+    private class ValuesVisitor extends YamlIsoVisitor<ExecutionContext> {
+        @Override
+        public Yaml.Mapping.Entry visitMappingEntry(Yaml.Mapping.Entry entry, ExecutionContext ctx) {
+            Yaml.Mapping.Entry e = super.visitMappingEntry(entry, ctx);
+            if (!isImageKey(e.getKey().getValue()) || !(e.getValue() instanceof Yaml.Scalar)) {
+                return e;
+            }
+            Yaml.Scalar reference = (Yaml.Scalar) e.getValue();
+            String upgraded = isTemplated(reference.getValue()) ? null :
+                    JavaImageReference.upgrade(reference.getValue(), version);
+            return upgraded == null ? e : e.withValue(reference.withValue(upgraded));
+        }
+
+        @Override
+        public Yaml.Mapping visitMapping(Yaml.Mapping mapping, ExecutionContext ctx) {
+            return upgradedImage(super.visitMapping(mapping, ctx));
+        }
+
+        private Yaml.Mapping upgradedImage(Yaml.Mapping image) {
+            Yaml.Scalar repository = scalar(image, "repository");
+            Yaml.Scalar tag = scalar(image, "tag");
+            if (repository == null || tag == null || isTemplated(repository.getValue()) || isTemplated(tag.getValue()) ||
+                JavaImageReference.splitReference(repository.getValue()) != null) {
+                return image;
+            }
+            String registry = registryPrefix(scalar(image, "registry"));
+            String upgraded = JavaImageReference.upgrade(registry + repository.getValue() + ':' + tag.getValue(), version);
+            String[] repositoryAndTag = upgraded == null ? null : JavaImageReference.splitReference(upgraded);
+            if (repositoryAndTag == null || !repositoryAndTag[0].startsWith(registry)) {
+                return image;
+            }
+            String newRepository = repositoryAndTag[0].substring(registry.length());
+            return image.withEntries(ListUtils.map(image.getEntries(), entry -> {
+                String key = entry.getKey().getValue();
+                if ("digest".equals(key) && entry.getValue() instanceof Yaml.Scalar) {
+                    return entry.withValue(emptied((Yaml.Scalar) entry.getValue()));
+                }
+                if ("repository".equals(key)) {
+                    return entry.withValue(repository.withValue(newRepository));
+                }
+                if ("tag".equals(key)) {
+                    return entry.withValue(tag.withValue(repositoryAndTag[1]));
+                }
+                return entry;
+            }));
+        }
     }
 
     private static Yaml.@Nullable Scalar scalar(Yaml.Mapping mapping, String key) {
@@ -161,13 +247,13 @@ public class UpgradeJavaHelmValuesImages extends ScanningRecipe<Set<String>> {
         return value.contains("{{");
     }
 
-    private static boolean isInChart(Path valuesFile, Set<String> chartDirectories) {
+    private static @Nullable String nearestChart(Path valuesFile, Set<String> chartDirectories) {
         for (Path directory = valuesFile.getParent(); directory != null; directory = directory.getParent()) {
             if (chartDirectories.contains(directory.toString())) {
-                return true;
+                return directory.toString();
             }
         }
-        return chartDirectories.contains("");
+        return chartDirectories.contains("") ? "" : null;
     }
 
     private static String directory(Path file) {
