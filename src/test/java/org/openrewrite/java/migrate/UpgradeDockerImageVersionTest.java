@@ -421,6 +421,9 @@ class UpgradeDockerImageVersionTest implements RewriteTest {
       "artifactory.example.com/docker-remote/adoptopenjdk/openjdk11:jre, artifactory.example.com/docker-remote/eclipse-temurin:25-jre",
       "123456789012.dkr.ecr.eu-west-1.amazonaws.com/docker-hub/library/maven:3.9-eclipse-temurin-17, 123456789012.dkr.ecr.eu-west-1.amazonaws.com/docker-hub/library/maven:3.9-eclipse-temurin-25",
       "${REGISTRY}/docker-remote/openjdk:17-jdk, ${REGISTRY}/docker-remote/eclipse-temurin:25-jdk",
+      "artifactory.example.com/${REGISTRY}/openjdk:17-jdk, artifactory.example.com/${REGISTRY}/eclipse-temurin:25-jdk",
+      // The Java version of these is in the name, so they need no tag
+      "artifactory.example.com/docker-remote/adoptopenjdk/openjdk11, artifactory.example.com/docker-remote/eclipse-temurin:25",
     })
     @ParameterizedTest
     void upgradeAnImageBehindARegistry(String before, String after) {
@@ -586,11 +589,18 @@ class UpgradeDockerImageVersionTest implements RewriteTest {
           // A namespace on Docker Hub is an organisation of its own, not a mirror of the official image
           "FROM myorg/eclipse-temurin:17",
           "FROM docker.io/myorg/openjdk:11",
+          "FROM registry.hub.docker.com/myorg/openjdk:11",
+          // Registries that host images of their own are not mirrors of Docker Hub
+          "FROM container-registry.oracle.com/java/openjdk:17",
+          "FROM gcr.io/google-appengine/openjdk:8",
+          "FROM ghcr.io/myorg/maven:3.9-eclipse-temurin-17",
           // Behind a mirror only the last path components name the image
           "FROM artifactory.example.com/docker-remote/myorg/eclipse-temurin-custom:17",
           "FROM registry.example.com/eclipse-temurin/app:17",
           "FROM registry.example.com/openjdk/custom-runtime:11",
           "FROM registry.example.com/team/zulu-openjdk:17",
+          // An empty path component makes this no image reference
+          "FROM artifactory.example.com/docker-remote//eclipse-temurin:17",
           // Already at or beyond the target version
           "FROM artifactory.example.com/docker-remote/eclipse-temurin:25",
         })
