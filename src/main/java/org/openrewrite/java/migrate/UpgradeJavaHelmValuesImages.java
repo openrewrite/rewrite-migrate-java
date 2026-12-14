@@ -155,9 +155,10 @@ public class UpgradeJavaHelmValuesImages extends ScanningRecipe<Set<String>> {
         return value.isEmpty() ? "" : value + '/';
     }
 
-    /// A digest pins the old image, but the key is kept, as a values schema or a template may require it.
+    /// A digest pins the old image, but the key is kept, as a values schema or a template may require it. A null or
+    /// templated digest pins nothing this file decides, so it is left as written.
     private static Yaml.Scalar emptied(Yaml.Scalar digest) {
-        if (digest.getValue().isEmpty()) {
+        if (digest.getValue().isEmpty() || isNull(digest) || isTemplated(digest.getValue())) {
             return digest;
         }
         return digest.getStyle() == Yaml.Scalar.Style.SINGLE_QUOTED ? digest.withValue("") :
