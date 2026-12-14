@@ -50,7 +50,9 @@ public class UpgradeDockerImageVersion extends Recipe {
     String description = "Upgrade Docker image tags to use the specified Java version. " +
             "Updates common Java Docker images including `eclipse-temurin`, `amazoncorretto`, `azul/zulu-openjdk`, " +
             "and others. Also migrates deprecated images (`openjdk`, `adoptopenjdk`) to `eclipse-temurin`, " +
-            "preserving any tag suffix such as `-jre-alpine`. The `eclipse-temurin` and `amazoncorretto` based `maven` " +
+            "preserving any tag suffix such as `-jre-alpine`. Images pulled through a registry mirror or proxy, such as " +
+            "`artifactory.example.com/docker-remote/eclipse-temurin`, are recognised by the last components of their " +
+            "path, while the registry and any prefix are kept as written. The `eclipse-temurin` and `amazoncorretto` based `maven` " +
             "build images move to the `3` or maintained `3.9` line, including from the deprecated `maven:3-jdk-8`, " +
             "while the `gradle` build images " +
             "move to a Gradle release that runs on the new Java version where the old one can not, as in `gradle:8-jdk17` " +
@@ -238,11 +240,15 @@ public class UpgradeDockerImageVersion extends Recipe {
         return ((Docker.EnvironmentVariable) contents.get(0)).getName();
     }
 
-    /// The registry an image is pulled from is left as written, which may be a variable, so only the trailing
-    /// repository is rewritten.
+    /// The registry and any path prefix an image is pulled through are left as written, and may hold a variable,
+    /// so only the trailing repository is rewritten.
     private static Docker.Argument withRepository(Docker.Argument imageName, String from, String to) {
-        String oldPath = path(from);
-        String newPath = path(to);
+        int common = 0;
+        while (common < from.length() && common < to.length() && from.charAt(common) == to.charAt(common)) {
+            common++;
+        }
+        String oldPath = from.substring(common);
+        String newPath = to.substring(common);
         return imageName.withContents(ListUtils.mapLast(imageName.getContents(), content -> {
             if (!(content instanceof Docker.Literal)) {
                 return content;

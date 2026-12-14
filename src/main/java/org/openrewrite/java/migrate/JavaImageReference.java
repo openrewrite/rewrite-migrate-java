@@ -34,6 +34,15 @@ final class JavaImageReference {
             "bellsoft/liberica-openjdk-centos", "ibm-semeru-runtimes", "sapmachine"
     ));
 
+    private static final Set<String> BUILD_IMAGES = new HashSet<>(asList("maven", "gradle", "cimg/openjdk"));
+    private static final Set<String> DOCKER_HUB = new HashSet<>(asList(
+            "docker.io", "index.docker.io", "registry-1.docker.io", "registry.hub.docker.com"));
+    /// Registries that host images of their own rather than mirror Docker Hub, where a namespace names an
+    /// organisation, as `container-registry.oracle.com/java/openjdk` is Oracle's own build.
+    private static final Set<String> HOSTING_REGISTRIES = new HashSet<>(asList(
+            "gcr.io", "us.gcr.io", "eu.gcr.io", "asia.gcr.io", "ghcr.io", "quay.io", "registry.gitlab.com",
+            "container-registry.oracle.com", "mcr.microsoft.com", "registry.access.redhat.com", "registry.redhat.io"));
+
     private static final Set<String> UNPUBLISHED_TEMURIN_VARIANTS = new HashSet<>(asList(
             "hotspot", "slim", "stretch", "buster", "bullseye", "bookworm", "trixie", "bionic", "xenial"));
     /// Temurin builds no Ubuntu 20.04 images for a later Java version.
@@ -111,8 +120,7 @@ final class JavaImageReference {
         if (DEPRECATED_IMAGES.contains(repository) || VERSIONED_ADOPTOPENJDK.matcher(repository).matches()) {
             return imageName.substring(0, imageName.length() - repository.length()) + NEW_IMAGE;
         }
-        return CURRENT_IMAGES.contains(repository) || "maven".equals(repository) || "gradle".equals(repository) ||
-               "cimg/openjdk".equals(repository) ? imageName : null;
+        return isKnownRepository(repository) ? imageName : null;
     }
 
     static @Nullable String upgradedTag(String imageName, String tag, int version) {
@@ -221,10 +229,38 @@ final class JavaImageReference {
         return registry == null ? imageName : imageName.substring(registry.length() + 1);
     }
 
-    /// @return The path of `imageName` without the `library/` namespace Docker Hub keeps its official images in.
+    /// @return The repository `imageName` names on Docker Hub, without the `library/` namespace Docker Hub keeps its
+    /// official images in. Behind any registry other than Docker Hub, a known Java image is recognised as the last one
+    /// or two components of the path, so that `artifactory.example.com/docker-remote/library/openjdk`, pulled through
+    /// a mirror or proxy, names `openjdk`. On Docker Hub itself, and on registries that host images of their own, a
+    /// leading namespace is an organisation, so `myorg/eclipse-temurin` is not the official image.
     private static String repository(String imageName) {
         String path = path(imageName);
+        String registry = registry(imageName);
+        if (registry != null && !DOCKER_HUB.contains(registry) && !HOSTING_REGISTRIES.contains(registry)) {
+            String mirrored = mirroredRepository(path);
+            if (mirrored != null) {
+                return mirrored;
+            }
+        }
         return path.startsWith("library/") ? path.substring("library/".length()) : path;
+    }
+
+    private static @Nullable String mirroredRepository(String path) {
+        String[] components = path.split("/", -1);
+        if (asList(components).contains("")) {
+            return null;
+        }
+        int last = components.length - 1;
+        if (last >= 1 && isKnownRepository(components[last - 1] + '/' + components[last])) {
+            return components[last - 1] + '/' + components[last];
+        }
+        return isKnownRepository(components[last]) ? components[last] : null;
+    }
+
+    private static boolean isKnownRepository(String repository) {
+        return DEPRECATED_IMAGES.contains(repository) || CURRENT_IMAGES.contains(repository) ||
+               BUILD_IMAGES.contains(repository) || VERSIONED_ADOPTOPENJDK.matcher(repository).matches();
     }
 
     /// Registry-ness cannot be told from the syntax: `mcr.microsoft.com/windows/servercore` names a
