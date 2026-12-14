@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate;
 
+import java.math.BigInteger;
 import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.Set;
@@ -166,7 +167,7 @@ public class UpgradeJavaHelmValuesImages extends ScanningRecipe<UpgradeJavaHelmV
             if (!semver.matches() || !bumpedCharts.add(getCursor().firstEnclosingOrThrow(Yaml.Documents.class).getId())) {
                 return e;
             }
-            return e.withValue(version.withValue(semver.group(1) + (Long.parseLong(semver.group(2)) + 1)));
+            return e.withValue(version.withValue(semver.group(1) + new BigInteger(semver.group(2)).add(BigInteger.ONE)));
         }
     }
 
