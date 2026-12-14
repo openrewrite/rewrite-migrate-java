@@ -78,6 +78,10 @@ public class UpgradeJavaKustomizeImages extends Recipe {
             return image;
         }
 
+        boolean addNewName = newName == null && !nameAndTag[0].equals(imageName);
+        // The first entry of a sequence item follows the `- ` on its line, so a later one gives the indentation
+        String secondPrefix = image.getEntries().get(1).getPrefix();
+        String indentation = secondPrefix.substring(secondPrefix.lastIndexOf('\n'));
         List<Yaml.Mapping.Entry> entries = new ArrayList<>(image.getEntries().size() + 1);
         for (Yaml.Mapping.Entry e : image.getEntries()) {
             if (e == newTag) {
@@ -87,20 +91,24 @@ public class UpgradeJavaKustomizeImages extends Recipe {
             } else if (!"digest".equals(e.getKey().getValue())) {
                 entries.add(e);
             }
-            if (e == name && newName == null && !nameAndTag[0].equals(imageName)) {
-                entries.add(newNameEntry(image, name, nameAndTag[0]));
+            if (e == name && addNewName) {
+                entries.add(newNameEntry(name, indentation, nameAndTag[0]));
             }
+        }
+        int added = addNewName ? entries.indexOf(name) + 1 : -1;
+        if (added > 0 && added + 1 < entries.size()) {
+            // A comment trailing the `name` line is held in the prefix of the entry that follows it
+            Yaml.Mapping.Entry following = entries.get(added + 1);
+            entries.set(added, entries.get(added).withPrefix(following.getPrefix()));
+            entries.set(added + 1, following.withPrefix(indentation));
         }
         return image.withEntries(entries);
     }
 
-    /// The `newName` takes the prefix of an entry that does not open the mapping, as the first
-    /// entry of a sequence item follows the `- ` on its line.
-    private static Yaml.Mapping.Entry newNameEntry(Yaml.Mapping image, Yaml.Mapping.Entry name, String newName) {
-        Yaml.Mapping.Entry following = image.getEntries().get(1);
+    private static Yaml.Mapping.Entry newNameEntry(Yaml.Mapping.Entry name, String prefix, String newName) {
         Yaml.Scalar nameValue = (Yaml.Scalar) name.getValue();
         return name.withId(randomId())
-                .withPrefix(following.getPrefix())
+                .withPrefix(prefix)
                 .withKey(((Yaml.Scalar) name.getKey()).withId(randomId()).withValue("newName"))
                 .withValue(nameValue.withId(randomId()).withAnchor(null).withValue(newName));
     }

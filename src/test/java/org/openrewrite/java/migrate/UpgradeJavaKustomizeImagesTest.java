@@ -84,6 +84,26 @@ class UpgradeJavaKustomizeImagesTest implements RewriteTest {
     }
 
     @Test
+    void addNewNameBelowACommentedName() {
+        rewriteRun(
+          yaml(
+            """
+              images:
+                - name: openjdk # the base image of the app
+                  newTag: 17
+              """,
+            """
+              images:
+                - name: openjdk # the base image of the app
+                  newName: eclipse-temurin
+                  newTag: 25
+              """,
+            spec -> spec.path("kustomization.yaml")
+          )
+        );
+    }
+
+    @Test
     void renameExistingNewName() {
         rewriteRun(
           yaml(
