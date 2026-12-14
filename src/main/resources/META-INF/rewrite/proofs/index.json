@@ -8,7 +8,7 @@
       "relation": "hidden",
       "statement": {
         "file": "META-INF/rewrite/proofs/org.openrewrite.java.migrate.guava.NoGuavaStringsIsNullOrEmpty.intoto.json",
-        "sha256": "467879d806aab79bccc7b98de233d1958925bf41aadd1fc9e9f53cfc83bfa68e"
+        "sha256": "4aae6c101ea61cce1648d0b042d96cacf85a0b8143f29d1a74d52feaa801b154"
       },
       "status": "current"
     },
@@ -18,7 +18,7 @@
       "relation": "hidden",
       "statement": {
         "file": "META-INF/rewrite/proofs/org.openrewrite.java.migrate.util.ListFirstAndLast.intoto.json",
-        "sha256": "2a4c0af6f48c852f9171dc32db0566cb2967f1639e235806375852cef51ea839"
+        "sha256": "9f420a98b32b74f66075b7b1f3b83c0098fa7a5eb5c63aa4803a82fa758bca92"
       },
       "status": "current"
     }

@@ -423,12 +423,7 @@
   "provenance": {
    "wantedBy": "org.openrewrite.java.migrate.guava.NoGuavaStringsIsNullOrEmpty",
    "package": "org.openrewrite.recipe:rewrite-migrate-java",
-   "madeAgainst": "3.84.0",
-   "reissues": {
-    "conclusion": "74db3cefd4f7491922c0c739ee7ce1936f788db11e8492834b014e8d73b3d735",
-    "form": "Forms.CallerRecipeSafe",
-    "sha256": "465684b37c19b7af74e1b00acd5f24777abb2abf1775763fc059b7503be1860e"
-   }
+   "madeAgainst": "3.84.0"
   }
  }
 }

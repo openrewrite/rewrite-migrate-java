@@ -2116,12 +2116,7 @@
   "provenance": {
    "wantedBy": "org.openrewrite.java.migrate.util.ListFirstAndLast",
    "package": "org.openrewrite.recipe:rewrite-migrate-java",
-   "madeAgainst": "3.84.0",
-   "reissues": {
-    "conclusion": "b2ca034d3285cddb099f851c1c49ae95964ed687d74fbab40ffadbf07db933c4",
-    "form": "Forms.CallerRecipeSafe",
-    "sha256": "4f1502e4ee8a649918136df6bec8361b3ec2ca2569a627036abe0abc5e491244"
-   }
+   "madeAgainst": "3.84.0"
   }
  }
 }
