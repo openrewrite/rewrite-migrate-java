@@ -420,6 +420,8 @@ class UpgradeDockerImageVersionTest implements RewriteTest {
       "123456789012.dkr.ecr.eu-west-1.amazonaws.com/docker-hub/library/maven:3.9-eclipse-temurin-17, 123456789012.dkr.ecr.eu-west-1.amazonaws.com/docker-hub/library/maven:3.9-eclipse-temurin-25",
       "${REGISTRY}/docker-remote/openjdk:17-jdk, ${REGISTRY}/docker-remote/eclipse-temurin:25-jdk",
       "artifactory.example.com/${REGISTRY}/openjdk:17-jdk, artifactory.example.com/${REGISTRY}/eclipse-temurin:25-jdk",
+      // The Java version of these is in the name, so they need no tag
+      "artifactory.example.com/docker-remote/adoptopenjdk/openjdk11, artifactory.example.com/docker-remote/eclipse-temurin:25",
     })
     @ParameterizedTest
     void upgradeAnImageBehindARegistry(String before, String after) {
@@ -563,6 +565,8 @@ class UpgradeDockerImageVersionTest implements RewriteTest {
           "FROM registry.example.com/eclipse-temurin/app:17",
           "FROM registry.example.com/openjdk/custom-runtime:11",
           "FROM registry.example.com/team/zulu-openjdk:17",
+          // An empty path component makes this no image reference
+          "FROM artifactory.example.com/docker-remote//eclipse-temurin:17",
           // Already at or beyond the target version
           "FROM artifactory.example.com/docker-remote/eclipse-temurin:25",
         })
