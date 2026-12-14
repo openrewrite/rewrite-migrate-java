@@ -340,6 +340,30 @@ class UpgradeJavaHelmValuesImagesTest implements RewriteTest {
     }
 
     @Test
+    void aliasedDigestIsEmptied() {
+        rewriteRun(
+          yaml(CHART, BUMPED_CHART, spec -> spec.path("charts/app/Chart.yaml")),
+          yaml(
+            """
+              pinned: &digest sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+              image:
+                repository: openjdk
+                tag: "11"
+                digest: *digest
+              """,
+            """
+              pinned: &digest sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+              image:
+                repository: eclipse-temurin
+                tag: "21"
+                digest: ""
+              """,
+            spec -> spec.path("charts/app/values.yaml")
+          )
+        );
+    }
+
+    @Test
     void nullOrSlashTerminatedRegistryIsIgnored() {
         rewriteRun(
           yaml(CHART, BUMPED_CHART, spec -> spec.path("charts/app/Chart.yaml")),
@@ -706,6 +730,26 @@ class UpgradeJavaHelmValuesImagesTest implements RewriteTest {
                   image:
                     repository: openjdk:11
                     tag: "11"
+                  """,
+                spec -> spec.path("values.yaml")
+              )
+            );
+        }
+
+        @Test
+        void emptyOrNullTagThatDefaultsToTheChartAppVersion() {
+            rewriteRun(
+              yaml(CHART, spec -> spec.path("Chart.yaml")),
+              yaml(
+                """
+                  image:
+                    repository: eclipse-temurin
+                    tag: ""
+                    digest: sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+                  worker:
+                    image:
+                      repository: openjdk
+                      tag: ~
                   """,
                 spec -> spec.path("values.yaml")
               )

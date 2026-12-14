@@ -86,6 +86,11 @@ class UpgradeJavaContainerImagesTest implements RewriteTest {
       "gradle:9-jdk21, gradle:9-jdk25",
       "gradle:jdk17, gradle:jdk25",
       "docker.io/eclipse-temurin:17-jdk@sha256:1234567890abcdef, docker.io/eclipse-temurin:25-jdk",
+      "artifactory.example.com/docker-remote/maven:3.9-eclipse-temurin-17, artifactory.example.com/docker-remote/maven:3.9-eclipse-temurin-25",
+      "artifactory.example.com/docker-remote/cimg/openjdk:17.0, artifactory.example.com/docker-remote/cimg/openjdk:25.0",
+      "harbor.example.com/dockerhub-proxy/library/openjdk:11@sha256:1234567890abcdef, harbor.example.com/dockerhub-proxy/library/eclipse-temurin:25",
+      "mcr.microsoft.com/openjdk/jdk:21-ubuntu, mcr.microsoft.com/openjdk/jdk:25-ubuntu",
+      "registry.access.redhat.com/ubi9/openjdk-17-runtime:latest, registry.access.redhat.com/ubi9/openjdk-25-runtime:latest",
     })
     @ParameterizedTest
     void upgradeImage(String before, String after) {
@@ -720,12 +725,47 @@ class UpgradeJavaContainerImagesTest implements RewriteTest {
               )
             );
         }
+
+        @Test
+        void upgradeEphemeralContainers() {
+            rewriteRun(
+              yaml(
+                """
+                  apiVersion: v1
+                  kind: Pod
+                  metadata:
+                    name: app
+                  spec:
+                    ephemeralContainers:
+                      - name: debugger
+                        image: eclipse-temurin:17-jdk
+                        targetContainerName: app
+                      - name: shell
+                        image: busybox:1.36
+                  """,
+                """
+                  apiVersion: v1
+                  kind: Pod
+                  metadata:
+                    name: app
+                  spec:
+                    ephemeralContainers:
+                      - name: debugger
+                        image: eclipse-temurin:25-jdk
+                        targetContainerName: app
+                      - name: shell
+                        image: busybox:1.36
+                  """,
+                spec -> spec.path("debug-pod.yaml")
+              )
+            );
+        }
     }
 
     @Test
     void upgradeImagesAtACustomLocation() {
         rewriteRun(
-          spec -> spec.recipe(new UpgradeJavaContainerImage(25, "**/compose.yaml", "$.services.*.image")),
+          spec -> spec.recipe(new UpgradeJavaContainerImage(25, "deploy/*.stack.yml", "$.services.*.image")),
           yaml(
             """
               services:
@@ -741,7 +781,268 @@ class UpgradeJavaContainerImagesTest implements RewriteTest {
                 db:
                   image: postgres:16
               """,
-            spec -> spec.path("compose.yaml")
+            spec -> spec.path("deploy/app.stack.yml")
+          )
+        );
+    }
+
+    @Nested
+    class Compose {
+
+        @Test
+        void upgradeServiceImages() {
+            rewriteRun(
+              yaml(
+                """
+                  services:
+                    app:
+                      image: registry.example.com/openjdk:17-jre
+                      ports:
+                        - "8080:8080"
+                    worker:
+                      image: amazoncorretto:21-alpine
+                    db:
+                      image: postgres:16
+                  """,
+                """
+                  services:
+                    app:
+                      image: registry.example.com/eclipse-temurin:25-jre
+                      ports:
+                        - "8080:8080"
+                    worker:
+                      image: amazoncorretto:25-alpine
+                    db:
+                      image: postgres:16
+                  """,
+                spec -> spec.path("compose.yaml")
+              )
+            );
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {
+          "compose.yml",
+          "docker-compose.yaml",
+          "docker-compose.yml",
+          "compose.override.yaml",
+          "docker-compose.override.yml",
+          "docker-compose.prod.yml",
+          "docker-compose-dev.yaml",
+          "compose-ci.yml",
+          "services/billing/docker-compose.yml",
+        })
+        void upgradeInEveryComposeFileName(String path) {
+            rewriteRun(
+              yaml(
+                """
+                  services:
+                    app:
+                      image: eclipse-temurin:17
+                  """,
+                """
+                  services:
+                    app:
+                      image: eclipse-temurin:25
+                  """,
+                spec -> spec.path(path)
+              )
+            );
+        }
+
+        @Test
+        void leaveInterpolatedImagesAlone() {
+            rewriteRun(
+              yaml(
+                """
+                  services:
+                    app:
+                      image: eclipse-temurin:${JAVA_VERSION:-17}
+                    worker:
+                      image: ${WORKER_IMAGE:-openjdk:11}
+                    batch:
+                      image: myorg/eclipse-temurin-custom:17
+                  """,
+                spec -> spec.path("docker-compose.yml")
+              )
+            );
+        }
+
+        @Test
+        void leaveServicesOutsideComposeFilesAlone() {
+            rewriteRun(
+              yaml(
+                """
+                  services:
+                    app:
+                      image: eclipse-temurin:17
+                  """,
+                spec -> spec.path("config/services.yaml")
+              ),
+              yaml(
+                """
+                  services:
+                    app:
+                      image: eclipse-temurin:17
+                  """,
+                spec -> spec.path("composer.yml")
+              )
+            );
+        }
+    }
+
+    @Nested
+    class TektonAndArgo {
+
+        @Test
+        void upgradeTektonTaskSteps() {
+            rewriteRun(
+              yaml(
+                """
+                  apiVersion: tekton.dev/v1
+                  kind: Task
+                  metadata:
+                    name: build
+                  spec:
+                    steps:
+                      - name: package
+                        image: maven:3.9-eclipse-temurin-17
+                        script: mvn package
+                      - name: lint
+                        image: alpine:3.20
+                  """,
+                """
+                  apiVersion: tekton.dev/v1
+                  kind: Task
+                  metadata:
+                    name: build
+                  spec:
+                    steps:
+                      - name: package
+                        image: maven:3.9-eclipse-temurin-25
+                        script: mvn package
+                      - name: lint
+                        image: alpine:3.20
+                  """,
+                spec -> spec.path("tekton/build-task.yaml")
+              )
+            );
+        }
+
+        @Test
+        void upgradeArgoWorkflowContainerAndScriptTemplates() {
+            rewriteRun(
+              yaml(
+                """
+                  apiVersion: argoproj.io/v1alpha1
+                  kind: Workflow
+                  metadata:
+                    generateName: report-
+                  spec:
+                    entrypoint: main
+                    templates:
+                      - name: main
+                        container:
+                          image: openjdk:17-jdk
+                          command: [java, -jar, /app.jar]
+                      - name: probe
+                        script:
+                          image: eclipse-temurin:21-jre
+                          command: [jshell]
+                          source: System.out.println("ok")
+                      - name: notify
+                        container:
+                          image: curlimages/curl:8.10.1
+                  """,
+                """
+                  apiVersion: argoproj.io/v1alpha1
+                  kind: Workflow
+                  metadata:
+                    generateName: report-
+                  spec:
+                    entrypoint: main
+                    templates:
+                      - name: main
+                        container:
+                          image: eclipse-temurin:25-jdk
+                          command: [java, -jar, /app.jar]
+                      - name: probe
+                        script:
+                          image: eclipse-temurin:25-jre
+                          command: [jshell]
+                          source: System.out.println("ok")
+                      - name: notify
+                        container:
+                          image: curlimages/curl:8.10.1
+                  """,
+                spec -> spec.path("workflows/report.yaml")
+              )
+            );
+        }
+    }
+
+    @Nested
+    class Kustomize {
+
+        @Test
+        void upgradeImageTransformer() {
+            rewriteRun(
+              yaml(
+                """
+                  apiVersion: kustomize.config.k8s.io/v1beta1
+                  kind: Kustomization
+                  resources:
+                    - deployment.yaml
+                  images:
+                    - name: openjdk
+                      newTag: "17"
+                  """,
+                """
+                  apiVersion: kustomize.config.k8s.io/v1beta1
+                  kind: Kustomization
+                  resources:
+                    - deployment.yaml
+                  images:
+                    - name: openjdk
+                      newName: eclipse-temurin
+                      newTag: "25"
+                  """,
+                spec -> spec.path("overlays/prod/kustomization.yaml")
+              )
+            );
+        }
+    }
+
+    @Test
+    void upgradeComposeAndKustomizeImagesAsPartOfUpgradeToJava25() {
+        rewriteRun(
+          spec -> spec.recipeFromResources("org.openrewrite.java.migrate.UpgradeToJava25"),
+          yaml(
+            """
+              services:
+                app:
+                  image: eclipse-temurin:17-jre
+              """,
+            """
+              services:
+                app:
+                  image: eclipse-temurin:25-jre
+              """,
+            spec -> spec.path("docker-compose.yml")
+          ),
+          yaml(
+            """
+              images:
+                - name: openjdk
+                  newTag: "17"
+              """,
+            """
+              images:
+                - name: openjdk
+                  newName: eclipse-temurin
+                  newTag: "25"
+              """,
+            spec -> spec.path("kustomization.yaml")
           )
         );
     }

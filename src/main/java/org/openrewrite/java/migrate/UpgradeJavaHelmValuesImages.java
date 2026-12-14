@@ -34,10 +34,12 @@ import org.openrewrite.ScanningRecipe;
 import org.openrewrite.Tree;
 import org.openrewrite.TreeVisitor;
 import org.openrewrite.internal.ListUtils;
+import org.openrewrite.marker.Markers;
 import org.openrewrite.yaml.YamlIsoVisitor;
 import org.openrewrite.yaml.tree.Yaml;
 
 import static java.util.Arrays.asList;
+import static org.openrewrite.Tree.randomId;
 
 @Value
 @EqualsAndHashCode(callSuper = false)
@@ -64,7 +66,7 @@ public class UpgradeJavaHelmValuesImages extends ScanningRecipe<UpgradeJavaHelmV
     String displayName = "Upgrade Java container images in Helm values";
     String description = "Upgrade the Java version of the images in the `values*.yaml` files of Helm charts, given either " +
             "as a mapping holding `repository` and `tag`, whatever its key, or as a single `repository:tag` under " +
-            "an `image` key or a key ending in `Image`, such as `javaImage`. A `registry` next to `repository` is " +
+            "a key ending in `image` or `Image`, such as `image` or `javaImage`. A `registry` next to `repository` is " +
             "used to recognise the image, but is left as written. Images are upgraded as by `UpgradeDockerImageVersion`, " +
             "which also moves deprecated `openjdk` images to `eclipse-temurin`; a `digest` is emptied when its image " +
             "is upgraded, rather than removed, as templates and values schemas may expect the key. Only values " +
@@ -229,8 +231,15 @@ public class UpgradeJavaHelmValuesImages extends ScanningRecipe<UpgradeJavaHelmV
             String newRepository = repositoryAndTag[0].substring(registry.length());
             return image.withEntries(ListUtils.map(image.getEntries(), entry -> {
                 String key = entry.getKey().getValue();
-                if ("digest".equals(key) && entry.getValue() instanceof Yaml.Scalar) {
-                    return entry.withValue(emptied((Yaml.Scalar) entry.getValue()));
+                if ("digest".equals(key)) {
+                    Yaml.Block digest = entry.getValue();
+                    if (digest instanceof Yaml.Scalar) {
+                        return entry.withValue(emptied((Yaml.Scalar) digest));
+                    }
+                    if (digest instanceof Yaml.Alias) {
+                        return entry.withValue(new Yaml.Scalar(randomId(), digest.getPrefix(), Markers.EMPTY,
+                                Yaml.Scalar.Style.DOUBLE_QUOTED, null, null, ""));
+                    }
                 }
                 if ("repository".equals(key)) {
                     return entry.withValue(repository.withValue(newRepository));
