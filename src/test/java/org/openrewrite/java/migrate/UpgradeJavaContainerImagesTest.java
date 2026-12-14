@@ -86,6 +86,11 @@ class UpgradeJavaContainerImagesTest implements RewriteTest {
       "gradle:9-jdk21, gradle:9-jdk25",
       "gradle:jdk17, gradle:jdk25",
       "docker.io/eclipse-temurin:17-jdk@sha256:1234567890abcdef, docker.io/eclipse-temurin:25-jdk",
+      "artifactory.example.com/docker-remote/maven:3.9-eclipse-temurin-17, artifactory.example.com/docker-remote/maven:3.9-eclipse-temurin-25",
+      "artifactory.example.com/docker-remote/cimg/openjdk:17.0, artifactory.example.com/docker-remote/cimg/openjdk:25.0",
+      "harbor.example.com/dockerhub-proxy/library/openjdk:11@sha256:1234567890abcdef, harbor.example.com/dockerhub-proxy/library/eclipse-temurin:25",
+      "mcr.microsoft.com/openjdk/jdk:21-ubuntu, mcr.microsoft.com/openjdk/jdk:25-ubuntu",
+      "registry.access.redhat.com/ubi9/openjdk-17-runtime:latest, registry.access.redhat.com/ubi9/openjdk-25-runtime:latest",
     })
     @ParameterizedTest
     void upgradeImage(String before, String after) {

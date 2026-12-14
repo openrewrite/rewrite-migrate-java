@@ -34,6 +34,49 @@ final class JavaImageReference {
             "bellsoft/liberica-openjdk-centos", "ibm-semeru-runtimes", "sapmachine"
     ));
 
+    private static final Set<String> BUILD_IMAGES = new HashSet<>(asList("maven", "gradle", "cimg/openjdk"));
+    /// The Microsoft Build of OpenJDK, as `mcr.microsoft.com/openjdk/jdk`, is published for long-term support
+    /// releases only, and on a different set of operating systems for each.
+    private static final String MICROSOFT_OPENJDK = "openjdk/jdk";
+    private static final Set<String> MICROSOFT_OPENJDK_TAGS = new HashSet<>(asList(
+            "8-azurelinux", "8-distroless", "8-mariner", "8-mariner-cm2",
+            "11-azurelinux", "11-cbld", "11-distroless", "11-mariner", "11-mariner-cm1", "11-mariner-cm2", "11-ubuntu",
+            "17-azurelinux", "17-cbld", "17-distroless", "17-mariner", "17-mariner-cm1", "17-mariner-cm2", "17-ubuntu",
+            "21-azurelinux", "21-distroless", "21-mariner", "21-mariner-cm1", "21-mariner-cm2", "21-ubuntu",
+            "25-azurelinux", "25-distroless", "25-mariner", "25-ubuntu"));
+    /// Amazon publishes the same Corretto images to ECR Public as `amazoncorretto/amazoncorretto`, except the Alpine ones.
+    private static final String CORRETTO_ON_ECR = "amazoncorretto/amazoncorretto";
+    private static final int LAST_CORRETTO_AL2 = 21;
+    private static final int LAST_CORRETTO_AL2022 = 17;
+    private static final int LAST_CORRETTO_NATIVE = 17;
+    private static final int LAST_CORRETTO_JRE = 8;
+    private static final int LAST_CORRETTO_ARCHITECTURE_TAG = 21;
+    /// Distroless and Red Hat UBI images carry the Java version in their name, and are published for a few
+    /// combinations of Java version and operating system release only.
+    private static final Pattern DISTROLESS = Pattern.compile("distroless/java(\\d+)-debian(\\d+)");
+    private static final Set<String> DISTROLESS_IMAGES = new HashSet<>(asList(
+            "distroless/java11-debian10", "distroless/java11-debian11", "distroless/java17-debian11",
+            "distroless/java17-debian12", "distroless/java17-debian13", "distroless/java21-debian12",
+            "distroless/java21-debian13", "distroless/java25-debian13"));
+    /// Distroless tags other than these name a single build of the image.
+    private static final Pattern DISTROLESS_TAG = Pattern.compile(
+            "(?:(?:latest|nonroot|debug|debug-nonroot)(?:-(?:amd64|arm64|ppc64le|s390x|riscv64))?)?");
+    private static final Pattern UBI_OPENJDK = Pattern.compile("(ubi\\d+)/openjdk-(\\d+)(-runtime)?");
+    private static final Set<String> UBI_OPENJDK_IMAGES = new HashSet<>(asList(
+            "ubi8/openjdk-8", "ubi8/openjdk-11", "ubi8/openjdk-17", "ubi8/openjdk-21",
+            "ubi9/openjdk-11", "ubi9/openjdk-17", "ubi9/openjdk-21", "ubi9/openjdk-25",
+            "ubi10/openjdk-21", "ubi10/openjdk-25"));
+    private static final Set<String> DOCKER_HUB = new HashSet<>(asList(
+            "docker.io", "index.docker.io", "registry-1.docker.io", "registry.hub.docker.com"));
+    /// Registries that host images of their own rather than mirror Docker Hub, where a namespace names an
+    /// organisation, as `container-registry.oracle.com/java/openjdk` is Oracle's own build.
+    private static final Set<String> HOSTING_REGISTRIES = new HashSet<>(asList(
+            "gcr.io", "us.gcr.io", "eu.gcr.io", "asia.gcr.io", "ghcr.io", "quay.io", "registry.gitlab.com",
+            "container-registry.oracle.com", "mcr.microsoft.com", "registry.access.redhat.com", "registry.redhat.io"));
+    private static final Set<String> MICROSOFT_REGISTRIES = Collections.singleton("mcr.microsoft.com");
+    private static final Set<String> GOOGLE_REGISTRIES = new HashSet<>(asList("gcr.io", "us.gcr.io", "eu.gcr.io", "asia.gcr.io"));
+    private static final Set<String> RED_HAT_REGISTRIES = new HashSet<>(asList("registry.access.redhat.com", "registry.redhat.io"));
+
     private static final Set<String> UNPUBLISHED_TEMURIN_VARIANTS = new HashSet<>(asList(
             "hotspot", "slim", "stretch", "buster", "bullseye", "bookworm", "trixie", "bionic", "xenial"));
     /// Temurin builds no Ubuntu 20.04 images for a later Java version.
@@ -96,23 +139,72 @@ final class JavaImageReference {
         if (nameAndTag == null) {
             int at = reference.indexOf('@');
             String name = at == -1 ? reference : reference.substring(0, at);
-            if (!VERSIONED_ADOPTOPENJDK.matcher(repository(name)).matches()) {
+            if (!hasVersionInName(name, repository(name))) {
                 return null;
             }
             nameAndTag = new String[]{name, ""};
         }
-        String newImageName = upgradedImageName(nameAndTag[0]);
+        String newImageName = upgradedImageName(nameAndTag[0], version);
         String newTag = upgradedTag(nameAndTag[0], nameAndTag[1], version);
-        return newImageName == null || newTag == null ? null : newImageName + ':' + newTag;
+        return newImageName == null || newTag == null ? null : reference(newImageName, newTag);
     }
 
-    static @Nullable String upgradedImageName(String imageName) {
+    static String reference(String imageName, String tag) {
+        return tag.isEmpty() ? imageName : imageName + ':' + tag;
+    }
+
+    static @Nullable String upgradedImageName(String imageName, int version) {
         String repository = repository(imageName);
+        String registryAndPrefix = imageName.substring(0, imageName.length() - repository.length());
         if (DEPRECATED_IMAGES.contains(repository) || VERSIONED_ADOPTOPENJDK.matcher(repository).matches()) {
-            return imageName.substring(0, imageName.length() - repository.length()) + NEW_IMAGE;
+            return registryAndPrefix + NEW_IMAGE;
         }
-        return CURRENT_IMAGES.contains(repository) || "maven".equals(repository) || "gradle".equals(repository) ||
-               "cimg/openjdk".equals(repository) ? imageName : null;
+        if (hasVersionInName(imageName, repository)) {
+            String renamed = repositoryForVersion(repository, version);
+            return renamed == null ? null : registryAndPrefix + renamed;
+        }
+        return CURRENT_IMAGES.contains(repository) || BUILD_IMAGES.contains(repository) ||
+               isVendorImage(imageName, repository) ? imageName : null;
+    }
+
+    private static boolean hasVersionInName(String imageName, String repository) {
+        return VERSIONED_ADOPTOPENJDK.matcher(repository).matches() ||
+               (!MICROSOFT_OPENJDK.equals(repository) && isVendorImage(imageName, repository));
+    }
+
+    /// The images of Microsoft, Google and Red Hat are published on their own registries only, and pulled through a
+    /// mirror from there. On Docker Hub, or any other registry that hosts images of its own, a namespace such as
+    /// `distroless` belongs to someone else.
+    private static boolean isVendorImage(String imageName, String repository) {
+        Set<String> vendorRegistries = MICROSOFT_OPENJDK.equals(repository) ? MICROSOFT_REGISTRIES :
+                DISTROLESS.matcher(repository).matches() ? GOOGLE_REGISTRIES :
+                UBI_OPENJDK.matcher(repository).matches() ? RED_HAT_REGISTRIES : null;
+        String registry = registry(imageName);
+        return vendorRegistries != null && isOutsideDockerHub(imageName) &&
+               (vendorRegistries.contains(registry) || !HOSTING_REGISTRIES.contains(registry));
+    }
+
+    private static boolean isOutsideDockerHub(String imageName) {
+        String registry = registry(imageName);
+        return registry != null && !DOCKER_HUB.contains(registry);
+    }
+
+    /// @return The distroless or UBI repository for `version` on the same operating system release as `repository`,
+    /// or `null` where none is published.
+    private static @Nullable String repositoryForVersion(String repository, int version) {
+        Matcher distroless = DISTROLESS.matcher(repository);
+        if (distroless.matches()) {
+            String renamed = "distroless/java" + version + "-debian" + distroless.group(2);
+            return isUpgrade(Integer.parseInt(distroless.group(1)), version) && DISTROLESS_IMAGES.contains(renamed) ?
+                    renamed : null;
+        }
+        Matcher ubi = UBI_OPENJDK.matcher(repository);
+        if (ubi.matches()) {
+            String renamed = ubi.group(1) + "/openjdk-" + version;
+            return isUpgrade(Integer.parseInt(ubi.group(2)), version) && UBI_OPENJDK_IMAGES.contains(renamed) ?
+                    renamed + (ubi.group(3) == null ? "" : ubi.group(3)) : null;
+        }
+        return null;
     }
 
     static @Nullable String upgradedTag(String imageName, String tag, int version) {
@@ -129,6 +221,14 @@ final class JavaImageReference {
         if ("gradle".equals(repository)) {
             return upgradedGradleTag(tag, version);
         }
+        boolean vendorImage = isVendorImage(imageName, repository);
+        if (vendorImage && DISTROLESS.matcher(repository).matches()) {
+            return repositoryForVersion(repository, version) != null && DISTROLESS_TAG.matcher(tag).matches() ? tag : null;
+        }
+        // UBI tags name a release of the image itself, which differs between Java versions
+        if (vendorImage && UBI_OPENJDK.matcher(repository).matches()) {
+            return repositoryForVersion(repository, version) != null && (tag.isEmpty() || "latest".equals(tag)) ? tag : null;
+        }
         if ("cimg/openjdk".equals(repository)) {
             Matcher circleCiTag = CIRCLECI_TAG.matcher(tag);
             return circleCiTag.matches() && isUpgrade(Integer.parseInt(circleCiTag.group(1)), version) ?
@@ -142,7 +242,41 @@ final class JavaImageReference {
         if (DEPRECATED_IMAGES.contains(repository) || NEW_IMAGE.equals(repository)) {
             variant = temurinVariant(variant, version);
         }
+        if (vendorImage && MICROSOFT_OPENJDK.equals(repository)) {
+            return MICROSOFT_OPENJDK_TAGS.contains(version + variant) ? version + variant : null;
+        }
+        if ("amazoncorretto".equals(repository) &&
+            !isPublishedCorrettoVariant(variant, version, path(imageName).endsWith(CORRETTO_ON_ECR))) {
+            return null;
+        }
         return version + variant;
+    }
+
+    /// Corretto stopped publishing Amazon Linux 2, `native` and `jre` images after some Java version, builds `generic`
+    /// images on Amazon Linux 2 only, publishes Amazon Linux 2027 images for long-term support releases only, and tags
+    /// single architectures without an operating system only on ECR Public, where it has no Alpine images.
+    private static boolean isPublishedCorrettoVariant(String variant, int version, boolean onEcr) {
+        String[] parts = variant.startsWith("-") ? variant.substring(1).split("-") : new String[0];
+        if (parts.length == 1 && ("amd64".equals(parts[0]) || "arm64".equals(parts[0])) &&
+            version > LAST_CORRETTO_ARCHITECTURE_TAG) {
+            return false;
+        }
+        for (String part : parts) {
+            if (("al2".equals(part) && version > LAST_CORRETTO_AL2) ||
+                ("al2022".equals(part) && version > LAST_CORRETTO_AL2022) ||
+                ("generic".equals(part) && !asList(parts).contains("al2")) ||
+                ("native".equals(part) && version > LAST_CORRETTO_NATIVE) ||
+                ("jre".equals(part) && version > LAST_CORRETTO_JRE) ||
+                ("al2027".equals(part) && !isLongTermSupport(version)) ||
+                ("alpine".equals(part) && onEcr)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean isLongTermSupport(int version) {
+        return version == 8 || version == 11 || version == 17 || (version >= 21 && (version - 21) % 4 == 0);
     }
 
     /// Variants of `openjdk` and `adoptopenjdk` images that `eclipse-temurin` never published, such as `-slim` and
@@ -221,10 +355,39 @@ final class JavaImageReference {
         return registry == null ? imageName : imageName.substring(registry.length() + 1);
     }
 
-    /// @return The path of `imageName` without the `library/` namespace Docker Hub keeps its official images in.
+    /// @return The repository `imageName` names on Docker Hub, without the `library/` namespace Docker Hub keeps its
+    /// official images in. Behind any registry other than Docker Hub, a known Java image is recognised as the last one
+    /// or two components of the path, so that `artifactory.example.com/docker-remote/library/openjdk`, pulled through
+    /// a mirror or proxy, names `openjdk`. On Docker Hub itself, and on registries that host images of their own, a
+    /// leading namespace is an organisation, so `myorg/eclipse-temurin` is not the official image.
     private static String repository(String imageName) {
         String path = path(imageName);
+        if (isOutsideDockerHub(imageName) && !HOSTING_REGISTRIES.contains(registry(imageName))) {
+            String mirrored = mirroredRepository(path);
+            if (mirrored != null) {
+                return mirrored;
+            }
+        }
         return path.startsWith("library/") ? path.substring("library/".length()) : path;
+    }
+
+    private static @Nullable String mirroredRepository(String path) {
+        String[] components = path.split("/", -1);
+        if (asList(components).contains("")) {
+            return null;
+        }
+        int last = components.length - 1;
+        if (last >= 1 && isKnownRepository(components[last - 1] + '/' + components[last])) {
+            return components[last - 1] + '/' + components[last];
+        }
+        return isKnownRepository(components[last]) ? components[last] : null;
+    }
+
+    private static boolean isKnownRepository(String repository) {
+        return DEPRECATED_IMAGES.contains(repository) || CURRENT_IMAGES.contains(repository) ||
+               BUILD_IMAGES.contains(repository) || MICROSOFT_OPENJDK.equals(repository) ||
+               VERSIONED_ADOPTOPENJDK.matcher(repository).matches() || DISTROLESS.matcher(repository).matches() ||
+               UBI_OPENJDK.matcher(repository).matches();
     }
 
     /// Registry-ness cannot be told from the syntax: `mcr.microsoft.com/windows/servercore` names a
