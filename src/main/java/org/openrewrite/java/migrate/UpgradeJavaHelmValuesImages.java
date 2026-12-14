@@ -114,7 +114,7 @@ public class UpgradeJavaHelmValuesImages extends ScanningRecipe<UpgradeJavaHelmV
         TreeVisitor<?, ExecutionContext> values = Preconditions.check(new FindSourceFiles(VALUES), new TreeVisitor<Tree, ExecutionContext>() {
             @Override
             public @Nullable Tree visit(@Nullable Tree tree, ExecutionContext ctx) {
-                if (tree instanceof Yaml.Documents && new ValuesVisitor().visit(tree, ctx) != tree) {
+                if (bumpsChartVersion() && tree instanceof Yaml.Documents && new ValuesVisitor().visit(tree, ctx) != tree) {
                     acc.upgradedValuesFiles.add(((Yaml.Documents) tree).getSourcePath());
                 }
                 return tree;
