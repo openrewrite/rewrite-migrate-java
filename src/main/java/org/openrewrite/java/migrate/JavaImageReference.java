@@ -120,7 +120,7 @@ final class JavaImageReference {
         if (DEPRECATED_IMAGES.contains(repository) || VERSIONED_ADOPTOPENJDK.matcher(repository).matches()) {
             return imageName.substring(0, imageName.length() - repository.length()) + NEW_IMAGE;
         }
-        return CURRENT_IMAGES.contains(repository) || BUILD_IMAGES.contains(repository) ? imageName : null;
+        return isKnownRepository(repository) ? imageName : null;
     }
 
     static @Nullable String upgradedTag(String imageName, String tag, int version) {
