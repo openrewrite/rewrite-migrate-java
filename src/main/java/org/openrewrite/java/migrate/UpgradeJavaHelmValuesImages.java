@@ -32,9 +32,13 @@ import org.openrewrite.internal.ListUtils;
 import org.openrewrite.yaml.YamlIsoVisitor;
 import org.openrewrite.yaml.tree.Yaml;
 
+import static java.util.Arrays.asList;
+
 @Value
 @EqualsAndHashCode(callSuper = false)
 public class UpgradeJavaHelmValuesImages extends ScanningRecipe<Set<String>> {
+
+    private static final Set<String> YAML_NULLS = new HashSet<>(asList("~", "null", "Null", "NULL"));
 
     @Option(displayName = "Java version",
             description = "The Java version to upgrade to.",
@@ -144,8 +148,11 @@ public class UpgradeJavaHelmValuesImages extends ScanningRecipe<Set<String>> {
     /// A templated registry can not be resolved, so the image is recognised by its repository alone, as it
     /// would be without a registry.
     private static String registryPrefix(Yaml.@Nullable Scalar registry) {
-        return registry == null || registry.getValue().isEmpty() || isTemplated(registry.getValue()) ?
-                "" : registry.getValue() + '/';
+        if (registry == null || isNull(registry) || isTemplated(registry.getValue())) {
+            return "";
+        }
+        String value = registry.getValue().replaceAll("/+$", "");
+        return value.isEmpty() ? "" : value + '/';
     }
 
     /// A digest pins the old image, but the key is kept, as a values schema or a template may require it.
@@ -155,6 +162,10 @@ public class UpgradeJavaHelmValuesImages extends ScanningRecipe<Set<String>> {
         }
         return digest.getStyle() == Yaml.Scalar.Style.SINGLE_QUOTED ? digest.withValue("") :
                 digest.withStyle(Yaml.Scalar.Style.DOUBLE_QUOTED).withValue("");
+    }
+
+    private static boolean isNull(Yaml.Scalar scalar) {
+        return scalar.getStyle() == Yaml.Scalar.Style.PLAIN && YAML_NULLS.contains(scalar.getValue());
     }
 
     private static boolean isTemplated(String value) {
