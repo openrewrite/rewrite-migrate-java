@@ -29,12 +29,18 @@ import org.openrewrite.ScanningRecipe;
 import org.openrewrite.Tree;
 import org.openrewrite.TreeVisitor;
 import org.openrewrite.internal.ListUtils;
+import org.openrewrite.marker.Markers;
 import org.openrewrite.yaml.YamlIsoVisitor;
 import org.openrewrite.yaml.tree.Yaml;
+
+import static java.util.Arrays.asList;
+import static org.openrewrite.Tree.randomId;
 
 @Value
 @EqualsAndHashCode(callSuper = false)
 public class UpgradeJavaHelmValuesImages extends ScanningRecipe<Set<String>> {
+
+    private static final Set<String> YAML_NULLS = new HashSet<>(asList("~", "null", "Null", "NULL"));
 
     @Option(displayName = "Java version",
             description = "The Java version to upgrade to.",
@@ -43,11 +49,13 @@ public class UpgradeJavaHelmValuesImages extends ScanningRecipe<Set<String>> {
 
     String displayName = "Upgrade Java container images in Helm values";
     String description = "Upgrade the Java version of the images in the `values*.yaml` files of Helm charts, given either " +
-            "as `repository` and `tag` under `image`, or as a single `image: repository:tag`. " +
-            "Images are upgraded as by `UpgradeDockerImageVersion`, which also moves deprecated `openjdk` images to " +
-            "`eclipse-temurin`; a `digest` is dropped when its image is upgraded. Only values files with a `Chart.yaml` " +
-            "in the same or a parent directory are changed. Images that are not Java images, and templated values, " +
-            "are left untouched.";
+            "as a mapping holding `repository` and `tag`, whatever its key, or as a single `repository:tag` under " +
+            "a key ending in `image` or `Image`, such as `image` or `javaImage`. A `registry` next to `repository` is " +
+            "used to recognise the image, but is left as written. Images are upgraded as by `UpgradeDockerImageVersion`, " +
+            "which also moves deprecated `openjdk` images to `eclipse-temurin`; a `digest` is emptied when its image " +
+            "is upgraded, rather than removed, as templates and values schemas may expect the key. Only values " +
+            "files with a `Chart.yaml` in the same or a parent directory are changed. Images that are not Java images, " +
+            "and templated values, are left untouched.";
 
     @Override
     public Set<String> getInitialValue(ExecutionContext ctx) {
@@ -81,19 +89,18 @@ public class UpgradeJavaHelmValuesImages extends ScanningRecipe<Set<String>> {
             @Override
             public Yaml.Mapping.Entry visitMappingEntry(Yaml.Mapping.Entry entry, ExecutionContext ctx) {
                 Yaml.Mapping.Entry e = super.visitMappingEntry(entry, ctx);
-                if (!"image".equals(e.getKey().getValue())) {
+                if (!isImageKey(e.getKey().getValue()) || !(e.getValue() instanceof Yaml.Scalar)) {
                     return e;
                 }
-                if (e.getValue() instanceof Yaml.Scalar) {
-                    Yaml.Scalar reference = (Yaml.Scalar) e.getValue();
-                    String upgraded = isTemplated(reference.getValue()) ? null :
-                            JavaImageReference.upgrade(reference.getValue(), version);
-                    return upgraded == null ? e : e.withValue(reference.withValue(upgraded));
-                }
-                if (e.getValue() instanceof Yaml.Mapping) {
-                    return e.withValue(upgradedImage((Yaml.Mapping) e.getValue()));
-                }
-                return e;
+                Yaml.Scalar reference = (Yaml.Scalar) e.getValue();
+                String upgraded = isTemplated(reference.getValue()) ? null :
+                        JavaImageReference.upgrade(reference.getValue(), version);
+                return upgraded == null ? e : e.withValue(reference.withValue(upgraded));
+            }
+
+            @Override
+            public Yaml.Mapping visitMapping(Yaml.Mapping mapping, ExecutionContext ctx) {
+                return upgradedImage(super.visitMapping(mapping, ctx));
             }
 
             private Yaml.Mapping upgradedImage(Yaml.Mapping image) {
@@ -103,18 +110,27 @@ public class UpgradeJavaHelmValuesImages extends ScanningRecipe<Set<String>> {
                     JavaImageReference.splitReference(repository.getValue()) != null) {
                     return image;
                 }
-                String upgraded = JavaImageReference.upgrade(repository.getValue() + ':' + tag.getValue(), version);
+                String registry = registryPrefix(scalar(image, "registry"));
+                String upgraded = JavaImageReference.upgrade(registry + repository.getValue() + ':' + tag.getValue(), version);
                 String[] repositoryAndTag = upgraded == null ? null : JavaImageReference.splitReference(upgraded);
                 if (repositoryAndTag == null) {
                     return image;
                 }
+                String newRepository = repositoryAndTag[0].substring(registry.length());
                 return image.withEntries(ListUtils.map(image.getEntries(), entry -> {
                     String key = entry.getKey().getValue();
                     if ("digest".equals(key)) {
-                        return null;
+                        Yaml.Block digest = entry.getValue();
+                        if (digest instanceof Yaml.Scalar) {
+                            return entry.withValue(emptied((Yaml.Scalar) digest));
+                        }
+                        if (digest instanceof Yaml.Alias) {
+                            return entry.withValue(new Yaml.Scalar(randomId(), digest.getPrefix(), Markers.EMPTY,
+                                    Yaml.Scalar.Style.DOUBLE_QUOTED, null, null, ""));
+                        }
                     }
                     if ("repository".equals(key)) {
-                        return entry.withValue(repository.withValue(repositoryAndTag[0]));
+                        return entry.withValue(repository.withValue(newRepository));
                     }
                     if ("tag".equals(key)) {
                         return entry.withValue(tag.withValue(repositoryAndTag[1]));
@@ -132,6 +148,34 @@ public class UpgradeJavaHelmValuesImages extends ScanningRecipe<Set<String>> {
             }
         }
         return null;
+    }
+
+    private static boolean isImageKey(String key) {
+        return key.endsWith("image") || key.endsWith("Image");
+    }
+
+    /// A templated registry can not be resolved, so the image is recognised by its repository alone, as it
+    /// would be without a registry.
+    private static String registryPrefix(Yaml.@Nullable Scalar registry) {
+        if (registry == null || isNull(registry) || isTemplated(registry.getValue())) {
+            return "";
+        }
+        String value = registry.getValue().replaceAll("/+$", "");
+        return value.isEmpty() ? "" : value + '/';
+    }
+
+    /// A digest pins the old image, but the key is kept, as a values schema or a template may require it. A null or
+    /// templated digest pins nothing this file decides, so it is left as written.
+    private static Yaml.Scalar emptied(Yaml.Scalar digest) {
+        if (digest.getValue().isEmpty() || isNull(digest) || isTemplated(digest.getValue())) {
+            return digest;
+        }
+        return digest.getStyle() == Yaml.Scalar.Style.SINGLE_QUOTED ? digest.withValue("") :
+                digest.withStyle(Yaml.Scalar.Style.DOUBLE_QUOTED).withValue("");
+    }
+
+    private static boolean isNull(Yaml.Scalar scalar) {
+        return scalar.getStyle() == Yaml.Scalar.Style.PLAIN && YAML_NULLS.contains(scalar.getValue());
     }
 
     private static boolean isTemplated(String value) {
