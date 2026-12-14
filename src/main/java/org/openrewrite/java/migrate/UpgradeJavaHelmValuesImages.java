@@ -17,9 +17,10 @@ package org.openrewrite.java.migrate;
 
 import java.math.BigInteger;
 import java.nio.file.Path;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
-import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import lombok.EqualsAndHashCode;
@@ -44,9 +45,6 @@ public class UpgradeJavaHelmValuesImages extends ScanningRecipe<UpgradeJavaHelmV
 
     private static final String CHART = "**/Chart.yaml";
     private static final String VALUES = "**/values*.yaml;**/values*.yml";
-    /// Composites upgrade through several Java versions in one run, as in `UpgradeToJava21` including
-    /// `UpgradeToJava17`, while a chart is released once per run.
-    private static final String BUMPED_CHARTS = UpgradeJavaHelmValuesImages.class.getName() + ".BUMPED_CHARTS";
     private static final Pattern CHART_VERSION = Pattern.compile("(\\d+\\.\\d+\\.)(\\d+)");
 
     private static final Set<String> YAML_NULLS = new HashSet<>(asList("~", "null", "Null", "NULL"));
@@ -76,8 +74,24 @@ public class UpgradeJavaHelmValuesImages extends ScanningRecipe<UpgradeJavaHelmV
             "and templated values, are left untouched.";
 
     public static class Accumulator {
-        final Set<String> chartDirectories = new HashSet<>();
+        /// The `version` of each chart as scanned, by the directory holding its `Chart.yaml`.
+        final Map<String, @Nullable String> chartVersions = new HashMap<>();
         final Set<Path> upgradedValuesFiles = new HashSet<>();
+        private @Nullable Map<String, String> upgradedChartVersions;
+
+        Map<String, String> upgradedChartVersions() {
+            if (upgradedChartVersions == null) {
+                upgradedChartVersions = new HashMap<>();
+                for (Path valuesFile : upgradedValuesFiles) {
+                    String chart = nearestChart(valuesFile, chartVersions.keySet());
+                    String version = chart == null ? null : chartVersions.get(chart);
+                    if (version != null) {
+                        upgradedChartVersions.put(chart, version);
+                    }
+                }
+            }
+            return upgradedChartVersions;
+        }
     }
 
     @Override
@@ -91,7 +105,8 @@ public class UpgradeJavaHelmValuesImages extends ScanningRecipe<UpgradeJavaHelmV
             @Override
             public @Nullable Tree visit(@Nullable Tree tree, ExecutionContext ctx) {
                 if (tree instanceof Yaml.Documents) {
-                    acc.chartDirectories.add(directory(((Yaml.Documents) tree).getSourcePath()));
+                    Yaml.Documents chart = (Yaml.Documents) tree;
+                    acc.chartVersions.put(directory(chart.getSourcePath()), chartVersion(chart));
                 }
                 return tree;
             }
@@ -117,22 +132,16 @@ public class UpgradeJavaHelmValuesImages extends ScanningRecipe<UpgradeJavaHelmV
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor(Accumulator acc) {
-        Set<String> upgradedCharts = new HashSet<>();
-        for (Path valuesFile : acc.upgradedValuesFiles) {
-            String chart = nearestChart(valuesFile, acc.chartDirectories);
-            if (chart != null) {
-                upgradedCharts.add(chart);
-            }
-        }
         TreeVisitor<?, ExecutionContext> values = Preconditions.check(new FindSourceFiles(VALUES), new ValuesVisitor() {
             @Override
             public Yaml.Documents visitDocuments(Yaml.Documents documents, ExecutionContext ctx) {
-                return nearestChart(documents.getSourcePath(), acc.chartDirectories) == null ?
+                return nearestChart(documents.getSourcePath(), acc.chartVersions.keySet()) == null ?
                         documents : super.visitDocuments(documents, ctx);
             }
         });
-        TreeVisitor<?, ExecutionContext> charts = Boolean.FALSE.equals(bumpChartVersion) ? TreeVisitor.noop() :
-                Preconditions.check(new FindSourceFiles(CHART), new ChartVersionVisitor(upgradedCharts));
+        TreeVisitor<?, ExecutionContext> charts = bumpsChartVersion() ?
+                Preconditions.check(new FindSourceFiles(CHART), new ChartVersionVisitor(acc.upgradedChartVersions())) :
+                TreeVisitor.noop();
         return new TreeVisitor<Tree, ExecutionContext>() {
             @Override
             public @Nullable Tree visit(@Nullable Tree tree, ExecutionContext ctx) {
@@ -141,16 +150,19 @@ public class UpgradeJavaHelmValuesImages extends ScanningRecipe<UpgradeJavaHelmV
         };
     }
 
+    /// Composites upgrade through several Java versions in one run, as `UpgradeToJava21` does through
+    /// `UpgradeJavaVersion(17)` and `UpgradeJavaVersion(21)`, and each scans the chart as it was before the run. A chart
+    /// is only bumped while its `version` is still the one scanned, so that it is released once per run.
     private static class ChartVersionVisitor extends YamlIsoVisitor<ExecutionContext> {
-        private final Set<String> upgradedCharts;
+        private final Map<String, String> scannedVersions;
 
-        ChartVersionVisitor(Set<String> upgradedCharts) {
-            this.upgradedCharts = upgradedCharts;
+        ChartVersionVisitor(Map<String, String> scannedVersions) {
+            this.scannedVersions = scannedVersions;
         }
 
         @Override
         public Yaml.Documents visitDocuments(Yaml.Documents documents, ExecutionContext ctx) {
-            return upgradedCharts.contains(directory(documents.getSourcePath())) ?
+            return scannedVersions.containsKey(directory(documents.getSourcePath())) ?
                     super.visitDocuments(documents, ctx) : documents;
         }
 
@@ -163,12 +175,24 @@ public class UpgradeJavaHelmValuesImages extends ScanningRecipe<UpgradeJavaHelmV
             }
             Yaml.Scalar version = (Yaml.Scalar) e.getValue();
             Matcher semver = CHART_VERSION.matcher(version.getValue());
-            Set<UUID> bumpedCharts = ctx.computeMessageIfAbsent(BUMPED_CHARTS, k -> new HashSet<>());
-            if (!semver.matches() || !bumpedCharts.add(getCursor().firstEnclosingOrThrow(Yaml.Documents.class).getId())) {
+            String chart = directory(getCursor().firstEnclosingOrThrow(Yaml.Documents.class).getSourcePath());
+            if (!semver.matches() || !version.getValue().equals(scannedVersions.get(chart))) {
                 return e;
             }
             return e.withValue(version.withValue(semver.group(1) + new BigInteger(semver.group(2)).add(BigInteger.ONE)));
         }
+    }
+
+    private static @Nullable String chartVersion(Yaml.Documents chart) {
+        if (chart.getDocuments().isEmpty() || !(chart.getDocuments().get(0).getBlock() instanceof Yaml.Mapping)) {
+            return null;
+        }
+        Yaml.Scalar version = scalar((Yaml.Mapping) chart.getDocuments().get(0).getBlock(), "version");
+        return version == null ? null : version.getValue();
+    }
+
+    private boolean bumpsChartVersion() {
+        return !Boolean.FALSE.equals(bumpChartVersion);
     }
 
     private class ValuesVisitor extends YamlIsoVisitor<ExecutionContext> {
