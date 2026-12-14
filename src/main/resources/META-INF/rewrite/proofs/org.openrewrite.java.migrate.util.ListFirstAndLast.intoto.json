@@ -6,7 +6,7 @@
    "digest": {}
   }
  ],
- "predicateType": "https://moderne.io/attestation/recipe-law/v1",
+ "predicateType": "https://moderne.io/attestation/recipe-law/v2",
  "predicate": {
   "theorem": {
    "kind": "law",
@@ -203,7 +203,7 @@
        }
       ]
      },
-     "text": "`list.get(0)` acts like `list.getFirst()` where asking `list.isEmpty()` there would answer `false` and change nothing, and the list runs the default `List.getFirst()`.",
+     "text": "`list.get(0)` is equivalent to `list.getFirst()`. This holds when `list.isEmpty()` would return `false` without side effects, and the list uses `List`'s own `getFirst()`.",
      "change": {
       "from": "`list.get(0)`",
       "to": "`list.getFirst()`"
@@ -381,7 +381,7 @@
        }
       ]
      },
-     "text": "`list.remove(0)` acts like `list.removeFirst()` where asking `list.isEmpty()` there would answer `false` and change nothing, and the list runs the default `List.removeFirst()`.",
+     "text": "`list.remove(0)` is equivalent to `list.removeFirst()`. This holds when `list.isEmpty()` would return `false` without side effects, and the list uses `List`'s own `removeFirst()`.",
      "change": {
       "from": "`list.remove(0)`",
       "to": "`list.removeFirst()`"
@@ -547,7 +547,7 @@
        }
       ]
      },
-     "text": "`list.add(0, e)` acts like `list.addFirst(e)` where the list runs the default `List.addFirst(e)`.",
+     "text": "`list.add(0, e)` is equivalent to `list.addFirst(e)`. This holds when the list uses `List`'s own `addFirst(e)`.",
      "change": {
       "from": "`list.add(0, e)`",
       "to": "`list.addFirst(e)`"
@@ -679,7 +679,7 @@
        }
       ]
      },
-     "text": "`list.get(list.size() - 1)` acts like `list.getLast()` where asking `list.isEmpty()` there would answer `false` and change nothing, and the list runs the default `List.getLast()`.",
+     "text": "`list.get(list.size() - 1)` is equivalent to `list.getLast()`. This holds when `list.isEmpty()` would return `false` without side effects, and the list uses `List`'s own `getLast()`.",
      "change": {
       "from": "`list.get(list.size() - 1)`",
       "to": "`list.getLast()`"
@@ -811,7 +811,7 @@
        }
       ]
      },
-     "text": "`list.remove(list.size() - 1)` acts like `list.removeLast()` where asking `list.isEmpty()` there would answer `false` and change nothing, and the list runs the default `List.removeLast()`.",
+     "text": "`list.remove(list.size() - 1)` is equivalent to `list.removeLast()`. This holds when `list.isEmpty()` would return `false` without side effects, and the list uses `List`'s own `removeLast()`.",
      "change": {
       "from": "`list.remove(list.size() - 1)`",
       "to": "`list.removeLast()`"
@@ -1032,7 +1032,7 @@
        }
       ]
      },
-     "text": "`list.get(0)` acts like `list.getFirst()` on a list that runs `ArrayList`'s own methods and holds at least one element.",
+     "text": "`list.get(0)` is equivalent to `list.getFirst()`. This holds when the list is an `ArrayList` that has at least one element and uses `ArrayList`'s own methods.",
      "change": {
       "from": "`list.get(0)`",
       "to": "`list.getFirst()`"
@@ -1253,7 +1253,7 @@
        }
       ]
      },
-     "text": "`list.remove(0)` acts like `list.removeFirst()` on a list that runs `ArrayList`'s own methods and holds at least one element.",
+     "text": "`list.remove(0)` is equivalent to `list.removeFirst()`. This holds when the list is an `ArrayList` that has at least one element and uses `ArrayList`'s own methods.",
      "change": {
       "from": "`list.remove(0)`",
       "to": "`list.removeFirst()`"
@@ -1471,7 +1471,7 @@
        }
       ]
      },
-     "text": "`list.get(list.size() - 1)` acts like `list.getLast()` on a list that runs `ArrayList`'s own methods and holds at least one element.",
+     "text": "`list.get(list.size() - 1)` is equivalent to `list.getLast()`. This holds when the list is an `ArrayList` that has at least one element and uses `ArrayList`'s own methods.",
      "change": {
       "from": "`list.get(list.size() - 1)`",
       "to": "`list.getLast()`"
@@ -1689,7 +1689,7 @@
        }
       ]
      },
-     "text": "`list.remove(list.size() - 1)` acts like `list.removeLast()` on a list that runs `ArrayList`'s own methods and holds at least one element.",
+     "text": "`list.remove(list.size() - 1)` is equivalent to `list.removeLast()`. This holds when the list is an `ArrayList` that has at least one element and uses `ArrayList`'s own methods.",
      "change": {
       "from": "`list.remove(list.size() - 1)`",
       "to": "`list.removeLast()`"
@@ -1698,7 +1698,7 @@
    ],
    "statement": "Forms.CallerRecipeSafe (Forms.Requires [Targets.GetFirstStepD, Targets.RemoveFirstStepD, Targets.AddFirstStepD, Targets.GetLastStepD, Targets.RemoveLastStepD, Targets.GetFirstStepAL, Targets.RemoveFirstStepAL, Targets.GetLastStepAL, Targets.RemoveLastStepAL])",
    "proof": "Forms.caller_recipe_safe _",
-   "text": "Where two programs differ only by edits that Facts 1 to 9 account for, no caller that starts after JVM startup can tell them apart.",
+   "text": "Where two programs differ only by edits that Facts 1 to 9 account for, the programs are equivalent. This holds for every caller that starts after the JVM starts up.",
    "assumptions": [
     "java-observation:class-initialization-insensitive:v1"
    ],
@@ -1706,12 +1706,12 @@
     {
      "id": "list-not-empty",
      "kind": "condition",
-     "text": "A rewritten call on a list that is empty, or on one where asking whether it is empty would change something."
+     "text": "A rewritten call on a list where `list.isEmpty()` would not return `false` or would have side effects."
     },
     {
      "id": "list-own-method-or-arraylist",
      "kind": "condition",
-     "text": "A rewritten call on a list whose class neither runs `List`'s own new method nor is an `ArrayList` that holds an element."
+     "text": "A rewritten call on a list that does not use `List`'s own new method and is not an `ArrayList` that has at least one element and uses `ArrayList`'s own methods."
     },
     {
      "id": "caller-entry-boundary",
@@ -1730,10 +1730,6 @@
      "Quot.sound"
     ]
    }
-  },
-  "blueprint": {
-   "name": "META-INF/rewrite/proofs/org.openrewrite.java.migrate.util.ListFirstAndLast.md",
-   "sha256": "346ac89a3383af5241474250c3d32da9ec65743ef8ada1f1cb59efe80ebef998"
   },
   "evidence": {
    "recipe": "org.openrewrite.java.migrate.util.ListFirstAndLast",
@@ -1953,7 +1949,13 @@
       "java/util/Objects.checkIndex(II)I",
       "jdk/internal/util/Preconditions.checkIndex(IILjava/util/function/BiFunction;)I"
      ],
-     "claimsCheckedAsTheirTerms": 9
+     "claimsCheckedAsTheirTerms": 9,
+     "before": [
+      "import java.util.*;\n\nclass Foo {\n    String bar(List<String> collection) {\n        return collection.get(0);\n    }\n}\n"
+     ],
+     "after": [
+      "import java.util.*;\n\nclass Foo {\n    String bar(List<String> collection) {\n        return collection.getFirst();\n    }\n}\n"
+     ]
     }
    ],
    "links": [

@@ -6,7 +6,7 @@
    "digest": {}
   }
  ],
- "predicateType": "https://moderne.io/attestation/recipe-law/v1",
+ "predicateType": "https://moderne.io/attestation/recipe-law/v2",
  "predicate": {
   "theorem": {
    "kind": "law",
@@ -73,7 +73,7 @@
        }
       ]
      },
-     "text": "`Strings.isNullOrEmpty(null)` returns `true` and changes nothing.",
+     "text": "`Strings.isNullOrEmpty(null)` is equivalent to `true`.",
      "change": {
       "from": "`Strings.isNullOrEmpty(s)`",
       "to": "`s == null || s.isEmpty()`"
@@ -168,7 +168,7 @@
        }
       ]
      },
-     "text": "`Strings.isNullOrEmpty(s)` with a string `s` that is not null acts like `s.isEmpty()`.",
+     "text": "`Strings.isNullOrEmpty(s)` is equivalent to `s.isEmpty()`. This holds when `s` is a string that is not null.",
      "change": {
       "from": "`Strings.isNullOrEmpty(s)`",
       "to": "`s == null || s.isEmpty()`"
@@ -177,7 +177,7 @@
    ],
    "statement": "Forms.CallerRecipeSafe (Forms.Requires [Targets.IsNullOrEmptyNullStep, Targets.IsNullOrEmptyStringStep])",
    "proof": "Forms.caller_recipe_safe _",
-   "text": "Where two programs differ only by edits that Facts 1 and 2 account for, no caller that starts after JVM startup can tell them apart.",
+   "text": "Where two programs differ only by edits that Facts 1 and 2 account for, the programs are equivalent. This holds for every caller that starts after the JVM starts up.",
    "assumptions": [
     "java-observation:class-initialization-insensitive:v1"
    ],
@@ -199,10 +199,6 @@
      "Quot.sound"
     ]
    }
-  },
-  "blueprint": {
-   "name": "META-INF/rewrite/proofs/org.openrewrite.java.migrate.guava.NoGuavaStringsIsNullOrEmpty.md",
-   "sha256": "d214dc919267eb12ff59d70579dfa653494285afee96de30713bd6ca600c52dd"
   },
   "evidence": {
    "recipe": "org.openrewrite.java.migrate.guava.NoGuavaStringsIsNullOrEmpty",
@@ -375,7 +371,13 @@
       "com/google/common/base/Platform.stringIsNullOrEmpty(Ljava/lang/String;)Z",
       "com/google/common/base/Strings.isNullOrEmpty(Ljava/lang/String;)Z"
      ],
-     "claimsCheckedAsTheirTerms": 2
+     "claimsCheckedAsTheirTerms": 2,
+     "before": [
+      "import com.google.common.base.Strings;\n\nclass A {\n    String orDefault(String s) {\n        if (Strings.isNullOrEmpty(s)) {\n            return \"default\";\n        }\n        return s;\n    }\n}\n"
+     ],
+     "after": [
+      "class A {\n    String orDefault(String s) {\n        if (s == null || s.isEmpty()) {\n            return \"default\";\n        }\n        return s;\n    }\n}\n"
+     ]
     }
    ],
    "links": [
