@@ -81,28 +81,62 @@ public class UpgradeJavaKustomizeImages extends Recipe {
         boolean addNewName = newName == null && !nameAndTag[0].equals(imageName);
         // The first entry of a sequence item follows the `- ` on its line, so a later one gives the indentation
         String secondPrefix = image.getEntries().get(1).getPrefix();
-        String indentation = secondPrefix.substring(secondPrefix.lastIndexOf('\n'));
+        String indentation = secondPrefix.substring(lineBreak(secondPrefix, secondPrefix.lastIndexOf('\n')));
         List<Yaml.Mapping.Entry> entries = new ArrayList<>(image.getEntries().size() + 1);
-        for (Yaml.Mapping.Entry e : image.getEntries()) {
-            if (e == newTag) {
-                entries.add(e.withValue(((Yaml.Scalar) e.getValue()).withValue(nameAndTag[1])));
-            } else if (e == newName) {
-                entries.add(e.withValue(((Yaml.Scalar) e.getValue()).withValue(nameAndTag[0])));
-            } else if (!"digest".equals(e.getKey().getValue())) {
-                entries.add(e);
+        String droppedPrefix = null;
+        int added = -1;
+        for (Yaml.Mapping.Entry original : image.getEntries()) {
+            if ("digest".equals(original.getKey().getValue())) {
+                droppedPrefix = original.getPrefix();
+                continue;
             }
-            if (e == name && addNewName) {
+            Yaml.Mapping.Entry e = original;
+            if (original == newTag) {
+                e = e.withValue(((Yaml.Scalar) e.getValue()).withValue(nameAndTag[1]));
+            } else if (original == newName) {
+                e = e.withValue(((Yaml.Scalar) e.getValue()).withValue(nameAndTag[0]));
+            }
+            if (droppedPrefix != null) {
+                e = e.withPrefix(prefixAfterDropped(droppedPrefix, e.getPrefix()));
+                droppedPrefix = null;
+            }
+            entries.add(e);
+            if (original == name && addNewName) {
                 entries.add(newNameEntry(name, indentation, nameAndTag[0]));
+                added = entries.size() - 1;
             }
         }
-        int added = addNewName ? entries.indexOf(name) + 1 : -1;
         if (added > 0 && added + 1 < entries.size()) {
             // A comment trailing the `name` line is held in the prefix of the entry that follows it
             Yaml.Mapping.Entry following = entries.get(added + 1);
-            entries.set(added, entries.get(added).withPrefix(following.getPrefix()));
-            entries.set(added + 1, following.withPrefix(indentation));
+            String prefix = following.getPrefix();
+            int lineBreak = firstLineBreak(prefix);
+            if (lineBreak > 0) {
+                entries.set(added, entries.get(added).withPrefix(prefix.substring(0, lineBreak) + indentation));
+                entries.set(added + 1, following.withPrefix(prefix.substring(lineBreak)));
+            }
         }
         return image.withEntries(entries);
+    }
+
+    /// The comment trailing the line before a dropped entry stays on that line, while the comment trailing the
+    /// dropped entry itself goes with it. A dropped first entry hands its place after the `- ` to the next.
+    private static String prefixAfterDropped(String droppedPrefix, String nextPrefix) {
+        int droppedLineBreak = firstLineBreak(droppedPrefix);
+        if (droppedLineBreak == -1) {
+            return droppedPrefix;
+        }
+        int nextLineBreak = firstLineBreak(nextPrefix);
+        return droppedPrefix.substring(0, droppedLineBreak) +
+               (nextLineBreak == -1 ? nextPrefix : nextPrefix.substring(nextLineBreak));
+    }
+
+    private static int firstLineBreak(String prefix) {
+        return lineBreak(prefix, prefix.indexOf('\n'));
+    }
+
+    private static int lineBreak(String prefix, int newline) {
+        return newline > 0 && prefix.charAt(newline - 1) == '\r' ? newline - 1 : newline;
     }
 
     private static Yaml.Mapping.Entry newNameEntry(Yaml.Mapping.Entry name, String prefix, String newName) {

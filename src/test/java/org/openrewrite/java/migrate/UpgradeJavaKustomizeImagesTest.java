@@ -150,6 +150,65 @@ class UpgradeJavaKustomizeImagesTest implements RewriteTest {
         );
     }
 
+    @Test
+    void keepCommentsAroundDroppedDigest() {
+        rewriteRun(
+          yaml(
+            """
+              images:
+                - digest: sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+                  name: eclipse-temurin
+                  newTag: 17-jre
+                - name: openjdk # the base image of the app
+                  digest: sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef # 17 of May
+                  newTag: "17"
+              """,
+            """
+              images:
+                - name: eclipse-temurin
+                  newTag: 25-jre
+                - name: openjdk # the base image of the app
+                  newName: eclipse-temurin
+                  newTag: "25"
+              """,
+            spec -> spec.path("kustomization.yaml")
+          )
+        );
+    }
+
+    @Test
+    void addNewNameAboveCommentOnNewTag() {
+        rewriteRun(
+          yaml(
+            """
+              images:
+                - name: openjdk
+                  # moves with the Java version of the app
+                  newTag: "17"
+              """,
+            """
+              images:
+                - name: openjdk
+                  newName: eclipse-temurin
+                  # moves with the Java version of the app
+                  newTag: "25"
+              """,
+            spec -> spec.path("kustomization.yaml")
+          )
+        );
+    }
+
+    @Test
+    void keepWindowsLineEndings() {
+        rewriteRun(
+          yaml(
+            "images:\r\n  - name: openjdk\r\n    newTag: \"17\"\r\n",
+            "images:\r\n  - name: openjdk\r\n    newName: eclipse-temurin\r\n    newTag: \"25\"\r\n",
+            spec -> spec.path("kustomization.yaml")
+          )
+        );
+    }
+
     @Nested
     class NoChange {
 
