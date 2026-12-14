@@ -66,7 +66,8 @@ public class UpgradeJavaKustomizeImages extends Recipe {
         Yaml.Mapping.Entry name = entry(image, "name");
         Yaml.Mapping.Entry newName = entry(image, "newName");
         Yaml.Mapping.Entry newTag = entry(image, "newTag");
-        if (name == null || newTag == null || image.getOpeningBracePrefix() != null) {
+        if (name == null || newTag == null || image.getOpeningBracePrefix() != null ||
+            !isPlainScalar(name) || !isPlainScalar(newTag) || (newName != null && !isPlainScalar(newName))) {
             return image;
         }
         String imageName = ((Yaml.Scalar) (newName == null ? name : newName).getValue()).getValue();
@@ -107,9 +108,15 @@ public class UpgradeJavaKustomizeImages extends Recipe {
     private static Yaml.Mapping.@Nullable Entry entry(Yaml.Mapping mapping, String key) {
         for (Yaml.Mapping.Entry entry : mapping.getEntries()) {
             if (key.equals(entry.getKey().getValue())) {
-                return entry.getKey() instanceof Yaml.Scalar && entry.getValue() instanceof Yaml.Scalar ? entry : null;
+                return entry;
             }
         }
         return null;
+    }
+
+    /// An alias can not be read here, and an anchored value may be shared with an image that is not a Java image.
+    private static boolean isPlainScalar(Yaml.Mapping.Entry entry) {
+        return entry.getKey() instanceof Yaml.Scalar && entry.getValue() instanceof Yaml.Scalar &&
+               ((Yaml.Scalar) entry.getValue()).getAnchor() == null;
     }
 }

@@ -200,6 +200,38 @@ class UpgradeJavaKustomizeImagesTest implements RewriteTest {
         }
 
         @Test
+        void aliasedNewName() {
+            rewriteRun(
+              yaml(
+                """
+                  x-mirror: &mirror registry.example.com/openjdk
+                  images:
+                    - name: openjdk
+                      newName: *mirror
+                      newTag: "17"
+                  """,
+                spec -> spec.path("kustomization.yaml")
+              )
+            );
+        }
+
+        @Test
+        void anchoredTagSharedWithAnotherImage() {
+            rewriteRun(
+              yaml(
+                """
+                  images:
+                    - name: eclipse-temurin
+                      newTag: &tag "17"
+                    - name: myorg/app
+                      newTag: *tag
+                  """,
+                spec -> spec.path("kustomization.yaml")
+              )
+            );
+        }
+
+        @Test
         void imagesOutsideKustomization() {
             rewriteRun(
               yaml(
