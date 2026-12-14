@@ -635,6 +635,9 @@ class UpgradeDockerImageVersionTest implements RewriteTest {
           "distroless/java17-debian12, 21",
           "registry.example.com/team/java17-debian12, 21",
           "registry.access.redhat.com/ubi9/openjdk-17-custom, 21",
+          "ghcr.io/openjdk/jdk:17-ubuntu, 21",
+          "quay.io/distroless/java17-debian12, 21",
+          "ghcr.io/ubi9/openjdk-17, 21",
           // Already at or beyond the target version
           "gcr.io/distroless/java21-debian12:nonroot, 21",
           "registry.access.redhat.com/ubi9/openjdk-25, 21",
