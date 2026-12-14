@@ -709,6 +709,20 @@ class UpgradeJibBaseImageTest implements RewriteTest {
         }
 
         @Test
+        void distrolessBaseImage() {
+            rewriteRun(
+              buildGradleKts(
+                """
+                  jib.from.image = "gcr.io/distroless/java21-debian13:nonroot"
+                  """,
+                """
+                  jib.from.image = "gcr.io/distroless/java25-debian13:nonroot"
+                  """
+              )
+            );
+        }
+
+        @Test
         void otherExtension() {
             rewriteRun(
               buildGradleKts(

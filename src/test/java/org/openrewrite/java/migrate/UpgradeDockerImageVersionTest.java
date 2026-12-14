@@ -94,6 +94,8 @@ class UpgradeDockerImageVersionTest implements RewriteTest {
       "openjdk, 11.0.16, eclipse-temurin, 25, 25",
       "amazoncorretto, 17.0.9, amazoncorretto, 25, 25",
       "amazoncorretto, 17.0.21-al2023, amazoncorretto, 25-al2023, 25",
+      // Amazon Linux 2 images are published up to Java 21
+      "amazoncorretto, 17-al2-jdk, amazoncorretto, 21-al2-jdk, 21",
       "azul/zulu-openjdk, 17.0.20.1-17.68-jre, azul/zulu-openjdk, 25-jre, 25",
       "bellsoft/liberica-openjdk-debian, 17.0.20.1-1-cds, bellsoft/liberica-openjdk-debian, 25-cds, 25",
       "bellsoft/liberica-openjdk-debian, 17.0.19-11, bellsoft/liberica-openjdk-debian, 25, 25",
@@ -436,6 +438,38 @@ class UpgradeDockerImageVersionTest implements RewriteTest {
         );
     }
 
+    @CsvSource({
+      // Microsoft Build of OpenJDK, published for long-term support releases only
+      "mcr.microsoft.com/openjdk/jdk:17-ubuntu, 25, mcr.microsoft.com/openjdk/jdk:25-ubuntu",
+      "mcr.microsoft.com/openjdk/jdk:11-distroless, 21, mcr.microsoft.com/openjdk/jdk:21-distroless",
+      "mcr.microsoft.com/openjdk/jdk:17-mariner-cm2, 21, mcr.microsoft.com/openjdk/jdk:21-mariner-cm2",
+      // Corretto on ECR Public
+      "public.ecr.aws/amazoncorretto/amazoncorretto:17, 25, public.ecr.aws/amazoncorretto/amazoncorretto:25",
+      "public.ecr.aws/amazoncorretto/amazoncorretto:17-al2023-headless, 25, public.ecr.aws/amazoncorretto/amazoncorretto:25-al2023-headless",
+      "public.ecr.aws/amazoncorretto/amazoncorretto:17-amd64, 21, public.ecr.aws/amazoncorretto/amazoncorretto:21-amd64",
+      // Distroless, on the same Debian release
+      "gcr.io/distroless/java17-debian12, 21, gcr.io/distroless/java21-debian12",
+      "gcr.io/distroless/java17-debian12:nonroot, 21, gcr.io/distroless/java21-debian12:nonroot",
+      "gcr.io/distroless/java21-debian13:debug-nonroot-arm64, 25, gcr.io/distroless/java25-debian13:debug-nonroot-arm64",
+      "gcr.io/distroless/java17-debian12@sha256:0123456789abcdef, 21, gcr.io/distroless/java21-debian12",
+      // Red Hat UBI, on the same UBI release
+      "registry.access.redhat.com/ubi9/openjdk-17, 21, registry.access.redhat.com/ubi9/openjdk-21",
+      "registry.access.redhat.com/ubi9/openjdk-17-runtime:latest, 25, registry.access.redhat.com/ubi9/openjdk-25-runtime:latest",
+      "registry.redhat.io/ubi8/openjdk-17-runtime, 21, registry.redhat.io/ubi8/openjdk-21-runtime",
+      // A vendor image pulled through a mirror
+      "artifactory.example.com/gcr-remote/distroless/java17-debian12:nonroot, 21, artifactory.example.com/gcr-remote/distroless/java21-debian12:nonroot",
+    })
+    @ParameterizedTest
+    void upgradeAVendorImageOutsideDockerHub(String before, int version, String after) {
+        rewriteRun(
+          spec -> spec.recipe(new UpgradeDockerImageVersion(version)),
+          docker(
+            "FROM %s".formatted(before),
+            "FROM %s".formatted(after)
+          )
+        );
+    }
+
     @Test
     void upgradeArgumentDefaultValueBehindAVariableRegistry() {
         rewriteRun(
@@ -563,6 +597,44 @@ class UpgradeDockerImageVersionTest implements RewriteTest {
         void imagesThatMerelyResembleAMirroredJavaImage(String from) {
             rewriteRun(
               docker(from)
+            );
+        }
+
+        @CsvSource({
+          // No Microsoft Build of OpenJDK for a release without long-term support, nor 25 on CBL-Mariner 1
+          "mcr.microsoft.com/openjdk/jdk:21-ubuntu, 26",
+          "mcr.microsoft.com/openjdk/jdk:17-mariner-cm1, 25",
+          "mcr.microsoft.com/openjdk/jdk:17-cbld, 21",
+          // ECR Public has no Alpine images, and Corretto stopped publishing some variants
+          "public.ecr.aws/amazoncorretto/amazoncorretto:17-alpine, 25",
+          "public.ecr.aws/amazoncorretto/amazoncorretto:21-amd64, 25",
+          "amazoncorretto:17-al2-jdk, 25",
+          "amazoncorretto:17-al2-native-jdk, 21",
+          "amazoncorretto:8-jre, 11",
+          "amazoncorretto:8-alpine-jre, 21",
+          "amazoncorretto:21-al2027, 26",
+          "amazoncorretto:20-al2023-generic, 21",
+          // No distroless Java 25 on Debian 12, and a build pinned by its tag
+          "gcr.io/distroless/java17-debian12, 25",
+          "gcr.io/distroless/java17-debian12:3d2db8322d1d3f73eaa51695392305720ffbb7f5, 21",
+          "gcr.io/distroless/java17, 21",
+          // No UBI 8 image for Java 25, and a pinned UBI image release that differs between Java versions
+          "registry.access.redhat.com/ubi8/openjdk-17, 25",
+          "registry.access.redhat.com/ubi9/openjdk-17:1.21-2, 21",
+          // Look-alikes on Docker Hub and elsewhere
+          "distroless/java17-debian12, 21",
+          "registry.example.com/team/java17-debian12, 21",
+          "registry.access.redhat.com/ubi9/openjdk-17-custom, 21",
+          // Already at or beyond the target version
+          "gcr.io/distroless/java21-debian12:nonroot, 21",
+          "registry.access.redhat.com/ubi9/openjdk-25, 21",
+          "mcr.microsoft.com/openjdk/jdk:25-ubuntu, 21",
+        })
+        @ParameterizedTest
+        void vendorImagesWithoutAPublishedCounterpart(String from, int version) {
+            rewriteRun(
+              spec -> spec.recipe(new UpgradeDockerImageVersion(version)),
+              docker("FROM %s".formatted(from))
             );
         }
     }

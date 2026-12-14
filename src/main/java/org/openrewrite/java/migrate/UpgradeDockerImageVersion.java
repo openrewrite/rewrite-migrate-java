@@ -52,7 +52,10 @@ public class UpgradeDockerImageVersion extends Recipe {
             "and others. Also migrates deprecated images (`openjdk`, `adoptopenjdk`) to `eclipse-temurin`, " +
             "preserving any tag suffix such as `-jre-alpine`. Images pulled through a registry mirror or proxy, such as " +
             "`artifactory.example.com/docker-remote/eclipse-temurin`, are recognised by the last components of their " +
-            "path, while the registry and any prefix are kept as written. The `eclipse-temurin` and `amazoncorretto` based `maven` " +
+            "path, while the registry and any prefix are kept as written. The Microsoft Build of OpenJDK on " +
+            "`mcr.microsoft.com`, Corretto on ECR Public, and the distroless and Red Hat UBI images that carry the Java " +
+            "version in their name, such as `gcr.io/distroless/java17-debian12` and `ubi9/openjdk-17`, are upgraded " +
+            "only where an image is published for the new Java version, on the same operating system release. The `eclipse-temurin` and `amazoncorretto` based `maven` " +
             "build images move to the `3` or maintained `3.9` line, including from the deprecated `maven:3-jdk-8`, " +
             "while the `gradle` build images " +
             "move to a Gradle release that runs on the new Java version where the old one can not, as in `gradle:8-jdk17` " +
@@ -115,12 +118,12 @@ public class UpgradeDockerImageVersion extends Recipe {
                     return from;
                 }
                 String imageName = image.getImageName().orElse("");
-                String newImageName = upgradedImageName(imageName);
+                String newImageName = upgradedImageName(imageName, version);
                 if (newImageName == null) {
                     return from;
                 }
                 if (!newImageName.equals(imageName)) {
-                    return image.withImageReference(newImageName + ":" + newTag);
+                    return image.withImageReference(reference(newImageName, newTag));
                 }
                 return image.withTag(newTag).withDigest(null);
             }
@@ -154,14 +157,14 @@ public class UpgradeDockerImageVersion extends Recipe {
             return from;
         }
 
-        String newImageName = upgradedImageName(imageName);
+        String newImageName = upgradedImageName(imageName, version);
         String newTag = upgradedTag(imageName, tag, version);
         if (newImageName == null || newTag == null) {
             return from;
         }
 
         if (wholeReference) {
-            upgrades.put(requireNonNull(imageVariable), newImageName + ":" + newTag);
+            upgrades.put(requireNonNull(imageVariable), reference(newImageName, newTag));
             return from.withDigest(null);
         }
         if (tagVariable == null) {
