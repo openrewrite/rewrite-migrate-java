@@ -29,10 +29,12 @@ import org.openrewrite.ScanningRecipe;
 import org.openrewrite.Tree;
 import org.openrewrite.TreeVisitor;
 import org.openrewrite.internal.ListUtils;
+import org.openrewrite.marker.Markers;
 import org.openrewrite.yaml.YamlIsoVisitor;
 import org.openrewrite.yaml.tree.Yaml;
 
 import static java.util.Arrays.asList;
+import static org.openrewrite.Tree.randomId;
 
 @Value
 @EqualsAndHashCode(callSuper = false)
@@ -117,8 +119,15 @@ public class UpgradeJavaHelmValuesImages extends ScanningRecipe<Set<String>> {
                 String newRepository = repositoryAndTag[0].substring(registry.length());
                 return image.withEntries(ListUtils.map(image.getEntries(), entry -> {
                     String key = entry.getKey().getValue();
-                    if ("digest".equals(key) && entry.getValue() instanceof Yaml.Scalar) {
-                        return entry.withValue(emptied((Yaml.Scalar) entry.getValue()));
+                    if ("digest".equals(key)) {
+                        Yaml.Block digest = entry.getValue();
+                        if (digest instanceof Yaml.Scalar) {
+                            return entry.withValue(emptied((Yaml.Scalar) digest));
+                        }
+                        if (digest instanceof Yaml.Alias) {
+                            return entry.withValue(new Yaml.Scalar(randomId(), digest.getPrefix(), Markers.EMPTY,
+                                    Yaml.Scalar.Style.DOUBLE_QUOTED, null, null, ""));
+                        }
                     }
                     if ("repository".equals(key)) {
                         return entry.withValue(repository.withValue(newRepository));

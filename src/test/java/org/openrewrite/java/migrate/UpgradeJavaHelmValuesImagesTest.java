@@ -334,6 +334,30 @@ class UpgradeJavaHelmValuesImagesTest implements RewriteTest {
     }
 
     @Test
+    void aliasedDigestIsEmptied() {
+        rewriteRun(
+          yaml(CHART, spec -> spec.path("charts/app/Chart.yaml")),
+          yaml(
+            """
+              pinned: &digest sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+              image:
+                repository: openjdk
+                tag: "11"
+                digest: *digest
+              """,
+            """
+              pinned: &digest sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+              image:
+                repository: eclipse-temurin
+                tag: "21"
+                digest: ""
+              """,
+            spec -> spec.path("charts/app/values.yaml")
+          )
+        );
+    }
+
+    @Test
     void nullOrSlashTerminatedRegistryIsIgnored() {
         rewriteRun(
           yaml(CHART, spec -> spec.path("charts/app/Chart.yaml")),
