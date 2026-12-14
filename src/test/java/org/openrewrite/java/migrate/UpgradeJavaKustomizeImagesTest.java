@@ -303,6 +303,19 @@ class UpgradeJavaKustomizeImagesTest implements RewriteTest {
         }
 
         @Test
+        void flowMapping() {
+            rewriteRun(
+              yaml(
+                """
+                  images:
+                    - {name: openjdk, newTag: "17"}
+                  """,
+                spec -> spec.path("kustomization.yaml")
+              )
+            );
+        }
+
+        @Test
         void substitutedTag() {
             rewriteRun(
               yaml(
