@@ -53,11 +53,42 @@ public class UpgradeJavaKustomizeImages extends Recipe {
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
         return Preconditions.check(new FindSourceFiles("**/kustomization.yaml;**/kustomization.yml"), new YamlIsoVisitor<ExecutionContext>() {
+            // A dropped last entry holds the comment trailing the line before it, which goes to whatever follows
+            private @Nullable String droppedLastPrefix;
+
+            @Override
+            public Yaml.Documents visitDocuments(Yaml.Documents documents, ExecutionContext ctx) {
+                Yaml.Documents d = super.visitDocuments(documents, ctx);
+                droppedLastPrefix = null;
+                return d;
+            }
+
+            @Override
+            public @Nullable Yaml preVisit(Yaml tree, ExecutionContext ctx) {
+                if (droppedLastPrefix == null) {
+                    return tree;
+                }
+                String dropped = droppedLastPrefix;
+                droppedLastPrefix = null;
+                return tree.withPrefix(prefixAfterDropped(dropped, tree.getPrefix()));
+            }
+
             @Override
             public Yaml.Sequence.Entry visitSequenceEntry(Yaml.Sequence.Entry entry, ExecutionContext ctx) {
                 Yaml.Sequence.Entry e = super.visitSequenceEntry(entry, ctx);
-                return IMAGES.matches(getCursor()) && e.getBlock() instanceof Yaml.Mapping ?
-                        e.withBlock(upgraded((Yaml.Mapping) e.getBlock())) : e;
+                if (!IMAGES.matches(getCursor()) || !(e.getBlock() instanceof Yaml.Mapping)) {
+                    return e;
+                }
+                Yaml.Mapping image = (Yaml.Mapping) e.getBlock();
+                Yaml.Mapping upgraded = upgraded(image);
+                if (upgraded == image) {
+                    return e;
+                }
+                Yaml.Mapping.Entry last = image.getEntries().get(image.getEntries().size() - 1);
+                if ("digest".equals(last.getKey().getValue())) {
+                    droppedLastPrefix = last.getPrefix();
+                }
+                return e.withBlock(upgraded);
             }
         });
     }

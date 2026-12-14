@@ -177,6 +177,44 @@ class UpgradeJavaKustomizeImagesTest implements RewriteTest {
     }
 
     @Test
+    void keepCommentAboveDroppedLastDigest() {
+        rewriteRun(
+          yaml(
+            """
+              images:
+                - name: eclipse-temurin
+                  newTag: 17-jre # pinned by renovate
+                  digest: sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef # 17 of May
+                - name: nginx
+                  newTag: "1.27"
+              """,
+            """
+              images:
+                - name: eclipse-temurin
+                  newTag: 25-jre # pinned by renovate
+                - name: nginx
+                  newTag: "1.27"
+              """,
+            spec -> spec.path("kustomization.yaml")
+          ),
+          yaml(
+            """
+              images:
+                - name: eclipse-temurin
+                  newTag: 17-jre # pinned by renovate
+                  digest: sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+              """,
+            """
+              images:
+                - name: eclipse-temurin
+                  newTag: 25-jre # pinned by renovate
+              """,
+            spec -> spec.path("base/kustomization.yaml")
+          )
+        );
+    }
+
+    @Test
     void addNewNameAboveCommentOnNewTag() {
         rewriteRun(
           yaml(
