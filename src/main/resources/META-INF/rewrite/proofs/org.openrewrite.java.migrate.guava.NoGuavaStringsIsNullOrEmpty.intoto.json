@@ -6,30 +6,28 @@
    "digest": {}
   }
  ],
- "predicateType": "https://moderne.io/attestation/recipe-law/v2",
+ "predicateType": "https://moderne.io/attestation/recipe-law",
  "predicate": {
   "theorem": {
    "kind": "law",
-   "term": "d2c00da6954bfb5c987d3498142cb7c0611d52a8381fb7faeb4717c828bad7d4",
-   "edition": 2,
+   "term": "0726dedb5c52b00377f9ea45b08d9a1c2223b4ae61c33bafaab6182fc2da423a",
    "relation": "hidden",
    "form": "Forms.CallerRecipeSafe",
    "filling": [
     {
      "name": "C",
      "terms": [
-      "2345a5e7fbb2745671901dfaedc263e68e2b1dbecf9a7fad0bcde62c15c34bb9",
-      "d66fd3d0e733c0a20126d483faf7f1c0408fceb4571f18b2e7d594f1eb649c9f"
+      "a928a9dfd5a078e897af24b70a9e8f5a74abbf1efe807ab9c1046fcc5a200b98",
+      "a55134042a611d198494b9d4011f4b9cce67cfb2c761ad56af0bb62159ac2e7d"
      ]
     }
    ],
    "requires": [
     {
-     "term": "2345a5e7fbb2745671901dfaedc263e68e2b1dbecf9a7fad0bcde62c15c34bb9",
+     "term": "a928a9dfd5a078e897af24b70a9e8f5a74abbf1efe807ab9c1046fcc5a200b98",
      "relation": "hidden",
      "record": {
       "form": "Forms.ActsAsValue",
-      "edition": 2,
       "relation": "hidden",
       "filling": [
        {
@@ -80,11 +78,10 @@
      }
     },
     {
-     "term": "d66fd3d0e733c0a20126d483faf7f1c0408fceb4571f18b2e7d594f1eb649c9f",
+     "term": "a55134042a611d198494b9d4011f4b9cce67cfb2c761ad56af0bb62159ac2e7d",
      "relation": "hidden",
      "record": {
       "form": "Forms.ReplacesCall",
-      "edition": 2,
       "relation": "hidden",
       "filling": [
        {
@@ -388,7 +385,7 @@
        "com.google.guava:guava:29.0-jre"
       ]
      },
-     "term": "2345a5e7fbb2745671901dfaedc263e68e2b1dbecf9a7fad0bcde62c15c34bb9",
+     "term": "a928a9dfd5a078e897af24b70a9e8f5a74abbf1efe807ab9c1046fcc5a200b98",
      "fact": {
       "name": "claim_null",
       "statementDigest": "5b54e98fc7524186953f86d35aca191d7f82f6f54c823f1b0987b8ff9042bf9f"
@@ -408,7 +405,7 @@
        "com.google.guava:guava:29.0-jre"
       ]
      },
-     "term": "d66fd3d0e733c0a20126d483faf7f1c0408fceb4571f18b2e7d594f1eb649c9f",
+     "term": "a55134042a611d198494b9d4011f4b9cce67cfb2c761ad56af0bb62159ac2e7d",
      "fact": {
       "name": "claim_string",
       "statementDigest": "96cccebdd77decad53fccd035afa4d69a00f2f8bf958cca04fd7a9fb53615cf7"
@@ -430,7 +427,6 @@
    "reissues": {
     "conclusion": "74db3cefd4f7491922c0c739ee7ce1936f788db11e8492834b014e8d73b3d735",
     "form": "Forms.CallerRecipeSafe",
-    "edition": 2,
     "sha256": "465684b37c19b7af74e1b00acd5f24777abb2abf1775763fc059b7503be1860e"
    }
   }
