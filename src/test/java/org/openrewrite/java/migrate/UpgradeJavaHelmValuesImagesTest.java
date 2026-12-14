@@ -448,6 +448,38 @@ class UpgradeJavaHelmValuesImagesTest implements RewriteTest {
         }
 
         @Test
+        void appVersionAndDependencyVersionsAreLeftAlone() {
+            rewriteRun(
+              yaml(
+                """
+                  apiVersion: v2
+                  name: app
+                  version: '1.2.3'
+                  appVersion: 1.0.0
+                  dependencies:
+                    - name: db
+                      version: 1.0.0
+                  """,
+                """
+                  apiVersion: v2
+                  name: app
+                  version: '1.2.4'
+                  appVersion: 1.0.0
+                  dependencies:
+                    - name: db
+                      version: 1.0.0
+                  """,
+                spec -> spec.path("Chart.yaml")
+              ),
+              yaml(
+                "image: openjdk:17",
+                "image: eclipse-temurin:21",
+                spec -> spec.path("values.yaml")
+              )
+            );
+        }
+
+        @Test
         void versionThatIsNotPlainSemverIsLeftAsWritten() {
             rewriteRun(
               yaml(
