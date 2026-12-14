@@ -16,10 +16,12 @@
 package org.openrewrite.java.migrate.javax;
 import java.util.List;
 import java.util.Map;
+import java.nio.file.Paths;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.openrewrite.InMemoryExecutionContext;
+import org.openrewrite.Parser;
 import org.openrewrite.SourceFile;
 import org.openrewrite.Tree;
 import org.openrewrite.config.Environment;
@@ -28,6 +30,11 @@ import org.openrewrite.gradle.marker.GradleDependencyConfiguration;
 import org.openrewrite.gradle.marker.GradleProject;
 import org.openrewrite.java.JavaParser;
 import org.openrewrite.marker.SearchResult;
+import org.openrewrite.maven.MavenExecutionContextView;
+import org.openrewrite.maven.MavenParser;
+import org.openrewrite.maven.tree.MavenResolutionResult;
+import org.openrewrite.maven.tree.Scope;
+import org.openrewrite.xml.tree.Xml;
 import org.openrewrite.maven.tree.Dependency;
 import org.openrewrite.maven.tree.GroupArtifactVersion;
 import org.openrewrite.maven.tree.ResolvedDependency;
@@ -52,9 +59,9 @@ class JaxwsNamespaceTest implements RewriteTest {
         ResolvedDependency modern = dependency("jakarta.xml.ws", "jakarta.xml.ws-api", version).withDepth(1);
         ResolvedDependency cxf = dependency("org.apache.cxf", "cxf-rt-frontend-jaxws", "4.1.2")
           .withDependencies(List.of(modern));
-        var configuration = new GradleDependencyConfiguration(
-          "compileClasspath", null, true, true, false, false, List.of(),
-                List.of(), List.of(cxf), null, null);
+        var configuration = GradleDependencyConfiguration.builder().name("compileClasspath")
+          .isTransitive(true).isCanBeResolved(true)
+          .extendsFrom(List.of()).requested(List.of()).directResolved(List.of(cxf)).build();
         rewriteRun(buildGradle("""
           plugins { id 'java' }
           repositories { mavenCentral() }
@@ -63,6 +70,50 @@ class JaxwsNamespaceTest implements RewriteTest {
           }
           """.formatted(scope), spec -> spec.markers(GradleProject.builder().name("app").path(":app")
             .nameToConfiguration(Map.of("compileClasspath", configuration)).build())));
+    }
+
+    @Test
+    void readsUpdatedModelOfUntouchedChild() {
+        var ctx = new InMemoryExecutionContext();
+        List<Xml.Document> poms = MavenParser.builder().build().parseInputs(List.of(
+          Parser.Input.fromString(Paths.get("pom.xml"), """
+            <project>
+              <modelVersion>4.0.0</modelVersion>
+              <groupId>example</groupId>
+              <artifactId>parent</artifactId>
+              <version>1</version>
+              <packaging>pom</packaging>
+              <modules><module>child</module></modules>
+            </project>
+            """),
+          Parser.Input.fromString(Paths.get("child/pom.xml"), """
+            <project>
+              <modelVersion>4.0.0</modelVersion>
+              <parent>
+                <groupId>example</groupId>
+                <artifactId>parent</artifactId>
+                <version>1</version>
+              </parent>
+              <artifactId>child</artifactId>
+            </project>
+            """)), null, ctx).map(Xml.Document.class::cast).toList();
+        Xml.Document parent = poms.get(0);
+        Xml.Document child = poms.get(1);
+        MavenResolutionResult originalParent = parent.getMarkers().findFirst(MavenResolutionResult.class).orElseThrow();
+        MavenResolutionResult originalChild = child.getMarkers().findFirst(MavenResolutionResult.class).orElseThrow();
+        MavenResolutionResult updatedChild = originalChild.withDependencies(Map.of(Scope.Compile, List.of(
+          dependency("jakarta.xml.ws", "jakarta.xml.ws-api", "4.0.2"),
+          dependency("javax.xml.ws", "jaxws-api", "2.3.1"))));
+        MavenExecutionContextView.view(ctx).updateResolutionResult(originalParent,
+          originalParent.withModules(List.of(updatedChild)));
+
+        Tree selected = new JaxwsNamespace(true).getVisitor().visit(child, ctx);
+        Tree legacyAlreadyAvailable = new JaxwsNamespace(true, "ws").getVisitor().visit(child, ctx);
+
+        assertThat(selected.getMarkers().findFirst(SearchResult.class)).isPresent();
+        assertThat(legacyAlreadyAvailable).isSameAs(child);
+        assertThat(child.getMarkers().findFirst(MavenResolutionResult.class)).containsSame(originalChild);
+        assertThat(originalChild.getDependencies().values()).allMatch(List::isEmpty);
     }
 
     @Test
@@ -103,9 +154,9 @@ class JaxwsNamespaceTest implements RewriteTest {
     })
     @ParameterizedTest
     void distinguishNamespaces(String group, String artifact, String version, boolean modern) {
-        var configuration = new GradleDependencyConfiguration(
-          "compileClasspath", null, true, true, false, false, List.of(),
-                List.of(), List.of(dependency(group, artifact, version)), null, null);
+        var configuration = GradleDependencyConfiguration.builder().name("compileClasspath")
+          .isTransitive(true).isCanBeResolved(true)
+          .extendsFrom(List.of()).requested(List.of()).directResolved(List.of(dependency(group, artifact, version))).build();
         GradleProject model = GradleProject.builder().name("app").path(":app")
           .nameToConfiguration(Map.of("compileClasspath", configuration)).build();
         SourceFile source = GradleParser.builder().build().parse("plugins { id 'java' }").findFirst().orElseThrow();

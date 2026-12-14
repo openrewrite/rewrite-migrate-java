@@ -369,8 +369,10 @@ class AddScopedJavaxJaxwsDependenciesTest implements RewriteTest {
     }
 
     static GradleDependencyConfiguration configuration(String name, List<ResolvedDependency> dependencies) {
-        return new GradleDependencyConfiguration(name, null, true, true, false, true,
-          List.of(), dependencies.stream().map(ResolvedDependency::getRequested).toList(), dependencies, null, null);
+        return GradleDependencyConfiguration.builder().name(name)
+          .isTransitive(true).isCanBeResolved(true).isCanBeDeclared(true)
+          .extendsFrom(List.of()).requested(dependencies.stream().map(ResolvedDependency::getRequested).toList())
+          .directResolved(dependencies).build();
     }
 
     static ResolvedDependency dependency(String group, String artifact, String version) {

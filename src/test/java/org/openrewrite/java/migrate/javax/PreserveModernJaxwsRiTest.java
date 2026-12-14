@@ -81,9 +81,9 @@ class PreserveModernJaxwsRiTest implements RewriteTest {
           .gav(new ResolvedGroupArtifactVersion(null, "com.sun.xml.ws", "jaxws-ri", version, null))
           .requested(Dependency.builder().gav(new GroupArtifactVersion("com.sun.xml.ws", "jaxws-ri", version)).build())
           .type("pom").build();
-        var configuration = new GradleDependencyConfiguration("implementation", null,
-          true, true, false, false, List.of(), List.of(dependency.getRequested()),
-          List.of(dependency), null, null);
+        var configuration = GradleDependencyConfiguration.builder().name("implementation")
+          .isTransitive(true).isCanBeResolved(true)
+          .extendsFrom(List.of()).requested(List.of(dependency.getRequested())).directResolved(List.of(dependency)).build();
         String script = """
           plugins { id 'java' }
           repositories { mavenCentral() }

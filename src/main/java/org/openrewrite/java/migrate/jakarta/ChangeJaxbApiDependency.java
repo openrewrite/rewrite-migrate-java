@@ -17,6 +17,7 @@ package org.openrewrite.java.migrate.jakarta;
 
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
 import lombok.EqualsAndHashCode;
 import lombok.Value;
@@ -27,18 +28,22 @@ import org.openrewrite.Tree;
 import org.openrewrite.TreeVisitor;
 import org.openrewrite.gradle.marker.GradleProject;
 import org.openrewrite.java.dependencies.ChangeDependency;
+import org.openrewrite.maven.MavenExecutionContextView;
 import org.openrewrite.maven.tree.MavenResolutionResult;
+import org.openrewrite.semver.Semver;
+import org.openrewrite.semver.VersionComparator;
 
 @Value
 @EqualsAndHashCode(callSuper = false)
 public class ChangeJaxbApiDependency extends ScanningRecipe<ChangeJaxbApiDependency.Accumulator> {
     private static final ChangeDependency CHANGE = new ChangeDependency(
             "javax.xml.bind", "jaxb-api", "jakarta.xml.bind", "jakarta.xml.bind-api", "3.0.x", null, null, null);
+    private static final VersionComparator LEGACY_JJWT = Objects.requireNonNull(Semver.validate("[0,0.10)", null).getValue());
 
-    String displayName = "Migrate the JAXB API dependency unless Recorder or Jackson still needs it";
+    String displayName = "Migrate the JAXB API dependency unless Recorder, Jackson or `jjwt` still needs it";
     String description = "Migrate JAXB API coordinates while preserving the legacy API needed alongside Jakarta JAXB " +
-                         "by external Arquillian Recorder 1.x binaries or by Jackson's JAXB annotations module. " +
-                         "Recorder modules migrated in the same reactor are excluded.";
+                         "by external Arquillian Recorder 1.x binaries, by Jackson's JAXB annotations module or by " +
+                         "`jjwt` 0.9 and earlier. Recorder modules migrated in the same reactor are excluded.";
 
     static class Accumulator {
         final Set<String> projects = new HashSet<>();
@@ -61,7 +66,7 @@ public class ChangeJaxbApiDependency extends ScanningRecipe<ChangeJaxbApiDepende
             @Override
             public Tree preVisit(Tree tree, ExecutionContext ctx) {
                 stopAfterPreVisit();
-                tree.getMarkers().findFirst(MavenResolutionResult.class)
+                tree.getMarkers().findFirst(MavenResolutionResult.class).map(currentMrr -> MavenExecutionContextView.view(ctx).getResolutionResult(currentMrr))
                         .ifPresent(model -> acc.projects.add(RetainJaxbApiForArquillianRecorder.projectKey(model)));
                 if (tree instanceof SourceFile && delegate.isAcceptable((SourceFile) tree, ctx)) {
                     delegate.visit(tree, ctx);
@@ -78,13 +83,13 @@ public class ChangeJaxbApiDependency extends ScanningRecipe<ChangeJaxbApiDepende
             @Override
             public Tree preVisit(Tree tree, ExecutionContext ctx) {
                 stopAfterPreVisit();
-                MavenResolutionResult model = tree.getMarkers().findFirst(MavenResolutionResult.class).orElse(null);
+                MavenResolutionResult model = tree.getMarkers().findFirst(MavenResolutionResult.class).map(mrr -> MavenExecutionContextView.view(ctx).getResolutionResult(mrr)).orElse(null);
                 if (model != null && RetainJaxbApiForArquillianRecorder.hasJakartaApi(model) &&
                     model.getDependencies().values().stream().flatMap(Collection::stream)
                             .anyMatch(d -> RetainJaxbApiForArquillianRecorder.externalRecorder(d, acc.projects))) {
                     return tree;
                 }
-                if (retainedForJackson(tree)) {
+                if (retainedForJackson(tree, ctx) || retainedForJjwt(tree, ctx)) {
                     return tree;
                 }
                 if (tree instanceof SourceFile && delegate.isAcceptable((SourceFile) tree, ctx)) {
@@ -99,8 +104,8 @@ public class ChangeJaxbApiDependency extends ScanningRecipe<ChangeJaxbApiDepende
      * Once the Jakarta API is present, a JAXB 2 API next to Jackson's JAXB module is the one
      * {@code RetainJaxbApiForJackson} keeps, so migrating it again would only have it re-added.
      */
-    private static boolean retainedForJackson(Tree tree) {
-        MavenResolutionResult maven = tree.getMarkers().findFirst(MavenResolutionResult.class).orElse(null);
+    private static boolean retainedForJackson(Tree tree, ExecutionContext ctx) {
+        MavenResolutionResult maven = tree.getMarkers().findFirst(MavenResolutionResult.class).map(mrr -> MavenExecutionContextView.view(ctx).getResolutionResult(mrr)).orElse(null);
         if (maven != null) {
             return RetainJaxbApiForArquillianRecorder.hasJakartaApi(maven) &&
                    !maven.findDependencies("com.fasterxml.jackson.module", "jackson-module-jaxb-annotations", null).isEmpty();
@@ -109,6 +114,21 @@ public class ChangeJaxbApiDependency extends ScanningRecipe<ChangeJaxbApiDepende
         if (gradle != null) {
             return gradle.getConfigurations().stream().anyMatch(c -> c.findRequestedDependency("jakarta.xml.bind", "jakarta.xml.bind-api") != null) &&
                    gradle.getConfigurations().stream().anyMatch(c -> c.findResolvedDependency("com.fasterxml.jackson.module", "jackson-module-jaxb-annotations") != null);
+        }
+        return false;
+    }
+
+    private static boolean retainedForJjwt(Tree tree, ExecutionContext ctx) {
+        MavenResolutionResult maven = tree.getMarkers().findFirst(MavenResolutionResult.class).map(mrr -> MavenExecutionContextView.view(ctx).getResolutionResult(mrr)).orElse(null);
+        if (maven != null) {
+            return maven.findDependencies("io.jsonwebtoken", "jjwt", null).stream()
+                    .anyMatch(d -> LEGACY_JJWT.isValid(null, d.getVersion()));
+        }
+        GradleProject gradle = tree.getMarkers().findFirst(GradleProject.class).orElse(null);
+        if (gradle != null) {
+            return gradle.getConfigurations().stream()
+                    .map(c -> c.findResolvedDependency("io.jsonwebtoken", "jjwt"))
+                    .anyMatch(d -> d != null && LEGACY_JJWT.isValid(null, d.getVersion()));
         }
         return false;
     }

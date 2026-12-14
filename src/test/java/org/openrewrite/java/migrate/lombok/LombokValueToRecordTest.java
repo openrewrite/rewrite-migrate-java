@@ -397,7 +397,7 @@ class LombokValueToRecordTest implements RewriteTest {
     }
 
     @Nested
-    class Unchanged {
+    class NoChange {
         @Test
         void classWithExplicitConstructor() {
             //language=java

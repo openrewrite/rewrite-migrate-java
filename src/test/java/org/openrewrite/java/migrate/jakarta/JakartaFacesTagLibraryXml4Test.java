@@ -84,7 +84,7 @@ class JakartaFacesTagLibraryXml4Test implements RewriteTest {
     }
 
     @Nested
-    class NoChanges {
+    class NoChange {
         @Test
         void javaEEDescriptor() {
             rewriteRun(

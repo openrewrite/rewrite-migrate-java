@@ -50,8 +50,9 @@ class LegacyResolvedGraphTest {
                                                                 List<GradleDependencyConfiguration> parents,
                                                                 List<Dependency> requested,
                                                                 List<ResolvedDependency> resolved) {
-        return new GradleDependencyConfiguration(name, null, true, resolve, false, true,
-          parents, requested, resolved, null, null);
+        return GradleDependencyConfiguration.builder().name(name)
+          .isTransitive(true).isCanBeResolved(resolve).isCanBeDeclared(true)
+          .extendsFrom(parents).requested(requested).directResolved(resolved).build();
     }
 
     private static SourceFile script(Map<String, GradleDependencyConfiguration> configurations, String name) {

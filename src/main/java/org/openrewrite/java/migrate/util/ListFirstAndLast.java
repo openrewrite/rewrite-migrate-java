@@ -27,6 +27,7 @@ import org.openrewrite.Recipe;
 import org.openrewrite.TreeVisitor;
 import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.MethodMatcher;
+import org.openrewrite.java.search.SemanticallyEqual;
 import org.openrewrite.java.search.UsesJavaVersion;
 import org.openrewrite.java.search.UsesMethod;
 import org.openrewrite.java.tree.Expression;
@@ -94,19 +95,16 @@ public class ListFirstAndLast extends Recipe {
                 return mi;
             }
 
-            // Limit *Last to identifiers for now, as x.get(x.size() - 1) requires the same reference for x
-            if (mi.getSelect() instanceof J.Identifier) {
-                return handleSelectIdentifier((J.Identifier) mi.getSelect(), mi, operation);
+            final String firstOrLast;
+            Expression index = mi.getArguments().get(0);
+            if (J.Literal.isLiteralValue(index, 0)) {
+                firstOrLast = "First";
+            } else if (!"add".equals(operation) && isSizeMinusOne(index, mi.getSelect())) {
+                firstOrLast = "Last";
+            } else {
+                return mi;
             }
-
-            // XXX Maybe handle J.FieldAccess explicitly as well to support *Last on fields too
-
-            // For anything else support limited cases, as we can't guarantee the same reference for the collection
-            if (J.Literal.isLiteralValue(mi.getArguments().get(0), 0)) {
-                return getMethodInvocation(mi, operation, "First");
-            }
-
-            return mi;
+            return getMethodInvocation(mi, operation, firstOrLast);
         }
 
         private static boolean hasObservingCatch(Cursor cursor) {
@@ -151,19 +149,6 @@ public class ListFirstAndLast extends Recipe {
                    TypeUtils.isOfClassType(caught, "java.lang.Throwable");
         }
 
-        private static J.MethodInvocation handleSelectIdentifier(J.Identifier sequencedCollection, J.MethodInvocation mi, String operation) {
-            final String firstOrLast;
-            Expression expression = mi.getArguments().get(0);
-            if (J.Literal.isLiteralValue(expression, 0)) {
-                firstOrLast = "First";
-            } else if (!"add".equals(operation) && lastElementOfSequencedCollection(sequencedCollection, expression)) {
-                firstOrLast = "Last";
-            } else {
-                return mi;
-            }
-            return getMethodInvocation(mi, operation, firstOrLast);
-        }
-
         private static J.MethodInvocation getMethodInvocation(J.MethodInvocation mi, String operation, String firstOrLast) {
             List<Expression> arguments = new ArrayList<>();
             final JavaType.Method newMethodType;
@@ -185,24 +170,23 @@ public class ListFirstAndLast extends Recipe {
                     .withMethodType(newMethodType);
         }
 
-        /**
-         * @param sequencedCollection the identifier of the collection we're calling `get` on
-         * @param expression          the expression we're passing to `get`
-         * @return true, if we're calling `sequencedCollection.size() - 1` in expression on the same collection
-         */
-        private static boolean lastElementOfSequencedCollection(J.Identifier sequencedCollection, Expression expression) {
-            if (expression instanceof J.Binary) {
-                J.Binary binary = (J.Binary) expression;
-                if (binary.getOperator() == J.Binary.Type.Subtraction &&
-                    J.Literal.isLiteralValue(binary.getRight(), 1) &&
-                    SIZE_MATCHER.matches(binary.getLeft())) {
-                    Expression sizeSelect = ((J.MethodInvocation) binary.getLeft()).getSelect();
-                    if (sizeSelect instanceof J.Identifier) {
-                        return sequencedCollection.getSimpleName().equals(((J.Identifier) sizeSelect).getSimpleName());
-                    }
-                }
+        private static boolean isSizeMinusOne(Expression index, @Nullable Expression select) {
+            // Both `x` in `x.get(x.size() - 1)` must evaluate to the same list, so only allow side effect free selects
+            if (!isSideEffectFree(select) || !(index.unwrap() instanceof J.Binary)) {
+                return false;
             }
-            return false;
+            J.Binary binary = (J.Binary) index.unwrap();
+            return binary.getOperator() == J.Binary.Type.Subtraction &&
+                   J.Literal.isLiteralValue(binary.getRight(), 1) &&
+                   SIZE_MATCHER.matches(binary.getLeft()) &&
+                   SemanticallyEqual.areEqual(select, ((J.MethodInvocation) binary.getLeft()).getSelect());
+        }
+
+        private static boolean isSideEffectFree(@Nullable Expression select) {
+            if (select instanceof J.FieldAccess) {
+                return isSideEffectFree(((J.FieldAccess) select).getTarget());
+            }
+            return select instanceof J.Identifier;
         }
     }
 }

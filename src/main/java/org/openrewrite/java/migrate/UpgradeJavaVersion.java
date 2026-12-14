@@ -25,6 +25,7 @@ import org.openrewrite.Recipe;
 import org.openrewrite.TreeVisitor;
 import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.marker.JavaVersion;
+import org.openrewrite.java.migrate.search.FindObsoleteJvmOptions;
 import org.openrewrite.java.tree.J;
 import org.openrewrite.maven.UpdateMavenProjectPropertyJavaVersion;
 import org.openrewrite.maven.UseMavenCompilerPluginReleaseConfiguration;
@@ -42,13 +43,16 @@ public class UpgradeJavaVersion extends Recipe {
 
     String description = "Upgrade build plugin configuration to use the specified Java version. " +
             "This recipe changes `java.toolchain.languageVersion` in `build.gradle(.kts)` of Gradle projects, " +
-            "Java-authored Gradle compiler release configuration, `maven-compiler-plugin` target version and related settings, or Eclipse JDT project metadata. " +
+            "Java-authored Gradle compiler release configuration, `maven-compiler-plugin` target version and related settings, " +
+            "the Java version of Maven toolchains and of the `maven-enforcer-plugin` `requireJavaVersion` rule, or Eclipse JDT project metadata. " +
+            "Removes JVM options that are obsolete at the specified version, and reports those that still need a migration. " +
             "Will not downgrade if the version is newer than the specified version.";
 
     @Override
     public List<Recipe> getRecipeList() {
         return Arrays.asList(
                 new UseMavenCompilerPluginReleaseConfiguration(version),
+                new UpgradeMavenPluginJavaVersion(version),
                 new UpdateMavenProjectPropertyJavaVersion(version),
                 new UpgradeUnmodeledMavenJavaVersion(version),
                 new org.openrewrite.jenkins.UpgradeJavaVersion(version, null),
@@ -56,11 +60,14 @@ public class UpgradeJavaVersion extends Recipe {
                 new UpgradeJavaGradleReleaseVersion(version),
                 new UpdateSdkMan(String.valueOf(version), null),
                 new UpgradeJavaContainerImages(version),
+                new UpgradeJavaLambdaRuntime(version),
                 new org.openrewrite.gitlab.UpgradeJavaVersion(version),
                 new UpgradeDockerImageVersion(version),
                 new UpgradeJibBaseImage(version),
                 new UpgradeKotlinJvmTargetVersion(version),
-                new UpgradeEclipseJavaVersion(version)
+                new UpgradeEclipseJavaVersion(version),
+                new RemoveObsoleteJvmOptions(version),
+                new FindObsoleteJvmOptions(version)
         );
     }
 

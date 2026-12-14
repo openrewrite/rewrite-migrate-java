@@ -131,7 +131,7 @@ class JavaxWebFragmentXmlToJakartaWebFragmentXmlTest implements RewriteTest {
     }
 
     @Nested
-    class NoChanges {
+    class NoChange {
         @Test
         void webFragmentAlreadyOnJakartaServlet() {
             rewriteRun(

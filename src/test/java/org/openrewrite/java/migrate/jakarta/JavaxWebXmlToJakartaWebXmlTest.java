@@ -244,7 +244,7 @@ class JavaxWebXmlToJakartaWebXmlTest implements RewriteTest {
     }
 
     @Nested
-    class NoChanges {
+    class NoChange {
         @Test
         void fileNotWebXml() {
             rewriteRun(

@@ -1,5 +1,5 @@
 #
-# Copyright 2025 the original author or authors.
+# Copyright 2026 the original author or authors.
 # <p>
 # Licensed under the Moderne Source Available License (the "License");
 # you may not use this file except in compliance with the License.
@@ -15,13 +15,13 @@
 #
 
 #
-# Recipes generated for `@InlineMe` annotated methods in `com.google.guava:guava:33.7.0-jre`
+# Recipes generated for `@InlineMe` annotated methods in `com.google.guava:guava:33.8.0-jre`
 # by `InlineMethodCallsRecipeGenerator` in https://github.com/openrewrite/rewrite-third-party
 #
 
 type: specs.openrewrite.org/v1beta/recipe
 name: com.google.guava.InlineGuavaMethods
-displayName: Inline Guava methods annotated with `@InlineMe`
+displayName: Inline `guava` methods annotated with `@InlineMe`
 description: >-
   Automatically generated recipes to inline method calls based on `@InlineMe` annotations
   discovered in the type table.
@@ -29,90 +29,33 @@ preconditions:
   - org.openrewrite.Singleton
 recipeList:
   - org.openrewrite.java.InlineMethodCalls:
-      methodPattern: 'com.google.common.primitives.Booleans hashCode(boolean)'
-      replacement: 'Boolean.hashCode(value)'
+      methodPattern: 'com.google.common.base.CharMatcher apply(java.lang.Character)'
+      replacement: 'this.matches(character)'
       classpathFromResources:
         - 'guava-33'
   - org.openrewrite.java.InlineMethodCalls:
-      methodPattern: 'com.google.common.primitives.Booleans compare(boolean, boolean)'
-      replacement: 'Boolean.compare(a, b)'
+      methodPattern: 'com.google.common.base.CharMatcher test(java.lang.Character)'
+      replacement: 'this.matches(character)'
       classpathFromResources:
         - 'guava-33'
   - org.openrewrite.java.InlineMethodCalls:
-      methodPattern: 'com.google.common.primitives.Longs hashCode(long)'
-      replacement: 'Long.hashCode(value)'
+      methodPattern: 'com.google.common.base.Converter apply(*)'
+      replacement: 'this.convert(a)'
       classpathFromResources:
         - 'guava-33'
   - org.openrewrite.java.InlineMethodCalls:
-      methodPattern: 'com.google.common.primitives.Longs compare(long, long)'
-      replacement: 'Long.compare(a, b)'
+      methodPattern: 'com.google.common.base.Equivalence test(*, *)'
+      replacement: 'this.equivalent(t, u)'
       classpathFromResources:
         - 'guava-33'
   - org.openrewrite.java.InlineMethodCalls:
-      methodPattern: 'com.google.common.primitives.Ints hashCode(int)'
-      replacement: 'Integer.hashCode(value)'
+      methodPattern: 'com.google.common.base.Strings repeat(java.lang.String, int)'
+      replacement: 'string.repeat(count)'
       classpathFromResources:
         - 'guava-33'
   - org.openrewrite.java.InlineMethodCalls:
-      methodPattern: 'com.google.common.primitives.Ints compare(int, int)'
-      replacement: 'Integer.compare(a, b)'
-      classpathFromResources:
-        - 'guava-33'
-  - org.openrewrite.java.InlineMethodCalls:
-      methodPattern: 'com.google.common.graph.ImmutableValueGraph copyOf(com.google.common.graph.ImmutableValueGraph)'
-      replacement: 'checkNotNull(graph)'
-      staticImports:
-        - 'com.google.common.base.Preconditions.checkNotNull'
-      classpathFromResources:
-        - 'guava-33'
-  - org.openrewrite.java.InlineMethodCalls:
-      methodPattern: 'com.google.common.primitives.Doubles hashCode(double)'
-      replacement: 'Double.hashCode(value)'
-      classpathFromResources:
-        - 'guava-33'
-  - org.openrewrite.java.InlineMethodCalls:
-      methodPattern: 'com.google.common.primitives.Doubles compare(double, double)'
-      replacement: 'Double.compare(a, b)'
-      classpathFromResources:
-        - 'guava-33'
-  - org.openrewrite.java.InlineMethodCalls:
-      methodPattern: 'com.google.common.primitives.Doubles isFinite(double)'
-      replacement: 'Double.isFinite(value)'
-      classpathFromResources:
-        - 'guava-33'
-  - org.openrewrite.java.InlineMethodCalls:
-      methodPattern: 'com.google.common.collect.Streams stream(java.util.Collection)'
-      replacement: 'collection.stream()'
-      classpathFromResources:
-        - 'guava-33'
-  - org.openrewrite.java.InlineMethodCalls:
-      methodPattern: 'com.google.common.collect.Streams stream(java.util.Optional)'
-      replacement: 'optional.stream()'
-      classpathFromResources:
-        - 'guava-33'
-  - org.openrewrite.java.InlineMethodCalls:
-      methodPattern: 'com.google.common.collect.Streams stream(java.util.OptionalInt)'
-      replacement: 'optional.stream()'
-      classpathFromResources:
-        - 'guava-33'
-  - org.openrewrite.java.InlineMethodCalls:
-      methodPattern: 'com.google.common.collect.Streams stream(java.util.OptionalLong)'
-      replacement: 'optional.stream()'
-      classpathFromResources:
-        - 'guava-33'
-  - org.openrewrite.java.InlineMethodCalls:
-      methodPattern: 'com.google.common.collect.Streams stream(java.util.OptionalDouble)'
-      replacement: 'optional.stream()'
-      classpathFromResources:
-        - 'guava-33'
-  - org.openrewrite.java.InlineMethodCalls:
-      methodPattern: 'com.google.common.collect.Range apply(*)'
-      replacement: 'this.contains(input)'
-      classpathFromResources:
-        - 'guava-33'
-  - org.openrewrite.java.InlineMethodCalls:
-      methodPattern: 'com.google.common.collect.Range test(*)'
-      replacement: 'this.contains(input)'
+      methodPattern: 'com.google.common.collect.ComparisonChain compare(java.lang.Boolean, java.lang.Boolean)'
+      replacement: 'this.compareFalseFirst(left, right)'
       classpathFromResources:
         - 'guava-33'
   - org.openrewrite.java.InlineMethodCalls:
@@ -128,32 +71,8 @@ recipeList:
       classpathFromResources:
         - 'guava-33'
   - org.openrewrite.java.InlineMethodCalls:
-      methodPattern: 'com.google.common.primitives.Chars hashCode(char)'
-      replacement: 'Character.hashCode(value)'
-      classpathFromResources:
-        - 'guava-33'
-  - org.openrewrite.java.InlineMethodCalls:
-      methodPattern: 'com.google.common.primitives.Chars compare(char, char)'
-      replacement: 'Character.compare(a, b)'
-      classpathFromResources:
-        - 'guava-33'
-  - org.openrewrite.java.InlineMethodCalls:
-      methodPattern: 'com.google.common.collect.TreeBasedTable rowComparator()'
-      replacement: 'requireNonNull(this.rowKeySet().comparator())'
-      staticImports:
-        - 'java.util.Objects.requireNonNull'
-      classpathFromResources:
-        - 'guava-33'
-  - org.openrewrite.java.InlineMethodCalls:
-      methodPattern: 'com.google.common.collect.Multisets unmodifiableMultiset(com.google.common.collect.ImmutableMultiset)'
-      replacement: 'checkNotNull(multiset)'
-      staticImports:
-        - 'com.google.common.base.Preconditions.checkNotNull'
-      classpathFromResources:
-        - 'guava-33'
-  - org.openrewrite.java.InlineMethodCalls:
-      methodPattern: 'com.google.common.collect.Iterators unmodifiableIterator(com.google.common.collect.UnmodifiableIterator)'
-      replacement: 'checkNotNull(iterator)'
+      methodPattern: 'com.google.common.collect.Iterables unmodifiableIterable(com.google.common.collect.ImmutableCollection)'
+      replacement: 'checkNotNull(iterable)'
       staticImports:
         - 'com.google.common.base.Preconditions.checkNotNull'
       classpathFromResources:
@@ -166,22 +85,24 @@ recipeList:
       classpathFromResources:
         - 'guava-33'
   - org.openrewrite.java.InlineMethodCalls:
-      methodPattern: 'com.google.common.collect.Ordering from(com.google.common.collect.Ordering)'
-      replacement: 'checkNotNull(ordering)'
+      methodPattern: 'com.google.common.collect.Iterators unmodifiableIterator(com.google.common.collect.UnmodifiableIterator)'
+      replacement: 'checkNotNull(iterator)'
       staticImports:
         - 'com.google.common.base.Preconditions.checkNotNull'
       classpathFromResources:
         - 'guava-33'
   - org.openrewrite.java.InlineMethodCalls:
-      methodPattern: 'com.google.common.collect.Ordering binarySearch(java.util.List, *)'
-      replacement: 'Collections.binarySearch(sortedList, key, this)'
+      methodPattern: 'com.google.common.collect.Lists newCopyOnWriteArrayList()'
+      replacement: 'new CopyOnWriteArrayList<>()'
       imports:
-        - 'java.util.Collections'
+        - 'java.util.concurrent.CopyOnWriteArrayList'
       classpathFromResources:
         - 'guava-33'
   - org.openrewrite.java.InlineMethodCalls:
-      methodPattern: 'com.google.common.primitives.Bytes hashCode(byte)'
-      replacement: 'Byte.hashCode(value)'
+      methodPattern: 'com.google.common.collect.Multimaps unmodifiableListMultimap(com.google.common.collect.ImmutableListMultimap)'
+      replacement: 'checkNotNull(delegate)'
+      staticImports:
+        - 'com.google.common.base.Preconditions.checkNotNull'
       classpathFromResources:
         - 'guava-33'
   - org.openrewrite.java.InlineMethodCalls:
@@ -199,15 +120,34 @@ recipeList:
       classpathFromResources:
         - 'guava-33'
   - org.openrewrite.java.InlineMethodCalls:
-      methodPattern: 'com.google.common.collect.Multimaps unmodifiableListMultimap(com.google.common.collect.ImmutableListMultimap)'
-      replacement: 'checkNotNull(delegate)'
+      methodPattern: 'com.google.common.collect.Multisets unmodifiableMultiset(com.google.common.collect.ImmutableMultiset)'
+      replacement: 'checkNotNull(multiset)'
       staticImports:
         - 'com.google.common.base.Preconditions.checkNotNull'
       classpathFromResources:
         - 'guava-33'
   - org.openrewrite.java.InlineMethodCalls:
-      methodPattern: 'com.google.common.base.Equivalence test(*, *)'
-      replacement: 'this.equivalent(t, u)'
+      methodPattern: 'com.google.common.collect.Ordering binarySearch(java.util.List, *)'
+      replacement: 'Collections.binarySearch(sortedList, key, this)'
+      imports:
+        - 'java.util.Collections'
+      classpathFromResources:
+        - 'guava-33'
+  - org.openrewrite.java.InlineMethodCalls:
+      methodPattern: 'com.google.common.collect.Ordering from(com.google.common.collect.Ordering)'
+      replacement: 'checkNotNull(ordering)'
+      staticImports:
+        - 'com.google.common.base.Preconditions.checkNotNull'
+      classpathFromResources:
+        - 'guava-33'
+  - org.openrewrite.java.InlineMethodCalls:
+      methodPattern: 'com.google.common.collect.Range apply(*)'
+      replacement: 'this.contains(input)'
+      classpathFromResources:
+        - 'guava-33'
+  - org.openrewrite.java.InlineMethodCalls:
+      methodPattern: 'com.google.common.collect.Range test(*)'
+      replacement: 'this.contains(input)'
       classpathFromResources:
         - 'guava-33'
   - org.openrewrite.java.InlineMethodCalls:
@@ -218,15 +158,56 @@ recipeList:
       classpathFromResources:
         - 'guava-33'
   - org.openrewrite.java.InlineMethodCalls:
-      methodPattern: 'com.google.common.collect.Lists newCopyOnWriteArrayList()'
-      replacement: 'new CopyOnWriteArrayList<>()'
-      imports:
-        - 'java.util.concurrent.CopyOnWriteArrayList'
+      methodPattern: 'com.google.common.collect.Streams stream(java.util.Collection)'
+      replacement: 'collection.stream()'
       classpathFromResources:
         - 'guava-33'
   - org.openrewrite.java.InlineMethodCalls:
-      methodPattern: 'com.google.common.base.Strings repeat(java.lang.String, int)'
-      replacement: 'string.repeat(count)'
+      methodPattern: 'com.google.common.collect.Streams stream(java.util.Optional)'
+      replacement: 'optional.stream()'
+      classpathFromResources:
+        - 'guava-33'
+  - org.openrewrite.java.InlineMethodCalls:
+      methodPattern: 'com.google.common.collect.Streams stream(java.util.OptionalDouble)'
+      replacement: 'optional.stream()'
+      classpathFromResources:
+        - 'guava-33'
+  - org.openrewrite.java.InlineMethodCalls:
+      methodPattern: 'com.google.common.collect.Streams stream(java.util.OptionalInt)'
+      replacement: 'optional.stream()'
+      classpathFromResources:
+        - 'guava-33'
+  - org.openrewrite.java.InlineMethodCalls:
+      methodPattern: 'com.google.common.collect.Streams stream(java.util.OptionalLong)'
+      replacement: 'optional.stream()'
+      classpathFromResources:
+        - 'guava-33'
+  - org.openrewrite.java.InlineMethodCalls:
+      methodPattern: 'com.google.common.collect.TreeBasedTable rowComparator()'
+      replacement: 'requireNonNull(this.rowKeySet().comparator())'
+      staticImports:
+        - 'java.util.Objects.requireNonNull'
+      classpathFromResources:
+        - 'guava-33'
+  - org.openrewrite.java.InlineMethodCalls:
+      methodPattern: 'com.google.common.graph.ImmutableGraph copyOf(com.google.common.graph.ImmutableGraph)'
+      replacement: 'checkNotNull(graph)'
+      staticImports:
+        - 'com.google.common.base.Preconditions.checkNotNull'
+      classpathFromResources:
+        - 'guava-33'
+  - org.openrewrite.java.InlineMethodCalls:
+      methodPattern: 'com.google.common.graph.ImmutableNetwork copyOf(com.google.common.graph.ImmutableNetwork)'
+      replacement: 'checkNotNull(network)'
+      staticImports:
+        - 'com.google.common.base.Preconditions.checkNotNull'
+      classpathFromResources:
+        - 'guava-33'
+  - org.openrewrite.java.InlineMethodCalls:
+      methodPattern: 'com.google.common.graph.ImmutableValueGraph copyOf(com.google.common.graph.ImmutableValueGraph)'
+      replacement: 'checkNotNull(graph)'
+      staticImports:
+        - 'com.google.common.base.Preconditions.checkNotNull'
       classpathFromResources:
         - 'guava-33'
   - org.openrewrite.java.InlineMethodCalls:
@@ -240,31 +221,10 @@ recipeList:
       classpathFromResources:
         - 'guava-33'
   - org.openrewrite.java.InlineMethodCalls:
-      methodPattern: 'com.google.common.base.CharMatcher apply(java.lang.Character)'
-      replacement: 'this.matches(character)'
-      classpathFromResources:
-        - 'guava-33'
-  - org.openrewrite.java.InlineMethodCalls:
-      methodPattern: 'com.google.common.base.CharMatcher test(java.lang.Character)'
-      replacement: 'this.matches(character)'
-      classpathFromResources:
-        - 'guava-33'
-  - org.openrewrite.java.InlineMethodCalls:
-      methodPattern: 'com.google.common.collect.ComparisonChain compare(java.lang.Boolean, java.lang.Boolean)'
-      replacement: 'this.compareFalseFirst(left, right)'
-      classpathFromResources:
-        - 'guava-33'
-  - org.openrewrite.java.InlineMethodCalls:
-      methodPattern: 'com.google.common.io.Files toString(java.io.File, java.nio.charset.Charset)'
-      replacement: 'Files.asCharSource(file, charset).read()'
+      methodPattern: 'com.google.common.io.Files append(java.lang.CharSequence, java.io.File, java.nio.charset.Charset)'
+      replacement: 'Files.asCharSink(to, charset, FileWriteMode.APPEND).write(from)'
       imports:
-        - 'com.google.common.io.Files'
-      classpathFromResources:
-        - 'guava-33'
-  - org.openrewrite.java.InlineMethodCalls:
-      methodPattern: 'com.google.common.io.Files write(java.lang.CharSequence, java.io.File, java.nio.charset.Charset)'
-      replacement: 'Files.asCharSink(to, charset).write(from)'
-      imports:
+        - 'com.google.common.io.FileWriteMode'
         - 'com.google.common.io.Files'
       classpathFromResources:
         - 'guava-33'
@@ -276,10 +236,16 @@ recipeList:
       classpathFromResources:
         - 'guava-33'
   - org.openrewrite.java.InlineMethodCalls:
-      methodPattern: 'com.google.common.io.Files append(java.lang.CharSequence, java.io.File, java.nio.charset.Charset)'
-      replacement: 'Files.asCharSink(to, charset, FileWriteMode.APPEND).write(from)'
+      methodPattern: 'com.google.common.io.Files hash(java.io.File, com.google.common.hash.HashFunction)'
+      replacement: 'Files.asByteSource(file).hash(hashFunction)'
       imports:
-        - 'com.google.common.io.FileWriteMode'
+        - 'com.google.common.io.Files'
+      classpathFromResources:
+        - 'guava-33'
+  - org.openrewrite.java.InlineMethodCalls:
+      methodPattern: 'com.google.common.io.Files readBytes(java.io.File, com.google.common.io.ByteProcessor)'
+      replacement: 'Files.asByteSource(file).read(processor)'
+      imports:
         - 'com.google.common.io.Files'
       classpathFromResources:
         - 'guava-33'
@@ -298,95 +264,17 @@ recipeList:
       classpathFromResources:
         - 'guava-33'
   - org.openrewrite.java.InlineMethodCalls:
-      methodPattern: 'com.google.common.io.Files readBytes(java.io.File, com.google.common.io.ByteProcessor)'
-      replacement: 'Files.asByteSource(file).read(processor)'
+      methodPattern: 'com.google.common.io.Files toString(java.io.File, java.nio.charset.Charset)'
+      replacement: 'Files.asCharSource(file, charset).read()'
       imports:
         - 'com.google.common.io.Files'
       classpathFromResources:
         - 'guava-33'
   - org.openrewrite.java.InlineMethodCalls:
-      methodPattern: 'com.google.common.io.Files hash(java.io.File, com.google.common.hash.HashFunction)'
-      replacement: 'Files.asByteSource(file).hash(hashFunction)'
+      methodPattern: 'com.google.common.io.Files write(java.lang.CharSequence, java.io.File, java.nio.charset.Charset)'
+      replacement: 'Files.asCharSink(to, charset).write(from)'
       imports:
         - 'com.google.common.io.Files'
-      classpathFromResources:
-        - 'guava-33'
-  - org.openrewrite.java.InlineMethodCalls:
-      methodPattern: 'com.google.common.util.concurrent.FluentFuture from(com.google.common.util.concurrent.FluentFuture)'
-      replacement: 'checkNotNull(future)'
-      staticImports:
-        - 'com.google.common.base.Preconditions.checkNotNull'
-      classpathFromResources:
-        - 'guava-33'
-  - org.openrewrite.java.InlineMethodCalls:
-      methodPattern: 'com.google.common.base.Converter apply(*)'
-      replacement: 'this.convert(a)'
-      classpathFromResources:
-        - 'guava-33'
-  - org.openrewrite.java.InlineMethodCalls:
-      methodPattern: 'com.google.common.primitives.Shorts hashCode(short)'
-      replacement: 'Short.hashCode(value)'
-      classpathFromResources:
-        - 'guava-33'
-  - org.openrewrite.java.InlineMethodCalls:
-      methodPattern: 'com.google.common.primitives.Shorts compare(short, short)'
-      replacement: 'Short.compare(a, b)'
-      classpathFromResources:
-        - 'guava-33'
-  - org.openrewrite.java.InlineMethodCalls:
-      methodPattern: 'com.google.common.graph.ImmutableGraph copyOf(com.google.common.graph.ImmutableGraph)'
-      replacement: 'checkNotNull(graph)'
-      staticImports:
-        - 'com.google.common.base.Preconditions.checkNotNull'
-      classpathFromResources:
-        - 'guava-33'
-  - org.openrewrite.java.InlineMethodCalls:
-      methodPattern: 'com.google.common.primitives.Floats hashCode(float)'
-      replacement: 'Float.hashCode(value)'
-      classpathFromResources:
-        - 'guava-33'
-  - org.openrewrite.java.InlineMethodCalls:
-      methodPattern: 'com.google.common.primitives.Floats compare(float, float)'
-      replacement: 'Float.compare(a, b)'
-      classpathFromResources:
-        - 'guava-33'
-  - org.openrewrite.java.InlineMethodCalls:
-      methodPattern: 'com.google.common.primitives.Floats isFinite(float)'
-      replacement: 'Float.isFinite(value)'
-      classpathFromResources:
-        - 'guava-33'
-  - org.openrewrite.java.InlineMethodCalls:
-      methodPattern: 'com.google.common.collect.Iterables unmodifiableIterable(com.google.common.collect.ImmutableCollection)'
-      replacement: 'checkNotNull(iterable)'
-      staticImports:
-        - 'com.google.common.base.Preconditions.checkNotNull'
-      classpathFromResources:
-        - 'guava-33'
-  - org.openrewrite.java.InlineMethodCalls:
-      methodPattern: 'com.google.common.primitives.UnsignedBytes toInt(byte)'
-      replacement: 'Byte.toUnsignedInt(value)'
-      classpathFromResources:
-        - 'guava-33'
-  - org.openrewrite.java.InlineMethodCalls:
-      methodPattern: 'com.google.common.graph.ImmutableNetwork copyOf(com.google.common.graph.ImmutableNetwork)'
-      replacement: 'checkNotNull(network)'
-      staticImports:
-        - 'com.google.common.base.Preconditions.checkNotNull'
-      classpathFromResources:
-        - 'guava-33'
-  - org.openrewrite.java.InlineMethodCalls:
-      methodPattern: 'com.google.common.math.LongMath checkedAdd(long, long)'
-      replacement: 'Math.addExact(a, b)'
-      classpathFromResources:
-        - 'guava-33'
-  - org.openrewrite.java.InlineMethodCalls:
-      methodPattern: 'com.google.common.math.LongMath checkedSubtract(long, long)'
-      replacement: 'Math.subtractExact(a, b)'
-      classpathFromResources:
-        - 'guava-33'
-  - org.openrewrite.java.InlineMethodCalls:
-      methodPattern: 'com.google.common.math.LongMath checkedMultiply(long, long)'
-      replacement: 'Math.multiplyExact(a, b)'
       classpathFromResources:
         - 'guava-33'
   - org.openrewrite.java.InlineMethodCalls:
@@ -395,13 +283,118 @@ recipeList:
       classpathFromResources:
         - 'guava-33'
   - org.openrewrite.java.InlineMethodCalls:
+      methodPattern: 'com.google.common.math.IntMath checkedMultiply(int, int)'
+      replacement: 'Math.multiplyExact(a, b)'
+      classpathFromResources:
+        - 'guava-33'
+  - org.openrewrite.java.InlineMethodCalls:
       methodPattern: 'com.google.common.math.IntMath checkedSubtract(int, int)'
       replacement: 'Math.subtractExact(a, b)'
       classpathFromResources:
         - 'guava-33'
   - org.openrewrite.java.InlineMethodCalls:
-      methodPattern: 'com.google.common.math.IntMath checkedMultiply(int, int)'
+      methodPattern: 'com.google.common.math.LongMath checkedAdd(long, long)'
+      replacement: 'Math.addExact(a, b)'
+      classpathFromResources:
+        - 'guava-33'
+  - org.openrewrite.java.InlineMethodCalls:
+      methodPattern: 'com.google.common.math.LongMath checkedMultiply(long, long)'
       replacement: 'Math.multiplyExact(a, b)'
+      classpathFromResources:
+        - 'guava-33'
+  - org.openrewrite.java.InlineMethodCalls:
+      methodPattern: 'com.google.common.math.LongMath checkedSubtract(long, long)'
+      replacement: 'Math.subtractExact(a, b)'
+      classpathFromResources:
+        - 'guava-33'
+  - org.openrewrite.java.InlineMethodCalls:
+      methodPattern: 'com.google.common.primitives.Booleans compare(boolean, boolean)'
+      replacement: 'Boolean.compare(a, b)'
+      classpathFromResources:
+        - 'guava-33'
+  - org.openrewrite.java.InlineMethodCalls:
+      methodPattern: 'com.google.common.primitives.Booleans hashCode(boolean)'
+      replacement: 'Boolean.hashCode(value)'
+      classpathFromResources:
+        - 'guava-33'
+  - org.openrewrite.java.InlineMethodCalls:
+      methodPattern: 'com.google.common.primitives.Bytes hashCode(byte)'
+      replacement: 'Byte.hashCode(value)'
+      classpathFromResources:
+        - 'guava-33'
+  - org.openrewrite.java.InlineMethodCalls:
+      methodPattern: 'com.google.common.primitives.Chars compare(char, char)'
+      replacement: 'Character.compare(a, b)'
+      classpathFromResources:
+        - 'guava-33'
+  - org.openrewrite.java.InlineMethodCalls:
+      methodPattern: 'com.google.common.primitives.Chars hashCode(char)'
+      replacement: 'Character.hashCode(value)'
+      classpathFromResources:
+        - 'guava-33'
+  - org.openrewrite.java.InlineMethodCalls:
+      methodPattern: 'com.google.common.primitives.Doubles compare(double, double)'
+      replacement: 'Double.compare(a, b)'
+      classpathFromResources:
+        - 'guava-33'
+  - org.openrewrite.java.InlineMethodCalls:
+      methodPattern: 'com.google.common.primitives.Doubles hashCode(double)'
+      replacement: 'Double.hashCode(value)'
+      classpathFromResources:
+        - 'guava-33'
+  - org.openrewrite.java.InlineMethodCalls:
+      methodPattern: 'com.google.common.primitives.Doubles isFinite(double)'
+      replacement: 'Double.isFinite(value)'
+      classpathFromResources:
+        - 'guava-33'
+  - org.openrewrite.java.InlineMethodCalls:
+      methodPattern: 'com.google.common.primitives.Floats compare(float, float)'
+      replacement: 'Float.compare(a, b)'
+      classpathFromResources:
+        - 'guava-33'
+  - org.openrewrite.java.InlineMethodCalls:
+      methodPattern: 'com.google.common.primitives.Floats hashCode(float)'
+      replacement: 'Float.hashCode(value)'
+      classpathFromResources:
+        - 'guava-33'
+  - org.openrewrite.java.InlineMethodCalls:
+      methodPattern: 'com.google.common.primitives.Floats isFinite(float)'
+      replacement: 'Float.isFinite(value)'
+      classpathFromResources:
+        - 'guava-33'
+  - org.openrewrite.java.InlineMethodCalls:
+      methodPattern: 'com.google.common.primitives.Ints compare(int, int)'
+      replacement: 'Integer.compare(a, b)'
+      classpathFromResources:
+        - 'guava-33'
+  - org.openrewrite.java.InlineMethodCalls:
+      methodPattern: 'com.google.common.primitives.Ints hashCode(int)'
+      replacement: 'Integer.hashCode(value)'
+      classpathFromResources:
+        - 'guava-33'
+  - org.openrewrite.java.InlineMethodCalls:
+      methodPattern: 'com.google.common.primitives.Longs compare(long, long)'
+      replacement: 'Long.compare(a, b)'
+      classpathFromResources:
+        - 'guava-33'
+  - org.openrewrite.java.InlineMethodCalls:
+      methodPattern: 'com.google.common.primitives.Longs hashCode(long)'
+      replacement: 'Long.hashCode(value)'
+      classpathFromResources:
+        - 'guava-33'
+  - org.openrewrite.java.InlineMethodCalls:
+      methodPattern: 'com.google.common.primitives.Shorts compare(short, short)'
+      replacement: 'Short.compare(a, b)'
+      classpathFromResources:
+        - 'guava-33'
+  - org.openrewrite.java.InlineMethodCalls:
+      methodPattern: 'com.google.common.primitives.Shorts hashCode(short)'
+      replacement: 'Short.hashCode(value)'
+      classpathFromResources:
+        - 'guava-33'
+  - org.openrewrite.java.InlineMethodCalls:
+      methodPattern: 'com.google.common.primitives.UnsignedBytes toInt(byte)'
+      replacement: 'Byte.toUnsignedInt(value)'
       classpathFromResources:
         - 'guava-33'
   - org.openrewrite.java.InlineMethodCalls:
@@ -419,6 +412,13 @@ recipeList:
       classpathFromResources:
         - 'guava-33'
   - org.openrewrite.java.InlineMethodCalls:
+      methodPattern: 'com.google.common.util.concurrent.Atomics newReferenceArray(*[])'
+      replacement: 'new AtomicReferenceArray<>(array)'
+      imports:
+        - 'java.util.concurrent.atomic.AtomicReferenceArray'
+      classpathFromResources:
+        - 'guava-33'
+  - org.openrewrite.java.InlineMethodCalls:
       methodPattern: 'com.google.common.util.concurrent.Atomics newReferenceArray(int)'
       replacement: 'new AtomicReferenceArray<>(length)'
       imports:
@@ -426,9 +426,9 @@ recipeList:
       classpathFromResources:
         - 'guava-33'
   - org.openrewrite.java.InlineMethodCalls:
-      methodPattern: 'com.google.common.util.concurrent.Atomics newReferenceArray(*[])'
-      replacement: 'new AtomicReferenceArray<>(array)'
-      imports:
-        - 'java.util.concurrent.atomic.AtomicReferenceArray'
+      methodPattern: 'com.google.common.util.concurrent.FluentFuture from(com.google.common.util.concurrent.FluentFuture)'
+      replacement: 'checkNotNull(future)'
+      staticImports:
+        - 'com.google.common.base.Preconditions.checkNotNull'
       classpathFromResources:
         - 'guava-33'

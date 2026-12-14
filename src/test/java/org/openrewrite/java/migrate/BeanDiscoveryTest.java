@@ -186,7 +186,7 @@ class BeanDiscoveryTest implements RewriteTest {
     }
 
     @Nested
-    class NoChanges {
+    class NoChange {
         @Test
         void springBeansXml() {
             rewriteRun(

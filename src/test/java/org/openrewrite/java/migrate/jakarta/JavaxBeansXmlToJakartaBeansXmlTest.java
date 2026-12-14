@@ -172,7 +172,7 @@ class JavaxBeansXmlToJakartaBeansXmlTest implements RewriteTest {
     }
 
     @Nested
-    class NoChanges {
+    class NoChange {
         @Test
         void springBeansXmlAsPartOfJakartaEE10() {
             rewriteRun(

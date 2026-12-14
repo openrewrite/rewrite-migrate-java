@@ -57,7 +57,7 @@ public class RemoveAnnotationFromVoidMethod extends Recipe {
                     return md;
                 }
 
-                for (J.Annotation annotation : md.getAllAnnotations()) {
+                for (J.Annotation annotation : service(AnnotationService.class).getAllAnnotations(new Cursor(getCursor().getParentOrThrow(), md))) {
                     if (annotationMatcher.matches(annotation)) {
                         maybeRemoveImport(TypeUtils.asFullyQualified(annotation.getType()));
                     }
