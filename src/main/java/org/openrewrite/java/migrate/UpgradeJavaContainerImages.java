@@ -32,6 +32,9 @@ public class UpgradeJavaContainerImages extends Recipe {
     private static final String CIRCLECI = ".circleci/config.yml";
     private static final String AZURE_PIPELINES = "**/azure-pipelines*.yml;**/azure-pipelines*.yaml";
     private static final String KUBERNETES = "**/*.yml;**/*.yaml";
+    private static final String COMPOSE = "**/compose.yaml;**/compose.yml;**/compose.*.yaml;**/compose.*.yml;" +
+            "**/compose-*.yaml;**/compose-*.yml;**/docker-compose.yaml;**/docker-compose.yml;" +
+            "**/docker-compose.*.yaml;**/docker-compose.*.yml;**/docker-compose-*.yaml;**/docker-compose-*.yml";
 
     private static final String[][] IMAGES = {
             {BITBUCKET, "$.image"},
@@ -55,6 +58,12 @@ public class UpgradeJavaContainerImages extends Recipe {
             {AZURE_PIPELINES, "$.resources.containers[*].image"},
             {KUBERNETES, "$..containers[*].image"},
             {KUBERNETES, "$..initContainers[*].image"},
+            {KUBERNETES, "$..ephemeralContainers[*].image"},
+            // Tekton task steps, and the container and script templates of Argo Workflows
+            {KUBERNETES, "$..steps[*].image"},
+            {KUBERNETES, "$..templates[*].container.image"},
+            {KUBERNETES, "$..templates[*].script.image"},
+            {COMPOSE, "$.services.*.image"},
     };
 
     @Option(displayName = "Java version",
@@ -62,18 +71,21 @@ public class UpgradeJavaContainerImages extends Recipe {
             example = "25")
     Integer version;
 
-    String displayName = "Upgrade Java container images in CI, Kubernetes and Helm files";
+    String displayName = "Upgrade Java container images in CI, Compose, Kubernetes and Helm files";
     String description = "Upgrade the Java version of the container images that builds run on in Bitbucket Pipelines, " +
-            "GitLab CI, GitHub Actions, CircleCI and Azure Pipelines, and of the containers in Kubernetes manifests and Helm values files. " +
+            "GitLab CI, GitHub Actions, CircleCI and Azure Pipelines, of the services in Docker Compose files, " +
+            "of the containers in Kubernetes manifests, Kustomize image transformers and Helm values files, and of " +
+            "the steps of Tekton tasks and the templates of Argo Workflows. " +
             "Images are upgraded as by `UpgradeDockerImageVersion`, which also moves deprecated `openjdk` images to " +
             "`eclipse-temurin`. Images that are not Java images are left untouched.";
 
     @Override
     public List<Recipe> getRecipeList() {
-        List<Recipe> recipes = new ArrayList<>(IMAGES.length + 1);
+        List<Recipe> recipes = new ArrayList<>(IMAGES.length + 2);
         for (String[] image : IMAGES) {
             recipes.add(new UpgradeJavaContainerImage(version, image[0], image[1]));
         }
+        recipes.add(new UpgradeJavaKustomizeImages(version));
         recipes.add(new UpgradeJavaHelmValuesImages(version));
         return recipes;
     }

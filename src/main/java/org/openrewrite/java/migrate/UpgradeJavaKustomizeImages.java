@@ -1,0 +1,115 @@
+/*
+ * Copyright 2026 the original author or authors.
+ * <p>
+ * Licensed under the Moderne Source Available License (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ * <p>
+ * https://docs.moderne.io/licensing/moderne-source-available-license
+ * <p>
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.openrewrite.java.migrate;
+
+import java.util.ArrayList;
+import java.util.List;
+import lombok.EqualsAndHashCode;
+import lombok.Value;
+import org.jspecify.annotations.Nullable;
+import org.openrewrite.ExecutionContext;
+import org.openrewrite.FindSourceFiles;
+import org.openrewrite.Option;
+import org.openrewrite.Preconditions;
+import org.openrewrite.Recipe;
+import org.openrewrite.TreeVisitor;
+import org.openrewrite.yaml.JsonPathMatcher;
+import org.openrewrite.yaml.YamlIsoVisitor;
+import org.openrewrite.yaml.tree.Yaml;
+
+import static org.openrewrite.Tree.randomId;
+
+@Value
+@EqualsAndHashCode(callSuper = false)
+public class UpgradeJavaKustomizeImages extends Recipe {
+
+    private static final JsonPathMatcher IMAGES = new JsonPathMatcher("$.images[*]");
+
+    @Option(displayName = "Java version",
+            description = "The Java version to upgrade to.",
+            example = "25")
+    Integer version;
+
+    String displayName = "Upgrade Java container images in Kustomize image transformers";
+    String description = "Upgrade the `newTag` of the `images` transformers in `kustomization.yaml` files that " +
+            "resolve to a Java image, as by `UpgradeDockerImageVersion`. Where a deprecated `openjdk` image moves to " +
+            "`eclipse-temurin`, `newName` is set to it, keeping the `name` that matches the image in the resources. " +
+            "A `digest` is dropped when its image is upgraded, as it would otherwise keep pinning the old image. " +
+            "Images that are not Java images, and transformers without a `newTag`, are left untouched.";
+
+    @Override
+    public TreeVisitor<?, ExecutionContext> getVisitor() {
+        return Preconditions.check(new FindSourceFiles("**/kustomization.yaml;**/kustomization.yml"), new YamlIsoVisitor<ExecutionContext>() {
+            @Override
+            public Yaml.Sequence.Entry visitSequenceEntry(Yaml.Sequence.Entry entry, ExecutionContext ctx) {
+                Yaml.Sequence.Entry e = super.visitSequenceEntry(entry, ctx);
+                return IMAGES.matches(getCursor()) && e.getBlock() instanceof Yaml.Mapping ?
+                        e.withBlock(upgraded((Yaml.Mapping) e.getBlock())) : e;
+            }
+        });
+    }
+
+    private Yaml.Mapping upgraded(Yaml.Mapping image) {
+        Yaml.Mapping.Entry name = entry(image, "name");
+        Yaml.Mapping.Entry newName = entry(image, "newName");
+        Yaml.Mapping.Entry newTag = entry(image, "newTag");
+        if (name == null || newTag == null || image.getOpeningBracePrefix() != null) {
+            return image;
+        }
+        String imageName = ((Yaml.Scalar) (newName == null ? name : newName).getValue()).getValue();
+        String tag = ((Yaml.Scalar) newTag.getValue()).getValue();
+        String upgraded = JavaImageReference.upgrade(imageName + ':' + tag, version);
+        String[] nameAndTag = upgraded == null ? null : JavaImageReference.splitReference(upgraded);
+        if (nameAndTag == null) {
+            return image;
+        }
+
+        List<Yaml.Mapping.Entry> entries = new ArrayList<>(image.getEntries().size() + 1);
+        for (Yaml.Mapping.Entry e : image.getEntries()) {
+            if (e == newTag) {
+                entries.add(e.withValue(((Yaml.Scalar) e.getValue()).withValue(nameAndTag[1])));
+            } else if (e == newName) {
+                entries.add(e.withValue(((Yaml.Scalar) e.getValue()).withValue(nameAndTag[0])));
+            } else if (!"digest".equals(e.getKey().getValue())) {
+                entries.add(e);
+            }
+            if (e == name && newName == null && !nameAndTag[0].equals(imageName)) {
+                entries.add(newNameEntry(image, name, nameAndTag[0]));
+            }
+        }
+        return image.withEntries(entries);
+    }
+
+    /// The `newName` takes the prefix of an entry that does not open the mapping, as the first
+    /// entry of a sequence item follows the `- ` on its line.
+    private static Yaml.Mapping.Entry newNameEntry(Yaml.Mapping image, Yaml.Mapping.Entry name, String newName) {
+        Yaml.Mapping.Entry following = image.getEntries().get(1);
+        Yaml.Scalar nameValue = (Yaml.Scalar) name.getValue();
+        return name.withId(randomId())
+                .withPrefix(following.getPrefix())
+                .withKey(((Yaml.Scalar) name.getKey()).withId(randomId()).withValue("newName"))
+                .withValue(nameValue.withId(randomId()).withAnchor(null).withValue(newName));
+    }
+
+    private static Yaml.Mapping.@Nullable Entry entry(Yaml.Mapping mapping, String key) {
+        for (Yaml.Mapping.Entry entry : mapping.getEntries()) {
+            if (key.equals(entry.getKey().getValue())) {
+                return entry.getKey() instanceof Yaml.Scalar && entry.getValue() instanceof Yaml.Scalar ? entry : null;
+            }
+        }
+        return null;
+    }
+}
