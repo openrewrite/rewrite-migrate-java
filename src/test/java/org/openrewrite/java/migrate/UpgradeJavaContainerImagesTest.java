@@ -1007,4 +1007,38 @@ class UpgradeJavaContainerImagesTest implements RewriteTest {
             );
         }
     }
+
+    @Test
+    void upgradeComposeAndKustomizeImagesAsPartOfUpgradeToJava25() {
+        rewriteRun(
+          spec -> spec.recipeFromResources("org.openrewrite.java.migrate.UpgradeToJava25"),
+          yaml(
+            """
+              services:
+                app:
+                  image: eclipse-temurin:17-jre
+              """,
+            """
+              services:
+                app:
+                  image: eclipse-temurin:25-jre
+              """,
+            spec -> spec.path("docker-compose.yml")
+          ),
+          yaml(
+            """
+              images:
+                - name: openjdk
+                  newTag: "17"
+              """,
+            """
+              images:
+                - name: openjdk
+                  newName: eclipse-temurin
+                  newTag: "25"
+              """,
+            spec -> spec.path("kustomization.yaml")
+          )
+        );
+    }
 }
