@@ -50,7 +50,7 @@ public class UpgradeJavaHelmValuesImages extends ScanningRecipe<Set<String>> {
     String displayName = "Upgrade Java container images in Helm values";
     String description = "Upgrade the Java version of the images in the `values*.yaml` files of Helm charts, given either " +
             "as a mapping holding `repository` and `tag`, whatever its key, or as a single `repository:tag` under " +
-            "an `image` key or a key ending in `Image`, such as `javaImage`. A `registry` next to `repository` is " +
+            "a key ending in `image` or `Image`, such as `image` or `javaImage`. A `registry` next to `repository` is " +
             "used to recognise the image, but is left as written. Images are upgraded as by `UpgradeDockerImageVersion`, " +
             "which also moves deprecated `openjdk` images to `eclipse-temurin`; a `digest` is emptied when its image " +
             "is upgraded, rather than removed, as templates and values schemas may expect the key. Only values " +
