@@ -242,6 +242,22 @@ class UpgradeDockerImageVersionTest implements RewriteTest {
     }
 
     @Test
+    void upgradeArgumentHoldingAnUntaggedImageWithTheVersionInItsName() {
+        rewriteRun(
+          docker(
+            """
+              ARG BASE_IMAGE=gcr.io/distroless/java21-debian13
+              FROM ${BASE_IMAGE}@sha256:1234567890abcdef
+              """,
+            """
+              ARG BASE_IMAGE=gcr.io/distroless/java25-debian13
+              FROM ${BASE_IMAGE}
+              """
+          )
+        );
+    }
+
+    @Test
     void upgradeArgumentSharedWithAnImageWeDoNotUpgrade() {
         rewriteRun(
           docker(

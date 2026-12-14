@@ -144,9 +144,18 @@ public class UpgradeDockerImageVersion extends Recipe {
         boolean wholeReference = from.getTag() == null;
         if (wholeReference) {
             // A single argument holding the whole reference, as in `FROM ${BASE_IMAGE}`
-            String[] reference = imageVariable == null ? null : splitReference(imageName);
-            if (reference == null) {
+            if (imageVariable == null) {
                 return from;
+            }
+            String[] reference = splitReference(imageName);
+            if (reference == null) {
+                // An image with the Java version in its name, such as `gcr.io/distroless/java17-debian12`, needs no tag
+                String upgraded = upgrade(imageName, version);
+                if (upgraded == null) {
+                    return from;
+                }
+                upgrades.put(imageVariable, upgraded);
+                return from.withDigest(null);
             }
             imageName = reference[0];
             tag = reference[1];
