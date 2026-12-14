@@ -73,7 +73,7 @@ final class JavaImageReference {
     private static final Set<String> HOSTING_REGISTRIES = new HashSet<>(asList(
             "gcr.io", "us.gcr.io", "eu.gcr.io", "asia.gcr.io", "ghcr.io", "quay.io", "registry.gitlab.com",
             "container-registry.oracle.com", "mcr.microsoft.com", "registry.access.redhat.com", "registry.redhat.io"));
-    private static final String MICROSOFT_REGISTRY = "mcr.microsoft.com";
+    private static final Set<String> MICROSOFT_REGISTRIES = Collections.singleton("mcr.microsoft.com");
     private static final Set<String> GOOGLE_REGISTRIES = new HashSet<>(asList("gcr.io", "us.gcr.io", "eu.gcr.io", "asia.gcr.io"));
     private static final Set<String> RED_HAT_REGISTRIES = new HashSet<>(asList("registry.access.redhat.com", "registry.redhat.io"));
 
@@ -169,26 +169,19 @@ final class JavaImageReference {
 
     private static boolean hasVersionInName(String imageName, String repository) {
         return VERSIONED_ADOPTOPENJDK.matcher(repository).matches() ||
-               (isVendorImage(imageName, repository) &&
-                (DISTROLESS.matcher(repository).matches() || UBI_OPENJDK.matcher(repository).matches()));
+               (!MICROSOFT_OPENJDK.equals(repository) && isVendorImage(imageName, repository));
     }
 
     /// The images of Microsoft, Google and Red Hat are published on their own registries only, and pulled through a
     /// mirror from there. On Docker Hub, or any other registry that hosts images of its own, a namespace such as
     /// `distroless` belongs to someone else.
     private static boolean isVendorImage(String imageName, String repository) {
-        if (!isOutsideDockerHub(imageName)) {
-            return false;
-        }
+        Set<String> vendorRegistries = MICROSOFT_OPENJDK.equals(repository) ? MICROSOFT_REGISTRIES :
+                DISTROLESS.matcher(repository).matches() ? GOOGLE_REGISTRIES :
+                UBI_OPENJDK.matcher(repository).matches() ? RED_HAT_REGISTRIES : null;
         String registry = registry(imageName);
-        boolean mirrored = !HOSTING_REGISTRIES.contains(registry);
-        if (MICROSOFT_OPENJDK.equals(repository)) {
-            return mirrored || MICROSOFT_REGISTRY.equals(registry);
-        }
-        if (DISTROLESS.matcher(repository).matches()) {
-            return mirrored || GOOGLE_REGISTRIES.contains(registry);
-        }
-        return UBI_OPENJDK.matcher(repository).matches() && (mirrored || RED_HAT_REGISTRIES.contains(registry));
+        return vendorRegistries != null && isOutsideDockerHub(imageName) &&
+               (vendorRegistries.contains(registry) || !HOSTING_REGISTRIES.contains(registry));
     }
 
     private static boolean isOutsideDockerHub(String imageName) {
