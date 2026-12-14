@@ -59,6 +59,25 @@ class UpgradeJavaKustomizeImagesTest implements RewriteTest {
     }
 
     @Test
+    void upgradeKustomizationWithoutExtension() {
+        rewriteRun(
+          yaml(
+            """
+              images:
+                - name: eclipse-temurin
+                  newTag: "17"
+              """,
+            """
+              images:
+                - name: eclipse-temurin
+                  newTag: "25"
+              """,
+            spec -> spec.path("overlays/prod/Kustomization")
+          )
+        );
+    }
+
+    @Test
     void addNewNameWhereOpenjdkMovesToTemurin() {
         rewriteRun(
           yaml(

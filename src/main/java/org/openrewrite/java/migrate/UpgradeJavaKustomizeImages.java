@@ -44,15 +44,16 @@ public class UpgradeJavaKustomizeImages extends Recipe {
     Integer version;
 
     String displayName = "Upgrade Java container images in Kustomize image transformers";
-    String description = "Upgrade the `newTag` of the `images` transformers in `kustomization.yaml` files that " +
-            "resolve to a Java image, as by `UpgradeDockerImageVersion`. Where a deprecated `openjdk` image moves to " +
+    String description = "Upgrade the `newTag` of the `images` transformers in `kustomization.yaml`, " +
+            "`kustomization.yml` and `Kustomization` files that resolve to a Java image, as by " +
+            "`UpgradeDockerImageVersion`. Where a deprecated `openjdk` image moves to " +
             "`eclipse-temurin`, `newName` is set to it, keeping the `name` that matches the image in the resources. " +
             "A `digest` is dropped when its image is upgraded, as it would otherwise keep pinning the old image. " +
             "Images that are not Java images, and transformers without a `newTag`, are left untouched.";
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
-        return Preconditions.check(new FindSourceFiles("**/kustomization.yaml;**/kustomization.yml"), new YamlIsoVisitor<ExecutionContext>() {
+        return Preconditions.check(new FindSourceFiles("**/kustomization.yaml;**/kustomization.yml;**/Kustomization"), new YamlIsoVisitor<ExecutionContext>() {
             // A dropped last entry holds the comment trailing the line before it, which goes to whatever follows
             private @Nullable String droppedLastPrefix;
 
