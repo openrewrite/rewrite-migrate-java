@@ -32,16 +32,22 @@ class UpgradeJavaHelmValuesImagesTest implements RewriteTest {
       version: 1.0.0
       """;
 
+    private static final String BUMPED_CHART = """
+      apiVersion: v2
+      name: app
+      version: 1.0.1
+      """;
+
     @Override
     public void defaults(RecipeSpec spec) {
-        spec.recipe(new UpgradeJavaHelmValuesImages(21));
+        spec.recipe(new UpgradeJavaHelmValuesImages(21, null));
     }
 
     @DocumentExample
     @Test
     void temurinSplitForm() {
         rewriteRun(
-          yaml(CHART, spec -> spec.path("charts/app/Chart.yaml")),
+          yaml(CHART, BUMPED_CHART, spec -> spec.path("charts/app/Chart.yaml")),
           yaml(
             """
               replicaCount: 2
@@ -65,7 +71,7 @@ class UpgradeJavaHelmValuesImagesTest implements RewriteTest {
     @Test
     void openjdkMovesToTemurinAndEmptiesDigest() {
         rewriteRun(
-          yaml(CHART, spec -> spec.path("charts/app/Chart.yaml")),
+          yaml(CHART, BUMPED_CHART, spec -> spec.path("charts/app/Chart.yaml")),
           yaml(
             """
               image:
@@ -89,7 +95,7 @@ class UpgradeJavaHelmValuesImagesTest implements RewriteTest {
     @Test
     void correttoWithRegistryPrefix() {
         rewriteRun(
-          yaml(CHART, spec -> spec.path("Chart.yaml")),
+          yaml(CHART, BUMPED_CHART, spec -> spec.path("Chart.yaml")),
           yaml(
             """
               image:
@@ -109,7 +115,7 @@ class UpgradeJavaHelmValuesImagesTest implements RewriteTest {
     @Test
     void singleStringForm() {
         rewriteRun(
-          yaml(CHART, spec -> spec.path("charts/app/Chart.yaml")),
+          yaml(CHART, BUMPED_CHART, spec -> spec.path("charts/app/Chart.yaml")),
           yaml(
             """
               image: openjdk:11-jre
@@ -129,7 +135,7 @@ class UpgradeJavaHelmValuesImagesTest implements RewriteTest {
     @Test
     void valuesInSubchartBelowChart() {
         rewriteRun(
-          yaml(CHART, spec -> spec.path("charts/app/Chart.yaml")),
+          yaml(CHART, BUMPED_CHART, spec -> spec.path("charts/app/Chart.yaml")),
           yaml(
             """
               image:
@@ -149,7 +155,7 @@ class UpgradeJavaHelmValuesImagesTest implements RewriteTest {
     @Test
     void digestIsKeptForAValuesSchemaThatRequiresIt() {
         rewriteRun(
-          yaml(CHART, spec -> spec.path("charts/app/Chart.yaml")),
+          yaml(CHART, BUMPED_CHART, spec -> spec.path("charts/app/Chart.yaml")),
           // Removing the key would fail schema validation on install; an empty digest pins nothing
           json(
             """
@@ -186,7 +192,7 @@ class UpgradeJavaHelmValuesImagesTest implements RewriteTest {
     @Test
     void repositoryAndTagUnderAnyKey() {
         rewriteRun(
-          yaml(CHART, spec -> spec.path("charts/app/Chart.yaml")),
+          yaml(CHART, BUMPED_CHART, spec -> spec.path("charts/app/Chart.yaml")),
           yaml(
             """
               images:
@@ -230,7 +236,7 @@ class UpgradeJavaHelmValuesImagesTest implements RewriteTest {
     @Test
     void referenceUnderKeyEndingInImage() {
         rewriteRun(
-          yaml(CHART, spec -> spec.path("charts/app/Chart.yaml")),
+          yaml(CHART, BUMPED_CHART, spec -> spec.path("charts/app/Chart.yaml")),
           yaml(
             """
               initImage: eclipse-temurin:17-jre
@@ -254,7 +260,7 @@ class UpgradeJavaHelmValuesImagesTest implements RewriteTest {
     @Test
     void aliasedImageFollowsItsAnchor() {
         rewriteRun(
-          yaml(CHART, spec -> spec.path("charts/app/Chart.yaml")),
+          yaml(CHART, BUMPED_CHART, spec -> spec.path("charts/app/Chart.yaml")),
           yaml(
             """
               image: &java openjdk:11
@@ -274,7 +280,7 @@ class UpgradeJavaHelmValuesImagesTest implements RewriteTest {
     @Test
     void registryIsUsedToRecogniseTheImageButLeftAsWritten() {
         rewriteRun(
-          yaml(CHART, spec -> spec.path("charts/app/Chart.yaml")),
+          yaml(CHART, BUMPED_CHART, spec -> spec.path("charts/app/Chart.yaml")),
           yaml(
             """
               image:
@@ -306,7 +312,7 @@ class UpgradeJavaHelmValuesImagesTest implements RewriteTest {
     @Test
     void nullOrTemplatedDigestIsLeftAsWritten() {
         rewriteRun(
-          yaml(CHART, spec -> spec.path("charts/app/Chart.yaml")),
+          yaml(CHART, BUMPED_CHART, spec -> spec.path("charts/app/Chart.yaml")),
           yaml(
             """
               image:
@@ -336,7 +342,7 @@ class UpgradeJavaHelmValuesImagesTest implements RewriteTest {
     @Test
     void aliasedDigestIsEmptied() {
         rewriteRun(
-          yaml(CHART, spec -> spec.path("charts/app/Chart.yaml")),
+          yaml(CHART, BUMPED_CHART, spec -> spec.path("charts/app/Chart.yaml")),
           yaml(
             """
               pinned: &digest sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
@@ -360,7 +366,7 @@ class UpgradeJavaHelmValuesImagesTest implements RewriteTest {
     @Test
     void nullOrSlashTerminatedRegistryIsIgnored() {
         rewriteRun(
-          yaml(CHART, spec -> spec.path("charts/app/Chart.yaml")),
+          yaml(CHART, BUMPED_CHART, spec -> spec.path("charts/app/Chart.yaml")),
           yaml(
             """
               image:
@@ -387,6 +393,160 @@ class UpgradeJavaHelmValuesImagesTest implements RewriteTest {
             spec -> spec.path("charts/app/values.yaml")
           )
         );
+    }
+
+    @Nested
+    class ChartVersion {
+        @Test
+        void subchartBumpsOnlyItsOwnChart() {
+            rewriteRun(
+              yaml(
+                """
+                  apiVersion: v2
+                  name: app
+                  version: 1.0.0
+                  dependencies:
+                    - name: worker
+                      version: 0.1.0
+                  """,
+                spec -> spec.path("charts/app/Chart.yaml")
+              ),
+              yaml(
+                """
+                  image:
+                    repository: nginx
+                    tag: "1.25"
+                  """,
+                spec -> spec.path("charts/app/values.yaml")
+              ),
+              yaml(
+                """
+                  apiVersion: v2
+                  name: worker
+                  version: "0.1.0"
+                  appVersion: "17"
+                  """,
+                """
+                  apiVersion: v2
+                  name: worker
+                  version: "0.1.1"
+                  appVersion: "17"
+                  """,
+                spec -> spec.path("charts/app/charts/worker/Chart.yaml")
+              ),
+              yaml(
+                "image: openjdk:17",
+                "image: eclipse-temurin:21",
+                spec -> spec.path("charts/app/charts/worker/values.yaml")
+              )
+            );
+        }
+
+        @Test
+        void bumpOnceForSeveralValuesFiles() {
+            rewriteRun(
+              yaml(
+                """
+                  apiVersion: v2
+                  name: app
+                  version: 2.3.9
+                  """,
+                """
+                  apiVersion: v2
+                  name: app
+                  version: 2.3.10
+                  """,
+                spec -> spec.path("Chart.yaml")
+              ),
+              yaml(
+                "image: eclipse-temurin:17",
+                "image: eclipse-temurin:21",
+                spec -> spec.path("values.yaml")
+              ),
+              yaml(
+                "image: eclipse-temurin:17-jre",
+                "image: eclipse-temurin:21-jre",
+                spec -> spec.path("values-prod.yaml")
+              )
+            );
+        }
+
+        @Test
+        void appVersionAndDependencyVersionsAreLeftAlone() {
+            rewriteRun(
+              yaml(
+                """
+                  apiVersion: v2
+                  name: app
+                  version: '1.2.3'
+                  appVersion: 1.0.0
+                  dependencies:
+                    - name: db
+                      version: 1.0.0
+                  """,
+                """
+                  apiVersion: v2
+                  name: app
+                  version: '1.2.4'
+                  appVersion: 1.0.0
+                  dependencies:
+                    - name: db
+                      version: 1.0.0
+                  """,
+                spec -> spec.path("Chart.yaml")
+              ),
+              yaml(
+                "image: openjdk:17",
+                "image: eclipse-temurin:21",
+                spec -> spec.path("values.yaml")
+              )
+            );
+        }
+
+        @Test
+        void versionThatIsNotPlainSemverIsLeftAsWritten() {
+            rewriteRun(
+              yaml(
+                """
+                  apiVersion: v2
+                  name: app
+                  version: 1.0.0-rc1
+                  """,
+                spec -> spec.path("charts/app/Chart.yaml")
+              ),
+              yaml(
+                "image: eclipse-temurin:17",
+                "image: eclipse-temurin:21",
+                spec -> spec.path("charts/app/values.yaml")
+              ),
+              yaml(
+                """
+                  apiVersion: v2
+                  name: other
+                  version: "1.0"
+                  """,
+                spec -> spec.path("charts/other/Chart.yaml")
+              ),
+              yaml(
+                "image: eclipse-temurin:17",
+                "image: eclipse-temurin:21",
+                spec -> spec.path("charts/other/values.yaml")
+              )
+            );
+        }
+
+        @Test
+        void notBumpedWhenTurnedOff() {
+            rewriteRun(
+              spec -> spec.recipe(new UpgradeJavaHelmValuesImages(21, false)),
+              yaml(CHART, spec -> spec.path("Chart.yaml")),
+              yaml(
+                "image: eclipse-temurin:17",
+                "image: eclipse-temurin:21",
+                spec -> spec.path("values.yaml")
+              )
+            );
+        }
     }
 
     @Nested
@@ -614,7 +774,7 @@ class UpgradeJavaHelmValuesImagesTest implements RewriteTest {
     void upgradeToJava21EndToEnd() {
         rewriteRun(
           spec -> spec.recipeFromResources("org.openrewrite.java.migrate.UpgradeToJava21"),
-          yaml(CHART, spec -> spec.path("charts/app/Chart.yaml")),
+          yaml(CHART, BUMPED_CHART, spec -> spec.path("charts/app/Chart.yaml")),
           yaml(
             """
               image:
