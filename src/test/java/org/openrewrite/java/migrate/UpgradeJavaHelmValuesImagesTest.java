@@ -252,6 +252,26 @@ class UpgradeJavaHelmValuesImagesTest implements RewriteTest {
     }
 
     @Test
+    void aliasedImageFollowsItsAnchor() {
+        rewriteRun(
+          yaml(CHART, spec -> spec.path("charts/app/Chart.yaml")),
+          yaml(
+            """
+              image: &java openjdk:11
+              worker:
+                image: *java
+              """,
+            """
+              image: &java eclipse-temurin:21
+              worker:
+                image: *java
+              """,
+            spec -> spec.path("charts/app/values.yaml")
+          )
+        );
+    }
+
+    @Test
     void registryIsUsedToRecogniseTheImageButLeftAsWritten() {
         rewriteRun(
           yaml(CHART, spec -> spec.path("charts/app/Chart.yaml")),
