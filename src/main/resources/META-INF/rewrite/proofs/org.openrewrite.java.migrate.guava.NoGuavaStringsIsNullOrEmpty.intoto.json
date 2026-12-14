@@ -73,7 +73,11 @@
        }
       ]
      },
-     "text": "`Strings.isNullOrEmpty(null)` returns `true` and changes nothing."
+     "text": "`Strings.isNullOrEmpty(null)` returns `true` and changes nothing.",
+     "change": {
+      "from": "`Strings.isNullOrEmpty(s)`",
+      "to": "`s == null || s.isEmpty()`"
+     }
     },
     {
      "term": "d66fd3d0e733c0a20126d483faf7f1c0408fceb4571f18b2e7d594f1eb649c9f",
@@ -164,7 +168,11 @@
        }
       ]
      },
-     "text": "`Strings.isNullOrEmpty(s)` with a string `s` that is not null acts like `s.isEmpty()`."
+     "text": "`Strings.isNullOrEmpty(s)` with a string `s` that is not null acts like `s.isEmpty()`.",
+     "change": {
+      "from": "`Strings.isNullOrEmpty(s)`",
+      "to": "`s == null || s.isEmpty()`"
+     }
     }
    ],
    "statement": "Forms.CallerRecipeSafe (Forms.Requires [Targets.IsNullOrEmptyNullStep, Targets.IsNullOrEmptyStringStep])",
@@ -194,7 +202,7 @@
   },
   "blueprint": {
    "name": "META-INF/rewrite/proofs/org.openrewrite.java.migrate.guava.NoGuavaStringsIsNullOrEmpty.md",
-   "sha256": "782a57d2ea91d7b1ed480d926d197ea2bcd22e61ba947d1aa056fa54ba4e7d36"
+   "sha256": "d214dc919267eb12ff59d70579dfa653494285afee96de30713bd6ca600c52dd"
   },
   "evidence": {
    "recipe": "org.openrewrite.java.migrate.guava.NoGuavaStringsIsNullOrEmpty",

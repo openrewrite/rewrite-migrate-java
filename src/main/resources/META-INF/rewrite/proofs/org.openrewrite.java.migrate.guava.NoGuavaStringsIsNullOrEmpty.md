@@ -10,8 +10,13 @@ Where two programs differ only by edits that Facts 1 and 2 account for, no calle
 
 ## The Change
 
-- Fact 1. `Strings.isNullOrEmpty(null)` returns `true` and changes nothing.
-- Fact 2. `Strings.isNullOrEmpty(s)` with a string `s` that is not null acts like `s.isEmpty()`.
+- Fact 1. `Strings.isNullOrEmpty(s)` → `s == null || s.isEmpty()`
+
+  `Strings.isNullOrEmpty(null)` returns `true` and changes nothing.
+
+- Fact 2. `Strings.isNullOrEmpty(s)` → `s == null || s.isEmpty()`
+
+  `Strings.isNullOrEmpty(s)` with a string `s` that is not null acts like `s.isEmpty()`.
 
 ## Except
 

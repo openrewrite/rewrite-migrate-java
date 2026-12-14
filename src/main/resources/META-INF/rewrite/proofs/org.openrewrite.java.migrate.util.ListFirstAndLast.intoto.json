@@ -203,7 +203,11 @@
        }
       ]
      },
-     "text": "`list.get(0)` acts like `list.getFirst()` where asking `list.isEmpty()` there would answer `false` and change nothing, and the list runs the default `List.getFirst()`."
+     "text": "`list.get(0)` acts like `list.getFirst()` where asking `list.isEmpty()` there would answer `false` and change nothing, and the list runs the default `List.getFirst()`.",
+     "change": {
+      "from": "`list.get(0)`",
+      "to": "`list.getFirst()`"
+     }
     },
     {
      "term": "c3995334d6027a1fcf155408bf7615ce3680165e037e15262658217493db7264",
@@ -377,7 +381,11 @@
        }
       ]
      },
-     "text": "`list.remove(0)` acts like `list.removeFirst()` where asking `list.isEmpty()` there would answer `false` and change nothing, and the list runs the default `List.removeFirst()`."
+     "text": "`list.remove(0)` acts like `list.removeFirst()` where asking `list.isEmpty()` there would answer `false` and change nothing, and the list runs the default `List.removeFirst()`.",
+     "change": {
+      "from": "`list.remove(0)`",
+      "to": "`list.removeFirst()`"
+     }
     },
     {
      "term": "85f5f93917e1deb0ef8b6996e21bb98257d0c14aa4dc2f40848d85cf9cc11af6",
@@ -539,7 +547,11 @@
        }
       ]
      },
-     "text": "`list.add(0, e)` acts like `list.addFirst(e)` where the list runs the default `List.addFirst(e)`."
+     "text": "`list.add(0, e)` acts like `list.addFirst(e)` where the list runs the default `List.addFirst(e)`.",
+     "change": {
+      "from": "`list.add(0, e)`",
+      "to": "`list.addFirst(e)`"
+     }
     },
     {
      "term": "e81eb254e212aee9a42c288ceef5a44cd9b09ab8b19915d2b5120c00bb83b760",
@@ -667,7 +679,11 @@
        }
       ]
      },
-     "text": "`list.get(list.size() - 1)` acts like `list.getLast()` where asking `list.isEmpty()` there would answer `false` and change nothing, and the list runs the default `List.getLast()`."
+     "text": "`list.get(list.size() - 1)` acts like `list.getLast()` where asking `list.isEmpty()` there would answer `false` and change nothing, and the list runs the default `List.getLast()`.",
+     "change": {
+      "from": "`list.get(list.size() - 1)`",
+      "to": "`list.getLast()`"
+     }
     },
     {
      "term": "a76231d49a231cd588003accd57ba1e1e3b99664745c9eed89651759bb87325d",
@@ -795,7 +811,11 @@
        }
       ]
      },
-     "text": "`list.remove(list.size() - 1)` acts like `list.removeLast()` where asking `list.isEmpty()` there would answer `false` and change nothing, and the list runs the default `List.removeLast()`."
+     "text": "`list.remove(list.size() - 1)` acts like `list.removeLast()` where asking `list.isEmpty()` there would answer `false` and change nothing, and the list runs the default `List.removeLast()`.",
+     "change": {
+      "from": "`list.remove(list.size() - 1)`",
+      "to": "`list.removeLast()`"
+     }
     },
     {
      "term": "59f2ca8c1ead9e83bb97b9ed9532d25023b1a1f6cd420ac10e29a270951306cb",
@@ -1012,7 +1032,11 @@
        }
       ]
      },
-     "text": "`list.get(0)` acts like `list.getFirst()` on a list that runs `ArrayList`'s own methods and holds at least one element."
+     "text": "`list.get(0)` acts like `list.getFirst()` on a list that runs `ArrayList`'s own methods and holds at least one element.",
+     "change": {
+      "from": "`list.get(0)`",
+      "to": "`list.getFirst()`"
+     }
     },
     {
      "term": "fe4f01d81921dc8436862d503c188745c01f9456784c32dae6be202cfb5e2429",
@@ -1229,7 +1253,11 @@
        }
       ]
      },
-     "text": "`list.remove(0)` acts like `list.removeFirst()` on a list that runs `ArrayList`'s own methods and holds at least one element."
+     "text": "`list.remove(0)` acts like `list.removeFirst()` on a list that runs `ArrayList`'s own methods and holds at least one element.",
+     "change": {
+      "from": "`list.remove(0)`",
+      "to": "`list.removeFirst()`"
+     }
     },
     {
      "term": "846af8b1476a1a1f39f15009b7f2a9802c16c57feaa0a9f0e45ba113e9add317",
@@ -1443,7 +1471,11 @@
        }
       ]
      },
-     "text": "`list.get(list.size() - 1)` acts like `list.getLast()` on a list that runs `ArrayList`'s own methods and holds at least one element."
+     "text": "`list.get(list.size() - 1)` acts like `list.getLast()` on a list that runs `ArrayList`'s own methods and holds at least one element.",
+     "change": {
+      "from": "`list.get(list.size() - 1)`",
+      "to": "`list.getLast()`"
+     }
     },
     {
      "term": "9873b1d31b9344b75531bf1dbaac956e961c37740724f9ff2c3221ea0432324a",
@@ -1657,7 +1689,11 @@
        }
       ]
      },
-     "text": "`list.remove(list.size() - 1)` acts like `list.removeLast()` on a list that runs `ArrayList`'s own methods and holds at least one element."
+     "text": "`list.remove(list.size() - 1)` acts like `list.removeLast()` on a list that runs `ArrayList`'s own methods and holds at least one element.",
+     "change": {
+      "from": "`list.remove(list.size() - 1)`",
+      "to": "`list.removeLast()`"
+     }
     }
    ],
    "statement": "Forms.CallerRecipeSafe (Forms.Requires [Targets.GetFirstStepD, Targets.RemoveFirstStepD, Targets.AddFirstStepD, Targets.GetLastStepD, Targets.RemoveLastStepD, Targets.GetFirstStepAL, Targets.RemoveFirstStepAL, Targets.GetLastStepAL, Targets.RemoveLastStepAL])",
@@ -1697,7 +1733,7 @@
   },
   "blueprint": {
    "name": "META-INF/rewrite/proofs/org.openrewrite.java.migrate.util.ListFirstAndLast.md",
-   "sha256": "2998673871e6540291e207175e32de42cc7e5d8a5a33bfca2c9ce139b6e7627f"
+   "sha256": "346ac89a3383af5241474250c3d32da9ec65743ef8ada1f1cb59efe80ebef998"
   },
   "evidence": {
    "recipe": "org.openrewrite.java.migrate.util.ListFirstAndLast",

@@ -17,15 +17,41 @@ Where two programs differ only by edits that Facts 1 to 9 account for, no caller
 
 ## The Change
 
-- Fact 1. `list.get(0)` acts like `list.getFirst()` where asking `list.isEmpty()` there would answer `false` and change nothing, and the list runs the default `List.getFirst()`.
-- Fact 2. `list.remove(0)` acts like `list.removeFirst()` where asking `list.isEmpty()` there would answer `false` and change nothing, and the list runs the default `List.removeFirst()`.
-- Fact 3. `list.add(0, e)` acts like `list.addFirst(e)` where the list runs the default `List.addFirst(e)`.
-- Fact 4. `list.get(list.size() - 1)` acts like `list.getLast()` where asking `list.isEmpty()` there would answer `false` and change nothing, and the list runs the default `List.getLast()`.
-- Fact 5. `list.remove(list.size() - 1)` acts like `list.removeLast()` where asking `list.isEmpty()` there would answer `false` and change nothing, and the list runs the default `List.removeLast()`.
-- Fact 6. `list.get(0)` acts like `list.getFirst()` on a list that runs `ArrayList`'s own methods and holds at least one element.
-- Fact 7. `list.remove(0)` acts like `list.removeFirst()` on a list that runs `ArrayList`'s own methods and holds at least one element.
-- Fact 8. `list.get(list.size() - 1)` acts like `list.getLast()` on a list that runs `ArrayList`'s own methods and holds at least one element.
-- Fact 9. `list.remove(list.size() - 1)` acts like `list.removeLast()` on a list that runs `ArrayList`'s own methods and holds at least one element.
+- Fact 1. `list.get(0)` → `list.getFirst()`
+
+  `list.get(0)` acts like `list.getFirst()` where asking `list.isEmpty()` there would answer `false` and change nothing, and the list runs the default `List.getFirst()`.
+
+- Fact 2. `list.remove(0)` → `list.removeFirst()`
+
+  `list.remove(0)` acts like `list.removeFirst()` where asking `list.isEmpty()` there would answer `false` and change nothing, and the list runs the default `List.removeFirst()`.
+
+- Fact 3. `list.add(0, e)` → `list.addFirst(e)`
+
+  `list.add(0, e)` acts like `list.addFirst(e)` where the list runs the default `List.addFirst(e)`.
+
+- Fact 4. `list.get(list.size() - 1)` → `list.getLast()`
+
+  `list.get(list.size() - 1)` acts like `list.getLast()` where asking `list.isEmpty()` there would answer `false` and change nothing, and the list runs the default `List.getLast()`.
+
+- Fact 5. `list.remove(list.size() - 1)` → `list.removeLast()`
+
+  `list.remove(list.size() - 1)` acts like `list.removeLast()` where asking `list.isEmpty()` there would answer `false` and change nothing, and the list runs the default `List.removeLast()`.
+
+- Fact 6. `list.get(0)` → `list.getFirst()`
+
+  `list.get(0)` acts like `list.getFirst()` on a list that runs `ArrayList`'s own methods and holds at least one element.
+
+- Fact 7. `list.remove(0)` → `list.removeFirst()`
+
+  `list.remove(0)` acts like `list.removeFirst()` on a list that runs `ArrayList`'s own methods and holds at least one element.
+
+- Fact 8. `list.get(list.size() - 1)` → `list.getLast()`
+
+  `list.get(list.size() - 1)` acts like `list.getLast()` on a list that runs `ArrayList`'s own methods and holds at least one element.
+
+- Fact 9. `list.remove(list.size() - 1)` → `list.removeLast()`
+
+  `list.remove(list.size() - 1)` acts like `list.removeLast()` on a list that runs `ArrayList`'s own methods and holds at least one element.
 
 ## Except
 
