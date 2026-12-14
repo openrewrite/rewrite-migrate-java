@@ -553,6 +553,26 @@ class UpgradeJavaHelmValuesImagesTest implements RewriteTest {
         }
 
         @Test
+        void emptyOrNullTagThatDefaultsToTheChartAppVersion() {
+            rewriteRun(
+              yaml(CHART, spec -> spec.path("Chart.yaml")),
+              yaml(
+                """
+                  image:
+                    repository: eclipse-temurin
+                    tag: ""
+                    digest: sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+                  worker:
+                    image:
+                      repository: openjdk
+                      tag: ~
+                  """,
+                spec -> spec.path("values.yaml")
+              )
+            );
+        }
+
+        @Test
         void notAValuesFile() {
             rewriteRun(
               yaml(CHART, spec -> spec.path("Chart.yaml")),
