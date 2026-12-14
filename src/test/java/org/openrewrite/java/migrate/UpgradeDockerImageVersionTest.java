@@ -477,6 +477,9 @@ class UpgradeDockerImageVersionTest implements RewriteTest {
       "registry.redhat.io/ubi8/openjdk-17-runtime, 21, registry.redhat.io/ubi8/openjdk-21-runtime",
       // A vendor image pulled through a mirror
       "artifactory.example.com/gcr-remote/distroless/java17-debian12:nonroot, 21, artifactory.example.com/gcr-remote/distroless/java21-debian12:nonroot",
+      "artifactory.example.com/mcr-remote/openjdk/jdk:17-ubuntu, 21, artifactory.example.com/mcr-remote/openjdk/jdk:21-ubuntu",
+      "eu.gcr.io/distroless/java17-debian12, 21, eu.gcr.io/distroless/java21-debian12",
+      "registry.access.redhat.com/ubi9/openjdk-17@sha256:0123456789abcdef, 21, registry.access.redhat.com/ubi9/openjdk-21",
     })
     @ParameterizedTest
     void upgradeAVendorImageOutsideDockerHub(String before, int version, String after) {
@@ -642,6 +645,7 @@ class UpgradeDockerImageVersionTest implements RewriteTest {
           "amazoncorretto:20-al2023-generic, 21",
           // No distroless Java 25 on Debian 12, and a build pinned by its tag
           "gcr.io/distroless/java17-debian12, 25",
+          "gcr.io/distroless/java11-debian11, 21",
           "gcr.io/distroless/java17-debian12:3d2db8322d1d3f73eaa51695392305720ffbb7f5, 21",
           "gcr.io/distroless/java17, 21",
           // No UBI 8 image for Java 25, and a pinned UBI image release that differs between Java versions
@@ -654,6 +658,9 @@ class UpgradeDockerImageVersionTest implements RewriteTest {
           "ghcr.io/openjdk/jdk:17-ubuntu, 21",
           "quay.io/distroless/java17-debian12, 21",
           "ghcr.io/ubi9/openjdk-17, 21",
+          "docker.io/openjdk/jdk:17-ubuntu, 21",
+          // Microsoft tags all name an operating system
+          "mcr.microsoft.com/openjdk/jdk:17, 25",
           // Already at or beyond the target version
           "gcr.io/distroless/java21-debian12:nonroot, 21",
           "registry.access.redhat.com/ubi9/openjdk-25, 21",
