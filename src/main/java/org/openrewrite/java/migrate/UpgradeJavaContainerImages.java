@@ -71,11 +71,9 @@ public class UpgradeJavaContainerImages extends Recipe {
             example = "25")
     Integer version;
 
-    String displayName = "Upgrade Java container images in CI, Compose, Kubernetes and Helm files";
-    String description = "Upgrade the Java version of the container images that builds run on in Bitbucket Pipelines, " +
-            "GitLab CI, GitHub Actions, CircleCI and Azure Pipelines, of the services in Docker Compose files, " +
-            "of the containers in Kubernetes manifests, Kustomize image transformers and Helm values files, and of " +
-            "the steps of Tekton tasks and the templates of Argo Workflows. " +
+    String displayName = "Upgrade Java container images in CI and deployment files";
+    String description = "Upgrade the Java version of the container images in CI pipelines and in deployment files, " +
+            "such as Docker Compose files, Kubernetes manifests and Helm values. " +
             "Images are upgraded as by `UpgradeDockerImageVersion`, which also moves deprecated `openjdk` images to " +
             "`eclipse-temurin`. Images that are not Java images are left untouched.";
 
