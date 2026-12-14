@@ -50,7 +50,9 @@ public class UpgradeDockerImageVersion extends Recipe {
     String description = "Upgrade Docker image tags to use the specified Java version. " +
             "Updates common Java Docker images including `eclipse-temurin`, `amazoncorretto`, `azul/zulu-openjdk`, " +
             "and others. Also migrates deprecated images (`openjdk`, `adoptopenjdk`) to `eclipse-temurin`, " +
-            "preserving any tag suffix such as `-jre-alpine`. The `eclipse-temurin` and `amazoncorretto` based `maven` " +
+            "preserving any tag suffix such as `-jre-alpine`. Images pulled through a registry mirror or proxy, such as " +
+            "`artifactory.example.com/docker-remote/eclipse-temurin`, are recognised by the last components of their " +
+            "path, while the registry and any prefix are kept as written. The `eclipse-temurin` and `amazoncorretto` based `maven` " +
             "build images move to the `3` or maintained `3.9` line, including from the deprecated `maven:3-jdk-8`, " +
             "while the `gradle` build images " +
             "move to a Gradle release that runs on the new Java version where the old one can not, as in `gradle:8-jdk17` " +
