@@ -553,6 +553,7 @@ class UpgradeDockerImageVersionTest implements RewriteTest {
           // A namespace on Docker Hub is an organisation of its own, not a mirror of the official image
           "FROM myorg/eclipse-temurin:17",
           "FROM docker.io/myorg/openjdk:11",
+          "FROM registry.hub.docker.com/myorg/openjdk:11",
           // Behind a mirror only the last path components name the image
           "FROM artifactory.example.com/docker-remote/myorg/eclipse-temurin-custom:17",
           "FROM registry.example.com/eclipse-temurin/app:17",

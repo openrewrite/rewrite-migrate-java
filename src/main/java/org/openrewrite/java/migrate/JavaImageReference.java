@@ -35,7 +35,8 @@ final class JavaImageReference {
     ));
 
     private static final Set<String> BUILD_IMAGES = new HashSet<>(asList("maven", "gradle", "cimg/openjdk"));
-    private static final Set<String> DOCKER_HUB = new HashSet<>(asList("docker.io", "index.docker.io", "registry-1.docker.io"));
+    private static final Set<String> DOCKER_HUB = new HashSet<>(asList(
+            "docker.io", "index.docker.io", "registry-1.docker.io", "registry.hub.docker.com"));
 
     private static final Set<String> UNPUBLISHED_TEMURIN_VARIANTS = new HashSet<>(asList(
             "hotspot", "slim", "stretch", "buster", "bullseye", "bookworm", "trixie", "bionic", "xenial"));
