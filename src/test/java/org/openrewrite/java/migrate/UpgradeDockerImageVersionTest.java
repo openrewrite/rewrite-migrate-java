@@ -419,6 +419,7 @@ class UpgradeDockerImageVersionTest implements RewriteTest {
       "artifactory.example.com/docker-remote/adoptopenjdk/openjdk11:jre, artifactory.example.com/docker-remote/eclipse-temurin:25-jre",
       "123456789012.dkr.ecr.eu-west-1.amazonaws.com/docker-hub/library/maven:3.9-eclipse-temurin-17, 123456789012.dkr.ecr.eu-west-1.amazonaws.com/docker-hub/library/maven:3.9-eclipse-temurin-25",
       "${REGISTRY}/docker-remote/openjdk:17-jdk, ${REGISTRY}/docker-remote/eclipse-temurin:25-jdk",
+      "artifactory.example.com/${REGISTRY}/openjdk:17-jdk, artifactory.example.com/${REGISTRY}/eclipse-temurin:25-jdk",
     })
     @ParameterizedTest
     void upgradeAnImageBehindARegistry(String before, String after) {

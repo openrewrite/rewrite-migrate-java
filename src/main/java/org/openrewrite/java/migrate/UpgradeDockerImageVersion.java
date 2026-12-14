@@ -240,11 +240,15 @@ public class UpgradeDockerImageVersion extends Recipe {
         return ((Docker.EnvironmentVariable) contents.get(0)).getName();
     }
 
-    /// The registry an image is pulled from is left as written, which may be a variable, so only the trailing
-    /// repository is rewritten.
+    /// The registry and any path prefix an image is pulled through are left as written, and may hold a variable,
+    /// so only the trailing repository is rewritten.
     private static Docker.Argument withRepository(Docker.Argument imageName, String from, String to) {
-        String oldPath = path(from);
-        String newPath = path(to);
+        int common = 0;
+        while (common < from.length() && common < to.length() && from.charAt(common) == to.charAt(common)) {
+            common++;
+        }
+        String oldPath = from.substring(common);
+        String newPath = to.substring(common);
         return imageName.withContents(ListUtils.mapLast(imageName.getContents(), content -> {
             if (!(content instanceof Docker.Literal)) {
                 return content;
