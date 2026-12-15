@@ -283,6 +283,81 @@ class UpgradeKotlinJvmTargetVersionTest implements RewriteTest {
     }
 
     @Test
+    void bumpJavaVersionConstantInsideLegacyKotlinOptions() {
+        // Spring Initializr's Kotlin builds wrote the target as a `JavaVersion` constant
+        rewriteRun(
+          buildGradleKts(
+            """
+              plugins {
+                  kotlin("jvm") version "2.2.21"
+              }
+              tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile> {
+                  kotlinOptions {
+                      jvmTarget = JavaVersion.VERSION_11.toString()
+                  }
+              }
+              """,
+            """
+              plugins {
+                  kotlin("jvm") version "2.2.21"
+              }
+              tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile> {
+                  kotlinOptions {
+                      jvmTarget = JavaVersion.VERSION_21.toString()
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void bumpJavaVersionConstantInsideGroovyKotlinOptions() {
+        rewriteRun(
+          buildGradle(
+            """
+              plugins {
+                  id 'org.jetbrains.kotlin.jvm' version '2.2.21'
+              }
+              compileKotlin {
+                  kotlinOptions {
+                      jvmTarget = JavaVersion.VERSION_1_8.toString()
+                  }
+              }
+              """,
+            """
+              plugins {
+                  id 'org.jetbrains.kotlin.jvm' version '2.2.21'
+              }
+              compileKotlin {
+                  kotlinOptions {
+                      jvmTarget = JavaVersion.VERSION_21.toString()
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void doNotDowngradeJavaVersionConstant() {
+        rewriteRun(
+          buildGradleKts(
+            """
+              plugins {
+                  kotlin("jvm") version "2.2.21"
+              }
+              tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile> {
+                  kotlinOptions {
+                      jvmTarget = JavaVersion.VERSION_25.toString()
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void doNotChangeGradleKotlinDslJvmTargetOutsideKotlinBlock() {
         rewriteRun(
           buildGradleKts(

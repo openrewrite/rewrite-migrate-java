@@ -695,6 +695,34 @@ class UpgradeJibBaseImageTest implements RewriteTest {
         }
 
         @Test
+        void baseImagePulledThroughAMirror() {
+            rewriteRun(
+              buildGradleKts(
+                """
+                  jib.from.image = "docker://artifactory.example.com/docker-remote/openjdk:17-jre"
+                  """,
+                """
+                  jib.from.image = "docker://artifactory.example.com/docker-remote/eclipse-temurin:25-jre"
+                  """
+              )
+            );
+        }
+
+        @Test
+        void distrolessBaseImage() {
+            rewriteRun(
+              buildGradleKts(
+                """
+                  jib.from.image = "gcr.io/distroless/java21-debian13:nonroot"
+                  """,
+                """
+                  jib.from.image = "gcr.io/distroless/java25-debian13:nonroot"
+                  """
+              )
+            );
+        }
+
+        @Test
         void otherExtension() {
             rewriteRun(
               buildGradleKts(

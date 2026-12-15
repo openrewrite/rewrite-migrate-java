@@ -6,37 +6,35 @@
    "digest": {}
   }
  ],
- "predicateType": "https://moderne.io/attestation/recipe-law/v1",
+ "predicateType": "https://moderne.io/attestation/recipe-law",
  "predicate": {
   "theorem": {
    "kind": "law",
-   "term": "2cc6bea836f80f86ab0df7f3d72efaf512c9af3200658d80381e10ed1522fae1",
-   "edition": 2,
+   "term": "f8c22a6de5958d690fea21ec825507adeeb2b0da6bdde92a00e1e2639b76a01d",
    "relation": "hidden",
    "form": "Forms.CallerRecipeSafe",
    "filling": [
     {
      "name": "C",
      "terms": [
-      "0f6cf2ac526af1d0336633dfbc5ae8db983cfbbfc9c6eeee120e1d9350844e2b",
-      "c3995334d6027a1fcf155408bf7615ce3680165e037e15262658217493db7264",
-      "85f5f93917e1deb0ef8b6996e21bb98257d0c14aa4dc2f40848d85cf9cc11af6",
-      "e81eb254e212aee9a42c288ceef5a44cd9b09ab8b19915d2b5120c00bb83b760",
-      "a76231d49a231cd588003accd57ba1e1e3b99664745c9eed89651759bb87325d",
-      "59f2ca8c1ead9e83bb97b9ed9532d25023b1a1f6cd420ac10e29a270951306cb",
-      "fe4f01d81921dc8436862d503c188745c01f9456784c32dae6be202cfb5e2429",
-      "846af8b1476a1a1f39f15009b7f2a9802c16c57feaa0a9f0e45ba113e9add317",
-      "9873b1d31b9344b75531bf1dbaac956e961c37740724f9ff2c3221ea0432324a"
+      "62b76bf203808067ad6ea00334174b450000909a4ed9d5c8f3eb4699e65b8b19",
+      "c96f71fb66a6fdb467f748bd1b11fa227654a1dfbbf8d5bf3dc45db9bd7fd2fb",
+      "8a77c566b80d9365e3a55a2bef295d99756b6e594987fde2ebb653439b5a131c",
+      "75b51fb0e784016a50cb15d8936280e7efbe4b7bb3a6c17bf4d5b636c4f0e51b",
+      "e4fdd641ffb494307583f1d5baede52ccdfc818eec30a7c5d6ec9c36e0c870bd",
+      "4fc013c04f21f2f690d17c9ff7c2b98b985dfe8dba5829f32d56d61b4d2e7a30",
+      "96465f12aa25bf37cb21114269c568aa9f0a6be641a7115f8e9be71e1932140c",
+      "d0e18c6495a9dbc0787e7a5a3b16d7818d141c4edd4397dd737f78ed8378adc6",
+      "638087afa146e212b7d8dab5bf2a4ba40d137a0d56d009438d53478469b4c840"
      ]
     }
    ],
    "requires": [
     {
-     "term": "0f6cf2ac526af1d0336633dfbc5ae8db983cfbbfc9c6eeee120e1d9350844e2b",
+     "term": "62b76bf203808067ad6ea00334174b450000909a4ed9d5c8f3eb4699e65b8b19",
      "relation": "hidden",
      "record": {
       "form": "Forms.ReplacesCall",
-      "edition": 2,
       "relation": "hidden",
       "filling": [
        {
@@ -203,18 +201,17 @@
        }
       ]
      },
-     "text": "`list.get(0)` acts like `list.getFirst()` where asking `list.isEmpty()` there would answer `false` and change nothing, and the list runs the default `List.getFirst()`.",
+     "text": "`list.get(0)` is equivalent to `list.getFirst()`. This holds when `list.isEmpty()` would return `false` without side effects, and the list uses `List`'s own `getFirst()`.",
      "change": {
       "from": "`list.get(0)`",
       "to": "`list.getFirst()`"
      }
     },
     {
-     "term": "c3995334d6027a1fcf155408bf7615ce3680165e037e15262658217493db7264",
+     "term": "c96f71fb66a6fdb467f748bd1b11fa227654a1dfbbf8d5bf3dc45db9bd7fd2fb",
      "relation": "hidden",
      "record": {
       "form": "Forms.ReplacesCall",
-      "edition": 2,
       "relation": "hidden",
       "filling": [
        {
@@ -381,18 +378,17 @@
        }
       ]
      },
-     "text": "`list.remove(0)` acts like `list.removeFirst()` where asking `list.isEmpty()` there would answer `false` and change nothing, and the list runs the default `List.removeFirst()`.",
+     "text": "`list.remove(0)` is equivalent to `list.removeFirst()`. This holds when `list.isEmpty()` would return `false` without side effects, and the list uses `List`'s own `removeFirst()`.",
      "change": {
       "from": "`list.remove(0)`",
       "to": "`list.removeFirst()`"
      }
     },
     {
-     "term": "85f5f93917e1deb0ef8b6996e21bb98257d0c14aa4dc2f40848d85cf9cc11af6",
+     "term": "8a77c566b80d9365e3a55a2bef295d99756b6e594987fde2ebb653439b5a131c",
      "relation": "hidden",
      "record": {
       "form": "Forms.ReplacesCall",
-      "edition": 2,
       "relation": "hidden",
       "filling": [
        {
@@ -547,18 +543,17 @@
        }
       ]
      },
-     "text": "`list.add(0, e)` acts like `list.addFirst(e)` where the list runs the default `List.addFirst(e)`.",
+     "text": "`list.add(0, e)` is equivalent to `list.addFirst(e)`. This holds when the list uses `List`'s own `addFirst(e)`.",
      "change": {
       "from": "`list.add(0, e)`",
       "to": "`list.addFirst(e)`"
      }
     },
     {
-     "term": "e81eb254e212aee9a42c288ceef5a44cd9b09ab8b19915d2b5120c00bb83b760",
+     "term": "75b51fb0e784016a50cb15d8936280e7efbe4b7bb3a6c17bf4d5b636c4f0e51b",
      "relation": "hidden",
      "record": {
       "form": "Forms.ReplacesSizeLess",
-      "edition": 2,
       "relation": "hidden",
       "filling": [
        {
@@ -679,18 +674,17 @@
        }
       ]
      },
-     "text": "`list.get(list.size() - 1)` acts like `list.getLast()` where asking `list.isEmpty()` there would answer `false` and change nothing, and the list runs the default `List.getLast()`.",
+     "text": "`list.get(list.size() - 1)` is equivalent to `list.getLast()`. This holds when `list.isEmpty()` would return `false` without side effects, and the list uses `List`'s own `getLast()`.",
      "change": {
       "from": "`list.get(list.size() - 1)`",
       "to": "`list.getLast()`"
      }
     },
     {
-     "term": "a76231d49a231cd588003accd57ba1e1e3b99664745c9eed89651759bb87325d",
+     "term": "e4fdd641ffb494307583f1d5baede52ccdfc818eec30a7c5d6ec9c36e0c870bd",
      "relation": "hidden",
      "record": {
       "form": "Forms.ReplacesSizeLess",
-      "edition": 2,
       "relation": "hidden",
       "filling": [
        {
@@ -811,18 +805,17 @@
        }
       ]
      },
-     "text": "`list.remove(list.size() - 1)` acts like `list.removeLast()` where asking `list.isEmpty()` there would answer `false` and change nothing, and the list runs the default `List.removeLast()`.",
+     "text": "`list.remove(list.size() - 1)` is equivalent to `list.removeLast()`. This holds when `list.isEmpty()` would return `false` without side effects, and the list uses `List`'s own `removeLast()`.",
      "change": {
       "from": "`list.remove(list.size() - 1)`",
       "to": "`list.removeLast()`"
      }
     },
     {
-     "term": "59f2ca8c1ead9e83bb97b9ed9532d25023b1a1f6cd420ac10e29a270951306cb",
+     "term": "4fc013c04f21f2f690d17c9ff7c2b98b985dfe8dba5829f32d56d61b4d2e7a30",
      "relation": "hidden",
      "record": {
       "form": "Forms.ReplacesCall",
-      "edition": 2,
       "relation": "hidden",
       "filling": [
        {
@@ -1032,18 +1025,17 @@
        }
       ]
      },
-     "text": "`list.get(0)` acts like `list.getFirst()` on a list that runs `ArrayList`'s own methods and holds at least one element.",
+     "text": "`list.get(0)` is equivalent to `list.getFirst()`. This holds when the list is an `ArrayList` that has at least one element and uses `ArrayList`'s own methods.",
      "change": {
       "from": "`list.get(0)`",
       "to": "`list.getFirst()`"
      }
     },
     {
-     "term": "fe4f01d81921dc8436862d503c188745c01f9456784c32dae6be202cfb5e2429",
+     "term": "96465f12aa25bf37cb21114269c568aa9f0a6be641a7115f8e9be71e1932140c",
      "relation": "hidden",
      "record": {
       "form": "Forms.ReplacesCall",
-      "edition": 2,
       "relation": "hidden",
       "filling": [
        {
@@ -1253,18 +1245,17 @@
        }
       ]
      },
-     "text": "`list.remove(0)` acts like `list.removeFirst()` on a list that runs `ArrayList`'s own methods and holds at least one element.",
+     "text": "`list.remove(0)` is equivalent to `list.removeFirst()`. This holds when the list is an `ArrayList` that has at least one element and uses `ArrayList`'s own methods.",
      "change": {
       "from": "`list.remove(0)`",
       "to": "`list.removeFirst()`"
      }
     },
     {
-     "term": "846af8b1476a1a1f39f15009b7f2a9802c16c57feaa0a9f0e45ba113e9add317",
+     "term": "d0e18c6495a9dbc0787e7a5a3b16d7818d141c4edd4397dd737f78ed8378adc6",
      "relation": "hidden",
      "record": {
       "form": "Forms.ReplacesSizeLess",
-      "edition": 2,
       "relation": "hidden",
       "filling": [
        {
@@ -1471,18 +1462,17 @@
        }
       ]
      },
-     "text": "`list.get(list.size() - 1)` acts like `list.getLast()` on a list that runs `ArrayList`'s own methods and holds at least one element.",
+     "text": "`list.get(list.size() - 1)` is equivalent to `list.getLast()`. This holds when the list is an `ArrayList` that has at least one element and uses `ArrayList`'s own methods.",
      "change": {
       "from": "`list.get(list.size() - 1)`",
       "to": "`list.getLast()`"
      }
     },
     {
-     "term": "9873b1d31b9344b75531bf1dbaac956e961c37740724f9ff2c3221ea0432324a",
+     "term": "638087afa146e212b7d8dab5bf2a4ba40d137a0d56d009438d53478469b4c840",
      "relation": "hidden",
      "record": {
       "form": "Forms.ReplacesSizeLess",
-      "edition": 2,
       "relation": "hidden",
       "filling": [
        {
@@ -1689,7 +1679,7 @@
        }
       ]
      },
-     "text": "`list.remove(list.size() - 1)` acts like `list.removeLast()` on a list that runs `ArrayList`'s own methods and holds at least one element.",
+     "text": "`list.remove(list.size() - 1)` is equivalent to `list.removeLast()`. This holds when the list is an `ArrayList` that has at least one element and uses `ArrayList`'s own methods.",
      "change": {
       "from": "`list.remove(list.size() - 1)`",
       "to": "`list.removeLast()`"
@@ -1698,7 +1688,7 @@
    ],
    "statement": "Forms.CallerRecipeSafe (Forms.Requires [Targets.GetFirstStepD, Targets.RemoveFirstStepD, Targets.AddFirstStepD, Targets.GetLastStepD, Targets.RemoveLastStepD, Targets.GetFirstStepAL, Targets.RemoveFirstStepAL, Targets.GetLastStepAL, Targets.RemoveLastStepAL])",
    "proof": "Forms.caller_recipe_safe _",
-   "text": "Where two programs differ only by edits that Facts 1 to 9 account for, no caller that starts after JVM startup can tell them apart.",
+   "text": "Where two programs differ only by edits that Facts 1 to 9 account for, the programs are equivalent. This holds for every caller that starts after the JVM starts up.",
    "assumptions": [
     "java-observation:class-initialization-insensitive:v1"
    ],
@@ -1706,12 +1696,12 @@
     {
      "id": "list-not-empty",
      "kind": "condition",
-     "text": "A rewritten call on a list that is empty, or on one where asking whether it is empty would change something."
+     "text": "A rewritten call on a list where `list.isEmpty()` would not return `false` or would have side effects."
     },
     {
      "id": "list-own-method-or-arraylist",
      "kind": "condition",
-     "text": "A rewritten call on a list whose class neither runs `List`'s own new method nor is an `ArrayList` that holds an element."
+     "text": "A rewritten call on a list that does not use `List`'s own new method and is not an `ArrayList` that has at least one element and uses `ArrayList`'s own methods."
     },
     {
      "id": "caller-entry-boundary",
@@ -1730,10 +1720,6 @@
      "Quot.sound"
     ]
    }
-  },
-  "blueprint": {
-   "name": "META-INF/rewrite/proofs/org.openrewrite.java.migrate.util.ListFirstAndLast.md",
-   "sha256": "346ac89a3383af5241474250c3d32da9ec65743ef8ada1f1cb59efe80ebef998"
   },
   "evidence": {
    "recipe": "org.openrewrite.java.migrate.util.ListFirstAndLast",
@@ -1953,7 +1939,13 @@
       "java/util/Objects.checkIndex(II)I",
       "jdk/internal/util/Preconditions.checkIndex(IILjava/util/function/BiFunction;)I"
      ],
-     "claimsCheckedAsTheirTerms": 9
+     "claimsCheckedAsTheirTerms": 9,
+     "before": [
+      "import java.util.*;\n\nclass Foo {\n    String bar(List<String> collection) {\n        return collection.get(0);\n    }\n}\n"
+     ],
+     "after": [
+      "import java.util.*;\n\nclass Foo {\n    String bar(List<String> collection) {\n        return collection.getFirst();\n    }\n}\n"
+     ]
     }
    ],
    "links": [
@@ -1962,7 +1954,7 @@
       "jdk": "21.0.12.1+1-LTS",
       "classPath": []
      },
-     "term": "0f6cf2ac526af1d0336633dfbc5ae8db983cfbbfc9c6eeee120e1d9350844e2b",
+     "term": "62b76bf203808067ad6ea00334174b450000909a4ed9d5c8f3eb4699e65b8b19",
      "fact": {
       "name": "claim_first",
       "statementDigest": "687b82ccae51ca379ffcde265af0664b996d798a57c0c28b2908c18c9d28487e"
@@ -1980,7 +1972,7 @@
       "jdk": "21.0.12.1+1-LTS",
       "classPath": []
      },
-     "term": "c3995334d6027a1fcf155408bf7615ce3680165e037e15262658217493db7264",
+     "term": "c96f71fb66a6fdb467f748bd1b11fa227654a1dfbbf8d5bf3dc45db9bd7fd2fb",
      "fact": {
       "name": "claim_removeFirst",
       "statementDigest": "362866ce2a39d5d8573d8b10e2d0aa47844d62db28cfafe45a5ee3df918df8f1"
@@ -1998,7 +1990,7 @@
       "jdk": "21.0.12.1+1-LTS",
       "classPath": []
      },
-     "term": "85f5f93917e1deb0ef8b6996e21bb98257d0c14aa4dc2f40848d85cf9cc11af6",
+     "term": "8a77c566b80d9365e3a55a2bef295d99756b6e594987fde2ebb653439b5a131c",
      "fact": {
       "name": "claim_addFirst",
       "statementDigest": "2ff155ec4dcc19655d497f1dd37270b4daf8f9cf676ab760878950689462a21d"
@@ -2016,7 +2008,7 @@
       "jdk": "21.0.12.1+1-LTS",
       "classPath": []
      },
-     "term": "e81eb254e212aee9a42c288ceef5a44cd9b09ab8b19915d2b5120c00bb83b760",
+     "term": "75b51fb0e784016a50cb15d8936280e7efbe4b7bb3a6c17bf4d5b636c4f0e51b",
      "fact": {
       "name": "claim_last",
       "statementDigest": "9d2db33cd3840d7b9ed51b314acc23b2831977daf51824aaded23422563fac37"
@@ -2034,7 +2026,7 @@
       "jdk": "21.0.12.1+1-LTS",
       "classPath": []
      },
-     "term": "a76231d49a231cd588003accd57ba1e1e3b99664745c9eed89651759bb87325d",
+     "term": "e4fdd641ffb494307583f1d5baede52ccdfc818eec30a7c5d6ec9c36e0c870bd",
      "fact": {
       "name": "claim_removeLast",
       "statementDigest": "3b4649c942405fcc0ba9da7d7f5d53dbaea10c252b9943ac4fef13b69d81ecbc"
@@ -2052,7 +2044,7 @@
       "jdk": "21.0.12.1+1-LTS",
       "classPath": []
      },
-     "term": "59f2ca8c1ead9e83bb97b9ed9532d25023b1a1f6cd420ac10e29a270951306cb",
+     "term": "4fc013c04f21f2f690d17c9ff7c2b98b985dfe8dba5829f32d56d61b4d2e7a30",
      "fact": {
       "name": "claim_firstAL",
       "statementDigest": "74e65d1064fe71a3f92703c0970027d70d984a5088aa635208295e697429e5e2"
@@ -2070,7 +2062,7 @@
       "jdk": "21.0.12.1+1-LTS",
       "classPath": []
      },
-     "term": "fe4f01d81921dc8436862d503c188745c01f9456784c32dae6be202cfb5e2429",
+     "term": "96465f12aa25bf37cb21114269c568aa9f0a6be641a7115f8e9be71e1932140c",
      "fact": {
       "name": "claim_removeFirstAL",
       "statementDigest": "c950ff5c2b240693ee964070bb36e0e85d6e83d90ec3d01d7173e2b8d0a294a0"
@@ -2088,7 +2080,7 @@
       "jdk": "21.0.12.1+1-LTS",
       "classPath": []
      },
-     "term": "846af8b1476a1a1f39f15009b7f2a9802c16c57feaa0a9f0e45ba113e9add317",
+     "term": "d0e18c6495a9dbc0787e7a5a3b16d7818d141c4edd4397dd737f78ed8378adc6",
      "fact": {
       "name": "claim_lastAL",
       "statementDigest": "5cb38e6e495fa0b8f56056de469d7dddd9710509ef9bd591c9337d5cff226138"
@@ -2106,7 +2098,7 @@
       "jdk": "21.0.12.1+1-LTS",
       "classPath": []
      },
-     "term": "9873b1d31b9344b75531bf1dbaac956e961c37740724f9ff2c3221ea0432324a",
+     "term": "638087afa146e212b7d8dab5bf2a4ba40d137a0d56d009438d53478469b4c840",
      "fact": {
       "name": "claim_removeLastAL",
       "statementDigest": "152ae799ffffd2e676b966b00b16336f6f2c9294a27f4769f7f17161eac8428c"
@@ -2124,13 +2116,7 @@
   "provenance": {
    "wantedBy": "org.openrewrite.java.migrate.util.ListFirstAndLast",
    "package": "org.openrewrite.recipe:rewrite-migrate-java",
-   "madeAgainst": "3.84.0",
-   "reissues": {
-    "conclusion": "b2ca034d3285cddb099f851c1c49ae95964ed687d74fbab40ffadbf07db933c4",
-    "form": "Forms.CallerRecipeSafe",
-    "edition": 2,
-    "sha256": "4f1502e4ee8a649918136df6bec8361b3ec2ca2569a627036abe0abc5e491244"
-   }
+   "madeAgainst": "3.84.0"
   }
  }
 }
