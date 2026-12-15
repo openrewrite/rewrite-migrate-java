@@ -1498,4 +1498,148 @@ class JavaxValidationMigrationToJakartaValidationTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void movesDirectJavaxElImplementationToJakartaEl4OnGradle() {
+        rewriteRun(
+          spec -> spec.beforeRecipe(withToolingApi())
+            .parser(JavaParser.fromJavaVersion()
+              .classpathFromResources(new InMemoryExecutionContext(), "validation-api-2.0.1.Final")),
+          mavenProject(
+            "library",
+            customer(),
+            //language=groovy
+            buildGradle(
+              """
+                plugins {
+                    id 'java-library'
+                }
+                repositories {
+                    mavenCentral()
+                }
+                dependencies {
+                    implementation 'org.hibernate.validator:hibernate-validator:6.2.5.Final'
+                    implementation 'org.glassfish:javax.el:3.0.0'
+                }
+                """,
+              spec -> spec.after(gradle -> assertThat(gradle)
+                .containsPattern("implementation 'org\\.hibernate\\.validator:hibernate-validator:7\\.0\\.\\d+\\.Final'")
+                .containsPattern("implementation 'org\\.glassfish:jakarta\\.el:4\\.0\\.\\d+'")
+                .doesNotContain("javax.el")
+                .satisfies(g -> assertThat(g.split("jakarta\\.el", -1)).hasSize(2))
+                .actual())
+            )
+          )
+        );
+    }
+
+    @Test
+    void addsJakartaEl4BesideTransitiveJavaxElImplementationOnGradle() {
+        rewriteRun(
+          spec -> spec.beforeRecipe(withToolingApi())
+            .parser(JavaParser.fromJavaVersion()
+              .classpathFromResources(new InMemoryExecutionContext(), "validation-api-2.0.1.Final")),
+          mavenProject(
+            "library",
+            customer(),
+            //language=groovy
+            buildGradle(
+              """
+                plugins {
+                    id 'java-library'
+                }
+                repositories {
+                    mavenCentral()
+                }
+                dependencies {
+                    implementation 'org.glassfish.jersey.ext:jersey-bean-validation:2.25.1'
+                }
+                """,
+              spec -> spec.after(gradle -> assertThat(gradle)
+                .containsPattern("runtimeOnly [\"']org\\.glassfish:jakarta\\.el:4\\.0\\.\\d+[\"']")
+                .actual())
+            )
+          )
+        );
+    }
+
+    @Test
+    void leavesModuleImportingQuarkusBomToItsPlatform() {
+        rewriteRun(
+          spec -> spec.parser(JavaParser.fromJavaVersion()
+            .classpathFromResources(new InMemoryExecutionContext(), "validation-api-2.0.1.Final")),
+          mavenProject(
+            "app",
+            customer(),
+            //language=xml
+            pomXml(
+              """
+                <project>
+                    <modelVersion>4.0.0</modelVersion>
+                    <groupId>com.example</groupId>
+                    <artifactId>app</artifactId>
+                    <version>1.0.0</version>
+                    <dependencyManagement>
+                        <dependencies>
+                            <dependency>
+                                <groupId>io.quarkus</groupId>
+                                <artifactId>quarkus-bom</artifactId>
+                                <version>2.16.12.Final</version>
+                                <type>pom</type>
+                                <scope>import</scope>
+                            </dependency>
+                        </dependencies>
+                    </dependencyManagement>
+                    <dependencies>
+                        <dependency>
+                            <groupId>io.swagger.core.v3</groupId>
+                            <artifactId>swagger-core</artifactId>
+                            <version>2.2.20</version>
+                        </dependency>
+                        <dependency>
+                            <groupId>org.glassfish.jersey.ext</groupId>
+                            <artifactId>jersey-bean-validation</artifactId>
+                            <version>2.25.1</version>
+                        </dependency>
+                    </dependencies>
+                </project>
+                """
+            )
+          )
+        );
+    }
+
+    @Test
+    void leavesGradleModuleOnSpringDependencyManagementPluginToIt() {
+        rewriteRun(
+          spec -> spec.beforeRecipe(withToolingApi())
+            .parser(JavaParser.fromJavaVersion()
+              .classpathFromResources(new InMemoryExecutionContext(), "validation-api-2.0.1.Final")),
+          mavenProject(
+            "app",
+            customer(),
+            //language=groovy
+            buildGradle(
+              """
+                plugins {
+                    id 'java-library'
+                    id 'io.spring.dependency-management' version '1.1.7'
+                }
+                repositories {
+                    mavenCentral()
+                }
+                dependencyManagement {
+                    imports {
+                        mavenBom 'org.springframework.boot:spring-boot-dependencies:2.7.18'
+                    }
+                }
+                dependencies {
+                    implementation 'io.swagger.core.v3:swagger-core:2.2.20'
+                    implementation 'org.glassfish.jersey.ext:jersey-bean-validation:2.25.1'
+                }
+                """
+            )
+          )
+        );
+    }
 }
