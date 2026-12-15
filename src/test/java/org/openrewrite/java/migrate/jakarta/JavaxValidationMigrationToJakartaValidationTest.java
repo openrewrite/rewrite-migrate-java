@@ -22,6 +22,7 @@ import org.openrewrite.config.Environment;
 import org.openrewrite.java.JavaParser;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
+import org.openrewrite.test.SourceSpecs;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.openrewrite.gradle.Assertions.buildGradle;
@@ -499,6 +500,12 @@ class JavaxValidationMigrationToJakartaValidationTest implements RewriteTest {
                   <groupId>org\\.hibernate\\.validator</groupId>\\s*\
                   <artifactId>hibernate-validator</artifactId>\\s*\
                   <version>7\\.0\\.\\d+\\.Final</version>""")
+                .containsPattern("""
+                  <!-- Hibernate Validator 7 needs a jakarta\\.el implementation -->\\s*\
+                  <dependency>\\s*\
+                  <groupId>org\\.glassfish</groupId>\\s*\
+                  <artifactId>jakarta\\.el</artifactId>\\s*\
+                  <version>4\\.0\\.\\d+</version>""")
                 .actual())
             )
           )
@@ -1101,6 +1108,391 @@ class JavaxValidationMigrationToJakartaValidationTest implements RewriteTest {
                     compileOnly 'org.projectlombok:lombok:1.18.36'
                     implementation 'io.swagger.core.v3:swagger-core:2.2.20'
                 }
+                """
+            )
+          )
+        );
+    }
+
+    private static SourceSpecs customer() {
+        return srcMainJava(
+          //language=java
+          java(
+            """
+              import javax.validation.constraints.NotBlank;
+              public class Customer {
+                  @NotBlank
+                  private String name;
+              }
+              """,
+            """
+              import jakarta.validation.constraints.NotBlank;
+              public class Customer {
+                  @NotBlank
+                  private String name;
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void pinsValidationApiInLibraryThatOnlyTestsWithSpringBoot() {
+        rewriteRun(
+          spec -> spec.parser(JavaParser.fromJavaVersion()
+            .classpathFromResources(new InMemoryExecutionContext(), "validation-api-2.0.1.Final")),
+          mavenProject(
+            "library",
+            customer(),
+            //language=xml
+            pomXml(
+              """
+                <project>
+                    <modelVersion>4.0.0</modelVersion>
+                    <groupId>com.example</groupId>
+                    <artifactId>library</artifactId>
+                    <version>1.0.0</version>
+                    <dependencies>
+                        <dependency>
+                            <groupId>io.swagger.core.v3</groupId>
+                            <artifactId>swagger-core</artifactId>
+                            <version>2.2.20</version>
+                        </dependency>
+                        <dependency>
+                            <groupId>org.springframework.boot</groupId>
+                            <artifactId>spring-boot-starter-test</artifactId>
+                            <version>2.7.18</version>
+                            <scope>test</scope>
+                        </dependency>
+                    </dependencies>
+                </project>
+                """,
+              spec -> spec.after(pom -> assertThat(pom)
+                .containsPattern("""
+                  <dependencyManagement>\\s*\
+                  <dependencies>\\s*\
+                  <!-- jakarta\\.validation-api 2\\.x still ships the javax\\.validation packages -->\\s*\
+                  <dependency>\\s*\
+                  <groupId>jakarta\\.validation</groupId>\\s*\
+                  <artifactId>jakarta\\.validation-api</artifactId>\\s*\
+                  <version>3\\.0\\.\\d+</version>""")
+                .actual())
+            )
+          )
+        );
+    }
+
+    @Test
+    void leavesModuleWithSpringBootParentToItsPlatform() {
+        rewriteRun(
+          spec -> spec.parser(JavaParser.fromJavaVersion()
+            .classpathFromResources(new InMemoryExecutionContext(), "validation-api-2.0.1.Final")),
+          mavenProject(
+            "app",
+            customer(),
+            //language=xml
+            pomXml(
+              """
+                <project>
+                    <modelVersion>4.0.0</modelVersion>
+                    <parent>
+                        <groupId>org.springframework.boot</groupId>
+                        <artifactId>spring-boot-starter-parent</artifactId>
+                        <version>2.7.18</version>
+                    </parent>
+                    <groupId>com.example</groupId>
+                    <artifactId>app</artifactId>
+                    <version>1.0.0</version>
+                    <dependencies>
+                        <dependency>
+                            <groupId>io.swagger.core.v3</groupId>
+                            <artifactId>swagger-core</artifactId>
+                            <version>2.2.20</version>
+                        </dependency>
+                    </dependencies>
+                </project>
+                """
+            )
+          )
+        );
+    }
+
+    @Test
+    void leavesModuleImportingSpringBootBomToItsPlatform() {
+        rewriteRun(
+          spec -> spec.parser(JavaParser.fromJavaVersion()
+            .classpathFromResources(new InMemoryExecutionContext(), "validation-api-2.0.1.Final")),
+          mavenProject(
+            "app",
+            customer(),
+            //language=xml
+            pomXml(
+              """
+                <project>
+                    <modelVersion>4.0.0</modelVersion>
+                    <groupId>com.example</groupId>
+                    <artifactId>app</artifactId>
+                    <version>1.0.0</version>
+                    <dependencyManagement>
+                        <dependencies>
+                            <dependency>
+                                <groupId>org.springframework.boot</groupId>
+                                <artifactId>spring-boot-dependencies</artifactId>
+                                <version>2.7.18</version>
+                                <type>pom</type>
+                                <scope>import</scope>
+                            </dependency>
+                        </dependencies>
+                    </dependencyManagement>
+                    <dependencies>
+                        <dependency>
+                            <groupId>io.swagger.core.v3</groupId>
+                            <artifactId>swagger-core</artifactId>
+                            <version>2.2.20</version>
+                        </dependency>
+                    </dependencies>
+                </project>
+                """
+            )
+          )
+        );
+    }
+
+    @Test
+    void leavesGradleModuleOnSpringBootPlatformToIt() {
+        rewriteRun(
+          spec -> spec.beforeRecipe(withToolingApi())
+            .parser(JavaParser.fromJavaVersion()
+              .classpathFromResources(new InMemoryExecutionContext(), "validation-api-2.0.1.Final")),
+          mavenProject(
+            "app",
+            customer(),
+            //language=groovy
+            buildGradle(
+              """
+                plugins {
+                    id 'java-library'
+                }
+                repositories {
+                    mavenCentral()
+                }
+                dependencies {
+                    implementation platform('org.springframework.boot:spring-boot-dependencies:2.7.18')
+                    implementation 'io.swagger.core.v3:swagger-core:2.2.20'
+                }
+                """
+            )
+          )
+        );
+    }
+
+    @Test
+    void pinsOnlyTheMavenModuleThatUsesJavaxValidation() {
+        rewriteRun(
+          spec -> spec.parser(JavaParser.fromJavaVersion()
+            .classpathFromResources(new InMemoryExecutionContext(), "validation-api-2.0.1.Final")),
+          //language=xml
+          pomXml(
+            """
+              <project>
+                  <modelVersion>4.0.0</modelVersion>
+                  <groupId>com.example</groupId>
+                  <artifactId>parent</artifactId>
+                  <version>1.0.0</version>
+                  <packaging>pom</packaging>
+                  <modules>
+                      <module>uses-validation</module>
+                      <module>no-validation</module>
+                  </modules>
+                  <dependencyManagement>
+                      <dependencies>
+                          <dependency>
+                              <groupId>io.swagger.core.v3</groupId>
+                              <artifactId>swagger-core</artifactId>
+                              <version>2.2.20</version>
+                          </dependency>
+                      </dependencies>
+                  </dependencyManagement>
+              </project>
+              """
+          ),
+          mavenProject(
+            "uses-validation",
+            customer(),
+            //language=xml
+            pomXml(
+              """
+                <project>
+                    <modelVersion>4.0.0</modelVersion>
+                    <parent>
+                        <groupId>com.example</groupId>
+                        <artifactId>parent</artifactId>
+                        <version>1.0.0</version>
+                    </parent>
+                    <artifactId>uses-validation</artifactId>
+                    <dependencies>
+                        <dependency>
+                            <groupId>io.swagger.core.v3</groupId>
+                            <artifactId>swagger-core</artifactId>
+                        </dependency>
+                    </dependencies>
+                </project>
+                """,
+              spec -> spec.after(pom -> assertThat(pom)
+                .containsPattern("""
+                  <groupId>jakarta\\.validation</groupId>\\s*\
+                  <artifactId>jakarta\\.validation-api</artifactId>\\s*\
+                  <version>3\\.0\\.\\d+</version>""")
+                .actual())
+            )
+          ),
+          mavenProject(
+            "no-validation",
+            srcMainJava(
+              //language=java
+              java(
+                """
+                  public class Plain {
+                      private String name;
+                  }
+                  """
+              )
+            ),
+            //language=xml
+            pomXml(
+              """
+                <project>
+                    <modelVersion>4.0.0</modelVersion>
+                    <parent>
+                        <groupId>com.example</groupId>
+                        <artifactId>parent</artifactId>
+                        <version>1.0.0</version>
+                    </parent>
+                    <artifactId>no-validation</artifactId>
+                    <dependencies>
+                        <dependency>
+                            <groupId>io.swagger.core.v3</groupId>
+                            <artifactId>swagger-core</artifactId>
+                        </dependency>
+                    </dependencies>
+                </project>
+                """
+            )
+          )
+        );
+    }
+
+    @Test
+    void movesDirectJavaxElImplementationToJakartaEl4() {
+        rewriteRun(
+          spec -> spec.parser(JavaParser.fromJavaVersion()
+            .classpathFromResources(new InMemoryExecutionContext(), "validation-api-2.0.1.Final")),
+          mavenProject(
+            "library",
+            customer(),
+            //language=xml
+            pomXml(
+              """
+                <project>
+                    <modelVersion>4.0.0</modelVersion>
+                    <groupId>com.example</groupId>
+                    <artifactId>library</artifactId>
+                    <version>1.0.0</version>
+                    <dependencies>
+                        <dependency>
+                            <groupId>org.hibernate.validator</groupId>
+                            <artifactId>hibernate-validator</artifactId>
+                            <version>6.2.5.Final</version>
+                        </dependency>
+                        <dependency>
+                            <groupId>org.glassfish</groupId>
+                            <artifactId>javax.el</artifactId>
+                            <version>3.0.0</version>
+                        </dependency>
+                    </dependencies>
+                </project>
+                """,
+              spec -> spec.after(pom -> assertThat(pom)
+                .containsPattern("<version>7\\.0\\.\\d+\\.Final</version>")
+                .containsPattern("""
+                  <groupId>org\\.glassfish</groupId>\\s*\
+                  <artifactId>jakarta\\.el</artifactId>\\s*\
+                  <version>4\\.0\\.\\d+</version>""")
+                .doesNotContain("<artifactId>javax.el</artifactId>")
+                .doesNotContain("<dependencyManagement>")
+                .satisfies(p -> assertThat(p.split("<artifactId>jakarta\\.el</artifactId>", -1)).hasSize(2))
+                .actual())
+            )
+          )
+        );
+    }
+
+    @Test
+    void addsJakartaEl4BesideTransitiveJavaxElImplementation() {
+        rewriteRun(
+          spec -> spec.parser(JavaParser.fromJavaVersion()
+            .classpathFromResources(new InMemoryExecutionContext(), "validation-api-2.0.1.Final")),
+          mavenProject(
+            "library",
+            customer(),
+            //language=xml
+            pomXml(
+              """
+                <project>
+                    <modelVersion>4.0.0</modelVersion>
+                    <groupId>com.example</groupId>
+                    <artifactId>library</artifactId>
+                    <version>1.0.0</version>
+                    <dependencies>
+                        <dependency>
+                            <groupId>org.glassfish.jersey.ext</groupId>
+                            <artifactId>jersey-bean-validation</artifactId>
+                            <version>2.25.1</version>
+                        </dependency>
+                    </dependencies>
+                </project>
+                """,
+              spec -> spec.after(pom -> assertThat(pom)
+                .containsPattern("""
+                  <groupId>org\\.glassfish</groupId>\\s*\
+                  <artifactId>jakarta\\.el</artifactId>\\s*\
+                  <version>4\\.0\\.\\d+</version>\\s*\
+                  <scope>runtime</scope>""")
+                .actual())
+            )
+          )
+        );
+    }
+
+    @Test
+    void leavesElImplementationOfSpringBootModuleToItsPlatform() {
+        rewriteRun(
+          spec -> spec.parser(JavaParser.fromJavaVersion()
+            .classpathFromResources(new InMemoryExecutionContext(), "validation-api-2.0.1.Final")),
+          mavenProject(
+            "app",
+            customer(),
+            //language=xml
+            pomXml(
+              """
+                <project>
+                    <modelVersion>4.0.0</modelVersion>
+                    <parent>
+                        <groupId>org.springframework.boot</groupId>
+                        <artifactId>spring-boot-starter-parent</artifactId>
+                        <version>2.7.18</version>
+                    </parent>
+                    <groupId>com.example</groupId>
+                    <artifactId>app</artifactId>
+                    <version>1.0.0</version>
+                    <dependencies>
+                        <dependency>
+                            <groupId>org.glassfish.jersey.ext</groupId>
+                            <artifactId>jersey-bean-validation</artifactId>
+                            <version>2.39.1</version>
+                        </dependency>
+                    </dependencies>
+                </project>
                 """
             )
           )

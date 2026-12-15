@@ -1,0 +1,165 @@
+/*
+ * Copyright 2026 the original author or authors.
+ * <p>
+ * Licensed under the Moderne Source Available License (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ * <p>
+ * https://docs.moderne.io/licensing/moderne-source-available-license
+ * <p>
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.openrewrite.java.migrate.search;
+
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import lombok.EqualsAndHashCode;
+import lombok.Value;
+import org.jspecify.annotations.Nullable;
+import org.openrewrite.ExecutionContext;
+import org.openrewrite.Option;
+import org.openrewrite.ScanningRecipe;
+import org.openrewrite.Tree;
+import org.openrewrite.TreeVisitor;
+import org.openrewrite.gradle.marker.GradleDependencyConfiguration;
+import org.openrewrite.gradle.marker.GradleProject;
+import org.openrewrite.java.marker.JavaProject;
+import org.openrewrite.marker.Markers;
+import org.openrewrite.marker.SearchResult;
+import org.openrewrite.maven.MavenExecutionContextView;
+import org.openrewrite.maven.tree.GroupArtifact;
+import org.openrewrite.maven.tree.MavenResolutionResult;
+
+@EqualsAndHashCode(callSuper = false)
+@Value
+public class ModuleHasManagedDependency extends ScanningRecipe<Set<JavaProject>> {
+
+    @Option(displayName = "Group",
+            description = "The groupId of the managed dependency.",
+            example = "org.springframework.boot")
+    String groupId;
+
+    @Option(displayName = "Artifact",
+            description = "The artifactId of the managed dependency.",
+            example = "spring-boot")
+    String artifactId;
+
+    @Option(displayName = "Invert marking",
+            description = "If `true`, marks files in modules whose dependency management does *not* cover the dependency. Defaults to `false`.",
+            required = false)
+    @Nullable
+    Boolean invertMarking;
+
+    String displayName = "Module has managed dependency";
+
+    String description = "Marks all files in modules whose dependency management covers the given dependency, whether or not " +
+            "the module depends on it. On Maven that is the effective dependency management, including what parent POMs " +
+            "and imported BOMs supply. On Gradle it is a platform the main compile or runtime classpath imports, or the " +
+            "Spring dependency management plugin. A module that manages `org.springframework.boot:spring-boot`, for example, " +
+            "takes its versions from the Spring Boot platform, while one that only depends on a Spring Boot artifact does not.";
+
+    @Override
+    public String getInstanceNameSuffix() {
+        // Null when rendering the descriptor of an unconfigured recipe
+        if (groupId == null || artifactId == null) {
+            return "";
+        }
+        return String.format("`%s:%s`", groupId, artifactId);
+    }
+
+    @Override
+    public Set<JavaProject> getInitialValue(ExecutionContext ctx) {
+        return new HashSet<>();
+    }
+
+    @Override
+    public TreeVisitor<?, ExecutionContext> getScanner(Set<JavaProject> acc) {
+        return new TreeVisitor<Tree, ExecutionContext>() {
+            @Override
+            public @Nullable Tree visit(@Nullable Tree tree, ExecutionContext ctx) {
+                if (tree == null) {
+                    return null;
+                }
+                Optional<JavaProject> jp = tree.getMarkers().findFirst(JavaProject.class);
+                if (jp.isPresent() && !acc.contains(jp.get()) && hasManagedDependency(tree.getMarkers(), ctx)) {
+                    acc.add(jp.get());
+                }
+                return tree;
+            }
+        };
+    }
+
+    private boolean hasManagedDependency(Markers markers, ExecutionContext ctx) {
+        Optional<MavenResolutionResult> mrr = markers.findFirst(MavenResolutionResult.class)
+                .map(model -> MavenExecutionContextView.view(ctx).getResolutionResult(model));
+        if (mrr.isPresent()) {
+            return mrr.get().getPom().getManagedVersion(groupId, artifactId, null, null) != null;
+        }
+        Optional<GradleProject> maybeGp = markers.findFirst(GradleProject.class);
+        if (!maybeGp.isPresent()) {
+            return false;
+        }
+        GradleProject gp = maybeGp.get();
+        if (gp.getSpringDependencyManagementPlugin() != null) {
+            Map<String, String> managed = gp.getSpringDependencyManagementPlugin().getManagedVersions();
+            if (managed.containsKey(groupId + ":" + artifactId)) {
+                return true;
+            }
+        }
+        GroupArtifact ga = new GroupArtifact(groupId, artifactId);
+        Set<String> visited = new HashSet<>();
+        for (String classpath : new String[]{"compileClasspath", "runtimeClasspath"}) {
+            GradleDependencyConfiguration configuration = gp.getConfiguration(classpath);
+            if (configuration == null) {
+                continue;
+            }
+            if (importsPlatformManaging(configuration, ga, gp, visited, ctx)) {
+                return true;
+            }
+            for (GradleDependencyConfiguration extended : configuration.allExtendsFrom()) {
+                if (importsPlatformManaging(extended, ga, gp, visited, ctx)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean importsPlatformManaging(GradleDependencyConfiguration configuration, GroupArtifact ga,
+                                                   GradleProject gp, Set<String> visited, ExecutionContext ctx) {
+        return visited.add(configuration.getName()) &&
+               configuration.getPlatformManagedVersion(ga, gp.getMavenRepositories(), ctx) != null;
+    }
+
+    @Override
+    public TreeVisitor<?, ExecutionContext> getVisitor(Set<JavaProject> acc) {
+        return new TreeVisitor<Tree, ExecutionContext>() {
+            @Override
+            public @Nullable Tree visit(@Nullable Tree tree, ExecutionContext ctx) {
+                if (tree == null) {
+                    return null;
+                }
+                boolean shouldInvert = Boolean.TRUE.equals(invertMarking);
+                String ga = groupId + ":" + artifactId;
+                Optional<JavaProject> maybeJp = tree.getMarkers().findFirst(JavaProject.class);
+                if (!maybeJp.isPresent()) {
+                    return shouldInvert ? SearchResult.found(tree, "No module, so vacuously does not manage " + ga) : tree;
+                }
+                boolean managed = acc.contains(maybeJp.get());
+                if (shouldInvert && !managed) {
+                    return SearchResult.found(tree, "Module does not manage " + ga);
+                }
+                if (!shouldInvert && managed) {
+                    return SearchResult.found(tree, "Module manages " + ga);
+                }
+                return tree;
+            }
+        };
+    }
+}
