@@ -68,7 +68,6 @@ public class PreferJavaUtilOptionalOrElseNull extends Recipe {
                 JavaType.Method orNull = mi.getMethodType();
                 JavaType.Method orElse = orNull.withName("orElse").withParameterTypes(singletonList(orNull.getReturnType()));
                 mi = mi.withName(mi.getName().withSimpleName("orElse").withType(orElse))
-                        .withMethodType(orElse)
                         .withArguments(singletonList(new J.Literal(randomId(), Space.EMPTY, Markers.EMPTY, null, "null", null, JavaType.Primitive.Null)));
             }
             return mi;

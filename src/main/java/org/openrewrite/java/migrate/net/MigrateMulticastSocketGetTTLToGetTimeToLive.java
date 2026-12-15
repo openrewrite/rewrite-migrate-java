@@ -53,7 +53,7 @@ public class MigrateMulticastSocketGetTTLToGetTimeToLive extends Recipe {
                     return m;
                 }
                 JavaType.Method type = m.getMethodType().withName("getTimeToLive").withReturnType(JavaType.Primitive.Int);
-                J.MethodInvocation getTimeToLive = m.withName(m.getName().withSimpleName("getTimeToLive").withType(type)).withMethodType(type);
+                J.MethodInvocation getTimeToLive = m.withName(m.getName().withSimpleName("getTimeToLive").withType(type));
                 if (isStatement(parent)) {
                     return getTimeToLive;
                 }

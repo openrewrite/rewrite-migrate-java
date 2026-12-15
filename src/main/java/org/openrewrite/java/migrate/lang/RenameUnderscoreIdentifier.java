@@ -95,8 +95,7 @@ public class RenameUnderscoreIdentifier extends Recipe {
                     type = type.withName(newName);
                 }
                 method = method.withName(method.getName().withSimpleName(newName)
-                                .withType(type))
-                        .withMethodType(type);
+                                .withType(type));
             }
             return method;
         }
