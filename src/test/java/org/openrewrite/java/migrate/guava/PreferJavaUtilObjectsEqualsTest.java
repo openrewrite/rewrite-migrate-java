@@ -36,6 +36,61 @@ class PreferJavaUtilObjectsEqualsTest implements RewriteTest {
           .expectedCyclesThatMakeChanges(1);
     }
 
+    @Test
+    void retainExpressionQualifiedStaticCalls() {
+        rewriteRun(
+          spec -> spec.expectedCyclesThatMakeChanges(0),
+          java(
+            """
+              import com.google.common.base.Objects;
+
+              class QualifierEffects {
+                  static int evaluations;
+
+                  static Objects qualifier(boolean fail) {
+                      evaluations++;
+                      if (fail) {
+                          throw new IllegalStateException();
+                      }
+                      return null;
+                  }
+
+                  boolean compare(boolean fail, Object left, Object right) {
+                      return qualifier(fail).equal(left, right);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void retainCompilationUnitWithValueQualifiedCall() {
+        rewriteRun(
+          spec -> spec.expectedCyclesThatMakeChanges(0),
+          java(
+            """
+              import com.google.common.base.Objects;
+
+              import static com.google.common.base.Objects.equal;
+
+              class MixedQualifiers {
+                  Objects value;
+
+                  boolean compare(Object left, Object right) {
+                      return value.equal(left, right) || Objects.equal(left, right) || equal(left, right);
+                  }
+
+                  boolean compareNamedValue(Object left, Object right) {
+                      Objects Objects = null;
+                      return Objects.equal(left, right);
+                  }
+              }
+              """
+          )
+        );
+    }
+
     @DocumentExample
     @Test
     void qualifyCallsInsidePublicEqualsOverride() {

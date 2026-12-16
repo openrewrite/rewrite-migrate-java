@@ -65,6 +65,12 @@ public class StringFormatted extends Recipe {
                     return methodInvocation;
                 }
 
+                Expression select = methodInvocation.getSelect();
+                if (select != null && !isStringTypeSelect(select)) {
+                    // Java evaluates a value qualifier even when the selected method is static.
+                    return methodInvocation;
+                }
+
                 // No change when change might be controversial, such as string concatenation
                 List<Expression> arguments = methodInvocation.getArguments();
                 boolean wrapperNeeded = wrapperNeeded(arguments.get(0));
@@ -102,6 +108,16 @@ public class StringFormatted extends Recipe {
                          expression instanceof J.Literal ||
                          expression instanceof J.MethodInvocation ||
                          expression instanceof J.FieldAccess);
+            }
+
+            private boolean isStringTypeSelect(Expression select) {
+                if (select instanceof J.Identifier) {
+                    J.Identifier identifier = (J.Identifier) select;
+                    return identifier.getFieldType() == null && "String".equals(identifier.getSimpleName());
+                }
+                return select instanceof J.FieldAccess &&
+                       ((J.FieldAccess) select).getName().getFieldType() == null &&
+                       ((J.FieldAccess) select).isFullyQualifiedClassReference("java.lang.String");
             }
         });
     }
