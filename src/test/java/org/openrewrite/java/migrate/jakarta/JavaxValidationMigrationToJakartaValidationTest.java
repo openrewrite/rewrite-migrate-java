@@ -1642,4 +1642,104 @@ class JavaxValidationMigrationToJakartaValidationTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void leavesSpringBootAppWithoutBootBomToItsPlatform() {
+        rewriteRun(
+          spec -> spec.parser(JavaParser.fromJavaVersion()
+            .classpathFromResources(new InMemoryExecutionContext(), "validation-api-2.0.1.Final")),
+          mavenProject(
+            "app",
+            customer(),
+            //language=xml
+            pomXml(
+              """
+                <project>
+                    <modelVersion>4.0.0</modelVersion>
+                    <groupId>com.example</groupId>
+                    <artifactId>app</artifactId>
+                    <version>1.0.0</version>
+                    <dependencies>
+                        <dependency>
+                            <groupId>org.springframework.boot</groupId>
+                            <artifactId>spring-boot-starter-web</artifactId>
+                            <version>2.7.18</version>
+                        </dependency>
+                        <dependency>
+                            <groupId>io.swagger.core.v3</groupId>
+                            <artifactId>swagger-core</artifactId>
+                            <version>2.2.20</version>
+                        </dependency>
+                        <dependency>
+                            <groupId>org.glassfish.jersey.ext</groupId>
+                            <artifactId>jersey-bean-validation</artifactId>
+                            <version>2.25.1</version>
+                        </dependency>
+                    </dependencies>
+                </project>
+                """
+            )
+          )
+        );
+    }
+
+    @Test
+    void leavesGradleSpringBootAppWithoutBootBomToItsPlatform() {
+        rewriteRun(
+          spec -> spec.beforeRecipe(withToolingApi())
+            .parser(JavaParser.fromJavaVersion()
+              .classpathFromResources(new InMemoryExecutionContext(), "validation-api-2.0.1.Final")),
+          mavenProject(
+            "app",
+            customer(),
+            //language=groovy
+            buildGradle(
+              """
+                plugins {
+                    id 'java'
+                }
+                repositories {
+                    mavenCentral()
+                }
+                dependencies {
+                    implementation 'org.springframework.boot:spring-boot-starter-web:2.7.18'
+                    implementation 'io.swagger.core.v3:swagger-core:2.2.20'
+                    implementation 'org.glassfish.jersey.ext:jersey-bean-validation:2.25.1'
+                }
+                """
+            )
+          )
+        );
+    }
+
+    @Test
+    void pinsValidationApiInGradleLibraryThatOnlyTestsWithSpringBoot() {
+        rewriteRun(
+          spec -> spec.beforeRecipe(withToolingApi())
+            .parser(JavaParser.fromJavaVersion()
+              .classpathFromResources(new InMemoryExecutionContext(), "validation-api-2.0.1.Final")),
+          mavenProject(
+            "library",
+            customer(),
+            //language=groovy
+            buildGradle(
+              """
+                plugins {
+                    id 'java-library'
+                }
+                repositories {
+                    mavenCentral()
+                }
+                dependencies {
+                    implementation 'io.swagger.core.v3:swagger-core:2.2.20'
+                    testImplementation 'org.springframework.boot:spring-boot-starter-test:2.7.18'
+                }
+                """,
+              spec -> spec.after(gradle -> assertThat(gradle)
+                .contains("implementation('jakarta.validation:jakarta.validation-api:3.0.0')")
+                .actual())
+            )
+          )
+        );
+    }
 }

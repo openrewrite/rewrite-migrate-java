@@ -35,6 +35,7 @@ import org.openrewrite.marker.SearchResult;
 import org.openrewrite.maven.MavenExecutionContextView;
 import org.openrewrite.maven.tree.GroupArtifact;
 import org.openrewrite.maven.tree.MavenResolutionResult;
+import org.openrewrite.maven.tree.Scope;
 
 @EqualsAndHashCode(callSuper = false)
 @Value
@@ -50,6 +51,14 @@ public class ModuleHasManagedDependency extends ScanningRecipe<Set<JavaProject>>
             example = "spring-boot")
     String artifactId;
 
+    @Option(displayName = "Or on the runtime classpath",
+            description = "If `true`, also marks modules that resolve the dependency on their main runtime classpath, " +
+                    "directly or transitively, whether or not anything manages its version. Test-only dependencies don't count. " +
+                    "Defaults to `false`.",
+            required = false)
+    @Nullable
+    Boolean orOnRuntimeClasspath;
+
     @Option(displayName = "Invert marking",
             description = "If `true`, marks files in modules whose dependency management does *not* cover the dependency. Defaults to `false`.",
             required = false)
@@ -62,7 +71,9 @@ public class ModuleHasManagedDependency extends ScanningRecipe<Set<JavaProject>>
             "the module depends on it. On Maven that is the effective dependency management, including what parent POMs " +
             "and imported BOMs supply. On Gradle it is a platform the main compile or runtime classpath imports, or the " +
             "Spring dependency management plugin. A module that manages `org.springframework.boot:spring-boot`, for example, " +
-            "takes its versions from the Spring Boot platform, while one that only depends on a Spring Boot artifact does not.";
+            "takes its versions from the Spring Boot platform, while one that only depends on a Spring Boot artifact does not. " +
+            "With `orOnRuntimeClasspath`, a module that resolves the dependency on its main runtime classpath counts too, " +
+            "such as an application that declares Spring Boot starters with explicit versions instead of importing the Boot BOM.";
 
     @Override
     public String getInstanceNameSuffix() {
@@ -99,13 +110,21 @@ public class ModuleHasManagedDependency extends ScanningRecipe<Set<JavaProject>>
         Optional<MavenResolutionResult> mrr = markers.findFirst(MavenResolutionResult.class)
                 .map(model -> MavenExecutionContextView.view(ctx).getResolutionResult(model));
         if (mrr.isPresent()) {
-            return mrr.get().getPom().getManagedVersion(groupId, artifactId, null, null) != null;
+            return mrr.get().getPom().getManagedVersion(groupId, artifactId, null, null) != null ||
+                   Boolean.TRUE.equals(orOnRuntimeClasspath) &&
+                   !mrr.get().findDependencies(groupId, artifactId, Scope.Runtime).isEmpty();
         }
         Optional<GradleProject> maybeGp = markers.findFirst(GradleProject.class);
         if (!maybeGp.isPresent()) {
             return false;
         }
         GradleProject gp = maybeGp.get();
+        if (Boolean.TRUE.equals(orOnRuntimeClasspath)) {
+            GradleDependencyConfiguration runtimeClasspath = gp.getConfiguration("runtimeClasspath");
+            if (runtimeClasspath != null && runtimeClasspath.findResolvedDependency(groupId, artifactId) != null) {
+                return true;
+            }
+        }
         if (gp.getSpringDependencyManagementPlugin() != null) {
             Map<String, String> managed = gp.getSpringDependencyManagementPlugin().getManagedVersions();
             if (managed.containsKey(groupId + ":" + artifactId)) {
@@ -152,11 +171,12 @@ public class ModuleHasManagedDependency extends ScanningRecipe<Set<JavaProject>>
                     return shouldInvert ? SearchResult.found(tree, "No module, so vacuously does not manage " + ga) : tree;
                 }
                 boolean managed = acc.contains(maybeJp.get());
+                String what = Boolean.TRUE.equals(orOnRuntimeClasspath) ? "manage or resolve at runtime " : "manage ";
                 if (shouldInvert && !managed) {
-                    return SearchResult.found(tree, "Module does not manage " + ga);
+                    return SearchResult.found(tree, "Module does not " + what + ga);
                 }
                 if (!shouldInvert && managed) {
-                    return SearchResult.found(tree, "Module manages " + ga);
+                    return SearchResult.found(tree, "Module does " + what + ga);
                 }
                 return tree;
             }

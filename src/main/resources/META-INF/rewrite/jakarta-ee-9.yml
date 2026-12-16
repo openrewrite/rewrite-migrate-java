@@ -366,8 +366,9 @@ description: >-
   pins `jakarta.validation-api` and a transitive Hibernate Validator to their Jakarta EE 9 versions, through dependency
   management on Maven and dependency constraints on Gradle. Modules that take their versions from the Spring Boot or
   Quarkus platform, through a parent POM, an imported BOM, a Gradle platform or the Spring dependency management plugin,
-  are left to that platform, which their own Jakarta EE upgrades raise. A module that merely depends on a Spring Boot or
-  Quarkus artifact, such as a library testing with `spring-boot-starter-test`, is still upgraded.
+  are left to that platform, which their own Jakarta EE upgrades raise. So are modules with Spring Boot or Quarkus on
+  their main runtime classpath, such as an application declaring Boot starters with explicit versions. A library that
+  only tests with Spring Boot, through `spring-boot-starter-test`, is still upgraded.
 tags:
   - validation
   - javax
@@ -382,10 +383,12 @@ preconditions:
   - org.openrewrite.java.migrate.search.ModuleHasManagedDependency:
       groupId: org.springframework.boot
       artifactId: spring-boot
+      orOnRuntimeClasspath: true
       invertMarking: true
   - org.openrewrite.java.migrate.search.ModuleHasManagedDependency:
       groupId: io.quarkus
       artifactId: quarkus-core
+      orOnRuntimeClasspath: true
       invertMarking: true
 recipeList:
   - org.openrewrite.maven.UpgradeTransitiveDependencyVersion:
@@ -425,8 +428,8 @@ description: >-
   with HV000183 when the runtime classpath only has a `javax.el` implementation such as `org.glassfish:javax.el`,
   `org.glassfish.web:javax.el` or `org.glassfish:jakarta.el` 3.x. In each module that uses Hibernate Validator, this
   moves such an implementation to `org.glassfish:jakarta.el` 4.0, whether the module declares it or gets it
-  transitively. Modules that take their versions from the Spring Boot or Quarkus platform are left to it, as the
-  platform supplies its own implementation.
+  transitively. Modules that take their versions from the Spring Boot or Quarkus platform, or have either on their
+  main runtime classpath, are left to it, as the platform supplies its own implementation.
 tags:
   - validation
   - el
@@ -439,10 +442,12 @@ preconditions:
   - org.openrewrite.java.migrate.search.ModuleHasManagedDependency:
       groupId: org.springframework.boot
       artifactId: spring-boot
+      orOnRuntimeClasspath: true
       invertMarking: true
   - org.openrewrite.java.migrate.search.ModuleHasManagedDependency:
       groupId: io.quarkus
       artifactId: quarkus-core
+      orOnRuntimeClasspath: true
       invertMarking: true
 recipeList:
   - org.openrewrite.java.dependencies.ChangeDependency:
