@@ -54,9 +54,9 @@ public class HasNoJakartaAnnotations extends ScanningRecipe<HasNoJakartaAnnotati
                 stopAfterPreVisit();
                 if (tree instanceof J) {
                     tree.getMarkers().findFirst(JavaProject.class)
-                            .filter(jp -> !acc.getProjectsWithDependency().contains(jp))
+                            .filter(jp -> !acc.projectsWithDependency.contains(jp))
                             .filter(jp -> !FindAnnotations.find((J) tree, "@jakarta.annotation.*", true).isEmpty())
-                            .ifPresent(jp -> acc.getProjectsWithDependency().add(jp));
+                            .ifPresent(jp -> acc.projectsWithDependency.add(jp));
                 }
                 return tree;
             }
@@ -70,7 +70,7 @@ public class HasNoJakartaAnnotations extends ScanningRecipe<HasNoJakartaAnnotati
             public Tree preVisit(Tree tree, ExecutionContext ctx) {
                 stopAfterPreVisit();
                 return tree.getMarkers().findFirst(JavaProject.class)
-                        .filter(it -> !acc.getProjectsWithDependency().contains(it))
+                        .filter(it -> !acc.projectsWithDependency.contains(it))
                         .map(__ -> SearchResult.found(tree, "Project has no Jakarta annotations"))
                         .orElse(tree);
             }
