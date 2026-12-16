@@ -28,6 +28,7 @@ import org.openrewrite.java.JavaTemplate;
 import org.openrewrite.java.MethodMatcher;
 import org.openrewrite.java.RemoveImport;
 import org.openrewrite.java.VariableNameUtils;
+import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JavaSourceFile;
 import org.openrewrite.java.tree.JavaType;
@@ -41,7 +42,8 @@ public class GuavaObjectsEqualToJavaUtilObjectsEquals extends Recipe {
 
     @Getter
     final String description = "Qualify originally unqualified Guava equality calls before applying the existing " +
-            "method migration. Retain Java compilation units whose Java package prefix can be shadowed.";
+            "method migration. Retain source files with value-qualified equality calls and Java compilation units " +
+            "whose Java package prefix can be shadowed.";
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
@@ -50,6 +52,20 @@ public class GuavaObjectsEqualToJavaUtilObjectsEquals extends Recipe {
             public Tree preVisit(Tree tree, ExecutionContext ctx) {
                 stopAfterPreVisit();
                 if (!(tree instanceof JavaSourceFile)) {
+                    return tree;
+                }
+                boolean hasValueQualifiedCall = new JavaIsoVisitor<AtomicBoolean>() {
+                    @Override
+                    public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, AtomicBoolean found) {
+                        Expression select = method.getSelect();
+                        if (GUAVA_EQUAL_MATCHER.matches(method) && select != null && !isGuavaTypeSelect(select)) {
+                            found.set(true);
+                        }
+                        return found.get() ? method : super.visitMethodInvocation(method, found);
+                    }
+                }.reduce(tree, new AtomicBoolean()).get();
+                if (hasValueQualifiedCall) {
+                    // Both passes must be skipped together. Renaming alone would leave a nonexistent Guava method.
                     return tree;
                 }
                 Tree source = tree;
@@ -151,6 +167,16 @@ public class GuavaObjectsEqualToJavaUtilObjectsEquals extends Recipe {
 
             private Tree apply(TreeVisitor<?, ExecutionContext> visitor, Tree source, ExecutionContext ctx) {
                 return visitor.visitNonNull(source, ctx, getCursor().getParentOrThrow());
+            }
+
+            private boolean isGuavaTypeSelect(Expression select) {
+                if (select instanceof J.Identifier) {
+                    J.Identifier identifier = (J.Identifier) select;
+                    return identifier.getFieldType() == null && "Objects".equals(identifier.getSimpleName());
+                }
+                return select instanceof J.FieldAccess &&
+                       ((J.FieldAccess) select).getName().getFieldType() == null &&
+                       ((J.FieldAccess) select).isFullyQualifiedClassReference("com.google.common.base.Objects");
             }
         };
     }
