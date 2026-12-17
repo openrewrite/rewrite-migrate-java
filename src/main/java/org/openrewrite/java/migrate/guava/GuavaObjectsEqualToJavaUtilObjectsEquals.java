@@ -16,12 +16,14 @@
 package org.openrewrite.java.migrate.guava;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
 import lombok.Getter;
 import org.openrewrite.ExecutionContext;
-import org.openrewrite.Recipe;
+import org.openrewrite.ScanningRecipe;
 import org.openrewrite.Tree;
 import org.openrewrite.TreeVisitor;
 import org.openrewrite.java.ChangeMethodName;
@@ -31,13 +33,16 @@ import org.openrewrite.java.JavaTemplate;
 import org.openrewrite.java.MethodMatcher;
 import org.openrewrite.java.RemoveImport;
 import org.openrewrite.java.VariableNameUtils;
+import org.openrewrite.java.marker.JavaSourceSet;
 import org.openrewrite.java.trait.Scope;
 import org.openrewrite.java.tree.Expression;
+import org.openrewrite.java.tree.Flag;
 import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JavaSourceFile;
 import org.openrewrite.java.tree.JavaType;
 
-public class GuavaObjectsEqualToJavaUtilObjectsEquals extends Recipe {
+public class GuavaObjectsEqualToJavaUtilObjectsEquals extends ScanningRecipe<Map<UUID, Set<JavaType.FullyQualified>>> {
+    private static final UUID UNMARKED_SOURCE_SET = new UUID(0, 0);
     private static final String GUAVA_EQUAL = "com.google.common.base.Objects equal(Object, Object)";
     private static final MethodMatcher GUAVA_EQUAL_MATCHER = new MethodMatcher(GUAVA_EQUAL);
 
@@ -51,7 +56,47 @@ public class GuavaObjectsEqualToJavaUtilObjectsEquals extends Recipe {
             "references only where their migrated qualifier would be shadowed.";
 
     @Override
-    public TreeVisitor<?, ExecutionContext> getVisitor() {
+    public Map<UUID, Set<JavaType.FullyQualified>> getInitialValue(ExecutionContext ctx) {
+        return new HashMap<>();
+    }
+
+    @Override
+    public TreeVisitor<?, ExecutionContext> getScanner(Map<UUID, Set<JavaType.FullyQualified>> javaTypes) {
+        return new JavaIsoVisitor<ExecutionContext>() {
+            private final Set<UUID> scannedClasspaths = new HashSet<>();
+
+            @Override
+            public J.CompilationUnit visitCompilationUnit(J.CompilationUnit cu, ExecutionContext ctx) {
+                if (scannedClasspaths.add(sourceSetId(cu)) && !JavaSourceSet.isDirty(ctx, cu)) {
+                    cu.getMarkers().findFirst(JavaSourceSet.class).ifPresent(sourceSet ->
+                            sourceSet.getClasspath().forEach(type -> record(cu, type)));
+                }
+                return super.visitCompilationUnit(cu, ctx);
+            }
+
+            @Override
+            public J.ClassDeclaration visitClassDeclaration(J.ClassDeclaration declaration, ExecutionContext ctx) {
+                J.CompilationUnit cu = getCursor().firstEnclosing(J.CompilationUnit.class);
+                if (cu != null && declaration.getType() != null) {
+                    record(cu, declaration.getType());
+                }
+                return super.visitClassDeclaration(declaration, ctx);
+            }
+
+            private void record(J.CompilationUnit cu, JavaType.FullyQualified type) {
+                if (type.getOwningClass() == null && "java".equals(type.getClassName())) {
+                    javaTypes.computeIfAbsent(sourceSetId(cu), key -> new HashSet<>()).add(type);
+                }
+            }
+        };
+    }
+
+    private static UUID sourceSetId(J.CompilationUnit cu) {
+        return cu.getMarkers().findFirst(JavaSourceSet.class).map(JavaSourceSet::getId).orElse(UNMARKED_SOURCE_SET);
+    }
+
+    @Override
+    public TreeVisitor<?, ExecutionContext> getVisitor(Map<UUID, Set<JavaType.FullyQualified>> javaTypes) {
         return new TreeVisitor<Tree, ExecutionContext>() {
             @Override
             public Tree preVisit(Tree tree, ExecutionContext ctx) {
@@ -162,11 +207,34 @@ public class GuavaObjectsEqualToJavaUtilObjectsEquals extends Recipe {
                         if (select instanceof J.FieldAccess &&
                             ((J.FieldAccess) select).isFullyQualifiedClassReference("java.util.Objects") &&
                             (scope.lookup("java", Scope.Namespace.VARIABLE).isPresent() ||
-                             scope.lookup("java", Scope.Namespace.TYPE).isPresent())) {
+                             scope.lookup("java", Scope.Namespace.TYPE).isPresent() || packageTypeShadowsJava())) {
                             shadowed.set(true);
                         } else {
                             safeEdits.put(use.getId(), use);
                         }
+                    }
+                    private boolean packageTypeShadowsJava() {
+                        J.CompilationUnit cu = getCursor().firstEnclosingOrThrow(J.CompilationUnit.class);
+                        Set<JavaType.FullyQualified> known = javaTypes.get(sourceSetId(cu));
+                        if (known == null) {
+                            return false;
+                        }
+                        String sourcePackage = cu.getPackageDeclaration() == null ? "" :
+                                cu.getPackageDeclaration().getPackageName();
+                        for (JavaType.FullyQualified type : known) {
+                            if (sourcePackage.equals(type.getPackageName())) {
+                                return true;
+                            }
+                            if (type.hasFlags(Flag.Public)) {
+                                for (J.Import anImport : cu.getImports()) {
+                                    if (!anImport.isStatic() && "*".equals(anImport.getQualid().getSimpleName()) &&
+                                        type.getPackageName().equals(anImport.getPackageName())) {
+                                        return true;
+                                    }
+                                }
+                            }
+                        }
+                        return false;
                     }
                 }.visit(migrated, ctx);
                 if (!shadowed.get()) {

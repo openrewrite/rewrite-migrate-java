@@ -355,6 +355,157 @@ class PreferJavaUtilObjectsEqualsTest implements RewriteTest {
         );
     }
 
+    @Test
+    void retainQualifiedCallsWhenSourcePackageShadowsJavaPrefix() {
+        rewriteRun(
+          spec -> spec.expectedCyclesThatMakeChanges(0),
+          java(
+            """
+              package example;
+
+              class java {
+              }
+              """
+          ),
+          java(
+            """
+              package example;
+
+              import com.google.common.base.Objects;
+
+              class PackagePrefix {
+                  boolean compare(Object left, Object right) {
+                      return Objects.equal(left, right);
+                  }
+
+                  int hash(Object left, Object right) {
+                      return Objects.hashCode(left, right);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void retainQualifiedCallsWhenWildcardShadowsJavaPrefix() {
+        rewriteRun(
+          spec -> spec.expectedCyclesThatMakeChanges(0),
+          java(
+            """
+              package names;
+
+              public class java {
+              }
+              """
+          ),
+          java(
+            """
+              import com.google.common.base.Objects;
+              import names.*;
+
+              class WildcardPrefix {
+                  boolean compare(Object left, Object right) {
+                      return Objects.equal(left, right);
+                  }
+
+                  int hash(Object left, Object right) {
+                      return Objects.hashCode(left, right);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void migrateQualifiedCallsBesideAnInaccessibleWildcardType() {
+        rewriteRun(
+          // Originally unqualified calls keep the existing wildcard guard.
+          spec -> spec.recipeQualityValidation(RecipeQualityValidation.builder().matchByTypeNotName(false).build()),
+          java(
+            """
+              package names;
+
+              class java {
+              }
+              """
+          ),
+          java(
+            """
+              import com.google.common.base.Objects;
+              import names.*;
+
+              class InaccessiblePrefix {
+                  boolean compare(Object left, Object right) {
+                      return Objects.equal(left, right);
+                  }
+
+                  int hash(Object left, Object right) {
+                      return Objects.hashCode(left, right);
+                  }
+              }
+              """,
+            """
+              import com.google.common.base.Objects;
+              import names.*;
+
+              class InaccessiblePrefix {
+                  boolean compare(Object left, Object right) {
+                      return java.util.Objects.equals(left, right);
+                  }
+
+                  int hash(Object left, Object right) {
+                      return Objects.hashCode(left, right);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void migrateQualifiedCallsBesideAnUnrelatedPackageType() {
+        rewriteRun(
+          java(
+            """
+              package elsewhere;
+
+              public class java {
+              }
+              """
+          ),
+          java(
+            """
+              import com.google.common.base.Objects;
+
+              class UnrelatedPrefix {
+                  boolean compare(Object left, Object right) {
+                      return Objects.equal(left, right);
+                  }
+
+                  int hash(Object left, Object right) {
+                      return Objects.hashCode(left, right);
+                  }
+              }
+              """,
+            """
+              import com.google.common.base.Objects;
+
+              class UnrelatedPrefix {
+                  boolean compare(Object left, Object right) {
+                      return java.util.Objects.equals(left, right);
+                  }
+
+                  int hash(Object left, Object right) {
+                      return Objects.hashCode(left, right);
+                  }
+              }
+              """
+          )
+        );
+    }
+
     @DocumentExample
     @Test
     void qualifyCallsInsidePublicEqualsOverride() {
