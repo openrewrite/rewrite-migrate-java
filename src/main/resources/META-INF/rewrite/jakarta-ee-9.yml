@@ -314,6 +314,22 @@ recipeList:
       groupId: org.hibernate.validator
       artifactId: hibernate-validator
       newVersion: 7.0.x
+  - org.openrewrite.java.dependencies.ChangeDependency:
+      oldGroupId: org.glassfish
+      oldArtifactId: javax.el
+      newGroupId: org.glassfish
+      newArtifactId: jakarta.el
+      newVersion: 4.0.x
+  - org.openrewrite.java.dependencies.ChangeDependency:
+      oldGroupId: org.glassfish.web
+      oldArtifactId: javax.el
+      newGroupId: org.glassfish
+      newArtifactId: jakarta.el
+      newVersion: 4.0.x
+  - org.openrewrite.java.dependencies.UpgradeDependencyVersion:
+      groupId: org.glassfish
+      artifactId: jakarta.el
+      newVersion: 4.0.x
   - org.openrewrite.java.migrate.jakarta.UpgradeElImplementationForHibernateValidator7
   - org.openrewrite.java.ReplaceStringLiteralValue:
       oldLiteralValue: javax.validation:validation-api
@@ -426,10 +442,11 @@ displayName: Move the Expression Language implementation of Hibernate Validator 
 description: >-
   Hibernate Validator 7 interpolates constraint messages through `jakarta.el`, so a validator factory fails to start
   with HV000183 when the runtime classpath only has a `javax.el` implementation such as `org.glassfish:javax.el`,
-  `org.glassfish.web:javax.el` or `org.glassfish:jakarta.el` 3.x. In each module that uses Hibernate Validator, this
-  moves such an implementation to `org.glassfish:jakarta.el` 4.0, whether the module declares it or gets it
-  transitively. Modules that take their versions from the Spring Boot or Quarkus platform, or have either on their
-  main runtime classpath, are left to it, as the platform supplies its own implementation.
+  `org.glassfish.web:javax.el` or `org.glassfish:jakarta.el` 3.x. The validation migration renames a declared
+  implementation to `org.glassfish:jakarta.el` 4.0 itself. In each module that uses Hibernate Validator, this pins a
+  transitive one to 4.0, or adds 4.0 beside a transitive `javax.el`. Modules that take their versions from the Spring
+  Boot or Quarkus platform, or have either on their main runtime classpath, are left to it, as the platform supplies
+  its own implementation.
 tags:
   - validation
   - el
@@ -450,22 +467,6 @@ preconditions:
       orOnRuntimeClasspath: true
       invertMarking: true
 recipeList:
-  - org.openrewrite.java.dependencies.ChangeDependency:
-      oldGroupId: org.glassfish
-      oldArtifactId: javax.el
-      newGroupId: org.glassfish
-      newArtifactId: jakarta.el
-      newVersion: 4.0.x
-  - org.openrewrite.java.dependencies.ChangeDependency:
-      oldGroupId: org.glassfish.web
-      oldArtifactId: javax.el
-      newGroupId: org.glassfish
-      newArtifactId: jakarta.el
-      newVersion: 4.0.x
-  - org.openrewrite.java.dependencies.UpgradeDependencyVersion:
-      groupId: org.glassfish
-      artifactId: jakarta.el
-      newVersion: 4.0.x
   - org.openrewrite.maven.UpgradeTransitiveDependencyVersion:
       groupId: org.glassfish
       artifactId: jakarta.el

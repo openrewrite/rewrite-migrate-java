@@ -1742,4 +1742,68 @@ class JavaxValidationMigrationToJakartaValidationTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void raisesElVersionPropertyOfParentPom() {
+        rewriteRun(
+          spec -> spec.parser(JavaParser.fromJavaVersion()
+            .classpathFromResources(new InMemoryExecutionContext(), "validation-api-2.0.1.Final")),
+          //language=xml
+          pomXml(
+            """
+              <project>
+                  <modelVersion>4.0.0</modelVersion>
+                  <groupId>com.example</groupId>
+                  <artifactId>parent</artifactId>
+                  <version>1.0.0</version>
+                  <packaging>pom</packaging>
+                  <properties>
+                      <hibernate-validator.version>6.1.7.Final</hibernate-validator.version>
+                      <javax.el.version>3.0.0</javax.el.version>
+                  </properties>
+                  <modules>
+                      <module>validation</module>
+                  </modules>
+              </project>
+              """,
+            spec -> spec.after(pom -> assertThat(pom)
+              .containsPattern("<hibernate-validator\\.version>7\\.0\\.\\d+\\.Final</hibernate-validator\\.version>")
+              .containsPattern("<javax\\.el\\.version>4\\.0\\.\\d+</javax\\.el\\.version>")
+              .actual())
+          ),
+          mavenProject(
+            "validation",
+            customer(),
+            //language=xml
+            pomXml(
+              """
+                <project>
+                    <modelVersion>4.0.0</modelVersion>
+                    <parent>
+                        <groupId>com.example</groupId>
+                        <artifactId>parent</artifactId>
+                        <version>1.0.0</version>
+                    </parent>
+                    <artifactId>validation</artifactId>
+                    <dependencies>
+                        <dependency>
+                            <groupId>org.hibernate.validator</groupId>
+                            <artifactId>hibernate-validator</artifactId>
+                            <version>${hibernate-validator.version}</version>
+                        </dependency>
+                        <dependency>
+                            <groupId>org.glassfish</groupId>
+                            <artifactId>javax.el</artifactId>
+                            <version>${javax.el.version}</version>
+                        </dependency>
+                    </dependencies>
+                </project>
+                """,
+              spec -> spec.after(pom -> assertThat(pom)
+                .contains("<artifactId>jakarta.el</artifactId>")
+                .actual())
+            )
+          )
+        );
+    }
 }
