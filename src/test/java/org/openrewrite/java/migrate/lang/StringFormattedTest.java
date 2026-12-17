@@ -32,6 +32,65 @@ class StringFormattedTest implements RewriteTest {
     }
 
     @Test
+    void retainNullTypedFormatExpressions() {
+        rewriteRun(
+          version(
+            java(
+              """
+                class NullFormats {
+                    String literal(Object[] args) {
+                        return String.format(null, args);
+                    }
+
+                    String parenthesized(Object[] args) {
+                        return String.format((null), args);
+                    }
+
+                    String conditional(boolean choose, Object[] args) {
+                        return String.format(choose ? null : null, args);
+                    }
+                }
+                """
+            ),
+            17
+          )
+        );
+    }
+
+    @Test
+    void migrateStringTypedNullFormat() {
+        rewriteRun(
+          version(
+            java(
+              """
+                class StringTypedNullFormat {
+                    String format(Object[] args) {
+                        return String.format((String) null, args);
+                    }
+
+                    String conditional(boolean choose, Object[] args) {
+                        return String.format(choose ? null : (String) null, args);
+                    }
+                }
+                """,
+              """
+                class StringTypedNullFormat {
+                    String format(Object[] args) {
+                        return ((String) null).formatted(args);
+                    }
+
+                    String conditional(boolean choose, Object[] args) {
+                        return (choose ? null : (String) null).formatted(args);
+                    }
+                }
+                """
+            ),
+            17
+          )
+        );
+    }
+
+    @Test
     void retainExpressionQualifiedStaticCalls() {
         rewriteRun(
           version(
