@@ -20,6 +20,7 @@ import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
 import org.openrewrite.Issue;
 import org.openrewrite.java.JavaParser;
+import org.openrewrite.java.marker.JavaSourceSet;
 import org.openrewrite.test.RecipeQualityValidation;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
@@ -33,6 +34,7 @@ class PreferJavaUtilObjectsEqualsTest implements RewriteTest {
         spec
           .recipeFromResources("org.openrewrite.java.migrate.guava.PreferJavaUtilObjectsEquals")
           .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"))
+          .beforeRecipe(GuavaEqualitySourceSet::attach)
           .cycles(2)
           .expectedCyclesThatMakeChanges(1);
     }
@@ -344,6 +346,341 @@ class PreferJavaUtilObjectsEqualsTest implements RewriteTest {
 
                   Equality safe() {
                       return java.util.Objects::equals;
+                  }
+
+                  int hash(Object left, Object right) {
+                      return Objects.hashCode(left, right);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void retainFullQualifiersWithoutSourceSetTypeInformation() {
+        rewriteRun(
+          spec -> spec
+            .beforeRecipe(sources -> sources.replaceAll(source -> source.withMarkers(
+              source.getMarkers().removeByType(JavaSourceSet.class))))
+            .expectedCyclesThatMakeChanges(0),
+          java(
+            """
+              import com.google.common.base.Objects;
+
+              class MissingTypes {
+                  boolean compare(Object left, Object right) {
+                      return Objects.equal(left, right);
+                  }
+
+                  int hash(Object left, Object right) {
+                      return Objects.hashCode(left, right);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void retainFullQualifiersWithDependencyOnlyTypeInformation() {
+        rewriteRun(
+          spec -> spec
+            .beforeRecipe(sources -> sources.replaceAll(source -> source.withMarkers(
+              source.getMarkers().computeByType(new JavaSourceSet(
+                org.openrewrite.Tree.randomId(), "main", java.util.Collections.emptyList(), java.util.Collections.emptyMap()),
+                (old, marker) -> marker))))
+            .expectedCyclesThatMakeChanges(0),
+          java(
+            """
+              import com.google.common.base.Objects;
+
+              class DependencyTypes {
+                  boolean compare(Object left, Object right) {
+                      return Objects.equal(left, right);
+                  }
+
+                  int hash(Object left, Object right) {
+                      return Objects.hashCode(left, right);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void migrateSimpleSelectorsWithoutSourceSetTypeInformation() {
+        rewriteRun(
+          spec -> spec.beforeRecipe(sources -> sources.replaceAll(source -> source.withMarkers(
+            source.getMarkers().removeByType(JavaSourceSet.class)))),
+          java(
+            """
+              import com.google.common.base.Objects;
+
+              class MissingTypes {
+                  boolean compare(Object left, Object right) {
+                      return Objects.equal(left, right);
+                  }
+              }
+              """,
+            """
+              import java.util.Objects;
+
+              class MissingTypes {
+                  boolean compare(Object left, Object right) {
+                      return Objects.equals(left, right);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void migrateUnqualifiedCallsWhenOtherUsesEnableASimpleSelector() {
+        rewriteRun(
+          java(
+            """
+              package example;
+
+              class java {
+              }
+              """
+          ),
+          java(
+            """
+              package example;
+
+              import com.google.common.base.Objects;
+
+              import static com.google.common.base.Objects.equal;
+
+              class MixedPackagePrefix {
+                  boolean unsafe(Object left, Object right) {
+                      return equal(left, right);
+                  }
+
+                  boolean safe(Object left, Object right) {
+                      return Objects.equal(left, right);
+                  }
+              }
+              """,
+            """
+              package example;
+
+              import java.util.Objects;
+
+              class MixedPackagePrefix {
+                  boolean unsafe(Object left, Object right) {
+                      return Objects.equals(left, right);
+                  }
+
+                  boolean safe(Object left, Object right) {
+                      return Objects.equals(left, right);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void retainUnqualifiedCallsWhenSourcePackageShadowsJavaPrefix() {
+        rewriteRun(
+          spec -> spec.expectedCyclesThatMakeChanges(0),
+          java(
+            """
+              package example;
+
+              class java {
+              }
+              """
+          ),
+          java(
+            """
+              package example;
+
+              import static com.google.common.base.Objects.equal;
+
+              class UnqualifiedPackagePrefix {
+                  boolean compare(Object left, Object right) {
+                      return equal(left, right);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void retainQualifiedCallsWhenDefaultPackageShadowsJavaPrefix() {
+        rewriteRun(
+          spec -> spec.expectedCyclesThatMakeChanges(0),
+          java(
+            """
+              class java {
+              }
+              """
+          ),
+          java(
+            """
+              import com.google.common.base.Objects;
+
+              class DefaultPackagePrefix {
+                  boolean compare(Object left, Object right) {
+                      return Objects.equal(left, right);
+                  }
+
+                  int hash(Object left, Object right) {
+                      return Objects.hashCode(left, right);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void retainQualifiedCallsWhenSourcePackageShadowsJavaPrefix() {
+        rewriteRun(
+          spec -> spec.expectedCyclesThatMakeChanges(0),
+          java(
+            """
+              package example;
+
+              class java {
+              }
+              """
+          ),
+          java(
+            """
+              package example;
+
+              import com.google.common.base.Objects;
+
+              class PackagePrefix {
+                  boolean compare(Object left, Object right) {
+                      return Objects.equal(left, right);
+                  }
+
+                  int hash(Object left, Object right) {
+                      return Objects.hashCode(left, right);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void retainQualifiedCallsWhenWildcardShadowsJavaPrefix() {
+        rewriteRun(
+          spec -> spec.expectedCyclesThatMakeChanges(0),
+          java(
+            """
+              package names;
+
+              public class java {
+              }
+              """
+          ),
+          java(
+            """
+              import com.google.common.base.Objects;
+              import names.*;
+
+              class WildcardPrefix {
+                  boolean compare(Object left, Object right) {
+                      return Objects.equal(left, right);
+                  }
+
+                  int hash(Object left, Object right) {
+                      return Objects.hashCode(left, right);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void migrateQualifiedCallsBesideAnInaccessibleWildcardType() {
+        rewriteRun(
+          // Originally unqualified calls keep the existing wildcard guard.
+          spec -> spec.recipeQualityValidation(RecipeQualityValidation.builder().matchByTypeNotName(false).build()),
+          java(
+            """
+              package names;
+
+              class java {
+              }
+              """
+          ),
+          java(
+            """
+              import com.google.common.base.Objects;
+              import names.*;
+
+              class InaccessiblePrefix {
+                  boolean compare(Object left, Object right) {
+                      return Objects.equal(left, right);
+                  }
+
+                  int hash(Object left, Object right) {
+                      return Objects.hashCode(left, right);
+                  }
+              }
+              """,
+            """
+              import com.google.common.base.Objects;
+              import names.*;
+
+              class InaccessiblePrefix {
+                  boolean compare(Object left, Object right) {
+                      return java.util.Objects.equals(left, right);
+                  }
+
+                  int hash(Object left, Object right) {
+                      return Objects.hashCode(left, right);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void migrateQualifiedCallsBesideAnUnrelatedPackageType() {
+        rewriteRun(
+          java(
+            """
+              package elsewhere;
+
+              public class java {
+              }
+              """
+          ),
+          java(
+            """
+              import com.google.common.base.Objects;
+
+              class UnrelatedPrefix {
+                  boolean compare(Object left, Object right) {
+                      return Objects.equal(left, right);
+                  }
+
+                  int hash(Object left, Object right) {
+                      return Objects.hashCode(left, right);
+                  }
+              }
+              """,
+            """
+              import com.google.common.base.Objects;
+
+              class UnrelatedPrefix {
+                  boolean compare(Object left, Object right) {
+                      return java.util.Objects.equals(left, right);
                   }
 
                   int hash(Object left, Object right) {
