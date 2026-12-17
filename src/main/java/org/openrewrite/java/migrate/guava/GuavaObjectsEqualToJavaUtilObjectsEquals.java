@@ -71,6 +71,11 @@ public class GuavaObjectsEqualToJavaUtilObjectsEquals extends Recipe {
                 Tree source = tree;
                 if (tree instanceof J.CompilationUnit) {
                     J.CompilationUnit cu = (J.CompilationUnit) tree;
+                    // Qualified calls and references may also need the full Java package name
+                    // when another Guava use keeps its Objects import.
+                    if (VariableNameUtils.findNamesInScope(getCursor()).contains("java") || hasJavaTypeName(cu)) {
+                        return cu;
+                    }
                     boolean hadUnqualifiedGuavaCall = new JavaIsoVisitor<AtomicBoolean>() {
                         @Override
                         public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, AtomicBoolean found) {
@@ -81,9 +86,6 @@ public class GuavaObjectsEqualToJavaUtilObjectsEquals extends Recipe {
                         }
                     }.reduce(cu, new AtomicBoolean()).get();
                     if (hadUnqualifiedGuavaCall) {
-                        if (VariableNameUtils.findNamesInScope(getCursor()).contains("java") || hasJavaTypeName(cu)) {
-                            return cu;
-                        }
                         source = apply(new JavaIsoVisitor<ExecutionContext>() {
                             private final JavaTemplate equals = JavaTemplate.builder(
                                     "java.util.Objects.equals(#{any(java.lang.Object)}, #{any(java.lang.Object)})").build();

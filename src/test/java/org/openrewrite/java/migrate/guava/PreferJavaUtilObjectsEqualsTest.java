@@ -91,6 +91,59 @@ class PreferJavaUtilObjectsEqualsTest implements RewriteTest {
         );
     }
 
+    @Test
+    void retainQualifiedCallsWhenJavaPrefixIsShadowed() {
+        rewriteRun(
+          spec -> spec.expectedCyclesThatMakeChanges(0),
+          java(
+            """
+              import com.google.common.base.Objects;
+
+              class QualifiedPrefix {
+                  static Object java;
+
+                  boolean compare(Object left, Object right) {
+                      return Objects.equal(left, right);
+                  }
+
+                  int hash(Object left, Object right) {
+                      return Objects.hashCode(left, right);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void retainQualifiedReferencesWhenJavaPrefixIsShadowed() {
+        rewriteRun(
+          spec -> spec.expectedCyclesThatMakeChanges(0),
+          java(
+            """
+              import com.google.common.base.Objects;
+
+              class ReferencePrefix {
+                  static class java {
+                  }
+
+                  interface Equality {
+                      boolean test(Object left, Object right);
+                  }
+
+                  Equality equality() {
+                      return Objects::equal;
+                  }
+
+                  int hash(Object left, Object right) {
+                      return Objects.hashCode(left, right);
+                  }
+              }
+              """
+          )
+        );
+    }
+
     @DocumentExample
     @Test
     void qualifyCallsInsidePublicEqualsOverride() {
