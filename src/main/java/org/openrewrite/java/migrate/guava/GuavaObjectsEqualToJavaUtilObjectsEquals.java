@@ -111,7 +111,29 @@ public class GuavaObjectsEqualToJavaUtilObjectsEquals extends Recipe {
                     }
                 }
                 // Keep the original migration for remaining Java calls/references and other JavaSourceFile kinds.
-                source = apply(new ChangeMethodName(GUAVA_EQUAL, "equals", null, null).getVisitor(), source, ctx);
+                // ignoreDefinition skips the entire declaring file, including calls in the method body.
+                if (((JavaSourceFile) source).getTypesInUse().declaresMethod(GUAVA_EQUAL_MATCHER)) {
+                    source = apply(new JavaIsoVisitor<ExecutionContext>() {
+                        @Override
+                        public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
+                            J.MethodInvocation m = super.visitMethodInvocation(method, ctx);
+                            return GUAVA_EQUAL_MATCHER.matches(m) ? m.withName(m.getName().withSimpleName("equals")) : m;
+                        }
+
+                        @Override
+                        public J.MemberReference visitMemberReference(J.MemberReference reference, ExecutionContext ctx) {
+                            J.MemberReference m = super.visitMemberReference(reference, ctx);
+                            JavaType.Method type = m.getMethodType();
+                            if (type == null || !GUAVA_EQUAL_MATCHER.matches(m)) {
+                                return m;
+                            }
+                            return m.withReference(m.getReference().withSimpleName("equals"))
+                              .withMethodType(type.withName("equals"));
+                        }
+                    }, source, ctx);
+                } else {
+                    source = apply(new ChangeMethodName(GUAVA_EQUAL, "equals", null, true).getVisitor(), source, ctx);
+                }
                 source = apply(new ChangeMethodTargetToStatic(
                         "com.google.common.base.Objects equals(Object, Object)", "java.util.Objects", null, null).getVisitor(), source, ctx);
                 return tree instanceof J.CompilationUnit ? restoreShadowedQualifiers(tree, source, ctx) : source;
