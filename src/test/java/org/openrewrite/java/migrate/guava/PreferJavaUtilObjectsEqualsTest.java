@@ -356,6 +356,62 @@ class PreferJavaUtilObjectsEqualsTest implements RewriteTest {
     }
 
     @Test
+    void retainUnqualifiedCallsWhenSourcePackageShadowsJavaPrefix() {
+        rewriteRun(
+          spec -> spec.expectedCyclesThatMakeChanges(0),
+          java(
+            """
+              package example;
+
+              class java {
+              }
+              """
+          ),
+          java(
+            """
+              package example;
+
+              import static com.google.common.base.Objects.equal;
+
+              class UnqualifiedPackagePrefix {
+                  boolean compare(Object left, Object right) {
+                      return equal(left, right);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void retainQualifiedCallsWhenDefaultPackageShadowsJavaPrefix() {
+        rewriteRun(
+          spec -> spec.expectedCyclesThatMakeChanges(0),
+          java(
+            """
+              class java {
+              }
+              """
+          ),
+          java(
+            """
+              import com.google.common.base.Objects;
+
+              class DefaultPackagePrefix {
+                  boolean compare(Object left, Object right) {
+                      return Objects.equal(left, right);
+                  }
+
+                  int hash(Object left, Object right) {
+                      return Objects.hashCode(left, right);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void retainQualifiedCallsWhenSourcePackageShadowsJavaPrefix() {
         rewriteRun(
           spec -> spec.expectedCyclesThatMakeChanges(0),
