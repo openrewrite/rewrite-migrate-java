@@ -20,6 +20,7 @@ import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
 import org.openrewrite.Issue;
 import org.openrewrite.java.JavaParser;
+import org.openrewrite.test.RecipeQualityValidation;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
@@ -84,6 +85,269 @@ class PreferJavaUtilObjectsEqualsTest implements RewriteTest {
                   boolean compareNamedValue(Object left, Object right) {
                       Objects Objects = null;
                       return Objects.equal(left, right);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void retainQualifiedCallsWhenJavaPrefixIsShadowed() {
+        rewriteRun(
+          spec -> spec.expectedCyclesThatMakeChanges(0),
+          java(
+            """
+              import com.google.common.base.Objects;
+
+              class QualifiedPrefix {
+                  static Object java;
+
+                  boolean compare(Object left, Object right) {
+                      return Objects.equal(left, right);
+                  }
+
+                  int hash(Object left, Object right) {
+                      return Objects.hashCode(left, right);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void retainQualifiedReferencesWhenJavaPrefixIsShadowed() {
+        rewriteRun(
+          spec -> spec.expectedCyclesThatMakeChanges(0),
+          java(
+            """
+              import com.google.common.base.Objects;
+
+              class ReferencePrefix {
+                  static class java {
+                  }
+
+                  interface Equality {
+                      boolean test(Object left, Object right);
+                  }
+
+                  Equality equality() {
+                      return Objects::equal;
+                  }
+
+                  int hash(Object left, Object right) {
+                      return Objects.hashCode(left, right);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void migrateQualifiedCallsBesideAnUnrelatedWildcard() {
+        rewriteRun(
+          // Originally unqualified calls keep their existing conservative wildcard guard.
+          spec -> spec.recipeQualityValidation(RecipeQualityValidation.builder().matchByTypeNotName(false).build()),
+          java(
+            """
+              import com.google.common.base.Objects;
+              import java.io.*;
+
+              class WildcardTarget {
+                  File file;
+
+                  boolean compare(Object left, Object right) {
+                      return Objects.equal(left, right);
+                  }
+              }
+              """,
+            """
+              import java.io.*;
+              import java.util.Objects;
+
+              class WildcardTarget {
+                  File file;
+
+                  boolean compare(Object left, Object right) {
+                      return Objects.equals(left, right);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void migrateQualifiedCallsWhenJavaPrefixIsNotNeeded() {
+        rewriteRun(
+          // An originally unqualified call still uses the existing Java-prefix guard.
+          spec -> spec.recipeQualityValidation(RecipeQualityValidation.builder().matchByTypeNotName(false).build()),
+          java(
+            """
+              import com.google.common.base.Objects;
+
+              class SimpleTarget {
+                  static Object java;
+
+                  boolean compare(Object left, Object right) {
+                      return Objects.equal(left, right);
+                  }
+              }
+              """,
+            """
+              import java.util.Objects;
+
+              class SimpleTarget {
+                  static Object java;
+
+                  boolean compare(Object left, Object right) {
+                      return Objects.equals(left, right);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void migrateQualifiedReferencesWhenJavaPrefixIsNotNeeded() {
+        rewriteRun(
+          java(
+            """
+              import com.google.common.base.Objects;
+
+              class SimpleReferenceTarget {
+                  static class java {
+                  }
+
+                  interface Equality {
+                      boolean test(Object left, Object right);
+                  }
+
+                  Equality equality() {
+                      return Objects::equal;
+                  }
+              }
+              """,
+            """
+              import java.util.Objects;
+
+              class SimpleReferenceTarget {
+                  static class java {
+                  }
+
+                  interface Equality {
+                      boolean test(Object left, Object right);
+                  }
+
+                  Equality equality() {
+                      return Objects::equals;
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void migrateSafeCallsBesideShadowedCalls() {
+        rewriteRun(
+          // Preserve the existing guard for originally unqualified calls in the respelling check.
+          spec -> spec.recipeQualityValidation(RecipeQualityValidation.builder().matchByTypeNotName(false).build()),
+          java(
+            """
+              import com.google.common.base.Objects;
+
+              class MixedTargets {
+                  boolean shadowed(Object java, Object right) {
+                      return Objects.equal(java, right);
+                  }
+
+                  boolean safe(Object left, Object right) {
+                      return Objects.equal(left, right);
+                  }
+
+                  int hash(Object left, Object right) {
+                      return Objects.hashCode(left, right);
+                  }
+              }
+              """,
+            """
+              import com.google.common.base.Objects;
+
+              class MixedTargets {
+                  boolean shadowed(Object java, Object right) {
+                      return Objects.equal(java, right);
+                  }
+
+                  boolean safe(Object left, Object right) {
+                      return java.util.Objects.equals(left, right);
+                  }
+
+                  int hash(Object left, Object right) {
+                      return Objects.hashCode(left, right);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void migrateSafeReferencesBesideShadowedReferences() {
+        rewriteRun(
+          java(
+            """
+              import com.google.common.base.Objects;
+
+              class MixedReferenceTargets {
+                  interface Equality {
+                      boolean test(Object left, Object right);
+                  }
+
+                  static class Shadowed {
+                      static class java {
+                      }
+
+                      Equality equality() {
+                          return Objects::equal;
+                      }
+                  }
+
+                  Equality safe() {
+                      return Objects::equal;
+                  }
+
+                  int hash(Object left, Object right) {
+                      return Objects.hashCode(left, right);
+                  }
+              }
+              """,
+            """
+              import com.google.common.base.Objects;
+
+              class MixedReferenceTargets {
+                  interface Equality {
+                      boolean test(Object left, Object right);
+                  }
+
+                  static class Shadowed {
+                      static class java {
+                      }
+
+                      Equality equality() {
+                          return Objects::equal;
+                      }
+                  }
+
+                  Equality safe() {
+                      return java.util.Objects::equals;
+                  }
+
+                  int hash(Object left, Object right) {
+                      return Objects.hashCode(left, right);
                   }
               }
               """
