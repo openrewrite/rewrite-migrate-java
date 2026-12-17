@@ -37,6 +37,80 @@ class GuavaEqualityCompatibilityTest implements RewriteTest {
     }
 
     @Test
+    void preservePublicDeclaration() {
+        rewriteRun(
+          spec -> spec.expectedCyclesThatMakeChanges(0),
+          java(
+            """
+              package com.google.common.base;
+
+              public final class Objects {
+                  public static boolean equal(Object a, Object b) {
+                      return java.util.Objects.equals(a, b);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void preservePublicDeclarationWhileMigratingUses() {
+        rewriteRun(
+          java(
+            """
+              package com.google.common.base;
+
+              public final class Objects {
+                  static java.util.function.BiPredicate<Object, Object> same = Objects::equal;
+
+                  public static boolean equal(Object a, Object b) {
+                      return a instanceof Object[] && Objects.equal(((Object[]) a)[0], b);
+                  }
+              }
+              """,
+            """
+              package com.google.common.base;
+
+              public final class Objects {
+                  static java.util.function.BiPredicate<Object, Object> same = java.util.Objects::equals;
+
+                  public static boolean equal(Object a, Object b) {
+                      return a instanceof Object[] && java.util.Objects.equals(((Object[]) a)[0], b);
+                  }
+              }
+              """
+          ),
+          java(
+            """
+              import com.google.common.base.Objects;
+              import java.util.function.BiPredicate;
+
+              class Caller {
+                  BiPredicate<Object, Object> same = Objects::equal;
+
+                  boolean compare(Object a, Object b) {
+                      return Objects.equal(a, b);
+                  }
+              }
+              """,
+            """
+              import java.util.Objects;
+              import java.util.function.BiPredicate;
+
+              class Caller {
+                  BiPredicate<Object, Object> same = Objects::equals;
+
+                  boolean compare(Object a, Object b) {
+                      return Objects.equals(a, b);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void nestedDepthTwoConvergesInOneCycle() {
         nested(2);
     }
