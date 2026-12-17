@@ -1,0 +1,336 @@
+{
+ "_type": "https://in-toto.io/Statement/v1",
+ "subject": [
+  {
+   "name": "org.openrewrite.recipe:rewrite-migrate-java",
+   "digest": {}
+  }
+ ],
+ "predicateType": "https://moderne.io/attestation/recipe-law",
+ "predicate": {
+  "theorem": {
+   "kind": "law",
+   "term": "5d7a52877eb23f9622b54bd621be23ece4c7e1fc87e4a50a9fc25b918291d5ed",
+   "relation": "hidden",
+   "form": "Forms.CallerRecipeSafe",
+   "filling": [
+    {
+     "name": "C",
+     "terms": [
+      "d93a116c5acd64f5c0bbd76c5be8544d303644d08f66c756accf8999a2dba5ed"
+     ]
+    }
+   ],
+   "requires": [
+    {
+     "term": "d93a116c5acd64f5c0bbd76c5be8544d303644d08f66c756accf8999a2dba5ed",
+     "relation": "hidden",
+     "record": {
+      "form": "Forms.ReplacesCall",
+      "relation": "hidden",
+      "filling": [
+       {
+        "name": "k₁",
+        "invoke": "virtual"
+       },
+       {
+        "name": "m₁",
+        "method": {
+         "owner": "java/lang/String",
+         "name": "indexOf",
+         "descriptor": "(II)I"
+        }
+       },
+       {
+        "name": "args₁",
+        "list": [
+         {
+          "ctor": "Forms.Arg.pos",
+          "args": [
+           {
+            "nat": 0
+           }
+          ]
+         },
+         {
+          "ctor": "Forms.Arg.intLess",
+          "args": [
+           {
+            "nat": 0
+           },
+           {
+            "int": 0
+           }
+          ]
+         },
+         {
+          "ctor": "Forms.Arg.int",
+          "args": [
+           {
+            "int": 0
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "k₂",
+        "invoke": "virtual"
+       },
+       {
+        "name": "m₂",
+        "method": {
+         "owner": "java/lang/String",
+         "name": "indexOf",
+         "descriptor": "(I)I"
+        }
+       },
+       {
+        "name": "args₂",
+        "list": [
+         {
+          "ctor": "Forms.Arg.pos",
+          "args": [
+           {
+            "nat": 0
+           }
+          ]
+         },
+         {
+          "ctor": "Forms.Arg.intLess",
+          "args": [
+           {
+            "nat": 0
+           },
+           {
+            "int": 0
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "name": "ps",
+        "list": [
+         {
+          "ctor": "Forms.Pair.addr"
+         }
+        ]
+       },
+       {
+        "name": "ints",
+        "nat": 1
+       },
+       {
+        "name": "pre",
+        "list": [
+         {
+          "term": {
+           "form": "Forms.typeIs",
+           "filling": [
+            {
+             "name": "i",
+             "nat": 0
+            },
+            {
+             "name": "c",
+             "class": "java/lang/String"
+            }
+           ]
+          }
+         }
+        ]
+       },
+       {
+        "name": "heapsFirst",
+        "bool": false
+       },
+       {
+        "name": "res",
+        "ctor": "Forms.Res.vals"
+       }
+      ]
+     },
+     "text": "`String.indexOf(value, 0)` is equivalent to `String.indexOf(value)`.",
+     "change": {
+      "from": "`s.indexOf(c, 0)`",
+      "to": "`s.indexOf(c)`"
+     }
+    }
+   ],
+   "statement": "Forms.CallerRecipeSafe (Forms.Requires [MigrateJavaLaws.IndexOfCharStep])",
+   "proof": "Forms.caller_recipe_safe _",
+   "text": "`IndexOfCharRecipe` edits produce equivalent programs.",
+   "assumptions": [
+    "java-observation:class-initialization-insensitive:v1"
+   ],
+   "exceptions": [
+    {
+     "id": "caller-entry-boundary",
+     "kind": "limit",
+     "text": "Runs that start in a class initializer or in the JDK's start-up code."
+    }
+   ],
+   "receipt": {
+    "checkedBy": [
+     "lemmacheck conclusion",
+     "kernel"
+    ],
+    "axioms": [
+     "propext",
+     "Classical.choice",
+     "Quot.sound"
+    ]
+   }
+  },
+  "evidence": {
+   "recipe": "org.openrewrite.java.migrate.lang.StringRulesRecipes$IndexOfCharRecipe",
+   "pins": {
+    "jar": {
+     "sha256": "0681a67614ab014f6b5c3378246c9a14a50f515ff9d9db3aae260d7de61a79ad"
+    },
+    "plugin": {
+     "checkedBy": "the build plugin, at every build",
+     "asm": "org.ow2.asm:asm:9.9.1",
+     "parsingOptions": 0,
+     "writerFlags": 0,
+     "removedAttributes": [
+      "LineNumberTable",
+      "LocalVariableTable",
+      "LocalVariableTypeTable",
+      "SourceFile",
+      "SourceDebugExtension"
+     ],
+     "tool": "ASM ClassReader with parsing options 0 and ClassWriter(0); a ClassVisitor removes the five attributes (not SKIP_DEBUG, which would also remove MethodParameters); a class with an attribute ASM does not know is refused",
+     "classes": [
+      {
+       "class": "org/openrewrite/java/migrate/lang/StringRulesRecipes$IndexOfCharRecipe.class",
+       "sha256": "4246262fa6baed686b0ee897043ef2a672289e3cb2d3ffc3b8c49fc367b5cbb0",
+       "plainSha256": "e118de68b6bf4b56382f6382501df5421f388bb739716b9d85c7c989d667694f"
+      },
+      {
+       "class": "org/openrewrite/java/migrate/lang/StringRulesRecipes$IndexOfCharRecipe$1.class",
+       "sha256": "fddd25de20a18738a1a603831a45b1fb707fea1590d936130674c23440a6784c",
+       "plainSha256": "7761ca065766642eb9c0b3ecffa893cb50e2239a4ffef1fbfb431584c84a0eba"
+      }
+     ],
+     "tests": [
+      {
+       "path": "src/test/java/org/openrewrite/java/migrate/lang/StringIndexOfCharLawTest.java",
+       "sha256": "63f20e0cc60a3f78004ada90f876f4d24dd32bbbef3491e338564e78f696e81e"
+      }
+     ]
+    },
+    "generator": {
+     "checkedBy": "CGP, from the published JAR, as the stronger check",
+     "generator": 10,
+     "bodyDigest": 1,
+     "definitionBundle": 4,
+     "declarations": [
+      {
+       "class": "org/openrewrite/java/migrate/lang/StringRulesRecipes$IndexOfCharRecipe",
+       "declaration": "19a6f5bdc85d29d5f43a9ecc8984f82aca60b3aea8e119742a21cc95edeffbab",
+       "nesting": "c880049715b63121cdc890005d01973d0a252bda8360d5cb31b88ae63653404e"
+      },
+      {
+       "class": "org/openrewrite/java/migrate/lang/StringRulesRecipes$IndexOfCharRecipe$1",
+       "declaration": "277805637505bdc54fb621a65d6aca2ccd4f0f462aab471536a11fc3ad2da75b",
+       "nesting": "9f6b0b0dce595d576d21742c098a163cb0a2a0e7b6724f8902cfcbe21f54eacc"
+      }
+     ],
+     "bodies": [
+      {
+       "class": "org/openrewrite/java/migrate/lang/StringRulesRecipes$IndexOfCharRecipe",
+       "name": "<init>",
+       "descriptor": "()V",
+       "digest": "83a5d5db57715a3c279ea706f67cf8933d07699ca7a2857f8b4a6c5cb074caec"
+      },
+      {
+       "class": "org/openrewrite/java/migrate/lang/StringRulesRecipes$IndexOfCharRecipe",
+       "name": "getDisplayName",
+       "descriptor": "()Ljava/lang/String;",
+       "digest": "2004de8c43a8daa32d408742215e0392780c8dc30cd008b44b82e9b4cd668f4f"
+      },
+      {
+       "class": "org/openrewrite/java/migrate/lang/StringRulesRecipes$IndexOfCharRecipe",
+       "name": "getDescription",
+       "descriptor": "()Ljava/lang/String;",
+       "digest": "8cc10b38dc1a3b6fa59a49a19a149d4063ffbffc11cd64e410b511a940700918"
+      },
+      {
+       "class": "org/openrewrite/java/migrate/lang/StringRulesRecipes$IndexOfCharRecipe",
+       "name": "getVisitor",
+       "descriptor": "()Lorg/openrewrite/TreeVisitor;",
+       "digest": "f31785dec8bd04b7be0041c3302f44b2544a0f0fcfbfa9be5cbd9c220735f39a"
+      },
+      {
+       "class": "org/openrewrite/java/migrate/lang/StringRulesRecipes$IndexOfCharRecipe$1",
+       "name": "<init>",
+       "descriptor": "(Lorg/openrewrite/java/migrate/lang/StringRulesRecipes$IndexOfCharRecipe;)V",
+       "digest": "b4b45dbeb34db0c0c8c64978ea8b916bad5264043df2c7bd4e858543fe33c01b"
+      },
+      {
+       "class": "org/openrewrite/java/migrate/lang/StringRulesRecipes$IndexOfCharRecipe$1",
+       "name": "visitMethodInvocation",
+       "descriptor": "(Lorg/openrewrite/java/tree/J$MethodInvocation;Lorg/openrewrite/ExecutionContext;)Lorg/openrewrite/java/tree/J;",
+       "digest": "01459ce96c5b93a2304210a7b02f8a5e2ae3bb200c28c13cc7f2c030d55048d2"
+      },
+      {
+       "class": "org/openrewrite/java/migrate/lang/StringRulesRecipes$IndexOfCharRecipe$1",
+       "name": "visitMethodInvocation",
+       "descriptor": "(Lorg/openrewrite/java/tree/J$MethodInvocation;Ljava/lang/Object;)Lorg/openrewrite/java/tree/J;",
+       "digest": "943319b7ca1833399af3a8c68346f7ae62de5de65c395cddbc37d874554ef8d6"
+      }
+     ]
+    }
+   },
+   "witnesses": [
+    {
+     "test": "StringIndexOfCharLawTest.characterAtZero",
+     "result": "proved",
+     "anchor": {
+      "jdk": "17.0.20.1+1-LTS",
+      "classPath": []
+     },
+     "bodies": [
+      "A.<init>()V",
+      "A.find(Ljava/lang/String;C)I",
+      "java/lang/String.indexOf(I)I"
+     ],
+     "claimsCheckedAsTheirTerms": 1,
+     "before": [
+      "class A {\n    int find(String s, char c) {\n        return s.indexOf(c, 0);\n    }\n}\n"
+     ],
+     "after": [
+      "class A {\n    int find(String s, char c) {\n        return s.indexOf(c);\n    }\n}\n"
+     ]
+    }
+   ],
+   "links": [
+    {
+     "anchor": {
+      "jdk": "17.0.20.1+1-LTS",
+      "classPath": []
+     },
+     "term": "d93a116c5acd64f5c0bbd76c5be8544d303644d08f66c756accf8999a2dba5ed",
+     "fact": {
+      "name": "claim_indexOfChar",
+      "statementDigest": "2e99f105e8c269b3d56c3061679467fbe17a4ac85899b92e63e8d9f2be7d3353"
+     },
+     "body": {
+      "owner": "java/lang/String",
+      "name": "indexOf",
+      "descriptor": "(I)I",
+      "digest": "77149726439bb360d8c91855d2d76525534ed6084b7400cf1a0d5d1e5320d58d"
+     },
+     "requires": []
+    }
+   ]
+  },
+  "provenance": {
+   "wantedBy": "org.openrewrite.java.migrate.lang.StringRulesRecipes$IndexOfCharRecipe",
+   "package": "org.openrewrite.recipe:rewrite-migrate-java",
+   "madeAgainst": "3.88.0"
+  }
+ }
+}
