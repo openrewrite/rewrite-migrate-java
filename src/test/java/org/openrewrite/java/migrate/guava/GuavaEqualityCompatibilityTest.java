@@ -33,6 +33,7 @@ class GuavaEqualityCompatibilityTest implements RewriteTest {
     public void defaults(RecipeSpec spec) {
         spec.recipeFromResources("org.openrewrite.java.migrate.guava.PreferJavaUtilObjectsEquals")
           .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"))
+          .beforeRecipe(GuavaEqualitySourceSet::attach)
           .cycles(2).expectedCyclesThatMakeChanges(1);
     }
 

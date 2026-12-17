@@ -20,6 +20,7 @@ import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
 import org.openrewrite.Issue;
 import org.openrewrite.java.JavaParser;
+import org.openrewrite.java.marker.JavaSourceSet;
 import org.openrewrite.test.RecipeQualityValidation;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
@@ -33,6 +34,7 @@ class PreferJavaUtilObjectsEqualsTest implements RewriteTest {
         spec
           .recipeFromResources("org.openrewrite.java.migrate.guava.PreferJavaUtilObjectsEquals")
           .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"))
+          .beforeRecipe(GuavaEqualitySourceSet::attach)
           .cycles(2)
           .expectedCyclesThatMakeChanges(1);
     }
@@ -348,6 +350,134 @@ class PreferJavaUtilObjectsEqualsTest implements RewriteTest {
 
                   int hash(Object left, Object right) {
                       return Objects.hashCode(left, right);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void retainFullQualifiersWithoutSourceSetTypeInformation() {
+        rewriteRun(
+          spec -> spec
+            .beforeRecipe(sources -> sources.replaceAll(source -> source.withMarkers(
+              source.getMarkers().removeByType(JavaSourceSet.class))))
+            .expectedCyclesThatMakeChanges(0),
+          java(
+            """
+              import com.google.common.base.Objects;
+
+              class MissingTypes {
+                  boolean compare(Object left, Object right) {
+                      return Objects.equal(left, right);
+                  }
+
+                  int hash(Object left, Object right) {
+                      return Objects.hashCode(left, right);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void retainFullQualifiersWithDependencyOnlyTypeInformation() {
+        rewriteRun(
+          spec -> spec
+            .beforeRecipe(sources -> sources.replaceAll(source -> source.withMarkers(
+              source.getMarkers().computeByType(new JavaSourceSet(
+                org.openrewrite.Tree.randomId(), "main", java.util.Collections.emptyList(), java.util.Collections.emptyMap()),
+                (old, marker) -> marker))))
+            .expectedCyclesThatMakeChanges(0),
+          java(
+            """
+              import com.google.common.base.Objects;
+
+              class DependencyTypes {
+                  boolean compare(Object left, Object right) {
+                      return Objects.equal(left, right);
+                  }
+
+                  int hash(Object left, Object right) {
+                      return Objects.hashCode(left, right);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void migrateSimpleSelectorsWithoutSourceSetTypeInformation() {
+        rewriteRun(
+          spec -> spec.beforeRecipe(sources -> sources.replaceAll(source -> source.withMarkers(
+            source.getMarkers().removeByType(JavaSourceSet.class)))),
+          java(
+            """
+              import com.google.common.base.Objects;
+
+              class MissingTypes {
+                  boolean compare(Object left, Object right) {
+                      return Objects.equal(left, right);
+                  }
+              }
+              """,
+            """
+              import java.util.Objects;
+
+              class MissingTypes {
+                  boolean compare(Object left, Object right) {
+                      return Objects.equals(left, right);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void migrateUnqualifiedCallsWhenOtherUsesEnableASimpleSelector() {
+        rewriteRun(
+          java(
+            """
+              package example;
+
+              class java {
+              }
+              """
+          ),
+          java(
+            """
+              package example;
+
+              import com.google.common.base.Objects;
+
+              import static com.google.common.base.Objects.equal;
+
+              class MixedPackagePrefix {
+                  boolean unsafe(Object left, Object right) {
+                      return equal(left, right);
+                  }
+
+                  boolean safe(Object left, Object right) {
+                      return Objects.equal(left, right);
+                  }
+              }
+              """,
+            """
+              package example;
+
+              import java.util.Objects;
+
+              class MixedPackagePrefix {
+                  boolean unsafe(Object left, Object right) {
+                      return Objects.equals(left, right);
+                  }
+
+                  boolean safe(Object left, Object right) {
+                      return Objects.equals(left, right);
                   }
               }
               """

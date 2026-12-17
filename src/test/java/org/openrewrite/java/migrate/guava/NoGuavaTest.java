@@ -33,7 +33,8 @@ class NoGuavaTest implements RewriteTest {
     public void defaults(RecipeSpec spec) {
         spec
           .recipeFromResources("org.openrewrite.java.migrate.guava.NoGuava")
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"));
+          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"))
+          .beforeRecipe(GuavaEqualitySourceSet::attach);
     }
 
     @DocumentExample

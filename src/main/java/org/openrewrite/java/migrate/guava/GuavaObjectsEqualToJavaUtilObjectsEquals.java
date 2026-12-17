@@ -15,17 +15,20 @@
  */
 package org.openrewrite.java.migrate.guava;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
 import lombok.Getter;
 import org.openrewrite.ExecutionContext;
-import org.openrewrite.ScanningRecipe;
+import org.openrewrite.Recipe;
 import org.openrewrite.Tree;
 import org.openrewrite.TreeVisitor;
+import org.openrewrite.java.AddImport;
 import org.openrewrite.java.ChangeMethodName;
 import org.openrewrite.java.ChangeMethodTargetToStatic;
 import org.openrewrite.java.JavaIsoVisitor;
@@ -41,8 +44,7 @@ import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JavaSourceFile;
 import org.openrewrite.java.tree.JavaType;
 
-public class GuavaObjectsEqualToJavaUtilObjectsEquals extends ScanningRecipe<Map<UUID, Set<JavaType.FullyQualified>>> {
-    private static final UUID UNMARKED_SOURCE_SET = new UUID(0, 0);
+public class GuavaObjectsEqualToJavaUtilObjectsEquals extends Recipe {
     private static final String GUAVA_EQUAL = "com.google.common.base.Objects equal(Object, Object)";
     private static final MethodMatcher GUAVA_EQUAL_MATCHER = new MethodMatcher(GUAVA_EQUAL);
 
@@ -53,50 +55,11 @@ public class GuavaObjectsEqualToJavaUtilObjectsEquals extends ScanningRecipe<Map
     final String description = "Qualify originally unqualified Guava equality calls before applying the existing " +
             "method migration. Retain source files with value-qualified equality calls and Java compilation units " +
             "whose originally unqualified calls need a shadowed Java package prefix. Keep qualified calls and " +
-            "references only where their migrated qualifier would be shadowed.";
+            "references only where their migrated qualifier would be shadowed or existing type information " +
+            "cannot rule out a source-package type named java.";
 
     @Override
-    public Map<UUID, Set<JavaType.FullyQualified>> getInitialValue(ExecutionContext ctx) {
-        return new HashMap<>();
-    }
-
-    @Override
-    public TreeVisitor<?, ExecutionContext> getScanner(Map<UUID, Set<JavaType.FullyQualified>> javaTypes) {
-        return new JavaIsoVisitor<ExecutionContext>() {
-            private final Set<UUID> scannedClasspaths = new HashSet<>();
-
-            @Override
-            public J.CompilationUnit visitCompilationUnit(J.CompilationUnit cu, ExecutionContext ctx) {
-                if (scannedClasspaths.add(sourceSetId(cu)) && !JavaSourceSet.isDirty(ctx, cu)) {
-                    cu.getMarkers().findFirst(JavaSourceSet.class).ifPresent(sourceSet ->
-                            sourceSet.getClasspath().forEach(type -> record(cu, type)));
-                }
-                return super.visitCompilationUnit(cu, ctx);
-            }
-
-            @Override
-            public J.ClassDeclaration visitClassDeclaration(J.ClassDeclaration declaration, ExecutionContext ctx) {
-                J.CompilationUnit cu = getCursor().firstEnclosing(J.CompilationUnit.class);
-                if (cu != null && declaration.getType() != null) {
-                    record(cu, declaration.getType());
-                }
-                return super.visitClassDeclaration(declaration, ctx);
-            }
-
-            private void record(J.CompilationUnit cu, JavaType.FullyQualified type) {
-                if (type.getOwningClass() == null && "java".equals(type.getClassName())) {
-                    javaTypes.computeIfAbsent(sourceSetId(cu), key -> new HashSet<>()).add(type);
-                }
-            }
-        };
-    }
-
-    private static UUID sourceSetId(J.CompilationUnit cu) {
-        return cu.getMarkers().findFirst(JavaSourceSet.class).map(JavaSourceSet::getId).orElse(UNMARKED_SOURCE_SET);
-    }
-
-    @Override
-    public TreeVisitor<?, ExecutionContext> getVisitor(Map<UUID, Set<JavaType.FullyQualified>> javaTypes) {
+    public TreeVisitor<?, ExecutionContext> getVisitor() {
         return new TreeVisitor<Tree, ExecutionContext>() {
             @Override
             public Tree preVisit(Tree tree, ExecutionContext ctx) {
@@ -147,8 +110,9 @@ public class GuavaObjectsEqualToJavaUtilObjectsEquals extends ScanningRecipe<Map
                                         doAfterVisit(new RemoveImport<ExecutionContext>("com.google.common.base.Objects.equal", true));
                                         cleanupScheduled = true;
                                     }
-                                    return equals.apply(updateCursor(m), m.getCoordinates().replace(),
+                                    J.MethodInvocation replacement = equals.apply(updateCursor(m), m.getCoordinates().replace(),
                                             m.getArguments().get(0), m.getArguments().get(1));
+                                    return replacement.withId(m.getId());
                                 }
                                 return m;
                             }
@@ -189,7 +153,7 @@ public class GuavaObjectsEqualToJavaUtilObjectsEquals extends ScanningRecipe<Map
                 new JavaIsoVisitor<ExecutionContext>() {
                     @Override
                     public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
-                        if (method.getSelect() != null && GUAVA_EQUAL_MATCHER.matches(method)) {
+                        if (GUAVA_EQUAL_MATCHER.matches(method)) {
                             originalUses.put(method.getId(), method);
                         }
                         return super.visitMethodInvocation(method, ctx);
@@ -205,7 +169,11 @@ public class GuavaObjectsEqualToJavaUtilObjectsEquals extends ScanningRecipe<Map
                 }.visit(original, ctx);
                 Map<UUID, J> safeEdits = new HashMap<>();
                 AtomicBoolean shadowed = new AtomicBoolean();
+                AtomicBoolean retainedUnqualified = new AtomicBoolean();
                 new JavaIsoVisitor<ExecutionContext>() {
+                    private boolean packageTypesChecked;
+                    private boolean packageShadowed;
+
                     @Override
                     public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
                         if (originalUses.containsKey(method.getId())) {
@@ -225,39 +193,26 @@ public class GuavaObjectsEqualToJavaUtilObjectsEquals extends ScanningRecipe<Map
                     private void collect(J use, Expression select) {
                         // Check the emitted spelling in this scope. A simple Objects selector does
                         // not use the java prefix, and a java declaration in another scope is harmless.
+                        boolean fullPackagePrefix = select instanceof J.FieldAccess &&
+                                ((J.FieldAccess) select).isFullyQualifiedClassReference("java.util.Objects");
+                        if (fullPackagePrefix && !packageTypesChecked) {
+                            packageShadowed = packageTypeShadowsJava((J.CompilationUnit) original, ctx);
+                            packageTypesChecked = true;
+                        }
                         Scope scope = Scope.at(getCursor());
-                        if (select instanceof J.FieldAccess &&
-                            ((J.FieldAccess) select).isFullyQualifiedClassReference("java.util.Objects") &&
+                        if (fullPackagePrefix &&
                             (scope.lookup("java", Scope.Namespace.VARIABLE).isPresent() ||
-                             scope.lookup("java", Scope.Namespace.TYPE).isPresent() || packageTypeShadowsJava())) {
+                             scope.lookup("java", Scope.Namespace.TYPE).isPresent() || packageShadowed)) {
                             shadowed.set(true);
+                            J before = originalUses.get(use.getId());
+                            if (before instanceof J.MethodInvocation && ((J.MethodInvocation) before).getSelect() == null) {
+                                retainedUnqualified.set(true);
+                            }
                         } else {
                             safeEdits.put(use.getId(), use);
                         }
                     }
-                    private boolean packageTypeShadowsJava() {
-                        J.CompilationUnit cu = getCursor().firstEnclosingOrThrow(J.CompilationUnit.class);
-                        Set<JavaType.FullyQualified> known = javaTypes.get(sourceSetId(cu));
-                        if (known == null) {
-                            return false;
-                        }
-                        String sourcePackage = cu.getPackageDeclaration() == null ? "" :
-                                cu.getPackageDeclaration().getPackageName();
-                        for (JavaType.FullyQualified type : known) {
-                            if (sourcePackage.equals(type.getPackageName())) {
-                                return true;
-                            }
-                            if (type.hasFlags(Flag.Public)) {
-                                for (J.Import anImport : cu.getImports()) {
-                                    if (!anImport.isStatic() && "*".equals(anImport.getQualid().getSimpleName()) &&
-                                        type.getPackageName().equals(anImport.getPackageName())) {
-                                        return true;
-                                    }
-                                }
-                            }
-                        }
-                        return false;
-                    }
+
                 }.visit(migrated, ctx);
                 if (!shadowed.get()) {
                     return migrated;
@@ -282,7 +237,58 @@ public class GuavaObjectsEqualToJavaUtilObjectsEquals extends ScanningRecipe<Map
                         return after == null ? m : after;
                     }
                 }, original, ctx);
-                return result.withImports(((J.CompilationUnit) migrated).getImports());
+                result = result.withImports(((J.CompilationUnit) migrated).getImports());
+                if (retainedUnqualified.get()) {
+                    result = (J.CompilationUnit) apply(new AddImport<ExecutionContext>(
+                            "com.google.common.base.Objects", "equal", false), result, ctx);
+                }
+                return result;
+            }
+
+            private boolean packageTypeShadowsJava(J.CompilationUnit cu, ExecutionContext ctx) {
+                JavaSourceSet sourceSet = cu.getMarkers().findFirst(JavaSourceSet.class).orElse(null);
+                if (sourceSet == null || JavaSourceSet.isDirty(ctx, cu)) {
+                    return true;
+                }
+                Set<String> indexed = new HashSet<>();
+                List<JavaType.FullyQualified> candidates = new ArrayList<>();
+                for (JavaType.FullyQualified type : sourceSet.getClasspath()) {
+                    indexed.add(type.getFullyQualifiedName());
+                    if (type.getOwningClass() == null && "java".equals(type.getClassName())) {
+                        candidates.add(type);
+                    }
+                }
+                for (JavaType type : cu.getTypesInUse().getTypesInUse()) {
+                    if (type instanceof JavaType.FullyQualified) {
+                        JavaType.FullyQualified named = (JavaType.FullyQualified) type;
+                        if (named.getOwningClass() == null && "java".equals(named.getClassName())) {
+                            candidates.add(named);
+                        }
+                    }
+                }
+                String sourcePackage = cu.getPackageDeclaration() == null ? "" :
+                        cu.getPackageDeclaration().getPackageName();
+                for (JavaType.FullyQualified type : candidates) {
+                    if (sourcePackage.equals(type.getPackageName())) {
+                        return true;
+                    }
+                    if (type.hasFlags(Flag.Public) || type instanceof JavaType.ShallowClass) {
+                        for (J.Import anImport : cu.getImports()) {
+                            if (!anImport.isStatic() && "*".equals(anImport.getQualid().getSimpleName()) &&
+                                type.getPackageName().equals(anImport.getPackageName())) {
+                                return true;
+                            }
+                        }
+                    }
+                }
+                // Dependency-only classpaths do not rule out unreferenced source-package types.
+                // Retain full package qualifiers until this file's own types are indexed too.
+                for (J.ClassDeclaration declaration : cu.getClasses()) {
+                    if (declaration.getType() == null || !indexed.contains(declaration.getType().getFullyQualifiedName())) {
+                        return true;
+                    }
+                }
+                return false;
             }
 
             private boolean hasJavaTypeName(J.CompilationUnit cu) {
