@@ -73,6 +73,10 @@ public class StringFormatted extends Recipe {
 
                 // No change when change might be controversial, such as string concatenation
                 List<Expression> arguments = methodInvocation.getArguments();
+                if (isNullExpression(arguments.get(0))) {
+                    // An expression of the null type cannot be an instance-call receiver.
+                    return methodInvocation;
+                }
                 boolean wrapperNeeded = wrapperNeeded(arguments.get(0));
                 if (Boolean.FALSE.equals(addParentheses) && wrapperNeeded) {
                     return methodInvocation;
@@ -101,6 +105,20 @@ public class StringFormatted extends Recipe {
                     mi = mi.withArguments(singletonList(new J.Empty(randomId(), Space.EMPTY, Markers.EMPTY)));
                 }
                 return maybeAutoFormat(methodInvocation, mi, ctx);
+            }
+
+            private boolean isNullExpression(Expression expression) {
+                expression = expression.unwrap();
+                if (expression.getType() == JavaType.Primitive.Null) {
+                    return true;
+                }
+                if (expression instanceof J.Ternary) {
+                    J.Ternary ternary = (J.Ternary) expression;
+                    // A poly conditional can be attributed as String in an argument context,
+                    // although its two null arms have no receiver type on their own.
+                    return isNullExpression(ternary.getTruePart()) && isNullExpression(ternary.getFalsePart());
+                }
+                return false;
             }
 
             private boolean wrapperNeeded(Expression expression) {
