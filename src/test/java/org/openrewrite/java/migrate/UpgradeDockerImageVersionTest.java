@@ -127,6 +127,38 @@ class UpgradeDockerImageVersionTest implements RewriteTest {
       "amazoncorretto, 8-alpine3.15-jre, amazoncorretto, 25-alpine, 25",
       "amazoncorretto, 17-alpine3.18-full, amazoncorretto, 25-alpine-full, 25",
       "amazoncorretto, 17-headless, amazoncorretto, 25-headless, 25",
+      // Operating system releases Temurin stopped building on move to their successor, or to the default Ubuntu image
+      "eclipse-temurin, 21-jre-ubi9-minimal, eclipse-temurin, 25-jre-ubi10-minimal, 25",
+      "eclipse-temurin, 17-ubi9-minimal, eclipse-temurin, 21-ubi9-minimal, 21",
+      "eclipse-temurin, 17-jdk-centos7, eclipse-temurin, 25-jdk, 25",
+      "eclipse-temurin, 21-jdk-windowsservercore-1809, eclipse-temurin, 25-jdk-windowsservercore-ltsc2022, 25",
+      "eclipse-temurin, 21-jre-nanoserver-1809, eclipse-temurin, 25-jre-nanoserver-ltsc2022, 25",
+      "eclipse-temurin, 17-windowsservercore-ltsc2016, eclipse-temurin, 25-windowsservercore-ltsc2022, 25",
+      "eclipse-temurin, 17-jre-alpine-3.20, eclipse-temurin, 25-jre-alpine, 25",
+      "eclipse-temurin, 17-jre-jammy, eclipse-temurin, 25-jre-jammy, 25",
+      "openjdk, 8-jdk-alpine3.9, eclipse-temurin, 25-jdk-alpine, 25",
+      "openjdk, 11-jdk-oraclelinux8, eclipse-temurin, 25-jdk, 25",
+      "openjdk, 11-windowsservercore-1809, eclipse-temurin, 25-windowsservercore-ltsc2022, 25",
+      "adoptopenjdk, 11-jre-openj9, eclipse-temurin, 25-jre, 25",
+      // IBM Semeru Runtimes, tagged by edition
+      "ibm-semeru-runtimes, open-17-jre-focal, ibm-semeru-runtimes, open-25-jre, 25",
+      "ibm-semeru-runtimes, open-11-jdk-centos7, ibm-semeru-runtimes, open-25-jdk, 25",
+      "ibm-semeru-runtimes, open-17-jre-jammy, ibm-semeru-runtimes, open-25-jre-jammy, 25",
+      "ibm-semeru-runtimes, open-8u392-b08-jre, ibm-semeru-runtimes, open-25-jre, 25",
+      "ibm-semeru-runtimes, open-17-jdk-focal, ibm-semeru-runtimes, open-21-jdk-focal, 21",
+      // SapMachine stopped building on Ubuntu 20.04, and keeps no pinned Alpine release
+      "sapmachine, 17-jre-ubuntu-focal, sapmachine, 25-jre-ubuntu, 25",
+      "sapmachine, 21-jdk-headless-ubuntu-20.04, sapmachine, 25-jdk-headless-ubuntu, 25",
+      "sapmachine, 17-jre-ubuntu-jammy, sapmachine, 25-jre-ubuntu-jammy, 25",
+      "sapmachine, 21-jre-alpine-3.21, sapmachine, 25-jre-alpine, 25",
+      // Zulu publishes distroless images for Java 17 only
+      "azul/zulu-openjdk, 17-distroless, azul/zulu-openjdk, 25, 25",
+      "azul/zulu-openjdk, 17-jre-headless, azul/zulu-openjdk, 25-jre-headless, 25",
+      // Liberica moves from CentOS to Rocky Linux, and drops a build number and the 32-bit ARM images
+      "bellsoft/liberica-openjdk-centos, 17, bellsoft/liberica-openjdk-rocky, 25, 25",
+      "bellsoft/liberica-openjdk-centos, 17-cds, bellsoft/liberica-openjdk-centos, 21-cds, 21",
+      "bellsoft/liberica-openjdk-debian, 17-35, bellsoft/liberica-openjdk-debian, 25, 25",
+      "bellsoft/liberica-openjdk-alpine, 11-armv7l, bellsoft/liberica-openjdk-alpine, 25, 25",
       "azul/zulu-openjdk, 17.0.20.1-17.68-jre, azul/zulu-openjdk, 25-jre, 25",
       "bellsoft/liberica-openjdk-debian, 17.0.20.1-1-cds, bellsoft/liberica-openjdk-debian, 25-cds, 25",
       "bellsoft/liberica-openjdk-debian, 17.0.19-11, bellsoft/liberica-openjdk-debian, 25, 25",
@@ -138,6 +170,25 @@ class UpgradeDockerImageVersionTest implements RewriteTest {
       "maven, 3-amazoncorretto-17-debian, maven, 3-amazoncorretto-25-debian, 25",
       "gradle, 8-jdk17, gradle, 8-jdk21, 21",
       "gradle, 8-jdk17, gradle, 9-jdk25, 25",
+      // Build images keep their operating system, without a release that is not published for the new Java version
+      "maven, 3-eclipse-temurin-17-focal, maven, 3-eclipse-temurin-25, 25",
+      "maven, 3.9-eclipse-temurin-21-jammy, maven, 3.9-eclipse-temurin-25, 25",
+      "maven, 3-eclipse-temurin-17-noble, maven, 3-eclipse-temurin-25-noble, 25",
+      "maven, 3-amazoncorretto-17-debian-bullseye, maven, 3-amazoncorretto-25-debian, 25",
+      "maven, 3-amazoncorretto-21-debian-bookworm, maven, 3-amazoncorretto-25-debian, 25",
+      "maven, 3-amazoncorretto-21-debian-trixie, maven, 3-amazoncorretto-25-debian-trixie, 25",
+      "maven, 3-ibm-semeru-17-focal, maven, 3-ibm-semeru-25-noble, 25",
+      "maven, 3-ibm-semeru-21-jammy, maven, 3-ibm-semeru-25-noble, 25",
+      "maven, 3-sapmachine-17, maven, 3-sapmachine-25, 25",
+      "maven, 3-jdk-8-alpine, maven, 3.9-eclipse-temurin-25-alpine, 25",
+      "maven, 3-openjdk-17-slim, maven, 3.9-eclipse-temurin-25, 25",
+      "gradle, jdk17-focal, gradle, jdk25, 25",
+      "gradle, 8-jdk21-jammy, gradle, 9-jdk25, 25",
+      "gradle, jdk21-graal-jammy, gradle, jdk25-graal, 25",
+      "gradle, jdk21-ubi9, gradle, jdk25-ubi10, 25",
+      "gradle, jdk11-hotspot, gradle, jdk25, 25",
+      "gradle, jdk17-corretto-al2023, gradle, jdk25-corretto-al2023, 25",
+      "gradle, jdk17-ubi-minimal, gradle, jdk25-ubi-minimal, 25",
     })
     @ParameterizedTest
     void upgradeDockerImage(String fromImage, String fromTag, String toImage, String toTag, int targetVersion) {
@@ -519,15 +570,23 @@ class UpgradeDockerImageVersionTest implements RewriteTest {
       // Single architecture tags end after Java 21, in favor of the multi-architecture one
       "public.ecr.aws/amazoncorretto/amazoncorretto:21-amd64, 25, public.ecr.aws/amazoncorretto/amazoncorretto:25",
       "public.ecr.aws/amazoncorretto/amazoncorretto:8-jre, 25, public.ecr.aws/amazoncorretto/amazoncorretto:25",
+      // A CBL-Mariner release without an image for the new version moves to CBL-Mariner 2, published as mariner
+      "mcr.microsoft.com/openjdk/jdk:17-mariner-cm1, 25, mcr.microsoft.com/openjdk/jdk:25-mariner",
       // Distroless, on the same Debian release
       "gcr.io/distroless/java17-debian12, 21, gcr.io/distroless/java21-debian12",
       "gcr.io/distroless/java17-debian12:nonroot, 21, gcr.io/distroless/java21-debian12:nonroot",
       "gcr.io/distroless/java21-debian13:debug-nonroot-arm64, 25, gcr.io/distroless/java25-debian13:debug-nonroot-arm64",
       "gcr.io/distroless/java17-debian12@sha256:0123456789abcdef, 21, gcr.io/distroless/java21-debian12",
+      // Distroless, on the oldest later Debian release where the same one has no image for the new version
+      "gcr.io/distroless/java17-debian12, 25, gcr.io/distroless/java25-debian13",
+      "gcr.io/distroless/java11-debian11:nonroot, 21, gcr.io/distroless/java21-debian12:nonroot",
       // Red Hat UBI, on the same UBI release
       "registry.access.redhat.com/ubi9/openjdk-17, 21, registry.access.redhat.com/ubi9/openjdk-21",
       "registry.access.redhat.com/ubi9/openjdk-17-runtime:latest, 25, registry.access.redhat.com/ubi9/openjdk-25-runtime:latest",
       "registry.redhat.io/ubi8/openjdk-17-runtime, 21, registry.redhat.io/ubi8/openjdk-21-runtime",
+      // Red Hat UBI, on the oldest later UBI release where the same one has no image for the new version
+      "registry.access.redhat.com/ubi8/openjdk-17, 25, registry.access.redhat.com/ubi9/openjdk-25",
+      "registry.redhat.io/ubi8/openjdk-11-runtime, 25, registry.redhat.io/ubi9/openjdk-25-runtime",
       // A vendor image pulled through a mirror
       "artifactory.example.com/gcr-remote/distroless/java17-debian12:nonroot, 21, artifactory.example.com/gcr-remote/distroless/java21-debian12:nonroot",
       "artifactory.example.com/mcr-remote/openjdk/jdk:17-ubuntu, 21, artifactory.example.com/mcr-remote/openjdk/jdk:21-ubuntu",
@@ -652,6 +711,13 @@ class UpgradeDockerImageVersionTest implements RewriteTest {
           "FROM amazoncorretto:25-alpine",
           "FROM amazoncorretto:25-al2023-headless",
           "FROM amazoncorretto:26-alpine-jdk",
+          "FROM ibm-semeru-runtimes:open-25-jre-noble",
+          "FROM maven:3.9-amazoncorretto-25-debian",
+          "FROM gradle:jdk25-ubi10",
+          // Tags of IBM Semeru Runtimes other than its open edition
+          "FROM ibm-semeru-runtimes:certified-17-jre",
+          // The onbuild images, which build the project on their own, have no eclipse-temurin based counterpart
+          "FROM maven:3-jdk-8-onbuild",
         })
         void unrelatedImages(String from) {
             rewriteRun(
@@ -668,6 +734,7 @@ class UpgradeDockerImageVersionTest implements RewriteTest {
           // Registries that host images of their own are not mirrors of Docker Hub
           "FROM container-registry.oracle.com/java/openjdk:17",
           "FROM gcr.io/google-appengine/openjdk:8",
+          "FROM icr.io/appcafe/ibm-semeru-runtimes:open-11-jdk-ubi",
           "FROM ghcr.io/myorg/maven:3.9-eclipse-temurin-17",
           // Behind a mirror only the last path components name the image
           "FROM artifactory.example.com/docker-remote/myorg/eclipse-temurin-custom:17",
@@ -688,18 +755,14 @@ class UpgradeDockerImageVersionTest implements RewriteTest {
         @CsvSource({
           // No Microsoft Build of OpenJDK for a release without long-term support, nor 25 on CBL-Mariner 1
           "mcr.microsoft.com/openjdk/jdk:21-ubuntu, 26",
-          "mcr.microsoft.com/openjdk/jdk:17-mariner-cm1, 25",
           "mcr.microsoft.com/openjdk/jdk:17-cbld, 21",
           // ECR Public has no Alpine images at all
           "public.ecr.aws/amazoncorretto/amazoncorretto:17-alpine, 25",
           "public.ecr.aws/amazoncorretto/amazoncorretto:17-alpine-jdk, 21",
-          // No distroless Java 25 on Debian 12, and a build pinned by its tag
-          "gcr.io/distroless/java17-debian12, 25",
-          "gcr.io/distroless/java11-debian11, 21",
+          // A distroless build pinned by its tag
           "gcr.io/distroless/java17-debian12:3d2db8322d1d3f73eaa51695392305720ffbb7f5, 21",
           "gcr.io/distroless/java17, 21",
-          // No UBI 8 image for Java 25, and a pinned UBI image release that differs between Java versions
-          "registry.access.redhat.com/ubi8/openjdk-17, 25",
+          // A pinned UBI image release that differs between Java versions
           "registry.access.redhat.com/ubi9/openjdk-17:1.21-2, 21",
           // Look-alikes on Docker Hub and elsewhere
           "distroless/java17-debian12, 21",
