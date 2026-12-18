@@ -56,10 +56,12 @@ public class UpgradeDockerImageVersion extends Recipe {
             "`mcr.microsoft.com`, Corretto on Docker Hub and ECR Public, and the distroless and Red Hat UBI images " +
             "that carry the Java version in their name, such as `gcr.io/distroless/java17-debian12` and " +
             "`ubi9/openjdk-17`, are upgraded only where an image is published for the new Java version, on the same " +
-            "operating system release. Where Corretto publishes no image for the new Java version with the same " +
-            "variant, the tag moves to the nearest one that does, on the same operating system: `8-alpine-jre` " +
-            "becomes the JDK image `25-alpine`, as Corretto publishes no JRE images beyond Java 8, `17-al2-jdk` " +
-            "becomes `25-al2023-jdk`, and a pinned Alpine release is dropped. The `eclipse-temurin` and `amazoncorretto` based `maven` build images move to " +
+            "operating system release where there is one, or else the oldest later one. Where no image is published " +
+            "for the new Java version with the same variant, the tag moves to the nearest one that is, on the same " +
+            "operating system: Corretto's `8-alpine-jre` becomes the JDK image `25-alpine`, as Corretto publishes no " +
+            "JRE images beyond Java 8, `17-al2-jdk` becomes `25-al2023-jdk`, and an operating system release a vendor " +
+            "stopped building on, such as Ubuntu 20.04, or a pinned Alpine release, is dropped or moves to its " +
+            "successor. The `eclipse-temurin` and `amazoncorretto` based `maven` build images move to " +
             "the `3` or maintained `3.9` line, including from the deprecated `maven:3-jdk-8`, " +
             "while the `gradle` build images " +
             "move to a Gradle release that runs on the new Java version where the old one can not, as in `gradle:8-jdk17` " +

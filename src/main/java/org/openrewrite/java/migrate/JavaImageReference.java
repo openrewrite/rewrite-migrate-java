@@ -21,6 +21,7 @@ import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
 
 import static java.util.Arrays.asList;
+import static java.util.Collections.emptyMap;
 
 /// Upgrades the Java version of a container image reference, as found in a Dockerfile `FROM` or the
  /// `image` of a CI configuration, independent of the file it was read from.
@@ -31,8 +32,12 @@ final class JavaImageReference {
     private static final Set<String> CURRENT_IMAGES = new HashSet<>(asList(
             "eclipse-temurin", "amazoncorretto", "azul/zulu-openjdk",
             "bellsoft/liberica-openjdk-debian", "bellsoft/liberica-openjdk-alpine",
-            "bellsoft/liberica-openjdk-centos", "ibm-semeru-runtimes", "sapmachine"
+            "bellsoft/liberica-openjdk-centos", "bellsoft/liberica-openjdk-rocky", "ibm-semeru-runtimes", "sapmachine"
     ));
+    /// BellSoft stopped building Liberica on CentOS after Java 22, and builds it on Rocky Linux, its successor, instead.
+    private static final String LIBERICA_CENTOS = "bellsoft/liberica-openjdk-centos";
+    private static final String LIBERICA_ROCKY = "bellsoft/liberica-openjdk-rocky";
+    private static final int LAST_LIBERICA_CENTOS = 22;
 
     private static final Set<String> BUILD_IMAGES = new HashSet<>(asList("maven", "gradle", "cimg/openjdk"));
     /// The Microsoft Build of OpenJDK, as `mcr.microsoft.com/openjdk/jdk`, is published for long-term support
@@ -65,6 +70,8 @@ final class JavaImageReference {
     /// Distroless tags other than these name a single build of the image.
     private static final Pattern DISTROLESS_TAG = Pattern.compile(
             "(?:(?:latest|nonroot|debug|debug-nonroot)(?:-(?:amd64|arm64|ppc64le|s390x|riscv64))?)?");
+    /// The newest Debian or UBI release a distroless or UBI image is looked for on.
+    private static final int LAST_RELEASE_TRIED = 20;
     private static final Pattern UBI_OPENJDK = Pattern.compile("(ubi\\d+)/openjdk-(\\d+)(-runtime)?");
     private static final Set<String> UBI_OPENJDK_IMAGES = new HashSet<>(asList(
             "ubi8/openjdk-8", "ubi8/openjdk-11", "ubi8/openjdk-17", "ubi8/openjdk-21",
@@ -76,15 +83,56 @@ final class JavaImageReference {
     /// organisation, as `container-registry.oracle.com/java/openjdk` is Oracle's own build.
     private static final Set<String> HOSTING_REGISTRIES = new HashSet<>(asList(
             "gcr.io", "us.gcr.io", "eu.gcr.io", "asia.gcr.io", "ghcr.io", "quay.io", "registry.gitlab.com",
-            "container-registry.oracle.com", "mcr.microsoft.com", "registry.access.redhat.com", "registry.redhat.io"));
+            "container-registry.oracle.com", "icr.io", "mcr.microsoft.com", "registry.access.redhat.com", "registry.redhat.io"));
     private static final Set<String> MICROSOFT_REGISTRIES = Collections.singleton("mcr.microsoft.com");
     private static final Set<String> GOOGLE_REGISTRIES = new HashSet<>(asList("gcr.io", "us.gcr.io", "eu.gcr.io", "asia.gcr.io"));
     private static final Set<String> RED_HAT_REGISTRIES = new HashSet<>(asList("registry.access.redhat.com", "registry.redhat.io"));
 
+    /// Variants of `openjdk` and `adoptopenjdk` images that `eclipse-temurin` never published.
     private static final Set<String> UNPUBLISHED_TEMURIN_VARIANTS = new HashSet<>(asList(
-            "hotspot", "slim", "stretch", "buster", "bullseye", "bookworm", "trixie", "bionic", "xenial"));
-    /// Temurin builds no Ubuntu 20.04 images for a later Java version.
-    private static final int LAST_TEMURIN_FOCAL = 17;
+            "hotspot", "openj9", "slim", "stretch", "buster", "bullseye", "bookworm", "trixie", "bionic", "xenial",
+            "oracle", "oraclelinux7", "oraclelinux8", "ea"));
+    private static final Map<String, RetiredPart> TEMURIN_RETIRED_PARTS = retiredParts(
+            new RetiredPart("focal", 17, ""),
+            new RetiredPart("centos7", 19, ""),
+            new RetiredPart("ubi9", 24, "ubi10"),
+            new RetiredPart("1809", 24, "ltsc2022"),
+            new RetiredPart("ltsc2016", 17, "ltsc2022"));
+    private static final Map<String, RetiredPart> SEMERU_PARTS = retiredParts(
+            new RetiredPart("centos7", 22, ""),
+            new RetiredPart("focal", 23, ""));
+    /// IBM Semeru Runtimes tag its open edition images as `open-17-jre`.
+    private static final String SEMERU_OPEN_EDITION = "open-";
+    private static final Map<String, RetiredPart> SAPMACHINE_PARTS = retiredParts(
+            new RetiredPart("focal", 24, ""),
+            new RetiredPart("20.04", 24, ""));
+    private static final Map<String, RetiredPart> ZULU_PARTS = retiredParts(
+            new RetiredPart("distroless", 17, ""));
+    private static final Map<String, RetiredPart> LIBERICA_PARTS = retiredParts(
+            new RetiredPart("armv7l", 11, ""));
+    private static final Map<String, RetiredPart> GRADLE_PARTS = retiredParts(
+            new RetiredPart("focal", 19, ""),
+            new RetiredPart("jammy", 23, ""),
+            new RetiredPart("ubi9", 21, "ubi10"),
+            new RetiredPart("hotspot", 0, ""),
+            new RetiredPart("openj9", 0, ""),
+            new RetiredPart("slim", 0, ""));
+    /// The operating system releases each JDK of the `maven` images is built on, up to some Java version.
+    private static final Map<String, Map<String, RetiredPart>> MAVEN_PARTS = new HashMap<>();
+
+    static {
+        MAVEN_PARTS.put("eclipse-temurin", retiredParts(
+                new RetiredPart("focal", 19, ""),
+                new RetiredPart("jammy", 22, "")));
+        MAVEN_PARTS.put("amazoncorretto", retiredParts(
+                new RetiredPart("bullseye", 20, ""),
+                new RetiredPart("bookworm", 24, "")));
+        // Its tags always name an Ubuntu release
+        MAVEN_PARTS.put("ibm-semeru", retiredParts(
+                new RetiredPart("focal", 17, "noble"),
+                new RetiredPart("jammy", 23, "noble")));
+        MAVEN_PARTS.put("sapmachine", emptyMap());
+    }
 
     /// A pinned Alpine release, as Corretto's `17-alpine3.15` or Temurin's `17-jre-alpine-3.20`, is dropped.
     private static final Pattern ALPINE_RELEASE = Pattern.compile("alpine\\d+(?:\\.\\d+)*");
@@ -109,10 +157,10 @@ final class JavaImageReference {
     /// `.0.9_9` and `u392-b08` of Temurin, `.0.20.1-17.68` of Zulu or `.0.19-11` of Liberica, then the variant.
     private static final Pattern VERSIONED_TAG = Pattern.compile(
             "(\\d{1,3})(?:u\\d+(?:-b\\d+)?|(?:\\.\\d+)+(?:_\\d+)?(?:-\\d+(?:\\.\\d+)*)?)?(\\D.*)?");
-    private static final Pattern MAVEN_TAG = Pattern.compile("3((?:\\.\\d+){0,2})-(eclipse-temurin|amazoncorretto)-(\\d+)(.*)");
-    /// The OpenJDK based Maven images are no longer published; only those without a variant suffix have an
-    /// `eclipse-temurin` based counterpart for every Java version.
-    private static final Pattern DEPRECATED_MAVEN_TAG = Pattern.compile("3(?:\\.\\d+){0,2}-jdk-(\\d+)");
+    private static final Pattern MAVEN_TAG = Pattern.compile(
+            "3((?:\\.\\d+){0,2})-(eclipse-temurin|amazoncorretto|ibm-semeru|sapmachine)-(\\d+)(.*)");
+    /// The OpenJDK based Maven images are no longer published, and move to their `eclipse-temurin` based counterpart.
+    private static final Pattern DEPRECATED_MAVEN_TAG = Pattern.compile("3(?:\\.\\d+){0,2}-(?:open)?jdk-(\\d+)(-.*)?");
     /// CircleCI publishes its convenience images for a feature version as `25.0`.
     private static final Pattern CIRCLECI_TAG = Pattern.compile("(\\d+)\\.\\d+(?:\\.\\d+)?(-[a-z0-9-]+)?");
     private static final Pattern GRADLE_TAG = Pattern.compile("(?:(\\d+(?:\\.\\d+){0,2})-)?jdk(\\d+)(.*)");
@@ -171,6 +219,9 @@ final class JavaImageReference {
             String renamed = repositoryForVersion(repository, version);
             return renamed == null ? null : registryAndPrefix + renamed;
         }
+        if (LIBERICA_CENTOS.equals(repository) && version > LAST_LIBERICA_CENTOS) {
+            return registryAndPrefix + LIBERICA_ROCKY;
+        }
         return CURRENT_IMAGES.contains(repository) || BUILD_IMAGES.contains(repository) ||
                isVendorImage(imageName, repository) ? imageName : null;
     }
@@ -198,19 +249,33 @@ final class JavaImageReference {
     }
 
     /// @return The distroless or UBI repository for `version` on the same operating system release as `repository`,
-    /// or `null` where none is published.
+    /// or else the oldest later release it is published on, or `null` where none is published.
     private static @Nullable String repositoryForVersion(String repository, int version) {
         Matcher distroless = DISTROLESS.matcher(repository);
         if (distroless.matches()) {
-            String renamed = "distroless/java" + version + "-debian" + distroless.group(2);
-            return isUpgrade(Integer.parseInt(distroless.group(1)), version) && DISTROLESS_IMAGES.contains(renamed) ?
-                    renamed : null;
+            if (!isUpgrade(Integer.parseInt(distroless.group(1)), version)) {
+                return null;
+            }
+            for (int debian = Integer.parseInt(distroless.group(2)); debian <= LAST_RELEASE_TRIED; debian++) {
+                String renamed = "distroless/java" + version + "-debian" + debian;
+                if (DISTROLESS_IMAGES.contains(renamed)) {
+                    return renamed;
+                }
+            }
+            return null;
         }
         Matcher ubi = UBI_OPENJDK.matcher(repository);
         if (ubi.matches()) {
-            String renamed = ubi.group(1) + "/openjdk-" + version;
-            return isUpgrade(Integer.parseInt(ubi.group(2)), version) && UBI_OPENJDK_IMAGES.contains(renamed) ?
-                    renamed + (ubi.group(3) == null ? "" : ubi.group(3)) : null;
+            if (!isUpgrade(Integer.parseInt(ubi.group(2)), version)) {
+                return null;
+            }
+            int ubiRelease = Integer.parseInt(ubi.group(1).substring("ubi".length()));
+            for (int release = ubiRelease; release <= LAST_RELEASE_TRIED; release++) {
+                String renamed = "ubi" + release + "/openjdk-" + version;
+                if (UBI_OPENJDK_IMAGES.contains(renamed)) {
+                    return renamed + (ubi.group(3) == null ? "" : ubi.group(3));
+                }
+            }
         }
         return null;
     }
@@ -242,22 +307,54 @@ final class JavaImageReference {
             return circleCiTag.matches() && isUpgrade(Integer.parseInt(circleCiTag.group(1)), version) ?
                     version + ".0" + (circleCiTag.group(2) == null ? "" : circleCiTag.group(2)) : null;
         }
-        Matcher matcher = VERSIONED_TAG.matcher(tag);
+        String edition = "ibm-semeru-runtimes".equals(repository) && tag.startsWith(SEMERU_OPEN_EDITION) ?
+                SEMERU_OPEN_EDITION : "";
+        Matcher matcher = VERSIONED_TAG.matcher(tag.substring(edition.length()));
         if (!matcher.matches() || !isUpgrade(Integer.parseInt(matcher.group(1)), version)) {
             return null;
         }
-        String variant = matcher.group(2) == null ? "" : matcher.group(2);
+        String variant = publishedVariant(imageName, repository, matcher.group(2) == null ? "" : matcher.group(2), version);
+        return variant == null ? null : edition + version + variant;
+    }
+
+    /// @return The published variant for `version` nearest to `variant`, or `null` where none is published.
+    private static @Nullable String publishedVariant(String imageName, String repository, String variant, int version) {
         if (DEPRECATED_IMAGES.contains(repository) || NEW_IMAGE.equals(repository)) {
-            variant = temurinVariant(variant, version);
+            return temurinVariant(variant, version);
         }
-        if (vendorImage && MICROSOFT_OPENJDK.equals(repository)) {
-            return MICROSOFT_OPENJDK_TAGS.contains(version + variant) ? version + variant : null;
+        if (isVendorImage(imageName, repository) && MICROSOFT_OPENJDK.equals(repository)) {
+            return microsoftVariant(variant, version);
         }
         if ("amazoncorretto".equals(repository)) {
-            String published = correttoVariant(variant, version, path(imageName).endsWith(CORRETTO_ON_ECR));
-            return published == null ? null : version + published;
+            return correttoVariant(variant, version, path(imageName).endsWith(CORRETTO_ON_ECR));
         }
-        return version + variant;
+        if ("ibm-semeru-runtimes".equals(repository)) {
+            return retire(variant, version, SEMERU_PARTS);
+        }
+        if ("sapmachine".equals(repository)) {
+            return retire(variant, version, SAPMACHINE_PARTS);
+        }
+        if ("azul/zulu-openjdk".equals(repository)) {
+            return retire(variant, version, ZULU_PARTS);
+        }
+        if (repository.startsWith("bellsoft/liberica-openjdk-")) {
+            // A bare number, as in `17-35`, names the build of a release
+            StringBuilder published = new StringBuilder();
+            for (String part : retire(variant, version, LIBERICA_PARTS).split("-")) {
+                if (!part.isEmpty() && !RELEASE_NUMBER.matcher(part).matches()) {
+                    published.append('-').append(part);
+                }
+            }
+            return published.toString();
+        }
+        return variant;
+    }
+
+    private static @Nullable String microsoftVariant(String variant, int version) {
+        if (MICROSOFT_OPENJDK_TAGS.contains(version + variant)) {
+            return variant;
+        }
+        return variant.startsWith("-mariner") && MICROSOFT_OPENJDK_TAGS.contains(version + "-mariner") ? "-mariner" : null;
     }
 
     private static @Nullable String correttoVariant(String variant, int version, boolean onEcr) {
@@ -286,16 +383,14 @@ final class JavaImageReference {
         return version == 8 || version == 11 || version == 17 || (version >= 21 && (version - 21) % 4 == 0);
     }
 
-    /// Variants of `openjdk` and `adoptopenjdk` images that `eclipse-temurin` never published, such as `-slim` and
-    /// `-hotspot`, as well as Debian releases, and Ubuntu releases that Temurin stopped building for, are dropped from a
-    /// tag, so that it names an image that exists: `11-jre-hotspot` becomes `25-jre`, and `17-jdk-slim-buster` becomes `25-jdk`.
+    /// As `11-jre-hotspot` becomes `25-jre`, and `21-jre-ubi9-minimal` becomes `25-jre-ubi10-minimal`.
     private static String temurinVariant(String variant, int version) {
         if (!variant.startsWith("-")) {
             return variant;
         }
         StringBuilder supported = new StringBuilder();
-        for (String part : variant.substring(1).split("-")) {
-            if (!UNPUBLISHED_TEMURIN_VARIANTS.contains(part) && !("focal".equals(part) && version > LAST_TEMURIN_FOCAL)) {
+        for (String part : retire(variant, version, TEMURIN_RETIRED_PARTS).split("-")) {
+            if (!part.isEmpty() && !UNPUBLISHED_TEMURIN_VARIANTS.contains(part)) {
                 supported.append('-').append(part);
             }
         }
@@ -358,12 +453,19 @@ final class JavaImageReference {
         if (mavenTag.matches()) {
             // Old Maven releases are not rebuilt with newer JDKs, so a pinned one moves to the maintained 3.9 line
             String maven = mavenTag.group(1).isEmpty() ? "3" : "3.9";
+            String jdk = mavenTag.group(2);
             return isUpgrade(Integer.parseInt(mavenTag.group(3)), version) ?
-                    maven + '-' + mavenTag.group(2) + '-' + version + mavenTag.group(4) : null;
+                    maven + '-' + jdk + '-' + version + retire(mavenTag.group(4), version, MAVEN_PARTS.get(jdk)) : null;
         }
         Matcher deprecatedTag = DEPRECATED_MAVEN_TAG.matcher(tag);
-        return deprecatedTag.matches() && isUpgrade(Integer.parseInt(deprecatedTag.group(1)), version) ?
-                "3.9-eclipse-temurin-" + version : null;
+        if (!deprecatedTag.matches() || !isUpgrade(Integer.parseInt(deprecatedTag.group(1)), version)) {
+            return null;
+        }
+        String variant = deprecatedTag.group(2) == null ? "" : deprecatedTag.group(2);
+        if (asList(variant.split("-")).contains("onbuild")) {
+            return null;
+        }
+        return "3.9-eclipse-temurin-" + version + (asList(variant.split("-")).contains("alpine") ? "-alpine" : "");
     }
 
     private static @Nullable String upgradedGradleTag(String tag, int version) {
@@ -374,7 +476,7 @@ final class JavaImageReference {
         }
         String gradleVersion = gradleTag.group(1);
         String newGradleVersion = gradleVersion == null ? "" : atLeast(gradleVersion, oldestGradle) + '-';
-        return newGradleVersion + "jdk" + version + gradleTag.group(3);
+        return newGradleVersion + "jdk" + version + retire(gradleTag.group(3), version, GRADLE_PARTS);
     }
 
     /// @return `gradleVersion` if each release it may resolve to runs on the Java version `oldest` is the

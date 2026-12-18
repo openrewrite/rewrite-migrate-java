@@ -413,7 +413,7 @@ class UpgradeJibBaseImageTest implements RewriteTest {
                                   <version>3.4.6</version>
                                   <configuration>
                                       <from>
-                                          <image>gcr.io/distroless/java17-debian12</image>
+                                          <image>gcr.io/distroless/static-debian12</image>
                                       </from>
                                   </configuration>
                               </plugin>
