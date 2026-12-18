@@ -15,18 +15,13 @@
  */
 package org.openrewrite.java.migrate.internal;
 
-import org.openrewrite.java.JavaIsoVisitor;
-import org.openrewrite.java.tree.J;
-import org.openrewrite.java.tree.JavaType;
-import org.openrewrite.java.tree.Space;
-import org.openrewrite.java.tree.TextComment;
-import org.openrewrite.java.tree.TypeUtils;
-import org.openrewrite.marker.Marker;
-import org.openrewrite.marker.Generated;
-
 import java.nio.file.Path;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Pattern;
+import org.openrewrite.java.JavaIsoVisitor;
+import org.openrewrite.java.tree.*;
+import org.openrewrite.marker.Generated;
+import org.openrewrite.marker.Marker;
 
 public final class GeneratedJavaSource {
     private static final Pattern ANTLR_HEADER = Pattern.compile(
