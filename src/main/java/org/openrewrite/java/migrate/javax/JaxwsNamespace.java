@@ -20,14 +20,10 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.EqualsAndHashCode;
 import lombok.Value;
 import org.jspecify.annotations.Nullable;
-import org.openrewrite.ExecutionContext;
-import org.openrewrite.Option;
-import org.openrewrite.Recipe;
-import org.openrewrite.SourceFile;
-import org.openrewrite.Tree;
-import org.openrewrite.TreeVisitor;
+import org.openrewrite.*;
 import org.openrewrite.gradle.marker.GradleProject;
 import org.openrewrite.marker.SearchResult;
+import org.openrewrite.maven.MavenExecutionContextView;
 import org.openrewrite.maven.tree.MavenResolutionResult;
 import org.openrewrite.maven.tree.ResolvedDependency;
 import org.openrewrite.maven.tree.Scope;
@@ -73,8 +69,8 @@ public class JaxwsNamespace extends Recipe {
                 if (!(tree instanceof SourceFile)) {
                     return tree;
                 }
-                boolean found = matches(tree, JaxwsNamespace::isModern, true);
-                boolean legacyAvailable = missingLegacyApi != null && mainCompileHasLegacy(tree, missingLegacyApi);
+                boolean found = matches(tree, JaxwsNamespace::isModern, true, ctx);
+                boolean legacyAvailable = missingLegacyApi != null && mainCompileHasLegacy(tree, missingLegacyApi, ctx);
                 return found == modern && !legacyAvailable ? SearchResult.found(tree) : tree;
             }
         };
@@ -84,8 +80,8 @@ public class JaxwsNamespace extends Recipe {
         boolean test(String group, String artifact, @Nullable String version);
     }
 
-    private static boolean matches(Tree tree, ApiPredicate predicate, boolean includeManaged) {
-        return tree.getMarkers().findFirst(MavenResolutionResult.class).map(m ->
+    private static boolean matches(Tree tree, ApiPredicate predicate, boolean includeManaged, ExecutionContext ctx) {
+        return tree.getMarkers().findFirst(MavenResolutionResult.class).map(mrr -> MavenExecutionContextView.view(ctx).getResolutionResult(mrr)).map(m ->
                 m.getDependencies().values().stream().anyMatch(dependencies ->
                         ResolvedDependencyGraph.anyMatch(dependencies, d ->
                                 predicate.test(d.getGroupId(), d.getArtifactId(), d.getVersion()))) ||
@@ -102,8 +98,8 @@ public class JaxwsNamespace extends Recipe {
                !"annotationProcessor".equals(name);
     }
 
-    private static boolean mainCompileHasLegacy(Tree tree, String api) {
-        return tree.getMarkers().findFirst(MavenResolutionResult.class).map(m ->
+    private static boolean mainCompileHasLegacy(Tree tree, String api, ExecutionContext ctx) {
+        return tree.getMarkers().findFirst(MavenResolutionResult.class).map(mrr -> MavenExecutionContextView.view(ctx).getResolutionResult(mrr)).map(m ->
                 ResolvedDependencyGraph.anyMatch(m.getDependencies().getOrDefault(Scope.Compile, emptyList()),
                         d -> isLegacy(api, d.getGroupId(), d.getArtifactId(), d.getVersion())) ||
                 m.getDependencies().getOrDefault(Scope.Provided, emptyList()).stream().anyMatch(d ->

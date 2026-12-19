@@ -18,14 +18,10 @@ package org.openrewrite.java.migrate.javax;
 import lombok.EqualsAndHashCode;
 import lombok.Value;
 import org.jspecify.annotations.Nullable;
-import org.openrewrite.ExecutionContext;
-import org.openrewrite.Option;
-import org.openrewrite.Recipe;
-import org.openrewrite.SourceFile;
-import org.openrewrite.Tree;
-import org.openrewrite.TreeVisitor;
+import org.openrewrite.*;
 import org.openrewrite.gradle.marker.GradleProject;
 import org.openrewrite.marker.SearchResult;
+import org.openrewrite.maven.MavenExecutionContextView;
 import org.openrewrite.maven.tree.MavenResolutionResult;
 import org.openrewrite.semver.Semver;
 import org.openrewrite.semver.VersionComparator;
@@ -52,7 +48,7 @@ public class AnnotationNamespace extends Recipe {
                 if (!(tree instanceof SourceFile)) {
                     return tree;
                 }
-                boolean found = tree.getMarkers().findFirst(MavenResolutionResult.class).map(m ->
+                boolean found = tree.getMarkers().findFirst(MavenResolutionResult.class).map(currentMrr -> MavenExecutionContextView.view(ctx).getResolutionResult(currentMrr)).map(m ->
                         m.getDependencies().values().stream().anyMatch(dependencies ->
                                 ResolvedDependencyGraph.anyMatch(dependencies, d ->
                                         isModern(d.getGroupId(), d.getArtifactId(), d.getVersion()))) ||

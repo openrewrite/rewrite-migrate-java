@@ -21,13 +21,10 @@ import java.util.Objects;
 import java.util.Set;
 import lombok.EqualsAndHashCode;
 import lombok.Value;
-import org.openrewrite.ExecutionContext;
-import org.openrewrite.ScanningRecipe;
-import org.openrewrite.SourceFile;
-import org.openrewrite.Tree;
-import org.openrewrite.TreeVisitor;
+import org.openrewrite.*;
 import org.openrewrite.gradle.marker.GradleProject;
 import org.openrewrite.java.dependencies.ChangeDependency;
+import org.openrewrite.maven.MavenExecutionContextView;
 import org.openrewrite.maven.tree.MavenResolutionResult;
 import org.openrewrite.semver.Semver;
 import org.openrewrite.semver.VersionComparator;
@@ -65,7 +62,7 @@ public class ChangeJaxbApiDependency extends ScanningRecipe<ChangeJaxbApiDepende
             @Override
             public Tree preVisit(Tree tree, ExecutionContext ctx) {
                 stopAfterPreVisit();
-                tree.getMarkers().findFirst(MavenResolutionResult.class)
+                tree.getMarkers().findFirst(MavenResolutionResult.class).map(currentMrr -> MavenExecutionContextView.view(ctx).getResolutionResult(currentMrr))
                         .ifPresent(model -> acc.projects.add(RetainJaxbApiForArquillianRecorder.projectKey(model)));
                 if (tree instanceof SourceFile && delegate.isAcceptable((SourceFile) tree, ctx)) {
                     delegate.visit(tree, ctx);
@@ -82,13 +79,13 @@ public class ChangeJaxbApiDependency extends ScanningRecipe<ChangeJaxbApiDepende
             @Override
             public Tree preVisit(Tree tree, ExecutionContext ctx) {
                 stopAfterPreVisit();
-                MavenResolutionResult model = tree.getMarkers().findFirst(MavenResolutionResult.class).orElse(null);
+                MavenResolutionResult model = tree.getMarkers().findFirst(MavenResolutionResult.class).map(mrr -> MavenExecutionContextView.view(ctx).getResolutionResult(mrr)).orElse(null);
                 if (model != null && RetainJaxbApiForArquillianRecorder.hasJakartaApi(model) &&
                     model.getDependencies().values().stream().flatMap(Collection::stream)
                             .anyMatch(d -> RetainJaxbApiForArquillianRecorder.externalRecorder(d, acc.projects))) {
                     return tree;
                 }
-                if (retainedForJackson(tree) || retainedForJjwt(tree)) {
+                if (retainedForJackson(tree, ctx) || retainedForJjwt(tree, ctx)) {
                     return tree;
                 }
                 if (tree instanceof SourceFile && delegate.isAcceptable((SourceFile) tree, ctx)) {
@@ -103,8 +100,8 @@ public class ChangeJaxbApiDependency extends ScanningRecipe<ChangeJaxbApiDepende
      * Once the Jakarta API is present, a JAXB 2 API next to Jackson's JAXB module is the one
      * {@code RetainJaxbApiForJackson} keeps, so migrating it again would only have it re-added.
      */
-    private static boolean retainedForJackson(Tree tree) {
-        MavenResolutionResult maven = tree.getMarkers().findFirst(MavenResolutionResult.class).orElse(null);
+    private static boolean retainedForJackson(Tree tree, ExecutionContext ctx) {
+        MavenResolutionResult maven = tree.getMarkers().findFirst(MavenResolutionResult.class).map(mrr -> MavenExecutionContextView.view(ctx).getResolutionResult(mrr)).orElse(null);
         if (maven != null) {
             return RetainJaxbApiForArquillianRecorder.hasJakartaApi(maven) &&
                    !maven.findDependencies("com.fasterxml.jackson.module", "jackson-module-jaxb-annotations", null).isEmpty();
@@ -117,8 +114,8 @@ public class ChangeJaxbApiDependency extends ScanningRecipe<ChangeJaxbApiDepende
         return false;
     }
 
-    private static boolean retainedForJjwt(Tree tree) {
-        MavenResolutionResult maven = tree.getMarkers().findFirst(MavenResolutionResult.class).orElse(null);
+    private static boolean retainedForJjwt(Tree tree, ExecutionContext ctx) {
+        MavenResolutionResult maven = tree.getMarkers().findFirst(MavenResolutionResult.class).map(mrr -> MavenExecutionContextView.view(ctx).getResolutionResult(mrr)).orElse(null);
         if (maven != null) {
             return maven.findDependencies("io.jsonwebtoken", "jjwt", null).stream()
                     .anyMatch(d -> LEGACY_JJWT.isValid(null, d.getVersion()));

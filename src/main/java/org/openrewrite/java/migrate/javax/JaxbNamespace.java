@@ -21,16 +21,12 @@ import java.util.Set;
 import lombok.EqualsAndHashCode;
 import lombok.Value;
 import org.jspecify.annotations.Nullable;
-import org.openrewrite.ExecutionContext;
-import org.openrewrite.Option;
-import org.openrewrite.ScanningRecipe;
-import org.openrewrite.SourceFile;
-import org.openrewrite.Tree;
-import org.openrewrite.TreeVisitor;
+import org.openrewrite.*;
 import org.openrewrite.gradle.marker.GradleProject;
 import org.openrewrite.java.search.UsesType;
 import org.openrewrite.java.tree.JavaSourceFile;
 import org.openrewrite.marker.SearchResult;
+import org.openrewrite.maven.MavenExecutionContextView;
 import org.openrewrite.maven.tree.MavenResolutionResult;
 import org.openrewrite.semver.Semver;
 import org.openrewrite.semver.VersionComparator;
@@ -119,7 +115,7 @@ public class JaxbNamespace extends ScanningRecipe<JaxbNamespace.Sources> {
                 if (!(tree instanceof SourceFile)) {
                     return tree;
                 }
-                boolean found = tree.getMarkers().findFirst(MavenResolutionResult.class).map(m ->
+                boolean found = tree.getMarkers().findFirst(MavenResolutionResult.class).map(currentMrr -> MavenExecutionContextView.view(ctx).getResolutionResult(currentMrr)).map(m ->
                         m.getDependencies().values().stream().anyMatch(dependencies ->
                                 ResolvedDependencyGraph.anyMatch(dependencies, d ->
                                         isModern(d.getGroupId(), d.getArtifactId(), d.getVersion()))) ||
@@ -129,13 +125,13 @@ public class JaxbNamespace extends ScanningRecipe<JaxbNamespace.Sources> {
                                 g.getConfigurations().stream().anyMatch(c ->
                                         ResolvedDependencyGraph.anyMatch(c.getDirectResolved(), d ->
                                                 isModern(d.getGroupId(), d.getArtifactId(), d.getVersion())))).orElse(false);
-                boolean legacy = tree.getMarkers().findFirst(MavenResolutionResult.class).map(m ->
+                boolean legacy = tree.getMarkers().findFirst(MavenResolutionResult.class).map(currentMrr -> MavenExecutionContextView.view(ctx).getResolutionResult(currentMrr)).map(m ->
                         m.getDependencies().values().stream().anyMatch(ds ->
                                 ResolvedDependencyGraph.anyMatch(ds, d -> isLegacy(d.getGroupId(), d.getArtifactId(), d.getVersion())))).orElse(false) ||
                         tree.getMarkers().findFirst(GradleProject.class).map(g ->
                                 g.getConfigurations().stream().anyMatch(c -> ResolvedDependencyGraph.anyMatch(c.getDirectResolved(),
                                         d -> isLegacy(d.getGroupId(), d.getArtifactId(), d.getVersion())))).orElse(false);
-                boolean existing = tree.getMarkers().findFirst(MavenResolutionResult.class).map(m ->
+                boolean existing = tree.getMarkers().findFirst(MavenResolutionResult.class).map(currentMrr -> MavenExecutionContextView.view(ctx).getResolutionResult(currentMrr)).map(m ->
                         m.getPom().getRequested().getDependencies().stream().anyMatch(d ->
                                 "javax.xml.bind".equals(d.getGroupId()) && "jaxb-api".equals(d.getArtifactId()))).orElse(false) ||
                         tree.getMarkers().findFirst(GradleProject.class).map(g ->

@@ -31,6 +31,144 @@ class StringFormattedTest implements RewriteTest {
         spec.recipe(new StringFormatted(null));
     }
 
+    @Test
+    void retainNullTypedFormatExpressions() {
+        rewriteRun(
+          version(
+            java(
+              """
+                class NullFormats {
+                    String literal(Object[] args) {
+                        return String.format(null, args);
+                    }
+
+                    String parenthesized(Object[] args) {
+                        return String.format((null), args);
+                    }
+
+                    String conditional(boolean choose, Object[] args) {
+                        return String.format(choose ? null : null, args);
+                    }
+                }
+                """
+            ),
+            17
+          )
+        );
+    }
+
+    @Test
+    void migrateStringTypedNullFormat() {
+        rewriteRun(
+          version(
+            java(
+              """
+                class StringTypedNullFormat {
+                    String format(Object[] args) {
+                        return String.format((String) null, args);
+                    }
+
+                    String conditional(boolean choose, Object[] args) {
+                        return String.format(choose ? null : (String) null, args);
+                    }
+                }
+                """,
+              """
+                class StringTypedNullFormat {
+                    String format(Object[] args) {
+                        return ((String) null).formatted(args);
+                    }
+
+                    String conditional(boolean choose, Object[] args) {
+                        return (choose ? null : (String) null).formatted(args);
+                    }
+                }
+                """
+            ),
+            17
+          )
+        );
+    }
+
+    @Test
+    void retainExpressionQualifiedStaticCalls() {
+        rewriteRun(
+          version(
+            java(
+              """
+                class QualifierEffects {
+                    static int evaluations;
+
+                    static String qualifier(boolean fail) {
+                        evaluations++;
+                        if (fail) {
+                            throw new IllegalStateException();
+                        }
+                        return null;
+                    }
+
+                    String format(boolean fail) {
+                        return qualifier(fail).format("%s", "ok");
+                    }
+                }
+                """
+            ),
+            17
+          )
+        );
+    }
+
+    @Test
+    void retainValueQualifierAlongsideTypeQualifiedCalls() {
+        rewriteRun(
+          version(
+            java(
+              """
+                import static java.lang.String.format;
+
+                class Qualifiers {
+                    String value;
+
+                    String formatValue() {
+                        return value.format("%s", "value");
+                    }
+
+                    String formatNamedValue() {
+                        String String = null;
+                        return String.format("%s", "value");
+                    }
+
+                    String formatTypes() {
+                        return String.format("%s", "simple") + java.lang.String.format("%s", "qualified") + format("%s", "imported");
+                    }
+                }
+                """,
+              """
+                import static java.lang.String.format;
+
+                class Qualifiers {
+                    String value;
+
+                    String formatValue() {
+                        return value.format("%s", "value");
+                    }
+
+                    String formatNamedValue() {
+                        String String = null;
+                        return String.format("%s", "value");
+                    }
+
+                    String formatTypes() {
+                        return "%s".formatted("simple") + "%s".formatted("qualified") + "%s".formatted("imported");
+                    }
+                }
+                """
+            ),
+            17
+          )
+        );
+    }
+
     @DocumentExample
     @Test
     void concatenatedText() {

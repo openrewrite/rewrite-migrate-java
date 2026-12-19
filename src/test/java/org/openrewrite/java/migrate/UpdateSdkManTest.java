@@ -33,7 +33,7 @@ class UpdateSdkManTest implements RewriteTest {
     /// The nightly SDKMAN! candidates refresh drops patch versions as new ones appear, so tests that need an exact
     /// version read a currently available one from the same candidate list the recipe resolves against.
     private static String latestPatchVersion(String majorVersion, String distribution) {
-        Pattern pattern = Pattern.compile("^" + majorVersion + "\\.\\d+\\.\\d+-" + distribution + "$");
+        Pattern pattern = Pattern.compile("^" + majorVersion + "(\\.\\d+)+(\\+[^-]*)?-" + distribution + "$");
         try (InputStream candidates = UpdateSdkMan.class.getResourceAsStream("/sdkman-java.csv");
              var reader = new BufferedReader(new InputStreamReader(candidates, StandardCharsets.UTF_8))) {
             return reader.lines()
@@ -159,7 +159,22 @@ class UpdateSdkManTest implements RewriteTest {
               java=11.0.25.fx-zulu
               """,
             spec -> spec
-              .after(str -> assertThat(str).startsWith("java=17.0.").endsWith(".fx-zulu").actual())
+              .after(str -> assertThat(str).startsWith("java=17.0.").containsPattern("[.-]fx").endsWith("-zulu").actual())
+              .path(".sdkmanrc")
+          )
+        );
+    }
+
+    @Test
+    void javaFxVariantWithBuild() {
+        rewriteRun(
+          spec -> spec.recipe(new UpdateSdkMan("17", null)),
+          text(
+            """
+              java=11.0.33.0-fx+10-zulu
+              """,
+            spec -> spec
+              .after(str -> assertThat(str).startsWith("java=17.0.").containsPattern("[.-]fx").endsWith("-zulu").actual())
               .path(".sdkmanrc")
           )
         );

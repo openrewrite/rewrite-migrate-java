@@ -25,11 +25,7 @@ import org.openrewrite.java.JavaVisitor;
 import org.openrewrite.java.MethodMatcher;
 import org.openrewrite.java.search.UsesJavaVersion;
 import org.openrewrite.java.search.UsesMethod;
-import org.openrewrite.java.tree.Expression;
-import org.openrewrite.java.tree.J;
-import org.openrewrite.java.tree.JRightPadded;
-import org.openrewrite.java.tree.JavaType;
-import org.openrewrite.java.tree.Space;
+import org.openrewrite.java.tree.*;
 import org.openrewrite.marker.Markers;
 
 import static java.util.Collections.singletonList;
@@ -65,8 +61,18 @@ public class StringFormatted extends Recipe {
                     return methodInvocation;
                 }
 
+                Expression select = methodInvocation.getSelect();
+                if (select != null && !isStringTypeSelect(select)) {
+                    // Java evaluates a value qualifier even when the selected method is static.
+                    return methodInvocation;
+                }
+
                 // No change when change might be controversial, such as string concatenation
                 List<Expression> arguments = methodInvocation.getArguments();
+                if (isNullExpression(arguments.get(0))) {
+                    // An expression of the null type cannot be an instance-call receiver.
+                    return methodInvocation;
+                }
                 boolean wrapperNeeded = wrapperNeeded(arguments.get(0));
                 if (Boolean.FALSE.equals(addParentheses) && wrapperNeeded) {
                     return methodInvocation;
@@ -97,11 +103,35 @@ public class StringFormatted extends Recipe {
                 return maybeAutoFormat(methodInvocation, mi, ctx);
             }
 
+            private boolean isNullExpression(Expression expression) {
+                expression = expression.unwrap();
+                if (expression.getType() == JavaType.Primitive.Null) {
+                    return true;
+                }
+                if (expression instanceof J.Ternary) {
+                    J.Ternary ternary = (J.Ternary) expression;
+                    // A poly conditional can be attributed as String in an argument context,
+                    // although its two null arms have no receiver type on their own.
+                    return isNullExpression(ternary.getTruePart()) && isNullExpression(ternary.getFalsePart());
+                }
+                return false;
+            }
+
             private boolean wrapperNeeded(Expression expression) {
                 return !(expression instanceof J.Identifier ||
                          expression instanceof J.Literal ||
                          expression instanceof J.MethodInvocation ||
                          expression instanceof J.FieldAccess);
+            }
+
+            private boolean isStringTypeSelect(Expression select) {
+                if (select instanceof J.Identifier) {
+                    J.Identifier identifier = (J.Identifier) select;
+                    return identifier.getFieldType() == null && "String".equals(identifier.getSimpleName());
+                }
+                return select instanceof J.FieldAccess &&
+                       ((J.FieldAccess) select).getName().getFieldType() == null &&
+                       ((J.FieldAccess) select).isFullyQualifiedClassReference("java.lang.String");
             }
         });
     }

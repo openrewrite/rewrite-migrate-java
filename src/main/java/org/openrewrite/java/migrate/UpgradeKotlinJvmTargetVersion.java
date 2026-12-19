@@ -19,13 +19,7 @@ import java.util.Iterator;
 import lombok.EqualsAndHashCode;
 import lombok.Value;
 import org.jspecify.annotations.Nullable;
-import org.openrewrite.Cursor;
-import org.openrewrite.ExecutionContext;
-import org.openrewrite.Option;
-import org.openrewrite.Recipe;
-import org.openrewrite.SourceFile;
-import org.openrewrite.Tree;
-import org.openrewrite.TreeVisitor;
+import org.openrewrite.*;
 import org.openrewrite.groovy.GroovyIsoVisitor;
 import org.openrewrite.internal.StringUtils;
 import org.openrewrite.java.MethodMatcher;
@@ -134,6 +128,9 @@ public class UpgradeKotlinJvmTargetVersion extends Recipe {
                 if (!"kotlinOptions".equals(enclosingKotlinCompilerBlock(getCursor()))) {
                     return a;
                 }
+                if (rhs instanceof J.MethodInvocation) {
+                    return a.withAssignment(bumpedJavaVersionToString((J.MethodInvocation) rhs, target));
+                }
                 if (!(rhs instanceof J.Literal)) {
                     return a;
                 }
@@ -195,6 +192,9 @@ public class UpgradeKotlinJvmTargetVersion extends Recipe {
                             return a.withAssignment(template.withStrings(singletonList(template.getStrings().get(1))));
                         }
                     }
+                }
+                if (rhs instanceof J.MethodInvocation && "kotlinOptions".equals(enclosingKotlinCompilerBlock(getCursor()))) {
+                    return a.withAssignment(bumpedJavaVersionToString((J.MethodInvocation) rhs, target));
                 }
                 if (rhs instanceof J.Literal) {
                     // A string-literal `jvmTarget` is only valid in the legacy `kotlinOptions` block. Inside
@@ -312,6 +312,31 @@ public class UpgradeKotlinJvmTargetVersion extends Recipe {
         return a.withAssignment(literal
                 .withValue(newVersion)
                 .withValueSource("\"" + newVersion + "\""));
+    }
+
+    /**
+     * If the invocation is {@code JavaVersion.VERSION_X.toString()}, the `String` form of the legacy
+     * {@code kotlinOptions} `jvmTarget`, with X less than {@code target}, return it with the bumped constant.
+     * Returns the original instance unchanged otherwise.
+     */
+    private static J.MethodInvocation bumpedJavaVersionToString(J.MethodInvocation mi, int target) {
+        if (!"toString".equals(mi.getSimpleName()) || !(mi.getSelect() instanceof J.FieldAccess) ||
+            mi.getArguments().stream().anyMatch(arg -> !(arg instanceof J.Empty))) {
+            return mi;
+        }
+        J.FieldAccess constant = (J.FieldAccess) mi.getSelect();
+        if (!(constant.getTarget() instanceof J.Identifier) ||
+            !"JavaVersion".equals(((J.Identifier) constant.getTarget()).getSimpleName()) ||
+            !constant.getSimpleName().startsWith("VERSION_")) {
+            return mi;
+        }
+        // "VERSION_1_8" and "VERSION_11" normalize to "1.8" and "11"
+        Integer current = parseJvmTarget(constant.getSimpleName().substring("VERSION_".length()).replace('_', '.'));
+        if (current == null || current >= target) {
+            return mi;
+        }
+        String bumped = target <= 8 ? "VERSION_1_" + target : "VERSION_" + target;
+        return mi.withSelect(constant.withName(constant.getName().withSimpleName(bumped)));
     }
 
     /**

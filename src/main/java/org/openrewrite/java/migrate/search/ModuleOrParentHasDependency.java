@@ -22,17 +22,13 @@ import java.util.Set;
 import lombok.EqualsAndHashCode;
 import lombok.Value;
 import org.jspecify.annotations.Nullable;
-import org.openrewrite.ExecutionContext;
-import org.openrewrite.Option;
-import org.openrewrite.ScanningRecipe;
-import org.openrewrite.SourceFile;
-import org.openrewrite.Tree;
-import org.openrewrite.TreeVisitor;
+import org.openrewrite.*;
 import org.openrewrite.gradle.marker.GradleDependencyConfiguration;
 import org.openrewrite.gradle.marker.GradleProject;
 import org.openrewrite.java.marker.JavaProject;
 import org.openrewrite.marker.Markers;
 import org.openrewrite.marker.SearchResult;
+import org.openrewrite.maven.MavenExecutionContextView;
 import org.openrewrite.maven.tree.MavenResolutionResult;
 import org.openrewrite.maven.tree.ResolvedDependency;
 
@@ -71,9 +67,9 @@ public class ModuleOrParentHasDependency extends ScanningRecipe<ModuleOrParentHa
         return new TreeVisitor<Tree, ExecutionContext>() {
             @Override
             public Tree visit(@Nullable Tree tree, ExecutionContext ctx) {
-                if (tree instanceof SourceFile && hasDependency(tree.getMarkers())) {
+                if (tree instanceof SourceFile && hasDependency(tree.getMarkers(), ctx)) {
                     tree.getMarkers().findFirst(JavaProject.class).ifPresent(acc.modules::add);
-                    tree.getMarkers().findFirst(MavenResolutionResult.class).ifPresent(mrr -> {
+                    tree.getMarkers().findFirst(MavenResolutionResult.class).map(currentMrr -> MavenExecutionContextView.view(ctx).getResolutionResult(currentMrr)).ifPresent(mrr -> {
                         for (MavenResolutionResult p = mrr; p.parentPomIsProjectPom() && p.getParent() != null; p = p.getParent()) {
                             Path parentPath = p.getParent().getPom().getRequested().getSourcePath();
                             if (parentPath == null) {
@@ -88,8 +84,8 @@ public class ModuleOrParentHasDependency extends ScanningRecipe<ModuleOrParentHa
         };
     }
 
-    private boolean hasDependency(Markers markers) {
-        Optional<MavenResolutionResult> mrr = markers.findFirst(MavenResolutionResult.class);
+    private boolean hasDependency(Markers markers, ExecutionContext ctx) {
+        Optional<MavenResolutionResult> mrr = markers.findFirst(MavenResolutionResult.class).map(model -> MavenExecutionContextView.view(ctx).getResolutionResult(model));
         if (mrr.isPresent()) {
             return mrr.get().findDependencies(groupIdPattern, artifactIdPattern, null).stream()
                     .anyMatch(dependency -> dependency.getDepth() == 0);

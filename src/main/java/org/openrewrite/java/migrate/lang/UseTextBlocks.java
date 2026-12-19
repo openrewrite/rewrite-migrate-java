@@ -21,6 +21,7 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import lombok.EqualsAndHashCode;
@@ -39,6 +40,7 @@ import org.openrewrite.marker.Markers;
 import org.openrewrite.staticanalysis.kotlin.KotlinFileChecker;
 import org.openrewrite.style.Style;
 
+import static java.util.Collections.singleton;
 import static java.util.Objects.requireNonNull;
 import static java.util.stream.Collectors.toList;
 import static org.openrewrite.Tree.randomId;
@@ -82,6 +84,8 @@ public class UseTextBlocks extends Recipe {
     String displayName = "Use text blocks";
 
     String description = "Text blocks are easier to read than concatenated strings.";
+
+    Set<String> tags = singleton("RSPEC-S6126");
 
     Duration estimatedEffortPerOccurrence = Duration.ofMinutes( 3 );
 
