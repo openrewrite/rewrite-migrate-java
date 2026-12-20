@@ -21,9 +21,9 @@ import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JavaType;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
+import static java.util.Collections.emptyMap;
 import static org.openrewrite.Tree.randomId;
 
 final class GuavaEqualitySourceSet {
@@ -35,18 +35,18 @@ final class GuavaEqualitySourceSet {
     static void attach(List<SourceFile> sources) {
         List<JavaType.FullyQualified> types = new ArrayList<>();
         for (SourceFile source : sources) {
-            if (source instanceof J.CompilationUnit) {
-                for (J.ClassDeclaration declaration : ((J.CompilationUnit) source).getClasses()) {
+            if (source instanceof J.CompilationUnit unit) {
+                for (J.ClassDeclaration declaration : unit.getClasses()) {
                     if (declaration.getType() != null) {
                         types.add(declaration.getType());
                     }
                 }
             }
         }
-        JavaSourceSet marker = new JavaSourceSet(randomId(), "main", types, Collections.emptyMap());
+        JavaSourceSet marker = new JavaSourceSet(randomId(), "main", types, emptyMap());
         for (int i = 0; i < sources.size(); i++) {
             SourceFile source = sources.get(i);
-            if (source instanceof J.CompilationUnit && !source.getMarkers().findFirst(JavaSourceSet.class).isPresent()) {
+            if (source instanceof J.CompilationUnit && source.getMarkers().findFirst(JavaSourceSet.class).isEmpty()) {
                 sources.set(i, source.withMarkers(source.getMarkers().add(marker)));
             }
         }

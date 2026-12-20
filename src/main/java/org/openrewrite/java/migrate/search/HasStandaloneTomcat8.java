@@ -21,7 +21,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 import lombok.Getter;
 import org.openrewrite.*;
 import org.openrewrite.marker.SearchResult;
@@ -29,6 +28,8 @@ import org.openrewrite.maven.MavenExecutionContextView;
 import org.openrewrite.maven.tree.Dependency;
 import org.openrewrite.maven.tree.MavenResolutionResult;
 import org.openrewrite.maven.tree.ResolvedPom;
+
+import static java.util.stream.Collectors.toList;
 
 public class HasStandaloneTomcat8 extends ScanningRecipe<Map<Path, Boolean>> {
     private static final String TOMCAT = "org.apache.tomcat";
@@ -104,7 +105,7 @@ public class HasStandaloneTomcat8 extends ScanningRecipe<Map<Path, Boolean>> {
         List<Dependency> directDependencies = pom.getRequested().getDependencies();
         List<Dependency> tomcat = directDependencies.stream()
                 .filter(dep -> isContainerDependency(pom, dep))
-                .collect(Collectors.toList());
+                .collect(toList());
         if (tomcat.stream().noneMatch(dep -> "tomcat-embed-core".equals(dep.getArtifactId()))) {
             return false;
         }
