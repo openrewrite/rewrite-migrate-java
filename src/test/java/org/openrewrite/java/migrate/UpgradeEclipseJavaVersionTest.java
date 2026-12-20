@@ -86,10 +86,15 @@ class UpgradeEclipseJavaVersionTest implements RewriteTest {
 
     @Test
     void preservesFoldingInsideVersionTokensAndNamedSections() {
-        String manifest = "Manifest-Version: 1.0\n" +
-                "Bundle-RequiredExecutionEnvironment: J2SE-\n 1.5\n" +
-                "Require-Capability: osgi.ee;filter:=\"(&(version>=17.0.0)(osgi.ee=JavaSE))\"\n\n" +
-                "Name: other\nBundle-RequiredExecutionEnvironment: J2SE-1.5\n";
+        String manifest = """
+                Manifest-Version: 1.0
+                Bundle-RequiredExecutionEnvironment: J2SE-
+                 1.5
+                Require-Capability: osgi.ee;filter:="(&(version>=17.0.0)(osgi.ee=JavaSE))"
+
+                Name: other
+                Bundle-RequiredExecutionEnvironment: J2SE-1.5
+                """;
         rewriteRun(
           text("org.eclipse.jdt.core.compiler.source=1.5", "org.eclipse.jdt.core.compiler.source=25",
             spec -> spec.path(".settings/org.eclipse.jdt.core.prefs")),
@@ -104,8 +109,10 @@ class UpgradeEclipseJavaVersionTest implements RewriteTest {
         rewriteRun(
           text(oldSetting, spec -> spec.path("project/org.eclipse.jdt.core.prefs")),
           text(oldSetting, spec -> spec.path("project/.settings/other.prefs")),
-          text("org.eclipse.jdt.core.compiler.source=${java.version}\n" +
-               "org.eclipse.jdt.core.compiler.release=enabled\n", spec -> spec.path(PREFS)),
+          text("""
+               org.eclipse.jdt.core.compiler.source=${java.version}
+               org.eclipse.jdt.core.compiler.release=enabled
+               """, spec -> spec.path(PREFS)),
           xml("<unrelated><classpathentry kind='con' path='" + STANDARD_VM + "J2SE-1.5'/></unrelated>",
             spec -> spec.path("project/.classpath"))
         );
