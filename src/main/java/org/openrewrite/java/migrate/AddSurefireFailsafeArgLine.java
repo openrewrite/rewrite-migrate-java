@@ -81,11 +81,7 @@ public class AddSurefireFailsafeArgLine extends Recipe {
                             return t;
                         }
                         // Update argLine value in-place to preserve formatting
-                        Xml.Tag updatedArgLine = withText( argLineTag.get(), merged, ctx );
-                        Xml.Tag updatedConfig = config.withContent( ListUtils.map( (List<Content>) config.getContent(), c ->
-                                c == argLineTag.get() ? updatedArgLine : c ) );
-                        return t.withContent( ListUtils.map( (List<Content>) t.getContent(), c ->
-                                c == config ? updatedConfig : c ) );
+                        return withText( t, argLineTag.get(), merged, ctx );
                     }
                     Xml.Tag updatedConfig = config.withContent(
                             ListUtils.concat( newArgLine( ctx ), (List<Content>) config.getContent() ) );
@@ -101,11 +97,12 @@ public class AddSurefireFailsafeArgLine extends Recipe {
             // A freshly created argLine: prepend the `@{argLine}` reference unless one is already present.
             private Xml.Tag newArgLine(ExecutionContext ctx) {
                 String value = argLine.contains("{argLine}") ? argLine : ARG_LINE_REFERENCE + " " + argLine;
-                return withText( Xml.Tag.build( "<argLine/>" ), value, ctx );
+                Xml.Tag tag = Xml.Tag.build( "<argLine/>" );
+                return withText( tag, tag, value, ctx );
             }
 
-            private Xml.Tag withText(Xml.Tag tag, String text, ExecutionContext ctx) {
-                return (Xml.Tag) ChangeTagValueVisitor.<ExecutionContext>escaping( tag, text ).visitNonNull( tag, ctx );
+            private Xml.Tag withText(Xml.Tag root, Xml.Tag tag, String text, ExecutionContext ctx) {
+                return (Xml.Tag) ChangeTagValueVisitor.<ExecutionContext>escaping( tag, text ).visitNonNull( root, ctx );
             }
 
             private boolean isPluginTag(Xml.Tag tag) {
