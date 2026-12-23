@@ -26,6 +26,7 @@ import org.openrewrite.Recipe;
 import org.openrewrite.TreeVisitor;
 import org.openrewrite.internal.ListUtils;
 import org.openrewrite.maven.MavenIsoVisitor;
+import org.openrewrite.xml.ChangeTagValueVisitor;
 import org.openrewrite.xml.tree.Content;
 import org.openrewrite.xml.tree.Xml;
 
@@ -78,7 +79,7 @@ public class AddSurefireFailsafeArgLine extends Recipe {
                             return t;
                         }
                         // Update argLine value in-place to preserve formatting
-                        Xml.Tag updatedArgLine = argLineTag.get().withValue( merged );
+                        Xml.Tag updatedArgLine = (Xml.Tag) ChangeTagValueVisitor.<ExecutionContext>escaping( argLineTag.get(), merged ).visitNonNull( argLineTag.get(), ctx );
                         Xml.Tag updatedConfig = config.withContent( ListUtils.map( (List<Content>) config.getContent(), c ->
                                 c == argLineTag.get() ? updatedArgLine : c ) );
                         return t.withContent( ListUtils.map( (List<Content>) t.getContent(), c ->

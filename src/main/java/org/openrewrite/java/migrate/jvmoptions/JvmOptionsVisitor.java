@@ -37,6 +37,7 @@ import org.openrewrite.properties.PropertiesIsoVisitor;
 import org.openrewrite.properties.tree.Properties;
 import org.openrewrite.text.PlainText;
 import org.openrewrite.text.PlainTextVisitor;
+import org.openrewrite.xml.ChangeTagValueVisitor;
 import org.openrewrite.xml.RemoveContentVisitor;
 import org.openrewrite.xml.tree.Xml;
 import org.openrewrite.yaml.YamlIsoVisitor;
@@ -155,7 +156,8 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
                 doAfterVisit(new RemoveContentVisitor<>(t, false, false));
                 return t;
             }
-            return t.withValue(edited);
+            doAfterVisit(ChangeTagValueVisitor.escaping(t, edited));
+            return t;
         }
     }
 
