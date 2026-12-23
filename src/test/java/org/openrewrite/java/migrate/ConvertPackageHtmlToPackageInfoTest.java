@@ -67,7 +67,7 @@ class ConvertPackageHtmlToPackageInfoTest implements RewriteTest {
     }
 
     private static SourceSpecs converted(String before) {
-        return html(before, (String) null, spec -> spec.path(PACKAGE_HTML));
+        return html(before, null, spec -> spec.path(PACKAGE_HTML));
     }
 
     private static SourceSpecs generated(String after) {
@@ -359,7 +359,7 @@ class ConvertPackageHtmlToPackageInfoTest implements RewriteTest {
               <body>Café.</body>
               </html>
               """,
-            (String) null,
+            null,
             spec -> spec.path(PACKAGE_HTML).mapBeforeRecipe(page -> page.withCharset(WINDOWS_1252))
           ),
           generated(

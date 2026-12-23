@@ -22,12 +22,12 @@ import java.nio.file.Paths;
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.stream.Stream;
 import lombok.EqualsAndHashCode;
 import lombok.Value;
 import org.jspecify.annotations.Nullable;
 import org.openrewrite.*;
 import org.openrewrite.internal.ListUtils;
+import org.openrewrite.internal.StringUtils;
 import org.openrewrite.java.JavaParser;
 import org.openrewrite.java.marker.JavaProject;
 import org.openrewrite.java.marker.JavaSourceSet;
@@ -99,18 +99,12 @@ public class ConvertPackageHtmlToPackageInfo extends ScanningRecipe<Map<Path, Co
         List<SourceFile> generated = new ArrayList<>();
         acc.forEach((path, directory) -> {
             if (directory.page != null && directory.packageInfo == PackageInfo.ABSENT && directory.skipReason() == null) {
-                String source = Stream.concat(
-                                directory.page.headers(directory.charset).stream(),
-                                Stream.of(directory.page.javadoc(directory.charset)))
-                        .map(comment -> "/*" + comment.getText() + "*/" + comment.getSuffix())
-                        .collect(joining()) +
-                        "package " + directory.packageNames.iterator().next() + ";" + directory.page.newline;
                 JavaParser.fromJavaVersion().build()
-                        .parse(ctx, source)
-                        .map(cu -> (SourceFile) cu
+                        .parse(ctx, "package " + directory.packageNames.iterator().next() + ";" + directory.page.newline)
+                        .map(cu -> (J.CompilationUnit) cu.withCharset(directory.charset))
+                        .map(cu -> withDocumentation(cu, directory)
                                 .withSourcePath(path.resolve(PACKAGE_INFO))
                                 .withMarkers(directory.markers))
-                        .map(cu -> (SourceFile) cu.withCharset(directory.charset))
                         .forEach(generated::add);
             }
         });
@@ -136,19 +130,19 @@ public class ConvertPackageHtmlToPackageInfo extends ScanningRecipe<Map<Path, Co
                     return skipReason == null ? null : sourceFile;
                 }
                 if (skipReason == null && directory.packageInfo == PackageInfo.WITHOUT_JAVADOC && isNamed(sourceFile, PACKAGE_INFO)) {
-                    return merge((J.CompilationUnit) sourceFile, directory);
+                    return withDocumentation((J.CompilationUnit) sourceFile, directory);
                 }
                 return sourceFile;
             }
         };
     }
 
-    private static J.CompilationUnit merge(J.CompilationUnit packageInfo, Directory directory) {
+    private static J.CompilationUnit withDocumentation(J.CompilationUnit packageInfo, Directory directory) {
         Page page = requireNonNull(directory.page);
         Charset charset = packageInfo.getCharset().equals(directory.charset) ? directory.charset : StandardCharsets.US_ASCII;
         List<Comment> comments = packageInfo.getPrefix().getComments();
         if (comments.stream().noneMatch(comment -> LICENSE.matcher(comment.printComment(new Cursor(null, packageInfo))).find())) {
-            comments = ListUtils.concatAll(new ArrayList<>(page.headers(charset)), comments);
+            comments = ListUtils.concatAll(page.headers(charset), comments);
         }
         return packageInfo.withPrefix(packageInfo.getPrefix()
                 .withComments(ListUtils.concat(comments, page.javadoc(charset))));
@@ -272,7 +266,7 @@ public class ConvertPackageHtmlToPackageInfo extends ScanningRecipe<Map<Path, Co
             if (bodies.size() != 1) {
                 return unreadable("The page does not have a single <body>");
             }
-            if (bodies.get(0).trim().isEmpty()) {
+            if (StringUtils.isBlank(bodies.get(0))) {
                 return unreadable("The <body> is empty");
             }
             if (hasCommentEndInLiteralTag(bodies.get(0))) {
@@ -319,13 +313,13 @@ public class ConvertPackageHtmlToPackageInfo extends ScanningRecipe<Map<Path, Co
             return false;
         }
 
-        List<TextComment> headers(Charset charset) {
+        List<Comment> headers(Charset charset) {
             return licenses.stream()
                     .map(license -> comment("", withoutCommentDelimiters(license), charset))
                     .collect(toList());
         }
 
-        TextComment javadoc(Charset charset) {
+        Comment javadoc(Charset charset) {
             return comment("*", body, charset);
         }
 
@@ -334,7 +328,7 @@ public class ConvertPackageHtmlToPackageInfo extends ScanningRecipe<Map<Path, Co
                     .replaceAll("(?m)^[ \\t]*\\*(?!/)", "");
         }
 
-        private TextComment comment(String open, String text, Charset charset) {
+        private Comment comment(String open, String text, Charset charset) {
             String commentText = lines(escape(text, !this.charset.equals(charset))).stream()
                     .map(line -> line.isEmpty() ? " *" : " * " + line)
                     .collect(joining(newline, open + newline, newline + " "));
@@ -370,7 +364,7 @@ public class ConvertPackageHtmlToPackageInfo extends ScanningRecipe<Map<Path, Co
             int indent = Integer.MAX_VALUE;
             for (int i = 0; i < raw.length; i++) {
                 preformatted[i] = inPre;
-                if (i > 0 && !inPre && !raw[i].trim().isEmpty()) {
+                if (i > 0 && !inPre && !StringUtils.isBlank(raw[i])) {
                     indent = Math.min(indent, indentOf(raw[i]));
                 }
                 Matcher pre = PRE_TAG.matcher(raw[i]);
@@ -381,7 +375,7 @@ public class ConvertPackageHtmlToPackageInfo extends ScanningRecipe<Map<Path, Co
 
             List<String> lines = new ArrayList<>();
             for (int i = 0; i < raw.length; i++) {
-                if (raw[i].trim().isEmpty()) {
+                if (StringUtils.isBlank(raw[i])) {
                     lines.add("");
                 } else if (preformatted[i]) {
                     lines.add(raw[i]);
