@@ -17,6 +17,7 @@ package org.openrewrite.java.migrate;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 import lombok.Getter;
 import org.intellij.lang.annotations.Language;
@@ -129,6 +130,10 @@ public class AddMockitoJavaAgentToMavenSurefirePlugin extends Recipe {
                 if (agentArgument == null) {
                     return document;
                 }
+                Set<Xml.Tag> surefirePlugins = FindPlugin.find(document, MAVEN_PLUGINS_GROUP_ID, MAVEN_SUREFIRE_PLUGIN_ARTIFACT_ID);
+                if (surefirePlugins.stream().anyMatch(AddMockitoJavaAgentToMavenSurefirePlugin::hasArgLineWithMoreThanText)) {
+                    return document;
+                }
                 if (surefireArgLineWithAgent(getResolutionResult().getPom().getPluginManagement()) != null) {
                     return document;
                 }
@@ -158,7 +163,7 @@ public class AddMockitoJavaAgentToMavenSurefirePlugin extends Recipe {
                 }
                 // A later scanning upgrade cannot see a plugin introduced during this visit. Pin a
                 // compatible baseline here so an old external parent's pluginManagement cannot win.
-                return FindPlugin.find(d, MAVEN_PLUGINS_GROUP_ID, MAVEN_SUREFIRE_PLUGIN_ARTIFACT_ID).isEmpty() ?
+                return surefirePlugins.isEmpty() ?
                         (Xml.Document) new AddPlugin(MAVEN_PLUGINS_GROUP_ID, MAVEN_SUREFIRE_PLUGIN_ARTIFACT_ID, "3.5.4",
                                 String.format(CONFIGURATION_TAG_TEMPLATE, newArgLineValue(agentArgument)), null,
                                 null, "**/pom.xml").getVisitor().visitNonNull(d, ctx) :
@@ -195,12 +200,7 @@ public class AddMockitoJavaAgentToMavenSurefirePlugin extends Recipe {
                 }
                 if (argLineTagChildren.size() == 1) {
                     Xml.Tag argLineTag = argLineTagChildren.get(0);
-                    Optional<String> value = argLineTag.getValue();
-                    if (argLineTag.getContent() != null && !value.isPresent()) {
-                        // Not only text, such as a comment between arguments, which replacing the value would drop
-                        return t;
-                    }
-                    String existingArgLineValue = value.orElse("");
+                    String existingArgLineValue = argLineTag.getValue().orElse("");
 
                     if (!existingArgLineValue.contains(argLineJavaAgentParam)) {
                         // An empty argLine carries nothing to preserve, so it is filled in as if it were absent
@@ -228,6 +228,12 @@ public class AddMockitoJavaAgentToMavenSurefirePlugin extends Recipe {
     private static boolean isMavenPlugin(Plugin plugin, String artifactId) {
         return artifactId.equals(plugin.getArtifactId()) &&
                 (plugin.getGroupId() == null || MAVEN_PLUGINS_GROUP_ID.equals(plugin.getGroupId()));
+    }
+
+    private static boolean hasArgLineWithMoreThanText(Xml.Tag plugin) {
+        return plugin.getChildren("configuration").stream()
+                .flatMap(configuration -> configuration.getChildren("argLine").stream())
+                .anyMatch(AddSurefireFailsafeArgLine::holdsMoreThanText);
     }
 
     private static boolean isJacocoPlugin(Plugin plugin) {

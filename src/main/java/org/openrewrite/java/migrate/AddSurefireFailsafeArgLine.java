@@ -75,12 +75,10 @@ public class AddSurefireFailsafeArgLine extends Recipe {
                     Xml.Tag config = configTag.get();
                     Optional<Xml.Tag> argLineTag = config.getChild("argLine");
                     if (argLineTag.isPresent()) {
-                        Optional<String> value = argLineTag.get().getValue();
-                        if (argLineTag.get().getContent() != null && !value.isPresent()) {
-                            // Not only text, such as a comment between arguments, which replacing the value would drop
+                        if (holdsMoreThanText( argLineTag.get() )) {
                             return t;
                         }
-                        String existingValue = value.orElse( "" );
+                        String existingValue = argLineTag.get().getValue().orElse( "" );
                         String merged = mergeArgLine( existingValue, argLine );
                         if (merged.equals( existingValue )) {
                             return t;
@@ -128,6 +126,11 @@ public class AddSurefireFailsafeArgLine extends Recipe {
      * interpolation, so it picks up the value set during the build and resolves to an empty string when unset.
      */
     static final String ARG_LINE_REFERENCE = "@{argLine}";
+
+    // Such as a comment next to the arguments: the tag then has no value, and setting one would drop them all
+    static boolean holdsMoreThanText(Xml.Tag argLine) {
+        return argLine.getContent() != null && !argLine.getValue().isPresent();
+    }
 
     static String mergeArgLine(String existing, String toAdd) {
         // Parse compound args like "--add-opens module/pkg=target" as single units

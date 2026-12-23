@@ -2566,18 +2566,6 @@ class AddMockitoJavaAgentToMavenSurefirePluginTest implements RewriteTest {
               <plugins>
                 <plugin>
                   <groupId>org.apache.maven.plugins</groupId>
-                  <artifactId>maven-dependency-plugin</artifactId>
-                  <executions>
-                    <execution>
-                      <id>get-mockito-agent-path</id>
-                      <goals>
-                        <goal>properties</goal>
-                      </goals>
-                    </execution>
-                  </executions>
-                </plugin>
-                <plugin>
-                  <groupId>org.apache.maven.plugins</groupId>
                   <artifactId>maven-surefire-plugin</artifactId>
                   <configuration>
                     <argLine><!-- heap -->-Xmx1g</argLine>
