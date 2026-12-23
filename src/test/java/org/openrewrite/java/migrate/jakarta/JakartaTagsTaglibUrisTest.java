@@ -142,6 +142,29 @@ class JakartaTagsTaglibUrisTest implements RewriteTest {
     }
 
     @Test
+    void jspDocumentWithJspExtension() {
+        rewriteRun(
+          //language=jsp
+          jsp(
+            """
+              <jsp:root xmlns:jsp="http://java.sun.com/JSP/Page"
+                        xmlns:c="http://java.sun.com/jsp/jstl/core"
+                        version="2.0">
+                  <c:out value="${message}"/>
+              </jsp:root>
+              """,
+            """
+              <jsp:root xmlns:jsp="http://java.sun.com/JSP/Page"
+                        xmlns:c="jakarta.tags.core"
+                        version="2.0">
+                  <c:out value="${message}"/>
+              </jsp:root>
+              """
+          )
+        );
+    }
+
+    @Test
     void jstl10UrisAreLeftAlone() {
         rewriteRun(
           //language=jsp

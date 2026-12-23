@@ -19,8 +19,9 @@ import lombok.EqualsAndHashCode;
 import lombok.Value;
 import org.jspecify.annotations.Nullable;
 import org.openrewrite.ExecutionContext;
+import org.openrewrite.FindSourceFiles;
+import org.openrewrite.Preconditions;
 import org.openrewrite.Recipe;
-import org.openrewrite.SourceFile;
 import org.openrewrite.TreeVisitor;
 import org.openrewrite.internal.ListUtils;
 import org.openrewrite.xml.XmlIsoVisitor;
@@ -38,6 +39,7 @@ import static java.util.Arrays.asList;
 @EqualsAndHashCode(callSuper = false)
 public class JakartaTagsTaglibUris extends Recipe {
 
+    private static final String JSP_FILES = "**/*.jsp;**/*.jspf;**/*.jspx;**/*.tag;**/*.tagx";
     private static final Map<String, String> JAKARTA_TAGS_URIS = new HashMap<>();
 
     static {
@@ -58,12 +60,7 @@ public class JakartaTagsTaglibUris extends Recipe {
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
-        return new XmlIsoVisitor<ExecutionContext>() {
-            @Override
-            public boolean isAcceptable(SourceFile sourceFile, ExecutionContext ctx) {
-                return sourceFile instanceof Xml.Document && (isJspPage(sourceFile) || isJspDocument(sourceFile));
-            }
-
+        return Preconditions.check(new FindSourceFiles(JSP_FILES), new XmlIsoVisitor<ExecutionContext>() {
             @Override
             public Xml.JspDirective visitJspDirective(Xml.JspDirective jspDirective, ExecutionContext ctx) {
                 Xml.JspDirective directive = super.visitJspDirective(jspDirective, ctx);
@@ -77,7 +74,7 @@ public class JakartaTagsTaglibUris extends Recipe {
             @Override
             public Xml.Tag visitTag(Xml.Tag tag, ExecutionContext ctx) {
                 Xml.Tag t = super.visitTag(tag, ctx);
-                if (!isJspDocument(getCursor().firstEnclosingOrThrow(SourceFile.class))) {
+                if (!isJspDocument(getCursor().firstEnclosingOrThrow(Xml.Document.class))) {
                     return t;
                 }
                 return t.withAttributes(ListUtils.map(t.getAttributes(),
@@ -88,16 +85,11 @@ public class JakartaTagsTaglibUris extends Recipe {
                 @Nullable String jakartaUri = JAKARTA_TAGS_URIS.get(attribute.getValueAsString());
                 return jakartaUri == null ? attribute : attribute.withValue(attribute.getValue().withValue(jakartaUri));
             }
-        };
+        });
     }
 
-    private static boolean isJspPage(SourceFile sourceFile) {
-        String path = sourceFile.getSourcePath().toString();
-        return path.endsWith(".jsp") || path.endsWith(".jspf") || path.endsWith(".tag");
-    }
-
-    private static boolean isJspDocument(SourceFile sourceFile) {
-        String path = sourceFile.getSourcePath().toString();
-        return path.endsWith(".jspx") || path.endsWith(".tagx");
+    private static boolean isJspDocument(Xml.Document document) {
+        String path = document.getSourcePath().toString();
+        return path.endsWith(".jspx") || path.endsWith(".tagx") || "jsp:root".equals(document.getRoot().getName());
     }
 }
