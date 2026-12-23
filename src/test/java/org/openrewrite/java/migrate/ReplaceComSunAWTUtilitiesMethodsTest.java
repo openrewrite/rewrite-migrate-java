@@ -40,12 +40,12 @@ class ReplaceComSunAWTUtilitiesMethodsTest implements RewriteTest {
             .dependsOn(
               """
                 package com.test;
-                
+
                 import java.awt.Window;
                 import java.awt.GraphicsConfiguration;
                 import java.awt.Shape;
                 import java.awt.Component;
-                
+
                 public class AWTUtilitiesTest {
                     private static final String TRANSLUCENT = "test";
                     public enum Translucency {
@@ -63,7 +63,7 @@ class ReplaceComSunAWTUtilitiesMethodsTest implements RewriteTest {
                         return true;
                     }
                     public static void setWindowOpacity(Window win,float f) {
-                
+
                     }
                     public static float getWindowOpacity(Window win) {
                          return 1;
@@ -72,7 +72,7 @@ class ReplaceComSunAWTUtilitiesMethodsTest implements RewriteTest {
                          return null;
                     }
                     public static void setComponentMixingCutoutShape(Component c, Shape sh){
-                
+
                     }
                 }
                 """
@@ -93,7 +93,7 @@ class ReplaceComSunAWTUtilitiesMethodsTest implements RewriteTest {
               import java.awt.*;
               import javax.swing.*;
               import java.awt.geom.Ellipse2D;
-              
+
               class Test {
                   void foo() {
                       Window win = new Window(new JFrame("test"));
@@ -115,7 +115,7 @@ class ReplaceComSunAWTUtilitiesMethodsTest implements RewriteTest {
               import java.awt.*;
               import javax.swing.*;
               import java.awt.geom.Ellipse2D;
-              
+
               class Test {
                   void foo() {
                       Window win = new Window(new JFrame("test"));
@@ -142,7 +142,7 @@ class ReplaceComSunAWTUtilitiesMethodsTest implements RewriteTest {
           java(
             """
               import com.test.AWTUtilitiesTest;
-              
+
               class Test {
                   void foo() {
                       boolean f = AWTUtilitiesTest.isTranslucencySupported1(AWTUtilitiesTest.Translucency.TRANSLUCENT);
@@ -154,7 +154,7 @@ class ReplaceComSunAWTUtilitiesMethodsTest implements RewriteTest {
             """
               import java.awt.GraphicsDevice.WindowTranslucency;
               import java.awt.GraphicsEnvironment;
-              
+
               class Test {
                   void foo() {
                       boolean f = GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice().isWindowTranslucencySupported(WindowTranslucency.TRANSLUCENT);
