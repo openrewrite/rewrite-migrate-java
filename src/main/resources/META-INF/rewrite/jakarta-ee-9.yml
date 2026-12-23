@@ -892,8 +892,6 @@ description: >-
   `org.glassfish.web:jakarta.servlet.jsp.jstl`. `javax.servlet:jstl` and the other implementations bundle or depend on
   the API, as the Jakarta implementation does, so they become the implementation. Java code moves to the
   `jakarta.servlet.jsp.jstl` package.
-preconditions:
-  - org.openrewrite.Singleton
 recipeList:
   - org.openrewrite.java.dependencies.ChangeDependency:
       oldGroupId: javax.servlet
