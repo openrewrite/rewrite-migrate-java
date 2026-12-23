@@ -156,8 +156,7 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
                 doAfterVisit(new RemoveContentVisitor<>(t, false, false));
                 return t;
             }
-            doAfterVisit(ChangeTagValueVisitor.escaping(t, edited));
-            return t;
+            return (Xml.Tag) ChangeTagValueVisitor.<ExecutionContext>escaping(t, edited).visitNonNull(t, ctx);
         }
     }
 

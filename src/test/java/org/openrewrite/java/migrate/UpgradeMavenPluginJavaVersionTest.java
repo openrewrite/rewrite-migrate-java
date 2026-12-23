@@ -941,4 +941,61 @@ class UpgradeMavenPluginJavaVersionTest implements RewriteTest {
             assertThat(UpgradeMavenPluginJavaVersion.upgrade(requirement, 25)).isNull();
         }
     }
+
+    @Test
+    void escapedCharactersInTheRuleMessageStayEscaped() {
+        rewriteRun(
+          spec -> spec.recipe(new UpgradeMavenPluginJavaVersion(21)),
+          pomXml(
+            """
+              <project>
+                  <groupId>com.example</groupId>
+                  <artifactId>app</artifactId>
+                  <version>1</version>
+                  <build>
+                      <plugins>
+                          <plugin>
+                              <groupId>org.apache.maven.plugins</groupId>
+                              <artifactId>maven-enforcer-plugin</artifactId>
+                              <version>3.5.0</version>
+                              <configuration>
+                                  <rules>
+                                      <requireJavaVersion>
+                                          <version>17</version>
+                                          <message>Java 17 &amp; Maven 3.9 required</message>
+                                      </requireJavaVersion>
+                                  </rules>
+                              </configuration>
+                          </plugin>
+                      </plugins>
+                  </build>
+              </project>
+              """,
+            """
+              <project>
+                  <groupId>com.example</groupId>
+                  <artifactId>app</artifactId>
+                  <version>1</version>
+                  <build>
+                      <plugins>
+                          <plugin>
+                              <groupId>org.apache.maven.plugins</groupId>
+                              <artifactId>maven-enforcer-plugin</artifactId>
+                              <version>3.5.0</version>
+                              <configuration>
+                                  <rules>
+                                      <requireJavaVersion>
+                                          <version>21</version>
+                                          <message>Java 21 &amp; Maven 3.9 required</message>
+                                      </requireJavaVersion>
+                                  </rules>
+                              </configuration>
+                          </plugin>
+                      </plugins>
+                  </build>
+              </project>
+              """
+          )
+        );
+    }
 }

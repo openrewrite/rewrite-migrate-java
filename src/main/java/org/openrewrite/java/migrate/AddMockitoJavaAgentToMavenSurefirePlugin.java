@@ -17,6 +17,7 @@ package org.openrewrite.java.migrate;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 import lombok.Getter;
 import org.intellij.lang.annotations.Language;
@@ -37,6 +38,7 @@ import org.openrewrite.maven.tree.ResolvedDependency;
 import org.openrewrite.maven.tree.Scope;
 import org.openrewrite.semver.LatestRelease;
 import org.openrewrite.xml.AddToTagVisitor;
+import org.openrewrite.xml.ChangeTagValueVisitor;
 import org.openrewrite.xml.XPathMatcher;
 import org.openrewrite.xml.XmlIsoVisitor;
 import org.openrewrite.xml.tree.Content;
@@ -90,8 +92,10 @@ public class AddMockitoJavaAgentToMavenSurefirePlugin extends Recipe {
                         "-javaagent:${net.bytebuddy:byte-buddy-agent:jar}" : null;
             }
 
-            private Xml.Tag buildConfigurationTag(String argLineJavaAgentParam, boolean hasExistingArgLine) {
-                return Xml.Tag.build(String.format(CONFIGURATION_TAG_TEMPLATE, hasExistingArgLine ? argLineJavaAgentParam : newArgLineValue(argLineJavaAgentParam)));
+            private Xml.Tag buildConfigurationTag(String argLine, ExecutionContext ctx) {
+                Xml.Tag configuration = Xml.Tag.build(String.format(CONFIGURATION_TAG_TEMPLATE, ""));
+                return (Xml.Tag) ChangeTagValueVisitor.<ExecutionContext>escaping(configuration.getChildren("argLine").get(0), argLine)
+                        .visitNonNull(configuration, ctx);
             }
 
             private String newArgLineValue(String argLineJavaAgentParam) {
@@ -126,6 +130,10 @@ public class AddMockitoJavaAgentToMavenSurefirePlugin extends Recipe {
                 if (agentArgument == null) {
                     return document;
                 }
+                Set<Xml.Tag> surefirePlugins = FindPlugin.find(document, MAVEN_PLUGINS_GROUP_ID, MAVEN_SUREFIRE_PLUGIN_ARTIFACT_ID);
+                if (surefirePlugins.stream().anyMatch(AddMockitoJavaAgentToMavenSurefirePlugin::hasArgLineWithMoreThanText)) {
+                    return document;
+                }
                 if (surefireArgLineWithAgent(getResolutionResult().getPom().getPluginManagement()) != null) {
                     return document;
                 }
@@ -155,7 +163,7 @@ public class AddMockitoJavaAgentToMavenSurefirePlugin extends Recipe {
                 }
                 // A later scanning upgrade cannot see a plugin introduced during this visit. Pin a
                 // compatible baseline here so an old external parent's pluginManagement cannot win.
-                return FindPlugin.find(d, MAVEN_PLUGINS_GROUP_ID, MAVEN_SUREFIRE_PLUGIN_ARTIFACT_ID).isEmpty() ?
+                return surefirePlugins.isEmpty() ?
                         (Xml.Document) new AddPlugin(MAVEN_PLUGINS_GROUP_ID, MAVEN_SUREFIRE_PLUGIN_ARTIFACT_ID, "3.5.4",
                                 String.format(CONFIGURATION_TAG_TEMPLATE, newArgLineValue(agentArgument)), null,
                                 null, "**/pom.xml").getVisitor().visitNonNull(d, ctx) :
@@ -179,7 +187,7 @@ public class AddMockitoJavaAgentToMavenSurefirePlugin extends Recipe {
                 Optional<Xml.Tag> configuration = t.getChild("configuration");
                 if (!configuration.isPresent()) {
                     return autoFormat(t.withContent(ListUtils.concat(pluginContents,
-                            buildConfigurationTag(argLineJavaAgentParam, false))), ctx);
+                            buildConfigurationTag(newArgLineValue(argLineJavaAgentParam), ctx))), ctx);
                 }
 
                 Xml.Tag config = configuration.get();
@@ -187,7 +195,7 @@ public class AddMockitoJavaAgentToMavenSurefirePlugin extends Recipe {
                 List<Xml.Tag> argLineTagChildren = config.getChildren("argLine");
                 if (argLineTagChildren.isEmpty()) {
                     Xml.Tag updatedConfig = config.withContent(ListUtils.concatAll(configContents,
-                            buildConfigurationTag(argLineJavaAgentParam, false).getContent()));
+                            buildConfigurationTag(newArgLineValue(argLineJavaAgentParam), ctx).getContent()));
                     return autoFormat(t.withContent(ListUtils.map(pluginContents, c -> c == config ? updatedConfig : c)), ctx);
                 }
                 if (argLineTagChildren.size() == 1) {
@@ -200,7 +208,7 @@ public class AddMockitoJavaAgentToMavenSurefirePlugin extends Recipe {
                                 newArgLineValue(argLineJavaAgentParam) :
                                 existingArgLineValue + " " + argLineJavaAgentParam;
                         List<Content> nonArgLineTags = ListUtils.filter(configContents, content -> content != argLineTag);
-                        Xml.Tag mergedConfiguration = buildConfigurationTag(mergedArgLine, true);
+                        Xml.Tag mergedConfiguration = buildConfigurationTag(mergedArgLine, ctx);
                         Xml.Tag updatedConfig = config.withContent(ListUtils.concatAll(nonArgLineTags, mergedConfiguration.getContent()));
                         return autoFormat(t.withContent(ListUtils.map(pluginContents, c -> c == config ? updatedConfig : c)), ctx);
                     }
@@ -220,6 +228,12 @@ public class AddMockitoJavaAgentToMavenSurefirePlugin extends Recipe {
     private static boolean isMavenPlugin(Plugin plugin, String artifactId) {
         return artifactId.equals(plugin.getArtifactId()) &&
                 (plugin.getGroupId() == null || MAVEN_PLUGINS_GROUP_ID.equals(plugin.getGroupId()));
+    }
+
+    private static boolean hasArgLineWithMoreThanText(Xml.Tag plugin) {
+        return plugin.getChildren("configuration").stream()
+                .flatMap(configuration -> configuration.getChildren("argLine").stream())
+                .anyMatch(AddSurefireFailsafeArgLine::holdsMoreThanText);
     }
 
     private static boolean isJacocoPlugin(Plugin plugin) {

@@ -2459,4 +2459,123 @@ class AddMockitoJavaAgentToMavenSurefirePluginTest implements RewriteTest {
       )
     );
   }
+
+  @Test
+  void escapedCharactersInExistingArgLineStayEscaped() {
+    rewriteRun(
+      pomXml(
+        """
+          <project>
+            <groupId>org.sample</groupId>
+            <artifactId>test</artifactId>
+            <version>1</version>
+            <dependencies>
+              <dependency>
+                <groupId>org.mockito</groupId>
+                <artifactId>mockito-core</artifactId>
+                <version>5.14.0</version>
+                <scope>test</scope>
+              </dependency>
+            </dependencies>
+            <build>
+              <plugins>
+                <plugin>
+                  <groupId>org.apache.maven.plugins</groupId>
+                  <artifactId>maven-dependency-plugin</artifactId>
+                  <executions>
+                    <execution>
+                      <id>get-mockito-agent-path</id>
+                      <goals>
+                        <goal>properties</goal>
+                      </goals>
+                    </execution>
+                  </executions>
+                </plugin>
+                <plugin>
+                  <groupId>org.apache.maven.plugins</groupId>
+                  <artifactId>maven-surefire-plugin</artifactId>
+                  <configuration>
+                    <argLine>-Durl=http://host/?a=1&amp;b=2</argLine>
+                  </configuration>
+                </plugin>
+              </plugins>
+            </build>
+          </project>
+          """,
+        """
+          <project>
+            <groupId>org.sample</groupId>
+            <artifactId>test</artifactId>
+            <version>1</version>
+            <dependencies>
+              <dependency>
+                <groupId>org.mockito</groupId>
+                <artifactId>mockito-core</artifactId>
+                <version>5.14.0</version>
+                <scope>test</scope>
+              </dependency>
+            </dependencies>
+            <build>
+              <plugins>
+                <plugin>
+                  <groupId>org.apache.maven.plugins</groupId>
+                  <artifactId>maven-dependency-plugin</artifactId>
+                  <executions>
+                    <execution>
+                      <id>get-mockito-agent-path</id>
+                      <goals>
+                        <goal>properties</goal>
+                      </goals>
+                    </execution>
+                  </executions>
+                </plugin>
+                <plugin>
+                  <groupId>org.apache.maven.plugins</groupId>
+                  <artifactId>maven-surefire-plugin</artifactId>
+                  <configuration>
+                    <!--suppress MavenModelInspection -->
+                    <argLine>-Durl=http://host/?a=1&amp;b=2 -javaagent:${org.mockito:mockito-core:jar}</argLine>
+                  </configuration>
+                </plugin>
+              </plugins>
+            </build>
+          </project>
+          """
+      )
+    );
+  }
+
+  @Test
+  void keepsArgLineWithComment() {
+    rewriteRun(
+      pomXml(
+        """
+          <project>
+            <groupId>org.sample</groupId>
+            <artifactId>test</artifactId>
+            <version>1</version>
+            <dependencies>
+              <dependency>
+                <groupId>org.mockito</groupId>
+                <artifactId>mockito-core</artifactId>
+                <version>5.14.0</version>
+                <scope>test</scope>
+              </dependency>
+            </dependencies>
+            <build>
+              <plugins>
+                <plugin>
+                  <groupId>org.apache.maven.plugins</groupId>
+                  <artifactId>maven-surefire-plugin</artifactId>
+                  <configuration>
+                    <argLine><!-- heap -->-Xmx1g</argLine>
+                  </configuration>
+                </plugin>
+              </plugins>
+            </build>
+          </project>
+          """
+      )
+    );
+  }
 }

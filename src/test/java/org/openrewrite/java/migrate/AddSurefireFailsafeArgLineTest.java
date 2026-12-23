@@ -225,6 +225,31 @@ class AddSurefireFailsafeArgLineTest implements RewriteTest {
     }
 
     @Test
+    void keepsArgLineWithComment() {
+        rewriteRun(
+          pomXml(
+            """
+              <project>
+                  <groupId>com.example</groupId>
+                  <artifactId>app</artifactId>
+                  <version>1</version>
+                  <build>
+                      <plugins>
+                          <plugin>
+                              <artifactId>maven-surefire-plugin</artifactId>
+                              <configuration>
+                                  <argLine><!-- heap -->-Xmx1g</argLine>
+                              </configuration>
+                          </plugin>
+                      </plugins>
+                  </build>
+              </project>
+              """
+          )
+        );
+    }
+
+    @Test
     void escapesTheArgLineOption() {
         rewriteRun(
           spec -> spec.recipe(new AddSurefireFailsafeArgLine("-Durl=http://host/?a=1&b=2")),
