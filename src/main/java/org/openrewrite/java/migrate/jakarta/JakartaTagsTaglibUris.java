@@ -17,7 +17,6 @@ package org.openrewrite.java.migrate.jakarta;
 
 import lombok.EqualsAndHashCode;
 import lombok.Value;
-import org.jspecify.annotations.Nullable;
 import org.openrewrite.ExecutionContext;
 import org.openrewrite.FindSourceFiles;
 import org.openrewrite.Preconditions;
@@ -74,15 +73,13 @@ public class JakartaTagsTaglibUris extends Recipe {
             @Override
             public Xml.Tag visitTag(Xml.Tag tag, ExecutionContext ctx) {
                 Xml.Tag t = super.visitTag(tag, ctx);
-                if (!isJspDocument(getCursor().firstEnclosingOrThrow(Xml.Document.class))) {
-                    return t;
-                }
                 return t.withAttributes(ListUtils.map(t.getAttributes(),
-                        a -> Namespaced.isNamespaceDefinitionAttribute(a.getKeyAsString()) ? replaceUri(a) : a));
+                        a -> Namespaced.isNamespaceDefinitionAttribute(a.getKeyAsString()) &&
+                                isJspDocument(getCursor().firstEnclosingOrThrow(Xml.Document.class)) ? replaceUri(a) : a));
             }
 
             private Xml.Attribute replaceUri(Xml.Attribute attribute) {
-                @Nullable String jakartaUri = JAKARTA_TAGS_URIS.get(attribute.getValueAsString());
+                String jakartaUri = JAKARTA_TAGS_URIS.get(attribute.getValueAsString());
                 return jakartaUri == null ? attribute : attribute.withValue(attribute.getValue().withValue(jakartaUri));
             }
         });
