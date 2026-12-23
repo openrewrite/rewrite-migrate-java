@@ -30,6 +30,8 @@ import org.openrewrite.xml.ChangeTagValueVisitor;
 import org.openrewrite.xml.tree.Content;
 import org.openrewrite.xml.tree.Xml;
 
+import static java.util.Collections.singletonList;
+
 
 @Value
 @EqualsAndHashCode(callSuper = false)
@@ -79,28 +81,31 @@ public class AddSurefireFailsafeArgLine extends Recipe {
                             return t;
                         }
                         // Update argLine value in-place to preserve formatting
-                        Xml.Tag updatedArgLine = (Xml.Tag) ChangeTagValueVisitor.<ExecutionContext>escaping( argLineTag.get(), merged ).visitNonNull( argLineTag.get(), ctx );
+                        Xml.Tag updatedArgLine = withText( argLineTag.get(), merged, ctx );
                         Xml.Tag updatedConfig = config.withContent( ListUtils.map( (List<Content>) config.getContent(), c ->
                                 c == argLineTag.get() ? updatedArgLine : c ) );
                         return t.withContent( ListUtils.map( (List<Content>) t.getContent(), c ->
                                 c == config ? updatedConfig : c ) );
                     }
-                    Xml.Tag newArgLine = Xml.Tag.build( "<argLine>" + newArgLineValue() + "</argLine>" );
                     Xml.Tag updatedConfig = config.withContent(
-                            ListUtils.concat( newArgLine, (List<Content>) config.getContent() ) );
+                            ListUtils.concat( newArgLine( ctx ), (List<Content>) config.getContent() ) );
                     t = t.withContent( ListUtils.map( (List<Content>) t.getContent(), c ->
                             c == config ? updatedConfig : c ) );
                     return autoFormat( t, ctx );
                 }
-                Xml.Tag newConfig = Xml.Tag.build(
-                        "<configuration>\n<argLine>" + newArgLineValue() + "</argLine>\n</configuration>" );
+                Xml.Tag newConfig = Xml.Tag.build( "<configuration/>" ).withContent( singletonList( newArgLine( ctx ) ) );
                 t = t.withContent( ListUtils.concat( (List<Content>) t.getContent(), newConfig ) );
                 return autoFormat( t, ctx );
             }
 
-            // Value for a freshly created argLine: prepend the `@{argLine}` reference unless one is already present.
-            private String newArgLineValue() {
-                return argLine.contains("{argLine}") ? argLine : ARG_LINE_REFERENCE + " " + argLine;
+            // A freshly created argLine: prepend the `@{argLine}` reference unless one is already present.
+            private Xml.Tag newArgLine(ExecutionContext ctx) {
+                String value = argLine.contains("{argLine}") ? argLine : ARG_LINE_REFERENCE + " " + argLine;
+                return withText( Xml.Tag.build( "<argLine/>" ), value, ctx );
+            }
+
+            private Xml.Tag withText(Xml.Tag tag, String text, ExecutionContext ctx) {
+                return (Xml.Tag) ChangeTagValueVisitor.<ExecutionContext>escaping( tag, text ).visitNonNull( tag, ctx );
             }
 
             private boolean isPluginTag(Xml.Tag tag) {
