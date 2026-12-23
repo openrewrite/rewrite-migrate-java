@@ -25,6 +25,7 @@ import org.openrewrite.*;
 import org.openrewrite.internal.ListUtils;
 import org.openrewrite.internal.StringUtils;
 import org.openrewrite.maven.MavenIsoVisitor;
+import org.openrewrite.xml.ChangeTagValueVisitor;
 import org.openrewrite.xml.XPathMatcher;
 import org.openrewrite.xml.tree.Content;
 import org.openrewrite.xml.tree.Xml;
@@ -237,7 +238,8 @@ public class UpgradeMavenPluginJavaVersion extends Recipe {
                 return message;
             }
             String renamed = named.matcher(value).replaceAll("$1$2" + version);
-            return renamed.equals(value) ? message : message.withValue(renamed);
+            return renamed.equals(value) ? message :
+                    (Xml.Tag) ChangeTagValueVisitor.<Integer>escaping(message, renamed).visitNonNull(message, 0);
         }));
     }
 }
