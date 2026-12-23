@@ -49,6 +49,7 @@ recipeList:
   - org.openrewrite.java.migrate.jakarta.JavaxJsonToJakartaJson
   - org.openrewrite.java.migrate.jakarta.JavaxJwsToJakartaJws
   - org.openrewrite.java.migrate.jakarta.JavaxJspToJakartaJsp
+  - org.openrewrite.java.migrate.jakarta.JavaxJstlToJakartaJstl
   - org.openrewrite.java.migrate.jakarta.JavaxMailToJakartaMail
   - org.openrewrite.java.migrate.jakarta.JavaxOrmXmlToJakartaOrmXml
   - org.openrewrite.java.migrate.jakarta.JavaxPersistenceToJakartaPersistence
@@ -880,6 +881,69 @@ recipeList:
       oldPackageName: javax.servlet.jsp
       newPackageName: jakarta.servlet.jsp
       recursive: true
+---
+type: specs.openrewrite.org/v1beta/recipe
+name: org.openrewrite.java.migrate.jakarta.JavaxJstlToJakartaJstl
+displayName: Migrate JSTL dependencies to Jakarta Standard Tag Library 2.0
+description: >-
+  The JSTL 1.2 implementations ship tag handlers built on `javax.servlet.jsp`, so on a Jakarta EE 9 container every
+  JSTL tag in a JSP fails at runtime once the application itself has moved to `jakarta`. This replaces the JSTL API and
+  implementation artifacts with `jakarta.servlet.jsp.jstl:jakarta.servlet.jsp.jstl-api` and
+  `org.glassfish.web:jakarta.servlet.jsp.jstl`. `javax.servlet:jstl` and the other implementations bundle or depend on
+  the API, as the Jakarta implementation does, so they become the implementation.
+preconditions:
+  - org.openrewrite.Singleton
+recipeList:
+  - org.openrewrite.java.dependencies.ChangeDependency:
+      oldGroupId: javax.servlet
+      oldArtifactId: jstl
+      newGroupId: org.glassfish.web
+      newArtifactId: jakarta.servlet.jsp.jstl
+      newVersion: 2.0.x
+  - org.openrewrite.java.dependencies.ChangeDependency:
+      oldGroupId: org.glassfish.web
+      oldArtifactId: javax.servlet.jsp.jstl
+      newGroupId: org.glassfish.web
+      newArtifactId: jakarta.servlet.jsp.jstl
+      newVersion: 2.0.x
+  - org.openrewrite.java.dependencies.ChangeDependency:
+      oldGroupId: org.glassfish.web
+      oldArtifactId: jstl-impl
+      newGroupId: org.glassfish.web
+      newArtifactId: jakarta.servlet.jsp.jstl
+      newVersion: 2.0.x
+  - org.openrewrite.java.dependencies.ChangeDependency:
+      oldGroupId: org.apache.taglibs
+      oldArtifactId: taglibs-standard-impl
+      newGroupId: org.glassfish.web
+      newArtifactId: jakarta.servlet.jsp.jstl
+      newVersion: 2.0.x
+  - org.openrewrite.java.dependencies.ChangeDependency:
+      oldGroupId: javax.servlet.jsp.jstl
+      oldArtifactId: javax.servlet.jsp.jstl-api
+      newGroupId: jakarta.servlet.jsp.jstl
+      newArtifactId: jakarta.servlet.jsp.jstl-api
+      newVersion: 2.0.x
+  - org.openrewrite.java.dependencies.ChangeDependency:
+      oldGroupId: javax.servlet.jsp.jstl
+      oldArtifactId: jstl-api
+      newGroupId: jakarta.servlet.jsp.jstl
+      newArtifactId: jakarta.servlet.jsp.jstl-api
+      newVersion: 2.0.x
+  - org.openrewrite.java.dependencies.ChangeDependency:
+      oldGroupId: org.apache.taglibs
+      oldArtifactId: taglibs-standard-spec
+      newGroupId: jakarta.servlet.jsp.jstl
+      newArtifactId: jakarta.servlet.jsp.jstl-api
+      newVersion: 2.0.x
+  - org.openrewrite.java.dependencies.UpgradeDependencyVersion:
+      groupId: jakarta.servlet.jsp.jstl
+      artifactId: jakarta.servlet.jsp.jstl-api
+      newVersion: 2.0.x
+  - org.openrewrite.java.dependencies.UpgradeDependencyVersion:
+      groupId: org.glassfish.web
+      artifactId: jakarta.servlet.jsp.jstl
+      newVersion: 2.0.x
 ---
 type: specs.openrewrite.org/v1beta/recipe
 name: org.openrewrite.java.migrate.jakarta.JavaxMailToJakartaMail
