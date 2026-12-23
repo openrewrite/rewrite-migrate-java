@@ -23,6 +23,8 @@ import javax.tools.ToolProvider;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
 import org.openrewrite.java.JavaParser;
@@ -42,6 +44,7 @@ import static org.openrewrite.xml.Assertions.html;
 
 class ConvertPackageHtmlToPackageInfoTest implements RewriteTest {
 
+    private static final Charset WINDOWS_1252 = Charset.forName("Windows-1252");
     private static final String DIRECTORY = "src/main/java/com/acme/util/";
     private static final String PACKAGE_HTML = DIRECTORY + "package.html";
     private static final String PACKAGE_INFO = DIRECTORY + "package-info.java";
@@ -322,24 +325,20 @@ class ConvertPackageHtmlToPackageInfoTest implements RewriteTest {
     }
 
     @Test
-    void escapeCharactersMissingFromProjectEncoding() {
+    void escapeCharactersWhenProjectEncodingDiffers() {
         rewriteRun(
+          java("package com.acme.util; class Ascii {}", spec -> spec.path(DIRECTORY + "Ascii.java")),
           java(
-            """
-              package com.acme.util;
-
-              class Strings {
-              }
-              """,
-            spec -> spec.path(DIRECTORY + "Strings.java")
+            "package com.acme.util; class Café {}",
+            spec -> spec.path(DIRECTORY + "Café.java")
               .mapBeforeRecipe(cu -> (J.CompilationUnit) cu.withCharset(StandardCharsets.ISO_8859_1))
           ),
-          converted("<html><body>Café → bar.</body></html>"),
+          converted("<html><body>Café \\→ bar.</body></html>"),
           java(
             null,
             """
               /**
-               * Café \\u2192 bar.
+               * Caf\\u00e9 \\u005c\\u2192 bar.
                */
               package com.acme.util;
               """,
@@ -350,25 +349,23 @@ class ConvertPackageHtmlToPackageInfoTest implements RewriteTest {
     }
 
     @Test
-    void readInDeclaredCharset() {
-        Charset windows1252 = Charset.forName("Windows-1252");
-        String misread = new String("テスト".getBytes(Charset.forName("Shift_JIS")), windows1252);
+    void declaredLatin1() {
         rewriteRun(
           strings(),
           html(
             """
               <html>
-              <head><meta http-equiv="Content-Type" content="text/html; charset=Shift_JIS"></head>
-              <body>%s</body>
+              <head><meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1"></head>
+              <body>Café.</body>
               </html>
-              """.formatted(misread),
+              """,
             (String) null,
-            spec -> spec.path(PACKAGE_HTML).mapBeforeRecipe(page -> page.withCharset(windows1252))
+            spec -> spec.path(PACKAGE_HTML).mapBeforeRecipe(page -> page.withCharset(WINDOWS_1252))
           ),
           generated(
             """
               /**
-               * テスト
+               * Caf\\u00e9.
                */
               package com.acme.util;
               """
@@ -442,15 +439,18 @@ class ConvertPackageHtmlToPackageInfoTest implements RewriteTest {
     }
 
     @Test
-    void mergeIntoPackageInfoWithoutAnyComment() {
+    void mergeLicenseIntoPackageInfoWithoutOne() {
         rewriteRun(
-          converted("<html><body>Utilities.</body></html>"),
+          converted("<!-- Copyright 2005 Acme --><html><body>Utilities.</body></html>"),
           java(
             """
               @Deprecated
               package com.acme.util;
               """,
             """
+              /*
+               * Copyright 2005 Acme
+               */
               /**
                * Utilities.
                */
@@ -511,6 +511,21 @@ class ConvertPackageHtmlToPackageInfoTest implements RewriteTest {
         }
 
         @Test
+        void packageInfoWithMarkdownJavadoc() {
+            rewriteRun(
+              spec -> assertSkipped(spec, "already has Javadoc"),
+              kept("<html><body>Utilities.</body></html>"),
+              java(
+                """
+                  /// Text utilities.
+                  package com.acme.util;
+                  """,
+                spec -> spec.path(PACKAGE_INFO)
+              )
+            );
+        }
+
+        @Test
         void noJavaSources() {
             rewriteRun(
               spec -> assertSkipped(spec, "no Java sources"),
@@ -560,7 +575,34 @@ class ConvertPackageHtmlToPackageInfoTest implements RewriteTest {
             rewriteRun(
               spec -> assertSkipped(spec, "can not be escaped"),
               strings(),
-              kept("<html><body>Ends with {@code */}.</body></html>")
+              kept("<html><body>Ends with {@code if (a) { b(); } /* c */}.</body></html>")
+            );
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {
+          "<html><body>Caf\uFFFD</body></html>",
+          "<html><body>\u001B$B%F\u001B(B</body></html>"
+        })
+        void undecodableCharacters(String page) {
+            rewriteRun(
+              spec -> assertSkipped(spec, "encoding"),
+              strings(),
+              kept(page)
+            );
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {
+          "<html><body>ƒeƒXƒg</body></html>",
+          "<html><head><meta charset=\"Shift_JIS\"></head><body>ƒeƒXƒg</body></html>",
+          "<html><body>ƒeƒXƒg {@code charset=iso-8859-1}</body></html>"
+        })
+        void notDeclaredInTheCharsetItWasReadIn(String page) {
+            rewriteRun(
+              spec -> assertSkipped(spec, "encoding"),
+              strings(),
+              html(page, spec -> spec.path(PACKAGE_HTML).mapBeforeRecipe(doc -> doc.withCharset(WINDOWS_1252)))
             );
         }
 

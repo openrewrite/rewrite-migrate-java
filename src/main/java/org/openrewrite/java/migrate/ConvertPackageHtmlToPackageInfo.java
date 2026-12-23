@@ -16,13 +16,13 @@
 package org.openrewrite.java.migrate;
 
 import java.nio.charset.Charset;
-import java.nio.charset.CharsetEncoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 import lombok.EqualsAndHashCode;
 import lombok.Value;
 import org.jspecify.annotations.Nullable;
@@ -43,6 +43,7 @@ import org.openrewrite.xml.XmlVisitor;
 import org.openrewrite.xml.tree.Content;
 import org.openrewrite.xml.tree.Xml;
 
+import static java.util.Collections.emptyList;
 import static java.util.Objects.requireNonNull;
 import static java.util.stream.Collectors.joining;
 import static java.util.stream.Collectors.toList;
@@ -58,10 +59,9 @@ public class ConvertPackageHtmlToPackageInfo extends ScanningRecipe<Map<Path, Co
     private static final Pattern BODY = Pattern.compile("<body\\b[^>]*>(.*)</body\\s*>", Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
     private static final Pattern HTML_COMMENT = Pattern.compile("<!--(.*?)-->", Pattern.DOTALL);
     private static final Pattern LICENSE = Pattern.compile("licen[sc]e|copyright", Pattern.CASE_INSENSITIVE);
-    private static final Pattern DECLARED_CHARSET = Pattern.compile("(?:charset|encoding)\\s*=\\s*[\"']?([\\w.:-]+)", Pattern.CASE_INSENSITIVE);
+    private static final Pattern DECLARES_LATIN_1 = Pattern.compile("(?:charset|encoding)\\s*=\\s*[\"']?(?:iso-8859-1|windows-1252)\\b", Pattern.CASE_INSENSITIVE);
     private static final Pattern PRE_TAG = Pattern.compile("<(/?)pre\\b", Pattern.CASE_INSENSITIVE);
-    private static final Pattern COMMENT_END_IN_LITERAL_TAG = Pattern.compile("\\{@(?:code|literal|snippet)\\b[^}]*\\*/");
-    private static final Pattern UNICODE_ESCAPE = Pattern.compile("(?<!\\\\)((?:\\\\\\\\)*)\\\\u");
+    private static final Pattern LITERAL_TAG = Pattern.compile("\\{@(?:code|literal|snippet)\\b");
 
     String displayName = "Convert `package.html` to `package-info.java`";
 
@@ -99,8 +99,11 @@ public class ConvertPackageHtmlToPackageInfo extends ScanningRecipe<Map<Path, Co
         List<SourceFile> generated = new ArrayList<>();
         acc.forEach((path, directory) -> {
             if (directory.page != null && directory.packageInfo == PackageInfo.ABSENT && directory.skipReason() == null) {
-                String source = directory.page.header(directory.charset) +
-                        directory.page.javadoc(directory.charset) + directory.page.newline +
+                String source = Stream.concat(
+                                directory.page.headers(directory.charset).stream(),
+                                Stream.of(directory.page.javadoc(directory.charset)))
+                        .map(comment -> "/*" + comment.getText() + "*/" + comment.getSuffix())
+                        .collect(joining()) +
                         "package " + directory.packageNames.iterator().next() + ";" + directory.page.newline;
                 JavaParser.fromJavaVersion().build()
                         .parse(ctx, source)
@@ -133,19 +136,22 @@ public class ConvertPackageHtmlToPackageInfo extends ScanningRecipe<Map<Path, Co
                     return skipReason == null ? null : sourceFile;
                 }
                 if (skipReason == null && directory.packageInfo == PackageInfo.WITHOUT_JAVADOC && isNamed(sourceFile, PACKAGE_INFO)) {
-                    return withJavadoc((J.CompilationUnit) sourceFile, directory.page);
+                    return merge((J.CompilationUnit) sourceFile, directory);
                 }
                 return sourceFile;
             }
         };
     }
 
-    private static J.CompilationUnit withJavadoc(J.CompilationUnit packageInfo, Page page) {
-        String javadoc = page.javadoc(packageInfo.getCharset());
-        Comment comment = new TextComment(true, javadoc.substring("/*".length(), javadoc.length() - "*/".length()),
-                page.newline, Markers.EMPTY);
+    private static J.CompilationUnit merge(J.CompilationUnit packageInfo, Directory directory) {
+        Page page = requireNonNull(directory.page);
+        Charset charset = packageInfo.getCharset().equals(directory.charset) ? directory.charset : StandardCharsets.US_ASCII;
+        List<Comment> comments = packageInfo.getPrefix().getComments();
+        if (comments.stream().noneMatch(comment -> LICENSE.matcher(comment.printComment(new Cursor(null, packageInfo))).find())) {
+            comments = ListUtils.concatAll(new ArrayList<>(page.headers(charset)), comments);
+        }
         return packageInfo.withPrefix(packageInfo.getPrefix()
-                .withComments(ListUtils.concat(packageInfo.getPrefix().getComments(), comment)));
+                .withComments(ListUtils.concat(comments, page.javadoc(charset))));
     }
 
     private static boolean isNamed(SourceFile sourceFile, String fileName) {
@@ -182,8 +188,11 @@ public class ConvertPackageHtmlToPackageInfo extends ScanningRecipe<Map<Path, Co
                 packageInfo = cu.getPrefix().getComments().stream().anyMatch(Directory::isJavadoc) ?
                         PackageInfo.WITH_JAVADOC : PackageInfo.WITHOUT_JAVADOC;
             }
-            if (packageNames.isEmpty()) {
+            // A file of only ASCII characters reads as UTF-8 whatever the project encoding is
+            if (StandardCharsets.UTF_8.equals(charset)) {
                 charset = cu.getCharset();
+            }
+            if (packageNames.isEmpty()) {
                 markers = Markers.build(cu.getMarkers().getMarkers().stream()
                         .filter(m -> m instanceof JavaProject || m instanceof JavaSourceSet || m instanceof JavaVersion)
                         .collect(toList()));
@@ -193,7 +202,7 @@ public class ConvertPackageHtmlToPackageInfo extends ScanningRecipe<Map<Path, Co
 
         private static boolean isJavadoc(Comment comment) {
             return comment instanceof Javadoc ||
-                    comment instanceof TextComment && comment.isMultiline() && ((TextComment) comment).getText().startsWith("*");
+                    comment instanceof TextComment && ((TextComment) comment).getText().startsWith(comment.isMultiline() ? "*" : "/");
         }
 
         @Nullable
@@ -221,6 +230,7 @@ public class ConvertPackageHtmlToPackageInfo extends ScanningRecipe<Map<Path, Co
     private static class Page {
         String body;
         List<String> licenses;
+        Charset charset;
         String newline;
 
         @Nullable
@@ -265,58 +275,58 @@ public class ConvertPackageHtmlToPackageInfo extends ScanningRecipe<Map<Path, Co
             if (bodies.get(0).trim().isEmpty()) {
                 return unreadable("The <body> is empty");
             }
-            if (COMMENT_END_IN_LITERAL_TAG.matcher(bodies.get(0)).find()) {
+            if (hasCommentEndInLiteralTag(bodies.get(0))) {
                 return unreadable("The page has a `*/` in a {@code} or {@literal} tag, where it can not be escaped");
             }
 
             String source = sourceFile.printAll();
-            Charset misreadCharset = misreadCharset(source, sourceFile.getCharset());
-            if (misreadCharset != null && source.indexOf('\uFFFD') >= 0) {
-                return unreadable("The page is not readable in the charset it declares");
+            if (isMisread(source, sourceFile.getCharset())) {
+                return unreadable("The encoding of the page is not certain");
             }
             return new Page(
-                    decode(bodies.get(0), sourceFile.getCharset(), misreadCharset),
-                    comments.stream()
-                            .filter(comment -> LICENSE.matcher(comment).find())
-                            .map(comment -> decode(comment, sourceFile.getCharset(), misreadCharset))
-                            .collect(toList()),
+                    bodies.get(0),
+                    comments.stream().filter(comment -> LICENSE.matcher(comment).find()).collect(toList()),
+                    sourceFile.getCharset(),
                     source.contains("\r\n") ? "\r\n" : "\n",
                     null);
         }
 
         private static Page unreadable(String reason) {
-            return new Page("", new ArrayList<>(), "\n", reason);
+            return new Page("", emptyList(), StandardCharsets.UTF_8, "\n", reason);
         }
 
-        /// The charset a page declares, when the parser had to read it in another. The parser does not look at the
-        /// declaration, and reads what is not UTF-8 as Windows-1252, which browsers also take ISO-8859-1 to mean.
-        private static @Nullable Charset misreadCharset(String source, Charset readAs) {
-            Matcher declared = DECLARED_CHARSET.matcher(source);
-            if (StandardCharsets.UTF_8.equals(readAs) || !declared.find()) {
-                return null;
+        /// The parser does not look at the charset a page declares, and reads what is not UTF-8 as Windows-1252, which
+        /// browsers also take ISO-8859-1 to mean. An escape character means a 7-bit encoding such as ISO-2022-JP.
+        private static boolean isMisread(String source, Charset charset) {
+            if (source.indexOf('\uFFFD') >= 0 || source.indexOf('\u001B') >= 0) {
+                return true;
             }
-            try {
-                Charset charset = Charset.forName(declared.group(1));
-                return charset.equals(readAs) || charset.equals(StandardCharsets.UTF_8) ||
-                        charset.equals(StandardCharsets.ISO_8859_1) || charset.equals(StandardCharsets.US_ASCII) ?
-                        null : charset;
-            } catch (IllegalArgumentException e) {
-                return null;
+            return !StandardCharsets.UTF_8.equals(charset) &&
+                    !DECLARES_LATIN_1.matcher(BODY.matcher(source).replaceFirst("")).find();
+        }
+
+        private static boolean hasCommentEndInLiteralTag(String body) {
+            Matcher tag = LITERAL_TAG.matcher(body);
+            while (tag.find()) {
+                int depth = 1;
+                for (int i = tag.end(); i < body.length() && depth > 0; i++) {
+                    if (body.startsWith("*/", i)) {
+                        return true;
+                    }
+                    depth += body.charAt(i) == '{' ? 1 : body.charAt(i) == '}' ? -1 : 0;
+                }
             }
+            return false;
         }
 
-        private static String decode(String text, Charset readAs, @Nullable Charset misreadCharset) {
-            return misreadCharset == null ? text : new String(text.getBytes(readAs), misreadCharset);
-        }
-
-        String header(Charset charset) {
+        List<TextComment> headers(Charset charset) {
             return licenses.stream()
-                    .map(license -> comment("/*", withoutCommentDelimiters(license), charset) + newline)
-                    .collect(joining());
+                    .map(license -> comment("", withoutCommentDelimiters(license), charset))
+                    .collect(toList());
         }
 
-        String javadoc(Charset charset) {
-            return comment("/**", body, charset);
+        TextComment javadoc(Charset charset) {
+            return comment("*", body, charset);
         }
 
         private static String withoutCommentDelimiters(String license) {
@@ -324,30 +334,32 @@ public class ConvertPackageHtmlToPackageInfo extends ScanningRecipe<Map<Path, Co
                     .replaceAll("(?m)^[ \\t]*\\*(?!/)", "");
         }
 
-        private String comment(String open, String text, Charset charset) {
-            return lines(escape(text, charset)).stream()
+        private TextComment comment(String open, String text, Charset charset) {
+            String commentText = lines(escape(text, !this.charset.equals(charset))).stream()
                     .map(line -> line.isEmpty() ? " *" : " * " + line)
-                    .collect(joining(newline, open + newline, newline + " */"));
+                    .collect(joining(newline, open + newline, newline + " "));
+            return new TextComment(true, commentText, newline, Markers.EMPTY);
         }
 
-        /// Java reads Unicode escapes in comments too, so a backslash before a `u` has to be escaped itself, and an
-        /// escape is how to write a character the project encoding does not have.
-        private static String escape(String text, Charset charset) {
-            String escaped = UNICODE_ESCAPE.matcher(text.replace("*/", "*&#47;")).replaceAll("$1\\\\u005cu");
-            CharsetEncoder encoder = charset.newEncoder();
-            if (encoder.canEncode(escaped)) {
-                return escaped;
-            }
-            StringBuilder encodable = new StringBuilder();
-            escaped.codePoints().forEach(codePoint -> {
-                String character = new String(Character.toChars(codePoint));
-                if (encoder.canEncode(character)) {
-                    encodable.append(character);
+        /// Java reads Unicode escapes in comments too, so a backslash before a `u` has to be escaped itself. Only an
+        /// even number of backslashes before it lets a backslash start an escape.
+        private static String escape(String text, boolean asciiOnly) {
+            StringBuilder escaped = new StringBuilder(text.length());
+            int backslashes = 0;
+            for (int i = 0; i < text.length(); i++) {
+                char c = text.charAt(i);
+                char next = i + 1 < text.length() ? text.charAt(i + 1) : ' ';
+                if (c == '/' && i > 0 && text.charAt(i - 1) == '*') {
+                    escaped.append("&#47;");
+                } else if (asciiOnly && c > 127 ||
+                        c == '\\' && backslashes % 2 == 0 && (next == 'u' || asciiOnly && next > 127)) {
+                    escaped.append(String.format("\\u%04x", (int) c));
                 } else {
-                    character.chars().forEach(c -> encodable.append(String.format("\\u%04x", c)));
+                    escaped.append(c);
                 }
-            });
-            return encodable.toString();
+                backslashes = c == '\\' ? backslashes + 1 : 0;
+            }
+            return escaped.toString();
         }
 
         /// The lines without surrounding blank lines and shared indentation, except in `<pre>` where it is content.
