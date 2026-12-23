@@ -103,11 +103,11 @@ class JohnzonJavaxtoJakartaTest implements RewriteTest {
                 //language=java
                 """
                 package com.example.demo;
-                
+
                 import org.apache.johnzon.core.Snippet;
-                
+
                 public class A {
-                    
+
                     void foo(Snippet snippet, String str) {
                     }
                 }

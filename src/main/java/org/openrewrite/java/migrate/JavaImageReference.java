@@ -22,6 +22,7 @@ import org.jspecify.annotations.Nullable;
 
 import static java.util.Arrays.asList;
 import static java.util.Collections.emptyMap;
+import static java.util.Collections.singleton;
 
 /// Upgrades the Java version of a container image reference, as found in a Dockerfile `FROM` or the
  /// `image` of a CI configuration, independent of the file it was read from.
@@ -84,7 +85,7 @@ final class JavaImageReference {
     private static final Set<String> HOSTING_REGISTRIES = new HashSet<>(asList(
             "gcr.io", "us.gcr.io", "eu.gcr.io", "asia.gcr.io", "ghcr.io", "quay.io", "registry.gitlab.com",
             "container-registry.oracle.com", "icr.io", "mcr.microsoft.com", "registry.access.redhat.com", "registry.redhat.io"));
-    private static final Set<String> MICROSOFT_REGISTRIES = Collections.singleton("mcr.microsoft.com");
+    private static final Set<String> MICROSOFT_REGISTRIES = singleton("mcr.microsoft.com");
     private static final Set<String> GOOGLE_REGISTRIES = new HashSet<>(asList("gcr.io", "us.gcr.io", "eu.gcr.io", "asia.gcr.io"));
     private static final Set<String> RED_HAT_REGISTRIES = new HashSet<>(asList("registry.access.redhat.com", "registry.redhat.io"));
 

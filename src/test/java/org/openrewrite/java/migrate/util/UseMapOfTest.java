@@ -326,7 +326,7 @@ class UseMapOfTest implements RewriteTest {
 
               class Test {
               private static final String BLAH ="ss";
-              
+
               void foo() {
                   new HashMap<>() {{
                       put(BLAH, "foo");

@@ -25,6 +25,8 @@ import org.openrewrite.test.RecipeQualityValidation;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
+import static java.util.Collections.emptyList;
+import static java.util.Collections.emptyMap;
 import static org.openrewrite.java.Assertions.java;
 
 @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/434")
@@ -388,7 +390,7 @@ class PreferJavaUtilObjectsEqualsTest implements RewriteTest {
           spec -> spec
             .beforeRecipe(sources -> sources.replaceAll(source -> source.withMarkers(
               source.getMarkers().computeByType(new JavaSourceSet(
-                org.openrewrite.Tree.randomId(), "main", java.util.Collections.emptyList(), java.util.Collections.emptyMap()),
+                org.openrewrite.Tree.randomId(), "main", emptyList(), emptyMap()),
                 (old, marker) -> marker))))
             .expectedCyclesThatMakeChanges(0),
           java(
