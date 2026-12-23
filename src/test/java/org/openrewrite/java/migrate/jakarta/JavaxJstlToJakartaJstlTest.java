@@ -17,10 +17,12 @@ package org.openrewrite.java.migrate.jakarta;
 
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
+import org.openrewrite.java.JavaParser;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.openrewrite.java.Assertions.java;
 import static org.openrewrite.maven.Assertions.pomXml;
 
 class JavaxJstlToJakartaJstlTest implements RewriteTest {
@@ -165,6 +167,70 @@ class JavaxJstlToJakartaJstlTest implements RewriteTest {
             spec -> spec.after(pom -> assertThat(pom)
               .containsPattern("<version>2\\.0\\.\\d+</version>")
               .actual())
+          )
+        );
+    }
+
+    @Test
+    void separateJstl11ApiAndTaglibsStandard() {
+        rewriteRun(
+          //language=xml
+          pomXml(
+            """
+              <project>
+                  <modelVersion>4.0.0</modelVersion>
+                  <groupId>com.example</groupId>
+                  <artifactId>demo</artifactId>
+                  <version>0.0.1-SNAPSHOT</version>
+                  <dependencies>
+                      <dependency>
+                          <groupId>javax.servlet</groupId>
+                          <artifactId>jstl</artifactId>
+                          <version>1.1.2</version>
+                      </dependency>
+                      <dependency>
+                          <groupId>taglibs</groupId>
+                          <artifactId>standard</artifactId>
+                          <version>1.1.2</version>
+                      </dependency>
+                  </dependencies>
+              </project>
+              """,
+            spec -> spec.after(pom -> assertThat(pom)
+              .doesNotContain("<groupId>taglibs</groupId>")
+              .containsOnlyOnce("<artifactId>jakarta.servlet.jsp.jstl</artifactId>")
+              .actual())
+          )
+        );
+    }
+
+    @Test
+    void javaCodeUsingTheJstlApi() {
+        rewriteRun(
+          spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(
+            """
+              package javax.servlet.jsp.jstl.core;
+              public class Config {
+                  public static final String FMT_LOCALE = "javax.servlet.jsp.jstl.fmt.locale";
+              }
+              """
+          )),
+          //language=java
+          java(
+            """
+              import javax.servlet.jsp.jstl.core.Config;
+
+              class Locales {
+                  String key = Config.FMT_LOCALE;
+              }
+              """,
+            """
+              import jakarta.servlet.jsp.jstl.core.Config;
+
+              class Locales {
+                  String key = Config.FMT_LOCALE;
+              }
+              """
           )
         );
     }

@@ -890,7 +890,8 @@ description: >-
   JSTL tag in a JSP fails at runtime once the application itself has moved to `jakarta`. This replaces the JSTL API and
   implementation artifacts with `jakarta.servlet.jsp.jstl:jakarta.servlet.jsp.jstl-api` and
   `org.glassfish.web:jakarta.servlet.jsp.jstl`. `javax.servlet:jstl` and the other implementations bundle or depend on
-  the API, as the Jakarta implementation does, so they become the implementation.
+  the API, as the Jakarta implementation does, so they become the implementation. Java code moves to the
+  `jakarta.servlet.jsp.jstl` package.
 preconditions:
   - org.openrewrite.Singleton
 recipeList:
@@ -915,6 +916,12 @@ recipeList:
   - org.openrewrite.java.dependencies.ChangeDependency:
       oldGroupId: org.apache.taglibs
       oldArtifactId: taglibs-standard-impl
+      newGroupId: org.glassfish.web
+      newArtifactId: jakarta.servlet.jsp.jstl
+      newVersion: 2.0.x
+  - org.openrewrite.java.dependencies.ChangeDependency:
+      oldGroupId: taglibs
+      oldArtifactId: standard
       newGroupId: org.glassfish.web
       newArtifactId: jakarta.servlet.jsp.jstl
       newVersion: 2.0.x
@@ -944,6 +951,10 @@ recipeList:
       groupId: org.glassfish.web
       artifactId: jakarta.servlet.jsp.jstl
       newVersion: 2.0.x
+  - org.openrewrite.java.ChangePackage:
+      oldPackageName: javax.servlet.jsp.jstl
+      newPackageName: jakarta.servlet.jsp.jstl
+      recursive: true
 ---
 type: specs.openrewrite.org/v1beta/recipe
 name: org.openrewrite.java.migrate.jakarta.JavaxMailToJakartaMail
