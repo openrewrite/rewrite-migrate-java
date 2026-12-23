@@ -27,6 +27,7 @@ import static org.openrewrite.java.Assertions.java;
 import static org.openrewrite.java.Assertions.mavenProject;
 import static org.openrewrite.java.Assertions.srcMainJava;
 import static org.openrewrite.maven.Assertions.pomXml;
+import static org.openrewrite.xml.Assertions.jsp;
 import static org.openrewrite.xml.Assertions.xml;
 
 class JakartaEE10Test implements RewriteTest {
@@ -309,6 +310,56 @@ class JakartaEE10Test implements RewriteTest {
                 .containsPattern("<version>1\\.\\d+\\.\\d+</version>")
                 .doesNotContain("<groupId>com.sun.mail</groupId>", "<artifactId>jakarta.mail-api</artifactId>")
                 .actual())
+            )
+          )
+        );
+    }
+
+    @Test
+    void jstlMovesToJakartaTags3() {
+        rewriteRun(
+          mavenProject(
+            "webapp",
+            //language=xml
+            pomXml(
+              """
+                <project>
+                    <modelVersion>4.0.0</modelVersion>
+                    <groupId>com.example</groupId>
+                    <artifactId>webapp</artifactId>
+                    <version>0.0.1-SNAPSHOT</version>
+                    <packaging>war</packaging>
+                    <dependencies>
+                        <dependency>
+                            <groupId>javax.servlet</groupId>
+                            <artifactId>jstl</artifactId>
+                            <version>1.2</version>
+                        </dependency>
+                    </dependencies>
+                </project>
+                """,
+              spec -> spec.after(pom -> assertThat(pom)
+                .doesNotContain("<groupId>javax.servlet</groupId>")
+                .containsPattern(
+                  """
+                    <groupId>org\\.glassfish\\.web</groupId>\\s*\
+                    <artifactId>jakarta\\.servlet\\.jsp\\.jstl</artifactId>\\s*\
+                    <version>3\\.0\\.\\d+</version>""")
+                .actual())
+            ),
+            //language=jsp
+            jsp(
+              """
+                <%@ page import="javax.servlet.http.HttpSession" %>
+                <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+                <html><body><c:out value="${owner.name}"/></body></html>
+                """,
+              """
+                <%@ page import="jakarta.servlet.http.HttpSession" %>
+                <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+                <html><body><c:out value="${owner.name}"/></body></html>
+                """,
+              spec -> spec.path("src/main/webapp/WEB-INF/jsp/owner.jsp")
             )
           )
         );
