@@ -126,6 +126,48 @@ class RemoveObsoleteJvmOptionsTest implements RewriteTest {
     }
 
     @Test
+    void escapedCharactersInThePomStayEscaped() {
+        rewriteRun(
+          pomXml(
+            """
+              <project>
+                  <groupId>com.example</groupId>
+                  <artifactId>app</artifactId>
+                  <version>1</version>
+                  <build>
+                      <plugins>
+                          <plugin>
+                              <artifactId>maven-surefire-plugin</artifactId>
+                              <configuration>
+                                  <argLine>-XX:MaxPermSize=256m -Durl=http://host/?a=1&amp;b=2 -Drange=1&lt;2</argLine>
+                              </configuration>
+                          </plugin>
+                      </plugins>
+                  </build>
+              </project>
+              """,
+            """
+              <project>
+                  <groupId>com.example</groupId>
+                  <artifactId>app</artifactId>
+                  <version>1</version>
+                  <build>
+                      <plugins>
+                          <plugin>
+                              <artifactId>maven-surefire-plugin</artifactId>
+                              <configuration>
+                                  <argLine>-Durl=http://host/?a=1&amp;b=2 -Drange=1&lt;2</argLine>
+                              </configuration>
+                          </plugin>
+                      </plugins>
+                  </build>
+              </project>
+              """
+          )
+        );
+    }
+
+    @Test
     void execPluginArgumentElements() {
         rewriteRun(
           pomXml(

@@ -183,6 +183,121 @@ class AddSurefireFailsafeArgLineTest implements RewriteTest {
     }
 
     @Test
+    void escapedCharactersInExistingArgLineStayEscaped() {
+        rewriteRun(
+          pomXml(
+            """
+              <project>
+                  <groupId>com.example</groupId>
+                  <artifactId>app</artifactId>
+                  <version>1</version>
+                  <build>
+                      <plugins>
+                          <plugin>
+                              <artifactId>maven-surefire-plugin</artifactId>
+                              <configuration>
+                                  <argLine>-Durl=http://host/?a=1&amp;b=2</argLine>
+                              </configuration>
+                          </plugin>
+                      </plugins>
+                  </build>
+              </project>
+              """,
+            """
+              <project>
+                  <groupId>com.example</groupId>
+                  <artifactId>app</artifactId>
+                  <version>1</version>
+                  <build>
+                      <plugins>
+                          <plugin>
+                              <artifactId>maven-surefire-plugin</artifactId>
+                              <configuration>
+                                  <argLine>@{argLine} -Durl=http://host/?a=1&amp;b=2 --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED --add-opens java.base/java.lang.reflect=ALL-UNNAMED</argLine>
+                              </configuration>
+                          </plugin>
+                      </plugins>
+                  </build>
+              </project>
+              """
+          )
+        );
+    }
+
+    @Test
+    void escapesTheArgLineOption() {
+        rewriteRun(
+          spec -> spec.recipe(new AddSurefireFailsafeArgLine("-Durl=http://host/?a=1&b=2")),
+          pomXml(
+            """
+              <project>
+                  <groupId>com.example</groupId>
+                  <artifactId>app</artifactId>
+                  <version>1</version>
+                  <build>
+                      <pluginManagement>
+                          <plugins>
+                              <plugin>
+                                  <artifactId>maven-surefire-plugin</artifactId>
+                                  <configuration>
+                                      <argLine>-Xmx1g</argLine>
+                                  </configuration>
+                              </plugin>
+                          </plugins>
+                      </pluginManagement>
+                      <plugins>
+                          <plugin>
+                              <artifactId>maven-surefire-plugin</artifactId>
+                          </plugin>
+                          <plugin>
+                              <artifactId>maven-failsafe-plugin</artifactId>
+                              <configuration>
+                                  <skipITs>false</skipITs>
+                              </configuration>
+                          </plugin>
+                      </plugins>
+                  </build>
+              </project>
+              """,
+            """
+              <project>
+                  <groupId>com.example</groupId>
+                  <artifactId>app</artifactId>
+                  <version>1</version>
+                  <build>
+                      <pluginManagement>
+                          <plugins>
+                              <plugin>
+                                  <artifactId>maven-surefire-plugin</artifactId>
+                                  <configuration>
+                                      <argLine>@{argLine} -Xmx1g -Durl=http://host/?a=1&amp;b=2</argLine>
+                                  </configuration>
+                              </plugin>
+                          </plugins>
+                      </pluginManagement>
+                      <plugins>
+                          <plugin>
+                              <artifactId>maven-surefire-plugin</artifactId>
+                              <configuration>
+                                  <argLine>@{argLine} -Durl=http://host/?a=1&amp;b=2</argLine>
+                              </configuration>
+                          </plugin>
+                          <plugin>
+                              <artifactId>maven-failsafe-plugin</artifactId>
+                              <configuration>
+                                  <argLine>@{argLine} -Durl=http://host/?a=1&amp;b=2</argLine>
+                                  <skipITs>false</skipITs>
+                              </configuration>
+                          </plugin>
+                      </plugins>
+                  </build>
+              </project>
+              """
+          )
+        );
+    }
+
+    @Test
     void prependsArgLineReferenceToPreserveJacocoCoverage() {
         rewriteRun(
           mavenProject("project",
