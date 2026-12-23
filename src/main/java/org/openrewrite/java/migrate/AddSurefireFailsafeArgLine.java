@@ -75,7 +75,12 @@ public class AddSurefireFailsafeArgLine extends Recipe {
                     Xml.Tag config = configTag.get();
                     Optional<Xml.Tag> argLineTag = config.getChild("argLine");
                     if (argLineTag.isPresent()) {
-                        String existingValue = argLineTag.get().getValue().orElse( "" );
+                        Optional<String> value = argLineTag.get().getValue();
+                        if (argLineTag.get().getContent() != null && !value.isPresent()) {
+                            // Not only text, such as a comment between arguments, which replacing the value would drop
+                            return t;
+                        }
+                        String existingValue = value.orElse( "" );
                         String merged = mergeArgLine( existingValue, argLine );
                         if (merged.equals( existingValue )) {
                             return t;
