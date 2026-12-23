@@ -44,7 +44,7 @@ class ReplaceMathRandomWithThreadLocalRandomRecipeTest implements RewriteTest {
               """,
             """
               import java.util.concurrent.ThreadLocalRandom;
-              
+
               class Example {
                   double test() {
                       return ThreadLocalRandom.current().nextDouble();

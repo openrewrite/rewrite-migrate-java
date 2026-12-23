@@ -23,6 +23,7 @@ import lombok.Value;
 import org.jspecify.annotations.Nullable;
 import org.openrewrite.*;
 import org.openrewrite.internal.ListUtils;
+import org.openrewrite.internal.StringUtils;
 import org.openrewrite.maven.MavenIsoVisitor;
 import org.openrewrite.xml.XPathMatcher;
 import org.openrewrite.xml.tree.Content;
@@ -152,7 +153,7 @@ public class UpgradeMavenPluginJavaVersion extends Recipe {
         }
         StringBuilder upgraded = new StringBuilder(requirement);
         String upperBound = range.group(3);
-        if (upperBound != null && !upperBound.isEmpty()) {
+        if (StringUtils.isNotEmpty(upperBound)) {
             if (!JAVA_VERSION.matcher(upperBound).matches()) {
                 return null;
             }

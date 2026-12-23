@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 package org.openrewrite.java.migrate.javax;
-import java.nio.file.Paths;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -71,7 +71,7 @@ class JaxwsNamespaceTest implements RewriteTest {
     void readsUpdatedModelOfUntouchedChild() {
         var ctx = new InMemoryExecutionContext();
         List<Xml.Document> poms = MavenParser.builder().build().parseInputs(List.of(
-          Parser.Input.fromString(Paths.get("pom.xml"), """
+          Parser.Input.fromString(Path.of("pom.xml"), """
             <project>
               <modelVersion>4.0.0</modelVersion>
               <groupId>example</groupId>
@@ -81,7 +81,7 @@ class JaxwsNamespaceTest implements RewriteTest {
               <modules><module>child</module></modules>
             </project>
             """),
-          Parser.Input.fromString(Paths.get("child/pom.xml"), """
+          Parser.Input.fromString(Path.of("child/pom.xml"), """
             <project>
               <modelVersion>4.0.0</modelVersion>
               <parent>
@@ -92,7 +92,7 @@ class JaxwsNamespaceTest implements RewriteTest {
               <artifactId>child</artifactId>
             </project>
             """)), null, ctx).map(Xml.Document.class::cast).toList();
-        Xml.Document parent = poms.get(0);
+        Xml.Document parent = poms.getFirst();
         Xml.Document child = poms.get(1);
         MavenResolutionResult originalParent = parent.getMarkers().findFirst(MavenResolutionResult.class).orElseThrow();
         MavenResolutionResult originalChild = child.getMarkers().findFirst(MavenResolutionResult.class).orElseThrow();
