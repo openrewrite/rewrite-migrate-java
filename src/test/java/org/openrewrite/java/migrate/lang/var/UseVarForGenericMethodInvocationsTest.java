@@ -83,6 +83,29 @@ class UseVarForGenericMethodInvocationsTest implements RewriteTest {
             );
         }
 
+        @Test
+        void forDiamondArgumentWithOtherTypeArguments() {
+            //language=java
+            rewriteRun(
+              version(
+                java(
+                  """
+                    import java.util.Collections;
+                    import java.util.IdentityHashMap;
+                    import java.util.Set;
+
+                    class A {
+                      void m() {
+                          Set<Throwable> seen = Collections.newSetFromMap(new IdentityHashMap<>());
+                      }
+                    }
+                    """
+                ),
+                10
+              )
+            );
+        }
+
         @Nested
         class NotSupportedByOpenRewrite {
             // this is possible because `myList()`s type is fixed to `List<String>` but it is not distinguishable from
