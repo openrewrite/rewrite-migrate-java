@@ -140,12 +140,13 @@ public class ConvertPackageHtmlToPackageInfo extends ScanningRecipe<Map<Path, Co
     private static J.CompilationUnit withDocumentation(J.CompilationUnit packageInfo, Directory directory) {
         Page page = requireNonNull(directory.page);
         Charset charset = packageInfo.getCharset().equals(directory.charset) ? directory.charset : StandardCharsets.US_ASCII;
+        String newline = packageInfo.printAll().contains("\r\n") ? "\r\n" : "\n";
         List<Comment> comments = packageInfo.getPrefix().getComments();
         if (comments.stream().noneMatch(comment -> LICENSE.matcher(comment.printComment(new Cursor(null, packageInfo))).find())) {
-            comments = ListUtils.concatAll(page.headers(charset), comments);
+            comments = ListUtils.concatAll(page.headers(charset, newline), comments);
         }
         return packageInfo.withPrefix(packageInfo.getPrefix()
-                .withComments(ListUtils.concat(comments, page.javadoc(charset))));
+                .withComments(ListUtils.concat(comments, page.javadoc(charset, newline))));
     }
 
     private static boolean isNamed(SourceFile sourceFile, String fileName) {
@@ -313,22 +314,22 @@ public class ConvertPackageHtmlToPackageInfo extends ScanningRecipe<Map<Path, Co
             return false;
         }
 
-        List<Comment> headers(Charset charset) {
+        List<Comment> headers(Charset charset, String newline) {
             return licenses.stream()
-                    .map(license -> comment("", withoutCommentDelimiters(license), charset))
+                    .map(license -> comment("", withoutCommentDelimiters(license), charset, newline))
                     .collect(toList());
         }
 
-        Comment javadoc(Charset charset) {
-            return comment("*", body, charset);
+        Comment javadoc(Charset charset, String newline) {
+            return comment("*", body, charset, newline);
         }
 
         private static String withoutCommentDelimiters(String license) {
-            return license.replaceAll("(?m)^[ \\t]*(?:/\\*+|\\*+/)[ \\t]*$", "")
+            return license.replaceAll("(?m)^[ \\t]*/\\*+|\\*+/[ \\t]*$", "")
                     .replaceAll("(?m)^[ \\t]*\\*(?!/)", "");
         }
 
-        private Comment comment(String open, String text, Charset charset) {
+        private Comment comment(String open, String text, Charset charset, String newline) {
             String commentText = lines(escape(text, !this.charset.equals(charset))).stream()
                     .map(line -> line.isEmpty() ? " *" : " * " + line)
                     .collect(joining(newline, open + newline, newline + " "));
@@ -365,7 +366,7 @@ public class ConvertPackageHtmlToPackageInfo extends ScanningRecipe<Map<Path, Co
             for (int i = 0; i < raw.length; i++) {
                 preformatted[i] = inPre;
                 if (i > 0 && !inPre && !StringUtils.isBlank(raw[i])) {
-                    indent = Math.min(indent, indentOf(raw[i]));
+                    indent = Math.min(indent, StringUtils.indent(raw[i]).length());
                 }
                 Matcher pre = PRE_TAG.matcher(raw[i]);
                 while (pre.find()) {
@@ -381,7 +382,7 @@ public class ConvertPackageHtmlToPackageInfo extends ScanningRecipe<Map<Path, Co
                     lines.add(raw[i]);
                 } else {
                     // The first line starts right after the opening tag, so it does not have the indentation of the others
-                    int stripped = i == 0 ? indentOf(raw[i]) : indent;
+                    int stripped = i == 0 ? StringUtils.indent(raw[i]).length() : indent;
                     lines.add(raw[i].substring(stripped).replaceAll("\\s+$", ""));
                 }
             }
@@ -392,14 +393,6 @@ public class ConvertPackageHtmlToPackageInfo extends ScanningRecipe<Map<Path, Co
                 lines.remove(lines.size() - 1);
             }
             return lines;
-        }
-
-        private static int indentOf(String line) {
-            int indent = 0;
-            while (indent < line.length() && Character.isWhitespace(line.charAt(indent))) {
-                indent++;
-            }
-            return indent;
         }
     }
 }

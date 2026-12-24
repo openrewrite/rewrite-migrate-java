@@ -178,6 +178,38 @@ class ConvertPackageHtmlToPackageInfoTest implements RewriteTest {
     }
 
     @Test
+    void keepLicenseOnTheLinesOfItsDelimiters() {
+        rewriteRun(
+          strings(),
+          converted(
+            """
+              <!-- /* Copyright 2005 Acme */ -->
+              <!--
+                /** Licensed under the
+                  * Acme License. */
+              -->
+              <html><body>Utilities.</body></html>
+              """
+          ),
+          generated(
+            """
+              /*
+               * Copyright 2005 Acme
+               */
+              /*
+               * Licensed under the
+               * Acme License.
+               */
+              /**
+               * Utilities.
+               */
+              package com.acme.util;
+              """
+          )
+        );
+    }
+
+    @Test
     void keepIndentationInPre() {
         rewriteRun(
           strings(),
@@ -457,6 +489,18 @@ class ConvertPackageHtmlToPackageInfoTest implements RewriteTest {
               @Deprecated
               package com.acme.util;
               """,
+            spec -> spec.path(PACKAGE_INFO)
+          )
+        );
+    }
+
+    @Test
+    void mergeWithLineEndingsOfPackageInfo() {
+        rewriteRun(
+          converted("<!-- Copyright 2005 Acme -->\n<html>\n<body>\nUtilities.\n@since 1.2\n</body>\n</html>\n"),
+          java(
+            "@Deprecated\r\npackage com.acme.util;\r\n",
+            "/*\r\n * Copyright 2005 Acme\r\n */\r\n/**\r\n * Utilities.\r\n * @since 1.2\r\n */\r\n@Deprecated\r\npackage com.acme.util;\r\n",
             spec -> spec.path(PACKAGE_INFO)
           )
         );
