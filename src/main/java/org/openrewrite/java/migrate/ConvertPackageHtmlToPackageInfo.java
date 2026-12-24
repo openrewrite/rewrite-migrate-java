@@ -23,6 +23,7 @@ import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import lombok.EqualsAndHashCode;
+import lombok.RequiredArgsConstructor;
 import lombok.Value;
 import org.jspecify.annotations.Nullable;
 import org.openrewrite.*;
@@ -55,10 +56,11 @@ public class ConvertPackageHtmlToPackageInfo extends ScanningRecipe<Map<Path, Co
     private static final String PACKAGE_HTML = "package.html";
     private static final String PACKAGE_INFO = "package-info.java";
 
-    private static final Pattern RESOURCES = Pattern.compile("(?:^|/)src/[^/]+/resources/");
+    private static final Pattern RESOURCES = Pattern.compile("(?:^|/)src/[^/]+/resources(?:/|$)");
     private static final Pattern MARKUP = Pattern.compile("<!--(.*?)-->|<(/?)(body|main|html)\\b[^>]*>", Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
-    private static final Pattern COMMENT_OR_TAG = Pattern.compile("<!--.*?-->|<[^>]*>", Pattern.DOTALL);
+    private static final Pattern AROUND_BODY = Pattern.compile("<!--.*?-->|</[^>]*>|<(?:body|html)\\b[^>]*>", Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
     private static final Pattern LICENSE = Pattern.compile("licen[sc]e|copyright", Pattern.CASE_INSENSITIVE);
+    private static final Pattern DECLARES_CHARSET = Pattern.compile("(?:charset|encoding)\\s*=", Pattern.CASE_INSENSITIVE);
     private static final Pattern DECLARES_LATIN_1 = Pattern.compile("(?:charset|encoding)\\s*=\\s*[\"']?(?:iso-8859-1|windows-1252)\\b", Pattern.CASE_INSENSITIVE);
     private static final Pattern PRE_TAG = Pattern.compile("<(/?)pre\\b", Pattern.CASE_INSENSITIVE);
     private static final Pattern LITERAL_TAG = Pattern.compile("\\{@(?:code|literal|snippet)\\b");
@@ -83,9 +85,7 @@ public class ConvertPackageHtmlToPackageInfo extends ScanningRecipe<Map<Path, Co
             public Tree visit(@Nullable Tree tree, ExecutionContext ctx) {
                 SourceFile sourceFile = (SourceFile) requireNonNull(tree);
                 if (isNamed(sourceFile, PACKAGE_HTML)) {
-                    directory(acc, sourceFile).page = RESOURCES.matcher(PathUtils.separatorsToUnix(sourceFile.getSourcePath().toString())).find() ?
-                            Page.unreadable("The page is a resource, not documentation of a source package") :
-                            Page.read(sourceFile);
+                    directory(acc, sourceFile).page = Page.read(sourceFile);
                 } else if (sourceFile instanceof J.CompilationUnit && !isNamed(sourceFile, "module-info.java")) {
                     directory(acc, sourceFile).add((J.CompilationUnit) sourceFile);
                 } else if (isNamed(sourceFile, PACKAGE_INFO)) {
@@ -161,7 +161,7 @@ public class ConvertPackageHtmlToPackageInfo extends ScanningRecipe<Map<Path, Co
     }
 
     private static Directory directory(Map<Path, Directory> acc, SourceFile sourceFile) {
-        return acc.computeIfAbsent(directoryOf(sourceFile), path -> new Directory());
+        return acc.computeIfAbsent(directoryOf(sourceFile), Directory::new);
     }
 
     private enum PackageInfo {
@@ -171,7 +171,10 @@ public class ConvertPackageHtmlToPackageInfo extends ScanningRecipe<Map<Path, Co
         UNREADABLE
     }
 
+    @RequiredArgsConstructor
     public static class Directory {
+        final Path path;
+
         @Nullable
         Page page;
 
@@ -202,6 +205,12 @@ public class ConvertPackageHtmlToPackageInfo extends ScanningRecipe<Map<Path, Co
                     comment instanceof TextComment && ((TextComment) comment).getText().startsWith(comment.isMultiline() ? "*" : "/");
         }
 
+        private String sourceRoot() {
+            String directory = PathUtils.separatorsToUnix(path.toString());
+            String packagePath = packageNames.iterator().next().replace('.', '/');
+            return directory.endsWith(packagePath) ? directory.substring(0, directory.length() - packagePath.length()) : directory;
+        }
+
         @Nullable
         String skipReason() {
             if (packageNames.isEmpty()) {
@@ -212,6 +221,9 @@ public class ConvertPackageHtmlToPackageInfo extends ScanningRecipe<Map<Path, Co
             }
             if (packageNames.contains("")) {
                 return "The Java sources in the same directory are in the default package";
+            }
+            if (RESOURCES.matcher(sourceRoot()).find()) {
+                return "The Java sources in the same directory are resources";
             }
             if (packageInfo == PackageInfo.WITH_JAVADOC) {
                 return "The existing package-info.java already has Javadoc";
@@ -251,19 +263,21 @@ public class ConvertPackageHtmlToPackageInfo extends ScanningRecipe<Map<Path, Co
             List<String> licenses = new ArrayList<>();
             int start = -1;
             int end = -1;
+            String element = "body";
             Matcher markup = MARKUP.matcher(source);
             while (markup.find()) {
-                if (markup.group(1) != null) {
+                String name = markup.group(3) == null ? "" : markup.group(3).toLowerCase();
+                if (name.isEmpty()) {
                     if ((start < 0 || end >= 0) && LICENSE.matcher(markup.group(1)).find()) {
                         licenses.add(markup.group(1));
                     }
                 } else if (markup.group(2).isEmpty()) {
-                    boolean main = "main".equalsIgnoreCase(markup.group(3));
-                    if (start < 0 && !"html".equalsIgnoreCase(markup.group(3)) ||
-                            main && end < 0 && start >= 0 && StringUtils.isBlank(source.substring(start, markup.start()))) {
+                    if (start < 0 && "body".equals(name) ||
+                            start >= 0 && end < 0 && "main".equals(name) && StringUtils.isBlank(source.substring(start, markup.start()))) {
                         start = markup.end();
+                        element = name;
                     }
-                } else if (start >= 0 && end < 0) {
+                } else if (start >= 0 && end < 0 && (element.equals(name) || !"main".equals(name))) {
                     end = markup.start();
                 }
             }
@@ -277,17 +291,23 @@ public class ConvertPackageHtmlToPackageInfo extends ScanningRecipe<Map<Path, Co
             if (StringUtils.isBlank(body)) {
                 return unreadable("The <body> is empty");
             }
-            if (!StringUtils.isBlank(COMMENT_OR_TAG.matcher(source.substring(end)).replaceAll(""))) {
-                return unreadable("The page has text after the end of its <body>");
+            if (!StringUtils.isBlank(AROUND_BODY.matcher(source.substring(end)).replaceAll(""))) {
+                return unreadable("The page has content after the end of its <body>");
             }
             if (hasCommentEndInLiteralTag(body)) {
                 return unreadable("The page has a `*/` in a {@code} or {@literal} tag, where it can not be escaped");
             }
-            if (source.indexOf('\uFFFD') >= 0) {
+            // An escape character starts the other characters of a 7-bit encoding, such as ISO-2022-JP
+            if (source.indexOf('\uFFFD') >= 0 || source.indexOf('\u001B') >= 0) {
                 return unreadable("The page has characters that could not be decoded");
             }
-            return new Page(body, licenses, sourceFile.getCharset(), source.contains("\r\n") ? "\r\n" : "\n",
-                    isDecoded(source, source.substring(0, start), sourceFile.getCharset()), null);
+            String head = source.substring(0, start);
+            boolean decoded = isDecoded(source, head, sourceFile.getCharset());
+            // The second byte of a multi-byte character can look like a backslash, which must then not be escaped
+            if (!decoded && (DECLARES_CHARSET.matcher(head).find() || body.contains("\\u"))) {
+                return unreadable("The encoding of the page is not certain");
+            }
+            return new Page(body, licenses, sourceFile.getCharset(), source.contains("\r\n") ? "\r\n" : "\n", decoded, null);
         }
 
         private static Page unreadable(String reason) {

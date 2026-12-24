@@ -413,6 +413,40 @@ class ConvertPackageHtmlToPackageInfoTest implements RewriteTest {
     }
 
     @Test
+    void contentBeforeMain() {
+        rewriteRun(
+          strings(),
+          converted("<html><body><h1>Utilities</h1><main>Text.</main></body></html>"),
+          generated(
+            """
+              /**
+               * <h1>Utilities</h1><main>Text.</main>
+               */
+              package com.acme.util;
+              """
+          )
+        );
+    }
+
+    @Test
+    void sourcePackageNamedResources() {
+        rewriteRun(
+          java("package acme.resources; class Messages {}", spec -> spec.path("src/acme/resources/Messages.java")),
+          html("<html><body>Messages.</body></html>", null, spec -> spec.path("src/acme/resources/package.html")),
+          java(
+            null,
+            """
+              /**
+               * Messages.
+               */
+              package acme.resources;
+              """,
+            spec -> spec.path("src/acme/resources/package-info.java")
+          )
+        );
+    }
+
+    @Test
     void bodyTagsInComments() {
         rewriteRun(
           strings(),
@@ -758,19 +792,40 @@ class ConvertPackageHtmlToPackageInfoTest implements RewriteTest {
             );
         }
 
-        @Test
-        void textAfterBody() {
+        @ParameterizedTest
+        @ValueSource(strings = {
+          "<html><body>Utilities.</body><body>More.</body></html>",
+          "<html><body><main>Utilities.</main><img src=\"doc-files/diagram.png\"></body></html>"
+        })
+        void contentAfterBody(String page) {
             rewriteRun(
               spec -> assertSkipped(spec, "after the end"),
               strings(),
-              kept("<html><body>Utilities.</body><body>More.</body></html>")
+              kept(page)
+            );
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {
+          "<html><head><meta charset=\"windows-1251\"></head><body>Òåêñò</body></html>",
+          "<html><body>•\\u</body></html>"
+        })
+        void bytesThatAreNotSafeToKeep(String page) {
+            rewriteRun(
+              spec -> assertSkipped(spec, "encoding"),
+              java(
+                "package com.acme.util; class Café {}",
+                spec -> spec.path(DIRECTORY + "Café.java")
+                  .mapBeforeRecipe(cu -> (J.CompilationUnit) cu.withCharset(WINDOWS_1252))
+              ),
+              html(page, spec -> spec.path(PACKAGE_HTML).mapBeforeRecipe(doc -> doc.withCharset(WINDOWS_1252)))
             );
         }
 
         @Test
         void resource() {
             rewriteRun(
-              spec -> assertSkipped(spec, "resource"),
+              spec -> assertSkipped(spec, "are resources"),
               java("package com.acme; class Fixture {}", spec -> spec.path("src/test/resources/com/acme/Fixture.java")),
               html("<html><body>Fixture.</body></html>", spec -> spec.path("src/test/resources/com/acme/package.html"))
             );
@@ -785,12 +840,13 @@ class ConvertPackageHtmlToPackageInfoTest implements RewriteTest {
             );
         }
 
-        @Test
-        void undecodableCharacters() {
+        @ParameterizedTest
+        @ValueSource(strings = {"Caf\uFFFD", "\u001B$B%F\u001B(B"})
+        void undecodableCharacters(String text) {
             rewriteRun(
               spec -> assertSkipped(spec, "could not be decoded"),
               strings(),
-              kept("<html><body>Caf\uFFFD</body></html>")
+              kept("<html><body>" + text + "</body></html>")
             );
         }
 
