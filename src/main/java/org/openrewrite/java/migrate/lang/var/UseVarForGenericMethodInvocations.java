@@ -92,6 +92,10 @@ public class UseVarForGenericMethodInvocations extends Recipe {
                 return vd;
             }
 
+            if (hasDiamondWithOtherTypeParameters(invocation, vd)) {
+                return vd;
+            }
+
             if (vd.getType() instanceof JavaType.FullyQualified) {
                 maybeRemoveImport((JavaType.FullyQualified) vd.getType());
             }
@@ -132,7 +136,7 @@ public class UseVarForGenericMethodInvocations extends Recipe {
             return mi.withArguments(ListUtils.map(mi.getArguments(), arg -> {
                 if (arg instanceof J.NewClass) {
                     J.NewClass newClass = (J.NewClass) arg;
-                    if (newClass.getClazz() instanceof J.ParameterizedType && !hasTypeParams(newClass.getClazz())) {
+                    if (hasDiamond(newClass)) {
                         J.ParameterizedType rightType = (J.ParameterizedType) newClass.getClazz();
                         return newClass.withClazz(requireNonNull(rightType).withTypeParameters(leftTypeParams));
                     }
@@ -164,6 +168,29 @@ public class UseVarForGenericMethodInvocations extends Recipe {
             }
 
             return false;
+        }
+
+        /**
+         * The declared type arguments can't replace the diamond of a class with another number of type parameters,
+         * such as in {@code Set<T> set = Collections.newSetFromMap(new IdentityHashMap<>())}.
+         */
+        private static boolean hasDiamondWithOtherTypeParameters(J.MethodInvocation invocation, J.VariableDeclarations vd) {
+            if (!(vd.getType() instanceof JavaType.Parameterized)) {
+                return false;
+            }
+            int declared = ((JavaType.Parameterized) vd.getType()).getTypeParameters().size();
+            for (Expression argument : invocation.getArguments()) {
+                if (argument instanceof J.NewClass && hasDiamond((J.NewClass) argument) &&
+                        argument.getType() instanceof JavaType.Parameterized &&
+                        ((JavaType.Parameterized) argument.getType()).getTypeParameters().size() != declared) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private static boolean hasDiamond(J.NewClass newClass) {
+            return newClass.getClazz() instanceof J.ParameterizedType && !hasTypeParams(newClass.getClazz());
         }
 
         private static boolean hasTypeParams(@Nullable TypeTree clazz) {
