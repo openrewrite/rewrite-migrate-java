@@ -58,7 +58,9 @@ public class ConvertPackageHtmlToPackageInfo extends ScanningRecipe<Map<Path, Co
 
     private static final Pattern RESOURCES = Pattern.compile("(?:^|/)src/[^/]+/resources(?:/|$)");
     private static final Pattern MARKUP = Pattern.compile("<!--(.*?)-->|<(/?)(body|main|html)\\b[^>]*>", Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
-    private static final Pattern AROUND_BODY = Pattern.compile("<!--.*?-->|</[^>]*>|<(?:body|html)\\b[^>]*>", Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
+    private static final Pattern AROUND_BODY = Pattern.compile(
+            "<!--.*?-->|<(head|title|style|script)\\b.*?</\\1\\s*>|</[^>]*>|<(?:[!?]|(?:html|head|title|meta|link|base|body|main)\\b)[^>]*>",
+            Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
     private static final Pattern LICENSE = Pattern.compile("licen[sc]e|copyright", Pattern.CASE_INSENSITIVE);
     private static final Pattern DECLARES_CHARSET = Pattern.compile("(?:charset|encoding)\\s*=", Pattern.CASE_INSENSITIVE);
     private static final Pattern DECLARES_LATIN_1 = Pattern.compile("(?:charset|encoding)\\s*=\\s*[\"']?(?:iso-8859-1|windows-1252)\\b", Pattern.CASE_INSENSITIVE);
@@ -291,8 +293,10 @@ public class ConvertPackageHtmlToPackageInfo extends ScanningRecipe<Map<Path, Co
             if (StringUtils.isBlank(body)) {
                 return unreadable("The <body> is empty");
             }
-            if (!StringUtils.isBlank(AROUND_BODY.matcher(source.substring(end)).replaceAll(""))) {
-                return unreadable("The page has content after the end of its <body>");
+            String head = source.substring(0, start);
+            if (!StringUtils.isBlank(AROUND_BODY.matcher(head).replaceAll("")) ||
+                    !StringUtils.isBlank(AROUND_BODY.matcher(source.substring(end)).replaceAll(""))) {
+                return unreadable("The page has content outside of its <body>");
             }
             if (hasCommentEndInLiteralTag(body)) {
                 return unreadable("The page has a `*/` in a {@code} or {@literal} tag, where it can not be escaped");
@@ -301,7 +305,6 @@ public class ConvertPackageHtmlToPackageInfo extends ScanningRecipe<Map<Path, Co
             if (source.indexOf('\uFFFD') >= 0 || source.indexOf('\u001B') >= 0) {
                 return unreadable("The page has characters that could not be decoded");
             }
-            String head = source.substring(0, start);
             boolean decoded = isDecoded(source, head, sourceFile.getCharset());
             // The second byte of a multi-byte character can look like a backslash, which must then not be escaped
             if (!decoded && (DECLARES_CHARSET.matcher(head).find() || body.contains("\\u"))) {

@@ -413,6 +413,36 @@ class ConvertPackageHtmlToPackageInfoTest implements RewriteTest {
     }
 
     @Test
+    void licenseInHead() {
+        rewriteRun(
+          strings(),
+          converted(
+            """
+              <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 3.2 Final//EN">
+              <html><head><title>
+              acme
+              <!--
+                Copyright Acme.
+              -->
+              </title><link rel="stylesheet" href="style.css"></head>
+              <body>Utilities.</body></html>
+              """
+          ),
+          generated(
+            """
+              /*
+               * Copyright Acme.
+               */
+              /**
+               * Utilities.
+               */
+              package com.acme.util;
+              """
+          )
+        );
+    }
+
+    @Test
     void contentBeforeMain() {
         rewriteRun(
           strings(),
@@ -794,12 +824,13 @@ class ConvertPackageHtmlToPackageInfoTest implements RewriteTest {
 
         @ParameterizedTest
         @ValueSource(strings = {
+          "/* NOTICE: This file has been changed. */\n<html><body>Utilities.</body></html>",
           "<html><body>Utilities.</body><body>More.</body></html>",
           "<html><body><main>Utilities.</main><img src=\"doc-files/diagram.png\"></body></html>"
         })
-        void contentAfterBody(String page) {
+        void contentOutsideBody(String page) {
             rewriteRun(
-              spec -> assertSkipped(spec, "after the end"),
+              spec -> assertSkipped(spec, "outside of its <body>"),
               strings(),
               kept(page)
             );
