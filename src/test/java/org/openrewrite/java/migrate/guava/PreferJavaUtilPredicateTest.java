@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate.guava;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -103,34 +104,6 @@ class PreferJavaUtilPredicateTest implements RewriteTest {
         );
     }
 
-    @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/899")
-    @Test
-    void doNotChangeWhenUsingCollectionsFilter() {
-        // Collections2.filter requires Guava Predicate as last parameter
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import com.google.common.base.Predicate;
-              import com.google.common.collect.Collections2;
-              import java.util.Collection;
-
-              class Test {
-                  Predicate<String> notEmpty = new Predicate<String>() {
-                      @Override public boolean apply(String s) {
-                          return !s.isEmpty();
-                      }
-                  };
-
-                  public Collection<String> filterCollection(Collection<String> input) {
-                      return Collections2.filter(input, notEmpty);
-                  }
-              }
-              """
-          )
-        );
-    }
-
     @Test
     void combinePredicates() {
         rewriteRun(
@@ -152,26 +125,6 @@ class PreferJavaUtilPredicateTest implements RewriteTest {
               class A {
                   Predicate<String> both(Predicate<String> a, Predicate<String> b) {
                       return a.and(b);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotCombinePredicatesPassedToGuava() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import com.google.common.base.Predicate;
-              import com.google.common.base.Predicates;
-              import com.google.common.collect.Iterables;
-
-              class A {
-                  Iterable<String> both(Iterable<String> strings, Predicate<String> a, Predicate<String> b) {
-                      return Iterables.filter(strings, Predicates.and(a, b));
                   }
               }
               """
@@ -269,41 +222,93 @@ class PreferJavaUtilPredicateTest implements RewriteTest {
         );
     }
 
-    @Test
-    void doNotConvertWhenAnAndCallStaysOnGuava() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import com.google.common.base.Predicate;
-              import com.google.common.base.Predicates;
+    @Nested
+    class NoChange {
 
-              class A {
-                  Predicate<String> isA = Predicates.equalTo("a");
-                  Predicate<String> isNotNullA = Predicates.and(isA, Predicates.notNull());
-              }
-              """
-          )
-        );
-    }
+        @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/899")
+        @Test
+        void doNotChangeWhenUsingCollectionsFilter() {
+            // Collections2.filter requires Guava Predicate as last parameter
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import com.google.common.base.Predicate;
+                  import com.google.common.collect.Collections2;
+                  import java.util.Collection;
 
-    @Test
-    void keepPredicatesNotOfSupertypeBeforeJava11() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import com.google.common.base.Predicate;
-              import com.google.common.base.Predicates;
+                  class Test {
+                      Predicate<String> notEmpty = new Predicate<String>() {
+                          @Override public boolean apply(String s) {
+                              return !s.isEmpty();
+                          }
+                      };
 
-              class A {
-                  Predicate<String> notNull(Predicate<Object> isNull) {
-                      return Predicates.not(isNull);
+                      public Collection<String> filterCollection(Collection<String> input) {
+                          return Collections2.filter(input, notEmpty);
+                      }
                   }
-              }
-              """,
-            spec -> spec.markers(javaVersion(8))
-          )
-        );
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotCombinePredicatesPassedToGuava() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import com.google.common.base.Predicate;
+                  import com.google.common.base.Predicates;
+                  import com.google.common.collect.Iterables;
+
+                  class A {
+                      Iterable<String> both(Iterable<String> strings, Predicate<String> a, Predicate<String> b) {
+                          return Iterables.filter(strings, Predicates.and(a, b));
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotConvertWhenAnAndCallStaysOnGuava() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import com.google.common.base.Predicate;
+                  import com.google.common.base.Predicates;
+
+                  class A {
+                      Predicate<String> isA = Predicates.equalTo("a");
+                      Predicate<String> isNotNullA = Predicates.and(isA, Predicates.notNull());
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void keepPredicatesNotOfSupertypeBeforeJava11() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import com.google.common.base.Predicate;
+                  import com.google.common.base.Predicates;
+
+                  class A {
+                      Predicate<String> notNull(Predicate<Object> isNull) {
+                          return Predicates.not(isNull);
+                      }
+                  }
+                  """,
+                spec -> spec.markers(javaVersion(8))
+              )
+            );
+        }
     }
 }

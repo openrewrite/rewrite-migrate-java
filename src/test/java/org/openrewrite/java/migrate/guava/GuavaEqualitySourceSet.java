@@ -15,13 +15,12 @@
  */
 package org.openrewrite.java.migrate.guava;
 
+import java.util.ArrayList;
+import java.util.List;
 import org.openrewrite.SourceFile;
 import org.openrewrite.java.marker.JavaSourceSet;
 import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JavaType;
-
-import java.util.ArrayList;
-import java.util.List;
 
 import static java.util.Collections.emptyMap;
 import static org.openrewrite.Tree.randomId;

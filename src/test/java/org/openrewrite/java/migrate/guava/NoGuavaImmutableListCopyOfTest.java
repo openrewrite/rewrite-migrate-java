@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate.guava;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -55,76 +56,6 @@ class NoGuavaImmutableListCopyOfTest implements RewriteTest {
 
                 class Test {
                     List<String> m = List.copyOf(new ArrayList<>());
-                }
-                """
-            ),
-            10
-          )
-        );
-    }
-
-    @Test
-    void doNotChangeReturnsImmutableList() {
-        rewriteRun(
-          version(
-            //language=java
-            java(
-              """
-                import java.util.ArrayList;
-                import com.google.common.collect.ImmutableList;
-
-                class Test {
-                    ImmutableList<String> getList() {
-                        return ImmutableList.copyOf(new ArrayList<>());
-                    }
-                }
-                """
-            ),
-            10
-          )
-        );
-    }
-
-    @Test
-    void doNotChangeFieldAssignmentToImmutableList() {
-        rewriteRun(
-          version(
-            //language=java
-            java(
-              """
-                import java.util.ArrayList;
-                import com.google.common.collect.ImmutableList;
-
-                class Test {
-                    ImmutableList<String> m;
-
-                    {
-                        this.m = ImmutableList.copyOf(new ArrayList<>());
-                    }
-                }
-                """
-            ),
-            10
-          )
-        );
-    }
-
-    @Test
-    void doNotChangeAssignsToImmutableList() {
-        rewriteRun(
-          version(
-            //language=java
-            java(
-              """
-                import java.util.ArrayList;
-                import com.google.common.collect.ImmutableList;
-
-                class Test {
-                    ImmutableList<String> m;
-
-                    void init() {
-                        m = ImmutableList.copyOf(new ArrayList<>());
-                    }
                 }
                 """
             ),
@@ -318,51 +249,6 @@ class NoGuavaImmutableListCopyOfTest implements RewriteTest {
     }
 
     @Test
-    void doNotChangeIterableArgument() {
-        rewriteRun(
-          version(
-            //language=java
-            java(
-              """
-                import java.util.List;
-                import com.google.common.collect.ImmutableList;
-
-                class Test {
-                    List<String> copy(Iterable<String> values) {
-                        return ImmutableList.copyOf(values);
-                    }
-                }
-                """
-            ),
-            21
-          )
-        );
-    }
-
-    @Test
-    void doNotChangeIteratorArgument() {
-        rewriteRun(
-          version(
-            //language=java
-            java(
-              """
-                import java.util.Iterator;
-                import java.util.List;
-                import com.google.common.collect.ImmutableList;
-
-                class Test {
-                    List<String> copy(Iterator<String> values) {
-                        return ImmutableList.copyOf(values);
-                    }
-                }
-                """
-            ),
-            21
-          )
-        );
-    }
-
-    @Test
     void doChangeAssignFromImmutableListToList() {
         rewriteRun(
           spec -> spec.recipe(new NoGuavaImmutableListCopyOf(true)),
@@ -393,5 +279,124 @@ class NoGuavaImmutableListCopyOfTest implements RewriteTest {
             11
           )
         );
+    }
+
+    @Nested
+    class NoChange {
+
+        @Test
+        void doNotChangeReturnsImmutableList() {
+            rewriteRun(
+              version(
+                //language=java
+                java(
+                  """
+                    import java.util.ArrayList;
+                    import com.google.common.collect.ImmutableList;
+
+                    class Test {
+                        ImmutableList<String> getList() {
+                            return ImmutableList.copyOf(new ArrayList<>());
+                        }
+                    }
+                    """
+                ),
+                10
+              )
+            );
+        }
+
+        @Test
+        void doNotChangeFieldAssignmentToImmutableList() {
+            rewriteRun(
+              version(
+                //language=java
+                java(
+                  """
+                    import java.util.ArrayList;
+                    import com.google.common.collect.ImmutableList;
+
+                    class Test {
+                        ImmutableList<String> m;
+
+                        {
+                            this.m = ImmutableList.copyOf(new ArrayList<>());
+                        }
+                    }
+                    """
+                ),
+                10
+              )
+            );
+        }
+
+        @Test
+        void doNotChangeAssignsToImmutableList() {
+            rewriteRun(
+              version(
+                //language=java
+                java(
+                  """
+                    import java.util.ArrayList;
+                    import com.google.common.collect.ImmutableList;
+
+                    class Test {
+                        ImmutableList<String> m;
+
+                        void init() {
+                            m = ImmutableList.copyOf(new ArrayList<>());
+                        }
+                    }
+                    """
+                ),
+                10
+              )
+            );
+        }
+
+        @Test
+        void doNotChangeIterableArgument() {
+            rewriteRun(
+              version(
+                //language=java
+                java(
+                  """
+                    import java.util.List;
+                    import com.google.common.collect.ImmutableList;
+
+                    class Test {
+                        List<String> copy(Iterable<String> values) {
+                            return ImmutableList.copyOf(values);
+                        }
+                    }
+                    """
+                ),
+                21
+              )
+            );
+        }
+
+        @Test
+        void doNotChangeIteratorArgument() {
+            rewriteRun(
+              version(
+                //language=java
+                java(
+                  """
+                    import java.util.Iterator;
+                    import java.util.List;
+                    import com.google.common.collect.ImmutableList;
+
+                    class Test {
+                        List<String> copy(Iterator<String> values) {
+                            return ImmutableList.copyOf(values);
+                        }
+                    }
+                    """
+                ),
+                21
+              )
+            );
+        }
     }
 }

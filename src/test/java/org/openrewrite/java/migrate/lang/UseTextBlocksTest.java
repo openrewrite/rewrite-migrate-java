@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.UnaryOperator;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.Issue;
@@ -42,108 +43,26 @@ class UseTextBlocksTest implements RewriteTest {
           .allSources(s -> s.markers(javaVersion(17)));
     }
 
+    @DocumentExample
     @Test
-    void keepsEncodedDataInOrdinarySource() {
+    void regular() {
         rewriteRun(
           //language=java
           java(
             """
-              class Table {
-                  String withControls = "\\1\\37\\12" +
-                          "\\1\\10";
-                  String withNoncharacter = "a\\uFFFF\\12" +
-                          "b";
-                  String withOnlyOctalNewlines = "\\12" +
-                          "\\012";
-                  String withUnpairedHighSurrogate = "one\\n" +
-                          "\\uD800\\ntwo\\n";
-                  String withUnpairedLowSurrogate = "one\\n" +
-                          "\\uDFFF\\ntwo\\n";
-                  String withBidiEmbedding = "one\\n" +
-                          "\\u202E\\ntwo\\n";
-                  String withBidiIsolate = "one\\n" +
-                          "\\u2066\\ntwo\\n";
-                  String withZeroWidthSpace = "one\\n" +
-                          "\\u200B\\ntwo\\n";
-                  String withLineSeparator = "one\\n" +
-                          "\\u2028\\ntwo\\n";
-                  String withParagraphSeparator = "one\\n" +
-                          "\\u2029\\ntwo\\n";
-                  String withPrivateUse = "one\\n" +
-                          "\\uE000\\ntwo\\n";
-                  String withUnassigned = "one\\n" +
-                          "\\u0378\\ntwo\\n";
-                  String withBinaryTail = "one\\n" +
-                          "two\\n" +
-                          "\\1";
+              class Test {
+                  String query = "SELECT * FROM\\n" +
+                          "my_table\\n" +
+                          "WHERE something = 1;";
               }
-              """
-          )
-        );
-    }
-
-    @Test
-    void skipsGeneratedSourceDirectory() {
-        rewriteRun(
-          //language=java
-          java("""
-              class Table {
-                  String message = "first\\n" +
-                          "second";
-              }
-              """, spec -> spec.path("module/src-gen/example/Table.java")),
-          java("""
-              class XtendTable {
-                  String message = "first\\n" +
-                          "second";
-              }
-              """, spec -> spec.path("module/xtend-gen/example/XtendTable.java"))
-        );
-    }
-
-    @Test
-    void skipsAntlrHeaders() {
-        rewriteRun(
-          //language=java
-          java("""
-              // $ANTLR 3.5 Example.g 2020-01-01
-              class OldParser {
-                  String message = "first\\n" +
-                          "second";
-              }
-              """),
-          //language=java
-          java("""
-              // Generated from Example.g4 by ANTLR 4.13.2
-              package example;
-
-              class NewParser {
-                  String message = "first\\n" +
-                          "second";
-              }
-              """)
-        );
-    }
-
-    @Test
-    void skipsEntireFileContainingGeneratedDeclarations() {
-        rewriteRun(
-          //language=java
-          java(
+              """,
             """
-              import javax.annotation.processing.Generated;
-
-              class Mixed {
-                  @Generated("example")
-                  String generated() {
-                      return "first\\n" +
-                              "second";
-                  }
-
-                  String handwritten() {
-                      return "first\\n" +
-                              "second";
-                  }
+              class Test {
+                  String query = \"""
+                          SELECT * FROM
+                          my_table
+                          WHERE something = 1;\\
+                          \""";
               }
               """
           )
@@ -170,32 +89,6 @@ class UseTextBlocksTest implements RewriteTest {
 
               \t\tSecond
               \t\t\""";
-              }
-              """
-          )
-        );
-    }
-
-    @DocumentExample
-    @Test
-    void regular() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              class Test {
-                  String query = "SELECT * FROM\\n" +
-                          "my_table\\n" +
-                          "WHERE something = 1;";
-              }
-              """,
-            """
-              class Test {
-                  String query = \"""
-                          SELECT * FROM
-                          my_table
-                          WHERE something = 1;\\
-                          \""";
               }
               """
           )
@@ -399,70 +292,6 @@ class UseTextBlocksTest implements RewriteTest {
     }
 
     @Test
-    void noChangeForStringBlocks() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              class Test {
-                  String query = \"""
-                         SELECT * FROM
-                         my_table
-                         \""" +
-                         "WHERE something = 1;";
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotDropLineComments() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              class Test {
-                  String query = "SELECT * FROM\\n" + // table query
-                          "my_table\\n" +
-                          "WHERE something = 1;";
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotDropBlockComments() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              class Test {
-                  String query = "SELECT * FROM\\n" + /* table name */ "my_table\\n" +
-                          "WHERE something = 1;";
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void preferNoChangeIfCarriageReturnInContent() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              class Test {
-                  String text = "Deliberate\\r\\n" +
-                          "carriage return";
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void preferChangeIfNoNewLineInContent() {
         rewriteRun(
           //language=java
@@ -481,37 +310,6 @@ class UseTextBlocksTest implements RewriteTest {
                           my_table\\
                            WHERE something = 1;\\
                           \""";
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void preferNoChangeIfNoNewLineInContent() {
-        rewriteRun(
-          spec -> spec.recipe(new UseTextBlocks(false)),
-          //language=java
-          java(
-            """
-              class Test {
-                  String query = "SELECT * FROM " +
-                          "my_table " +
-                          "WHERE something = 1;";
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void noChangeIfNoNewLineInConcatenation() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              class Test {
-                  String query = "SELECT * FROM \\n" + "my_table \\n" + "WHERE something = 1;";
               }
               """
           )
@@ -1000,74 +798,6 @@ class UseTextBlocksTest implements RewriteTest {
         );
     }
 
-    @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/260")
-    @Test
-        //@Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/261")
-    void doNotPartiallyReplaceWithTextBlocks() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              public class Test {
-                  public void method() {
-                      int variable = 1;
-                      String stringWithVariableInIt =
-                          "This " +
-                          "is  " +
-                          "text " +
-                          "BEFORE the variable " +
-                          variable +
-                          "This " +
-                          "is  " +
-                          "text " +
-                          "AFTER the variable. ";
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/261")
-    @Test
-    void doNotPartiallyReplaceWithTextBlocksWithIntLiteral() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              public class Test {
-                  public void method() {
-                      String stringWithVariableInIt =
-                          "This " +
-                          "is  " +
-                          "text " +
-                          "BEFORE the variable " +
-                          1 +
-                          "This " +
-                          "is  " +
-                          "text " +
-                          "AFTER the variable. ";
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/501")
-    @Test
-    void shouldNotUpdateKotlinCode() {
-        rewriteRun(
-          kotlin(
-            """
-              const val MULTI_LINE_MESSAGE =
-                 \s"This is a multi-line message and should not be updated. " +
-                         \s"This is the second sentence of such message."
-              """
-          )
-        );
-    }
-
     @Issue("https://github.com/moderneinc/customer-requests/issues/1763")
     @Test
     void noLineContinuationWhenContentHasNewlines() {
@@ -1161,26 +891,6 @@ class UseTextBlocksTest implements RewriteTest {
         );
     }
 
-    @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/1110")
-    @Test
-    void supplementaryCharacterAsSurrogatePair() {
-        // The Java parser currently returns a corrupted value/valueSource for string literals containing
-        // supplementary characters encoded as surrogate pairs. Until that is fixed upstream, the recipe
-        // must bail out rather than emit a broken text block that drops or re-escapes content.
-        rewriteRun(
-          java(
-            """
-             class Test {
-               String json =
-                   "{\\n"
-                       + "  \\"euro\\": 1,\\n"
-                       + "  \\"ligature\\": 2,\\n"
-                       + "  \\"\\ud834\\udd20\\": 3\\n"
-                       + "}";
-             }""",
-            src -> src.markers(javaVersion(17))));
-    }
-
     @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/555")
     @Test
     void textBlockTrailingEscape() {
@@ -1207,21 +917,6 @@ class UseTextBlocksTest implements RewriteTest {
     }
 
     @Test
-    void doNotStripTrailingWhitespaceThatCannotBeEscaped() {
-        // A text block strips the U+3000 at the end of the line, so the string would lose it
-        rewriteRun(
-          java(
-            """
-             class Test {
-                 String s = "class A {\\n" +
-                         "\\t\\tfoo\\n" +
-                         "\\t\\tbar\\u3000\\n" +
-                         "}\\n";
-             }""",
-            src -> src.markers(javaVersion(17))));
-    }
-
-    @Test
     void whitespaceThatCannotBeEscapedWithinALine() {
         rewriteRun(
           java(
@@ -1238,5 +933,323 @@ class UseTextBlocksTest implements RewriteTest {
                          \""";
              }""",
             src -> src.markers(javaVersion(17))));
+    }
+
+    @Nested
+    class NoChange {
+
+        @Test
+        void keepsEncodedDataInOrdinarySource() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  class Table {
+                      String withControls = "\\1\\37\\12" +
+                              "\\1\\10";
+                      String withNoncharacter = "a\\uFFFF\\12" +
+                              "b";
+                      String withOnlyOctalNewlines = "\\12" +
+                              "\\012";
+                      String withUnpairedHighSurrogate = "one\\n" +
+                              "\\uD800\\ntwo\\n";
+                      String withUnpairedLowSurrogate = "one\\n" +
+                              "\\uDFFF\\ntwo\\n";
+                      String withBidiEmbedding = "one\\n" +
+                              "\\u202E\\ntwo\\n";
+                      String withBidiIsolate = "one\\n" +
+                              "\\u2066\\ntwo\\n";
+                      String withZeroWidthSpace = "one\\n" +
+                              "\\u200B\\ntwo\\n";
+                      String withLineSeparator = "one\\n" +
+                              "\\u2028\\ntwo\\n";
+                      String withParagraphSeparator = "one\\n" +
+                              "\\u2029\\ntwo\\n";
+                      String withPrivateUse = "one\\n" +
+                              "\\uE000\\ntwo\\n";
+                      String withUnassigned = "one\\n" +
+                              "\\u0378\\ntwo\\n";
+                      String withBinaryTail = "one\\n" +
+                              "two\\n" +
+                              "\\1";
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void skipsGeneratedSourceDirectory() {
+            rewriteRun(
+              //language=java
+              java(
+                  """
+                  class Table {
+                      String message = "first\\n" +
+                              "second";
+                  }
+                  """,
+                      spec -> spec.path("module/src-gen/example/Table.java")),
+              java(
+                  """
+                  class XtendTable {
+                      String message = "first\\n" +
+                              "second";
+                  }
+                  """,
+                      spec -> spec.path("module/xtend-gen/example/XtendTable.java"))
+            );
+        }
+
+        @Test
+        void skipsAntlrHeaders() {
+            rewriteRun(
+              //language=java
+              java(
+                  """
+                  // $ANTLR 3.5 Example.g 2020-01-01
+                  class OldParser {
+                      String message = "first\\n" +
+                              "second";
+                  }
+                  """
+              ),
+              //language=java
+              java(
+                  """
+                  // Generated from Example.g4 by ANTLR 4.13.2
+                  package example;
+
+                  class NewParser {
+                      String message = "first\\n" +
+                              "second";
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void skipsEntireFileContainingGeneratedDeclarations() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import javax.annotation.processing.Generated;
+
+                  class Mixed {
+                      @Generated("example")
+                      String generated() {
+                          return "first\\n" +
+                                  "second";
+                      }
+
+                      String handwritten() {
+                          return "first\\n" +
+                                  "second";
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noChangeForStringBlocks() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  class Test {
+                      String query = \"""
+                             SELECT * FROM
+                             my_table
+                             \""" +
+                             "WHERE something = 1;";
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotDropLineComments() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  class Test {
+                      String query = "SELECT * FROM\\n" + // table query
+                              "my_table\\n" +
+                              "WHERE something = 1;";
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotDropBlockComments() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  class Test {
+                      String query = "SELECT * FROM\\n" + /* table name */ "my_table\\n" +
+                              "WHERE something = 1;";
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void preferNoChangeIfCarriageReturnInContent() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  class Test {
+                      String text = "Deliberate\\r\\n" +
+                              "carriage return";
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void preferNoChangeIfNoNewLineInContent() {
+            rewriteRun(
+              spec -> spec.recipe(new UseTextBlocks(false)),
+              //language=java
+              java(
+                """
+                  class Test {
+                      String query = "SELECT * FROM " +
+                              "my_table " +
+                              "WHERE something = 1;";
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noChangeIfNoNewLineInConcatenation() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  class Test {
+                      String query = "SELECT * FROM \\n" + "my_table \\n" + "WHERE something = 1;";
+                  }
+                  """
+              )
+            );
+        }
+
+        @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/260")
+        @Test
+            //@Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/261")
+        void doNotPartiallyReplaceWithTextBlocks() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  public class Test {
+                      public void method() {
+                          int variable = 1;
+                          String stringWithVariableInIt =
+                              "This " +
+                              "is  " +
+                              "text " +
+                              "BEFORE the variable " +
+                              variable +
+                              "This " +
+                              "is  " +
+                              "text " +
+                              "AFTER the variable. ";
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/261")
+        @Test
+        void doNotPartiallyReplaceWithTextBlocksWithIntLiteral() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  public class Test {
+                      public void method() {
+                          String stringWithVariableInIt =
+                              "This " +
+                              "is  " +
+                              "text " +
+                              "BEFORE the variable " +
+                              1 +
+                              "This " +
+                              "is  " +
+                              "text " +
+                              "AFTER the variable. ";
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/501")
+        @Test
+        void shouldNotUpdateKotlinCode() {
+            rewriteRun(
+              kotlin(
+                """
+                  const val MULTI_LINE_MESSAGE =
+                     \s"This is a multi-line message and should not be updated. " +
+                             \s"This is the second sentence of such message."
+                  """
+              )
+            );
+        }
+
+        @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/1110")
+        @Test
+        void supplementaryCharacterAsSurrogatePair() {
+            // The Java parser currently returns a corrupted value/valueSource for string literals containing
+            // supplementary characters encoded as surrogate pairs. Until that is fixed upstream, the recipe
+            // must bail out rather than emit a broken text block that drops or re-escapes content.
+            rewriteRun(
+              java(
+                """
+                 class Test {
+                   String json =
+                       "{\\n"
+                           + "  \\"euro\\": 1,\\n"
+                           + "  \\"ligature\\": 2,\\n"
+                           + "  \\"\\ud834\\udd20\\": 3\\n"
+                           + "}";
+                 }""",
+                src -> src.markers(javaVersion(17))));
+        }
+
+        @Test
+        void doNotStripTrailingWhitespaceThatCannotBeEscaped() {
+            // A text block strips the U+3000 at the end of the line, so the string would lose it
+            rewriteRun(
+              java(
+                """
+                 class Test {
+                     String s = "class A {\\n" +
+                             "\\t\\tfoo\\n" +
+                             "\\t\\tbar\\u3000\\n" +
+                             "}\\n";
+                 }""",
+                src -> src.markers(javaVersion(17))));
+        }
     }
 }

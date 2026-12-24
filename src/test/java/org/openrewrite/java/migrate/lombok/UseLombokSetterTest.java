@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate.lombok;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.Issue;
@@ -309,191 +310,6 @@ class UseLombokSetterTest implements RewriteTest {
     }
 
     @Test
-    void noChangeWhenMethodNameDoesntMatch() {
-        rewriteRun(// language=java
-          java(
-            """
-              class A {
-
-                  int foo = 9;
-
-                  public A() {
-                  }
-
-                  public void setfoo(int foo) {//method name wrong
-                      this.foo = foo;
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void noChangeWhenParameterTypeDoesntMatch() {
-        rewriteRun(// language=java
-          java(
-            """
-              class A {
-
-                  int foo = 9;
-
-                  public A() {
-                  }
-
-                  public void setFoo(long foo) {//parameter type wrong
-                      this.foo = (int) foo;
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void noChangeWhenFieldIsNotAssigned() {
-        rewriteRun(// language=java
-          java(
-            """
-              class A {
-
-                  int foo = 9;
-                  int ba = 10;
-
-                  public A() {
-                  }
-
-                  public void setFoo(int foo) {
-                      int foo = foo;
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void noChangeWhenDifferentFieldIsAssigned() {
-        rewriteRun(// language=java
-          java(
-            """
-              class A {
-
-                  int foo = 9;
-                  int ba = 10;
-
-                  public A() {
-                  }
-
-                  public void setFoo(int foo) {
-                      this.ba = foo; //assigns wrong variable
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void noChangeWhenSideEffects1() {
-        rewriteRun(// language=java
-          java(
-            """
-              class A {
-
-                  int foo = 9;
-                  int ba = 10;
-
-                  public A() {
-                  }
-
-                  public void setFoo(int foo) {
-                      foo++;//does extra stuff
-                      this.foo = foo;
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void noChangeWhenParameterIsTransformed() {
-        rewriteRun(// language=java
-          java(
-            """
-              class A {
-
-                  String name;
-
-                  public void setName(String name) {
-                      this.name = name.trim();
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void noChangeWhenParameterIsCopied() {
-        rewriteRun(// language=java
-          java(
-            """
-              import java.util.ArrayList;
-              import java.util.List;
-
-              class A {
-
-                  List<String> items;
-
-                  public void setItems(List<String> items) {
-                      this.items = new ArrayList<>(items);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void noChangeWhenConstantIsAssigned() {
-        rewriteRun(// language=java
-          java(
-            """
-              class A {
-
-                  int foo = 9;
-
-                  public void setFoo(int foo) {
-                      this.foo = 5;
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void noChangeWhenOtherFieldIsAssigned() {
-        rewriteRun(// language=java
-          java(
-            """
-              class A {
-
-                  int foo = 9;
-                  int ba = 10;
-
-                  public void setFoo(int foo) {
-                      this.foo = ba;
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void replacePrimitiveBoolean() {
         rewriteRun(// language=java
           java(
@@ -541,24 +357,6 @@ class UseLombokSetterTest implements RewriteTest {
 
                   @Setter
                   boolean isFoo;
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doesNotReplacePrimitiveBooleanSetterWithWrongLombokName() {
-        rewriteRun(// language=java
-          java(
-            """
-              class A {
-
-                  boolean isFoo;
-
-                  public void setIsFoo(boolean isFoo) {
-                      this.isFoo = isFoo;
-                  }
               }
               """
           )
@@ -670,25 +468,6 @@ class UseLombokSetterTest implements RewriteTest {
         );
     }
 
-    @Test
-    void noChangeNestedClassSetter() {
-        rewriteRun(// language=java
-          java(
-            """
-              class Outer {
-                  int foo = 9;
-
-                  class Inner {
-                      public void setFoo(int foo) {
-                          Outer.this.foo = foo;
-                      }
-                  }
-              }
-              """
-          )
-        );
-    }
-
     @Issue("https://github.com/openrewrite/rewrite/issues/5015")
     @Test
     void addOnMethodArgIfAnnotated() {
@@ -748,62 +527,288 @@ class UseLombokSetterTest implements RewriteTest {
         );
     }
 
-    @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/870")
-    @Test
-    void noChangeWhenInstanceMethodAccessesStaticField() {
-        rewriteRun(// language=java
-          java(
-            """
-              class A {
-                  static int field;
-                  void setField(int field) {
-                      A.field = field;
-                  }
-              }
-              """
-          )
-        );
-    }
+    @Nested
+    class NoChange {
 
-    @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/870")
-    @Test
-    void noChangeWhenInstanceMethodAccessesStaticFieldWithThis() {
-        rewriteRun(// language=java
-          java(
-            """
-              class A {
-                  static int field;
-                  void setField(int field) {
-                      this.field = field;
-                  }
-              }
-              """
-          )
-        );
-    }
+        @Test
+        void noChangeWhenMethodNameDoesntMatch() {
+            rewriteRun(// language=java
+              java(
+                """
+                  class A {
 
-    @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/872")
-    @Test
-    void noChangeWhenMethodSetsFieldOfAnotherObject() {
-        rewriteRun(// language=java
-          java(
-            """
-              public class A {
+                      int foo = 9;
 
-                  private class Sample {
-                      public Long number;
-                  }
+                      public A() {
+                      }
 
-                  private class Inner {
-                      static Sample sample = null;
-
-                      private void setNumber(Long value) {
-                          sample.number = value;
+                      public void setfoo(int foo) {//method name wrong
+                          this.foo = foo;
                       }
                   }
-              }
-              """
-          )
-        );
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noChangeWhenParameterTypeDoesntMatch() {
+            rewriteRun(// language=java
+              java(
+                """
+                  class A {
+
+                      int foo = 9;
+
+                      public A() {
+                      }
+
+                      public void setFoo(long foo) {//parameter type wrong
+                          this.foo = (int) foo;
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noChangeWhenFieldIsNotAssigned() {
+            rewriteRun(// language=java
+              java(
+                """
+                  class A {
+
+                      int foo = 9;
+                      int ba = 10;
+
+                      public A() {
+                      }
+
+                      public void setFoo(int foo) {
+                          int foo = foo;
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noChangeWhenDifferentFieldIsAssigned() {
+            rewriteRun(// language=java
+              java(
+                """
+                  class A {
+
+                      int foo = 9;
+                      int ba = 10;
+
+                      public A() {
+                      }
+
+                      public void setFoo(int foo) {
+                          this.ba = foo; //assigns wrong variable
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noChangeWhenSideEffects1() {
+            rewriteRun(// language=java
+              java(
+                """
+                  class A {
+
+                      int foo = 9;
+                      int ba = 10;
+
+                      public A() {
+                      }
+
+                      public void setFoo(int foo) {
+                          foo++;//does extra stuff
+                          this.foo = foo;
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noChangeWhenParameterIsTransformed() {
+            rewriteRun(// language=java
+              java(
+                """
+                  class A {
+
+                      String name;
+
+                      public void setName(String name) {
+                          this.name = name.trim();
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noChangeWhenParameterIsCopied() {
+            rewriteRun(// language=java
+              java(
+                """
+                  import java.util.ArrayList;
+                  import java.util.List;
+
+                  class A {
+
+                      List<String> items;
+
+                      public void setItems(List<String> items) {
+                          this.items = new ArrayList<>(items);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noChangeWhenConstantIsAssigned() {
+            rewriteRun(// language=java
+              java(
+                """
+                  class A {
+
+                      int foo = 9;
+
+                      public void setFoo(int foo) {
+                          this.foo = 5;
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noChangeWhenOtherFieldIsAssigned() {
+            rewriteRun(// language=java
+              java(
+                """
+                  class A {
+
+                      int foo = 9;
+                      int ba = 10;
+
+                      public void setFoo(int foo) {
+                          this.foo = ba;
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doesNotReplacePrimitiveBooleanSetterWithWrongLombokName() {
+            rewriteRun(// language=java
+              java(
+                """
+                  class A {
+
+                      boolean isFoo;
+
+                      public void setIsFoo(boolean isFoo) {
+                          this.isFoo = isFoo;
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noChangeNestedClassSetter() {
+            rewriteRun(// language=java
+              java(
+                """
+                  class Outer {
+                      int foo = 9;
+
+                      class Inner {
+                          public void setFoo(int foo) {
+                              Outer.this.foo = foo;
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/870")
+        @Test
+        void noChangeWhenInstanceMethodAccessesStaticField() {
+            rewriteRun(// language=java
+              java(
+                """
+                  class A {
+                      static int field;
+                      void setField(int field) {
+                          A.field = field;
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/870")
+        @Test
+        void noChangeWhenInstanceMethodAccessesStaticFieldWithThis() {
+            rewriteRun(// language=java
+              java(
+                """
+                  class A {
+                      static int field;
+                      void setField(int field) {
+                          this.field = field;
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/872")
+        @Test
+        void noChangeWhenMethodSetsFieldOfAnotherObject() {
+            rewriteRun(// language=java
+              java(
+                """
+                  public class A {
+
+                      private class Sample {
+                          public Long number;
+                      }
+
+                      private class Inner {
+                          static Sample sample = null;
+
+                          private void setNumber(Long value) {
+                              sample.number = value;
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }

@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate.util;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.Issue;
@@ -154,47 +155,6 @@ class UseSetOfTest implements RewriteTest {
     }
 
     @Test
-    void doesNotChangeHashSetWithConstructorArgs() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.HashSet;
-              import java.util.Set;
-
-              class Test {
-                  Set<String> existing = Set.of("x");
-                  Set<String> s = new HashSet<>(existing) {{
-                      add("a");
-                  }};
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doesNotChangeWhenContainsNonAddStatements() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.HashSet;
-              import java.util.Set;
-
-              class Test {
-                  Set<String> s = new HashSet<>() {{
-                      add("a");
-                      System.out.println("debug");
-                      add("b");
-                  }};
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void transformsWhenUsedAsMethodArgument() {
         //language=java
         rewriteRun(
@@ -298,173 +258,218 @@ class UseSetOfTest implements RewriteTest {
         );
     }
 
-    @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/1181")
-    @Test
-    void doNotChangeLinkedHashSetBuiltWithAddStatements() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.LinkedHashSet;
+    @Nested
+    class NoChange {
 
-              class Test {
-                  void m() {
-                      LinkedHashSet<String> tags = new LinkedHashSet<>();
-                      tags.add("alpha");
-                      tags.add("beta");
-                      tags.add("gamma");
+        @Test
+        void doesNotChangeHashSetWithConstructorArgs() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.HashSet;
+                  import java.util.Set;
+
+                  class Test {
+                      Set<String> existing = Set.of("x");
+                      Set<String> s = new HashSet<>(existing) {{
+                          add("a");
+                      }};
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/1181")
-    @Test
-    void doNotChangeTreeSetBuiltWithAddStatements() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.Set;
-              import java.util.TreeSet;
+        @Test
+        void doesNotChangeWhenContainsNonAddStatements() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.HashSet;
+                  import java.util.Set;
 
-              class Test {
-                  void m() {
-                      Set<String> tags = new TreeSet<>();
-                      tags.add("alpha");
-                      tags.add("beta");
+                  class Test {
+                      Set<String> s = new HashSet<>() {{
+                          add("a");
+                          System.out.println("debug");
+                          add("b");
+                      }};
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/1181")
-    @Test
-    void doNotChangeAnonymousLinkedHashSet() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.LinkedHashSet;
-              import java.util.Set;
+        @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/1181")
+        @Test
+        void doNotChangeLinkedHashSetBuiltWithAddStatements() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.LinkedHashSet;
 
-              class Test {
-                  static final Set<String> ORDERED = new LinkedHashSet<>() {{
-                      add("alpha");
-                      add("beta");
-                  }};
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void proseSingleAddBelowThresholdLeftAlone() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.HashSet;
-              import java.util.Set;
-
-              class Test {
-                  void m() {
-                      Set<String> tags = new HashSet<>();
-                      tags.add("alpha");
+                  class Test {
+                      void m() {
+                          LinkedHashSet<String> tags = new LinkedHashSet<>();
+                          tags.add("alpha");
+                          tags.add("beta");
+                          tags.add("gamma");
+                      }
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Test
-    void proseInterveningStatementStopsAccumulation() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.HashSet;
-              import java.util.Set;
+        @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/1181")
+        @Test
+        void doNotChangeTreeSetBuiltWithAddStatements() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.Set;
+                  import java.util.TreeSet;
 
-              class Test {
-                  void m() {
-                      Set<String> tags = new HashSet<>();
-                      tags.add("alpha");
-                      System.out.println("debug");
-                      tags.add("beta");
+                  class Test {
+                      void m() {
+                          Set<String> tags = new TreeSet<>();
+                          tags.add("alpha");
+                          tags.add("beta");
+                      }
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Test
-    void proseArgReferencingTargetIsBail() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.HashSet;
-              import java.util.Set;
+        @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/1181")
+        @Test
+        void doNotChangeAnonymousLinkedHashSet() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.LinkedHashSet;
+                  import java.util.Set;
 
-              class Test {
-                  void m() {
-                      Set<String> tags = new HashSet<>();
-                      tags.add("first");
-                      tags.add("size:" + tags.size());
+                  class Test {
+                      static final Set<String> ORDERED = new LinkedHashSet<>() {{
+                          add("alpha");
+                          add("beta");
+                      }};
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Test
-    void proseNullArgIsBail() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.HashSet;
-              import java.util.Set;
+        @Test
+        void proseSingleAddBelowThresholdLeftAlone() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.HashSet;
+                  import java.util.Set;
 
-              class Test {
-                  void m() {
-                      Set<String> tags = new HashSet<>();
-                      tags.add("alpha");
-                      tags.add(null);
+                  class Test {
+                      void m() {
+                          Set<String> tags = new HashSet<>();
+                          tags.add("alpha");
+                      }
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Test
-    void proseRawSetLeftAlone() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.HashSet;
-              import java.util.Set;
+        @Test
+        void proseInterveningStatementStopsAccumulation() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.HashSet;
+                  import java.util.Set;
 
-              class Test {
-                  void m() {
-                      Set tags = new HashSet();
-                      tags.add("alpha");
-                      tags.add("beta");
+                  class Test {
+                      void m() {
+                          Set<String> tags = new HashSet<>();
+                          tags.add("alpha");
+                          System.out.println("debug");
+                          tags.add("beta");
+                      }
                   }
-              }
-              """
-          )
-        );
+                  """
+              )
+            );
+        }
+
+        @Test
+        void proseArgReferencingTargetIsBail() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.HashSet;
+                  import java.util.Set;
+
+                  class Test {
+                      void m() {
+                          Set<String> tags = new HashSet<>();
+                          tags.add("first");
+                          tags.add("size:" + tags.size());
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void proseNullArgIsBail() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.HashSet;
+                  import java.util.Set;
+
+                  class Test {
+                      void m() {
+                          Set<String> tags = new HashSet<>();
+                          tags.add("alpha");
+                          tags.add(null);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void proseRawSetLeftAlone() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.HashSet;
+                  import java.util.Set;
+
+                  class Test {
+                      void m() {
+                          Set tags = new HashSet();
+                          tags.add("alpha");
+                          tags.add("beta");
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }

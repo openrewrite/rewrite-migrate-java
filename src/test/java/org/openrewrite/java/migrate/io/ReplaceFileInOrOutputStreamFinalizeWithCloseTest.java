@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate.io;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.java.search.FindMethods;
@@ -132,71 +133,6 @@ class ReplaceFileInOrOutputStreamFinalizeWithCloseTest implements RewriteTest {
     }
 
     @Test
-    void noChangeOnAnyOtherFinalize() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.io.FileInputStream;
-              import java.io.IOException;
-
-              class FooBar extends FileInputStream {
-                 FooBar() throws IOException {
-                     super("foo");
-                 }
-                 public void test() {
-                     new Object().finalize();
-                 }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void noChangeWithCloseForFileInputStream() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.io.FileInputStream;
-              import java.io.IOException;
-
-              class FooBar extends FileInputStream {
-                 FooBar() throws IOException {
-                     super("foo");
-                 }
-                 public void test() throws IOException {
-                     FileInputStream obj = new FileInputStream("foo");
-                     obj.close();
-                 }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void noFinalizerUsedForFileInputStream() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.io.FileInputStream;
-              import java.io.IOException;
-
-              class FooBar {
-                 public void test() throws IOException {
-                     FileInputStream obj = new FileInputStream("foo");
-                     obj.read();
-                 }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void removeFinalizerForFileOutputStream() {
         //language=java
         rewriteRun(
@@ -225,5 +161,74 @@ class ReplaceFileInOrOutputStreamFinalizeWithCloseTest implements RewriteTest {
               """
           )
         );
+    }
+
+    @Nested
+    class NoChange {
+
+        @Test
+        void noChangeOnAnyOtherFinalize() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.io.FileInputStream;
+                  import java.io.IOException;
+
+                  class FooBar extends FileInputStream {
+                     FooBar() throws IOException {
+                         super("foo");
+                     }
+                     public void test() {
+                         new Object().finalize();
+                     }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noChangeWithCloseForFileInputStream() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.io.FileInputStream;
+                  import java.io.IOException;
+
+                  class FooBar extends FileInputStream {
+                     FooBar() throws IOException {
+                         super("foo");
+                     }
+                     public void test() throws IOException {
+                         FileInputStream obj = new FileInputStream("foo");
+                         obj.close();
+                     }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noFinalizerUsedForFileInputStream() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.io.FileInputStream;
+                  import java.io.IOException;
+
+                  class FooBar {
+                     public void test() throws IOException {
+                         FileInputStream obj = new FileInputStream("foo");
+                         obj.read();
+                     }
+                  }
+                  """
+              )
+            );
+        }
     }
 }

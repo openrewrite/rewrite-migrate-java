@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate.lang.var;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.test.RecipeSpec;
@@ -169,23 +170,6 @@ class UseVarForConstructorsTest implements RewriteTest {
     }
 
     @Test
-    void doNotReplaceWhenJavaVersionBelow10() {
-        rewriteRun(
-          spec -> spec.allSources(s -> s.markers(javaVersion(9))),
-          //language=java
-          java(
-            """
-              class Test {
-                  void test() {
-                      StringBuilder sb = new StringBuilder();
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void parenthesizedConstructorInitializer() {
         rewriteRun(
           //language=java
@@ -212,75 +196,96 @@ class UseVarForConstructorsTest implements RewriteTest {
         );
     }
 
-    @Test
-    void doNotReplaceInvalidPatterns() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.ArrayList;
-              import java.util.List;
+    @Nested
+    class NoChange {
 
-              class Test {
-                  // Field declarations
-                  private final ArrayList<String> privateField = new ArrayList<>();
-                  protected final ArrayList<String> protectedField = new ArrayList<>();
-                  public final ArrayList<String> publicField = new ArrayList<>();
-                  final ArrayList<String> packageField = new ArrayList<>();
-                  ArrayList<String> nonFinalField = new ArrayList<>();
-
-                  void test() {
-                      // Interface vs implementation
-                      List<String> list = new ArrayList<>();
-
-                      // Supertype
-                      Object obj = new StringBuilder();
-
-                      // Already using var
-                      var existing = new ArrayList<>();
-
-                      // No initializer
-                      ArrayList<String> noInit;
-                      noInit = new ArrayList<>();
-
-                      // Not a constructor call
-                      ArrayList<String> fromFactory = getList();
-
-                      // Multiple variables
-                      String a = "a", b = "b";
-
-                      // Null initializer
-                      StringBuilder nullInit = null;
-
-                      // Anonymous inner class
-                      ArrayList<String> anonList = new ArrayList<String>() {};
-                      Runnable r = new Runnable() {
-                          @Override
-                          public void run() {}
-                      };
+        @Test
+        void doNotReplaceWhenJavaVersionBelow10() {
+            rewriteRun(
+              spec -> spec.allSources(s -> s.markers(javaVersion(9))),
+              //language=java
+              java(
+                """
+                  class Test {
+                      void test() {
+                          StringBuilder sb = new StringBuilder();
+                      }
                   }
+                  """
+              )
+            );
+        }
 
-                  ArrayList<String> getList() {
-                      return new ArrayList<>();
+        @Test
+        void doNotReplaceInvalidPatterns() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import java.util.ArrayList;
+                  import java.util.List;
+
+                  class Test {
+                      // Field declarations
+                      private final ArrayList<String> privateField = new ArrayList<>();
+                      protected final ArrayList<String> protectedField = new ArrayList<>();
+                      public final ArrayList<String> publicField = new ArrayList<>();
+                      final ArrayList<String> packageField = new ArrayList<>();
+                      ArrayList<String> nonFinalField = new ArrayList<>();
+
+                      void test() {
+                          // Interface vs implementation
+                          List<String> list = new ArrayList<>();
+
+                          // Supertype
+                          Object obj = new StringBuilder();
+
+                          // Already using var
+                          var existing = new ArrayList<>();
+
+                          // No initializer
+                          ArrayList<String> noInit;
+                          noInit = new ArrayList<>();
+
+                          // Not a constructor call
+                          ArrayList<String> fromFactory = getList();
+
+                          // Multiple variables
+                          String a = "a", b = "b";
+
+                          // Null initializer
+                          StringBuilder nullInit = null;
+
+                          // Anonymous inner class
+                          ArrayList<String> anonList = new ArrayList<String>() {};
+                          Runnable r = new Runnable() {
+                              @Override
+                              public void run() {}
+                          };
+                      }
+
+                      ArrayList<String> getList() {
+                          return new ArrayList<>();
+                      }
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Test
-    void doNotSpliceVarIntoGroovyDef() {
-        rewriteRun(
-          //language=groovy
-          groovy(
-            """
-              def stripVmExtension(File dir) {
-                  def newFile = new File(dir, "child")
-                  assert newFile != null
-              }
-              """
-          )
-        );
+        @Test
+        void doNotSpliceVarIntoGroovyDef() {
+            rewriteRun(
+              //language=groovy
+              groovy(
+                """
+                  def stripVmExtension(File dir) {
+                      def newFile = new File(dir, "child")
+                      assert newFile != null
+                  }
+                  """
+              )
+            );
+        }
     }
 }

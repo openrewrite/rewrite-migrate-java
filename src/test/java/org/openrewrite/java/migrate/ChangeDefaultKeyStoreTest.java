@@ -16,6 +16,7 @@
 package org.openrewrite.java.migrate;
 
 import org.intellij.lang.annotations.Language;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.test.RecipeSpec;
@@ -111,55 +112,6 @@ class ChangeDefaultKeyStoreTest implements RewriteTest {
     }
 
     @Test
-    void keepExplicitType() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import java.io.FileInputStream;
-              import java.io.IOException;
-              import java.security.Key;
-              import java.security.KeyStore;
-
-              class Foo {
-               	void bar() {
-               		try{
-               			KeyStore keystore = KeyStore.getInstance("jks");
-               			char[] password = "your_keystore_password".toCharArray();
-               			FileInputStream keystoreFile = new FileInputStream("path_to_your_keystore_file.jks");
-               			keystore.load(keystoreFile, password);
-               		}
-               		catch (Exception e) {
-               			e.printStackTrace();
-               		}
-               	}
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void keepStringForJava11() {
-        rewriteRun(
-          //language=java
-          java(
-            BEFORE,
-            spec -> spec.markers(javaVersion(11)))
-        );
-    }
-
-    @Test
-    void keepStringForJava17() {
-        rewriteRun(
-          //language=java
-          java(
-            BEFORE,
-            spec -> spec.markers(javaVersion(17)))
-        );
-    }
-
-    @Test
     void pinKeyStoreTypeWhenMigratingFromJava8() {
         rewriteRun(
           spec -> spec.recipeFromResources("org.openrewrite.java.migrate.Java8toJava11"),
@@ -185,23 +137,76 @@ class ChangeDefaultKeyStoreTest implements RewriteTest {
         );
     }
 
-    @Test
-    void keepDefaultTypeWhenAlreadyOnJava11() {
-        rewriteRun(
-          spec -> spec.recipeFromResources("org.openrewrite.java.migrate.Java8toJava11"),
-          //language=java
-          java(
-            """
-              import java.security.KeyStore;
+    @Nested
+    class NoChange {
 
-              class Foo {
-                  String type() {
-                      return KeyStore.getDefaultType();
+        @Test
+        void keepExplicitType() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import java.io.FileInputStream;
+                  import java.io.IOException;
+                  import java.security.Key;
+                  import java.security.KeyStore;
+
+                  class Foo {
+                   	void bar() {
+                   		try{
+                   			KeyStore keystore = KeyStore.getInstance("jks");
+                   			char[] password = "your_keystore_password".toCharArray();
+                   			FileInputStream keystoreFile = new FileInputStream("path_to_your_keystore_file.jks");
+                   			keystore.load(keystoreFile, password);
+                   		}
+                   		catch (Exception e) {
+                   			e.printStackTrace();
+                   		}
+                   	}
                   }
-              }
-              """,
-            spec -> spec.markers(javaVersion(11))
-          )
-        );
+                  """
+              )
+            );
+        }
+
+        @Test
+        void keepStringForJava11() {
+            rewriteRun(
+              //language=java
+              java(
+                BEFORE,
+                spec -> spec.markers(javaVersion(11)))
+            );
+        }
+
+        @Test
+        void keepStringForJava17() {
+            rewriteRun(
+              //language=java
+              java(
+                BEFORE,
+                spec -> spec.markers(javaVersion(17)))
+            );
+        }
+
+        @Test
+        void keepDefaultTypeWhenAlreadyOnJava11() {
+            rewriteRun(
+              spec -> spec.recipeFromResources("org.openrewrite.java.migrate.Java8toJava11"),
+              //language=java
+              java(
+                """
+                  import java.security.KeyStore;
+
+                  class Foo {
+                      String type() {
+                          return KeyStore.getDefaultType();
+                      }
+                  }
+                  """,
+                spec -> spec.markers(javaVersion(11))
+              )
+            );
+        }
     }
 }

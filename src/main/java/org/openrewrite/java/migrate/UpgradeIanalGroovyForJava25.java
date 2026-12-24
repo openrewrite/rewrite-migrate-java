@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate;
 
+import java.util.Optional;
 import lombok.Getter;
 import org.openrewrite.ExecutionContext;
 import org.openrewrite.Recipe;
@@ -24,8 +25,6 @@ import org.openrewrite.maven.tree.Plugin;
 import org.openrewrite.maven.tree.ResolvedPom;
 import org.openrewrite.xml.AddToTagVisitor;
 import org.openrewrite.xml.tree.Xml;
-
-import java.util.Optional;
 
 public class UpgradeIanalGroovyForJava25 extends Recipe {
     private static final String GROUP = "org.codehaus.mojo";

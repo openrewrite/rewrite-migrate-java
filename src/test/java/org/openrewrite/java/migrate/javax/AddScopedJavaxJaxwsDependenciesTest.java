@@ -32,12 +32,13 @@ import org.openrewrite.java.marker.JavaSourceSet;
 import org.openrewrite.maven.tree.*;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
-import org.openrewrite.test.SourceSpecs;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.openrewrite.gradle.Assertions.buildGradle;
 import static org.openrewrite.java.Assertions.*;
 import static org.openrewrite.maven.Assertions.pomXml;
+import static org.openrewrite.test.SourceSpecs.dir;
+import static org.openrewrite.test.SourceSpecs.text;
 
 class AddScopedJavaxJaxwsDependenciesTest implements RewriteTest {
     @Override
@@ -292,8 +293,8 @@ class AddScopedJavaxJaxwsDependenciesTest implements RewriteTest {
     @Test
     void unmodelledChildBuildStillSeparatesItsSourcesFromParent() {
         rewriteRun(pomXml(pom("jakarta.xml.ws", "jakarta.xml.ws-api", "2.3.3", "test")),
-          SourceSpecs.dir("child",
-            SourceSpecs.text("unmodelled child", spec -> spec.path("pom.xml")),
+          dir("child",
+            text("unmodelled child", spec -> spec.path("pom.xml")),
             srcMainJava(java("class Example { javax.xml.ws.http.HTTPException error; }"))));
     }
 

@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate.guava;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -59,139 +60,6 @@ class NoGuavaImmutableListOfTest implements RewriteTest {
             ),
             9
           )
-        );
-    }
-
-    @Test
-    void doNotChangeReturnsImmutableList() {
-        rewriteRun(
-          version(
-            //language=java
-            java(
-              """
-                import com.google.common.collect.ImmutableList;
-
-                class Test {
-                    ImmutableList<String> getList() {
-                        return ImmutableList.of();
-                    }
-                }
-                """
-            )
-            , 9)
-        );
-
-    }
-
-    @Test
-    void doNotChangeFieldAssignmentToImmutableList() {
-        rewriteRun(
-          version(
-            //language=java
-            java(
-              """
-                import com.google.common.collect.ImmutableList;
-
-                class Test {
-                    ImmutableList<String> m;
-
-                    {
-                        this.m = ImmutableList.of();
-                    }
-                }
-                """
-            )
-            , 9)
-        );
-    }
-
-    @Test
-    void doNotChangeAssignsToImmutableList() {
-        rewriteRun(
-          version(
-            //language=java
-            java(
-              """
-                import com.google.common.collect.ImmutableList;
-
-                class Test {
-                    ImmutableList<String> m;
-
-                    void init() {
-                        m = ImmutableList.of();
-                    }
-                }
-                """
-            )
-            , 9)
-        );
-    }
-
-    @Test
-    void doNotChangeNewClass() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import com.google.common.collect.ImmutableList;
-
-              public class A {
-                  ImmutableList<String> immutableList;
-                  public A(ImmutableList<String> immutableList) {
-                      this.immutableList = immutableList;
-                  }
-              }
-              """
-          ),
-          version(
-            //language=java
-            java(
-              """
-                import com.google.common.collect.ImmutableList;
-
-                class Test {
-                    A a = new A(ImmutableList.of());
-                }
-                """)
-            , 9)
-        );
-    }
-
-    @Test
-    void doNotChangeMethodInvocation() {
-        rewriteRun(
-          spec -> spec.parser(
-            JavaParser.fromJavaVersion()
-              .classpath("guava")
-              .dependsOn(
-                //language=java
-                """
-                  import com.google.common.collect.ImmutableList;
-
-                  public class A {
-                      ImmutableList<String> immutableList;
-                      public void method(ImmutableList<String> immutableList) {
-                          this.immutableList = immutableList;
-                      }
-                  }
-                  """
-              )
-          ),
-          version(
-            //language=java
-            java(
-              """
-                import com.google.common.collect.ImmutableList;
-
-                class Test {
-                    void method() {
-                        A a = new A();
-                        a.method(ImmutableList.of());
-                    }
-                }
-                """
-            )
-            , 9)
         );
     }
 
@@ -505,27 +373,6 @@ class NoGuavaImmutableListOfTest implements RewriteTest {
         );
     }
 
-    @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/256")
-    @Test
-    void doChangeAssignToImmutableMap() {
-        //language=java
-        rewriteRun(
-          version(
-            java(
-              """
-                import com.google.common.collect.ImmutableList;
-                import java.util.List;
-
-                class A {
-                    Object o = List.of(ImmutableList.of(1, 2), ImmutableList.of(2, 3));
-                }
-                """
-            ),
-            9
-          )
-        );
-    }
-
     @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/489")
     @Test
     void doChangeWithStreamOperation() {
@@ -548,28 +395,6 @@ class NoGuavaImmutableListOfTest implements RewriteTest {
                 class A {
                     void test() {
                         final List<Integer> list = List.of(1, 2).stream().toList();
-                    }
-                }
-                """
-            ),
-            11
-          )
-        );
-    }
-
-    @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/489")
-    @Test
-    void doNotChangeWithImmutableListMethod() {
-        rewriteRun(
-          version(
-            //language=java
-            java(
-              """
-                import com.google.common.collect.ImmutableList;
-
-                class A {
-                    void test() {
-                        ImmutableList.of(1, 2).asList();
                     }
                 }
                 """
@@ -696,32 +521,6 @@ class NoGuavaImmutableListOfTest implements RewriteTest {
     }
 
     @Test
-    void doNotChangeReturnInsideLambda() {
-        rewriteRun(
-          version(
-            //language=java
-            java(
-              """
-                import com.google.common.collect.ImmutableList;
-                import java.util.List;
-                import java.util.function.Supplier;
-
-                class A {
-                    List<String> test() {
-                        Supplier<ImmutableList<String>> supplier = () -> {
-                            return ImmutableList.of("a");
-                        };
-                        return supplier.get();
-                    }
-                }
-                """
-            ),
-            11
-          )
-        );
-    }
-
-    @Test
     void singleArrayElementConvertsOnlyForPrimitiveArrays() {
         rewriteRun(
           version(
@@ -805,5 +604,211 @@ class NoGuavaImmutableListOfTest implements RewriteTest {
             11
           )
         );
+    }
+
+    @Nested
+    class NoChange {
+
+        @Test
+        void doNotChangeReturnsImmutableList() {
+            rewriteRun(
+              version(
+                //language=java
+                java(
+                  """
+                    import com.google.common.collect.ImmutableList;
+
+                    class Test {
+                        ImmutableList<String> getList() {
+                            return ImmutableList.of();
+                        }
+                    }
+                    """
+                )
+                , 9)
+            );
+
+        }
+
+        @Test
+        void doNotChangeFieldAssignmentToImmutableList() {
+            rewriteRun(
+              version(
+                //language=java
+                java(
+                  """
+                    import com.google.common.collect.ImmutableList;
+
+                    class Test {
+                        ImmutableList<String> m;
+
+                        {
+                            this.m = ImmutableList.of();
+                        }
+                    }
+                    """
+                )
+                , 9)
+            );
+        }
+
+        @Test
+        void doNotChangeAssignsToImmutableList() {
+            rewriteRun(
+              version(
+                //language=java
+                java(
+                  """
+                    import com.google.common.collect.ImmutableList;
+
+                    class Test {
+                        ImmutableList<String> m;
+
+                        void init() {
+                            m = ImmutableList.of();
+                        }
+                    }
+                    """
+                )
+                , 9)
+            );
+        }
+
+        @Test
+        void doNotChangeNewClass() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import com.google.common.collect.ImmutableList;
+
+                  public class A {
+                      ImmutableList<String> immutableList;
+                      public A(ImmutableList<String> immutableList) {
+                          this.immutableList = immutableList;
+                      }
+                  }
+                  """
+              ),
+              version(
+                //language=java
+                java(
+                  """
+                    import com.google.common.collect.ImmutableList;
+
+                    class Test {
+                        A a = new A(ImmutableList.of());
+                    }
+                    """)
+                , 9)
+            );
+        }
+
+        @Test
+        void doNotChangeMethodInvocation() {
+            rewriteRun(
+              spec -> spec.parser(
+                JavaParser.fromJavaVersion()
+                  .classpath("guava")
+                  .dependsOn(
+                    //language=java
+                    """
+                      import com.google.common.collect.ImmutableList;
+
+                      public class A {
+                          ImmutableList<String> immutableList;
+                          public void method(ImmutableList<String> immutableList) {
+                              this.immutableList = immutableList;
+                          }
+                      }
+                      """
+                  )
+              ),
+              version(
+                //language=java
+                java(
+                  """
+                    import com.google.common.collect.ImmutableList;
+
+                    class Test {
+                        void method() {
+                            A a = new A();
+                            a.method(ImmutableList.of());
+                        }
+                    }
+                    """
+                )
+                , 9)
+            );
+        }
+
+        @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/256")
+        @Test
+        void doChangeAssignToImmutableMap() {
+            //language=java
+            rewriteRun(
+              version(
+                java(
+                  """
+                    import com.google.common.collect.ImmutableList;
+                    import java.util.List;
+
+                    class A {
+                        Object o = List.of(ImmutableList.of(1, 2), ImmutableList.of(2, 3));
+                    }
+                    """
+                ),
+                9
+              )
+            );
+        }
+
+        @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/489")
+        @Test
+        void doNotChangeWithImmutableListMethod() {
+            rewriteRun(
+              version(
+                //language=java
+                java(
+                  """
+                    import com.google.common.collect.ImmutableList;
+
+                    class A {
+                        void test() {
+                            ImmutableList.of(1, 2).asList();
+                        }
+                    }
+                    """
+                ),
+                11
+              )
+            );
+        }
+
+        @Test
+        void doNotChangeReturnInsideLambda() {
+            rewriteRun(
+              version(
+                //language=java
+                java(
+                  """
+                    import com.google.common.collect.ImmutableList;
+                    import java.util.List;
+                    import java.util.function.Supplier;
+
+                    class A {
+                        List<String> test() {
+                            Supplier<ImmutableList<String>> supplier = () -> {
+                                return ImmutableList.of("a");
+                            };
+                            return supplier.get();
+                        }
+                    }
+                    """
+                ),
+                11
+              )
+            );
+        }
     }
 }

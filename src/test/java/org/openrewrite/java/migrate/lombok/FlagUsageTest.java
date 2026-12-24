@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate.lombok;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.test.RecipeSpec;
@@ -37,20 +38,6 @@ class FlagUsageTest implements RewriteTest {
               aaa=true
               zzz=true
               """,
-            """
-              aaa=true
-              lombok.val.flagUsage = error
-              zzz=true
-              """,
-            spec -> spec.path("lombok.config")
-          )
-        );
-    }
-
-    @Test
-    void noChanges() {
-        rewriteRun(
-          text(
             """
               aaa=true
               lombok.val.flagUsage = error
@@ -158,30 +145,6 @@ class FlagUsageTest implements RewriteTest {
     }
 
     @Test
-    void clearIsLeftAlone() {
-        rewriteRun(
-          text(
-            """
-              clear lombok.val.flagUsage
-              """,
-            spec -> spec.path("lombok.config")
-          )
-        );
-    }
-
-    @Test
-    void notALombokConfig() {
-        rewriteRun(
-          text(
-            """
-              aaa=true
-              """,
-            spec -> spec.path("application.properties")
-          )
-        );
-    }
-
-    @Test
     void sortsBeforeVar() {
         rewriteRun(
           text(
@@ -249,5 +212,47 @@ class FlagUsageTest implements RewriteTest {
             spec -> spec.path("lombok.config")
           )
         );
+    }
+
+    @Nested
+    class NoChange {
+
+        @Test
+        void noChanges() {
+            rewriteRun(
+              text(
+                """
+                  aaa=true
+                  lombok.val.flagUsage = error
+                  zzz=true
+                  """,
+                spec -> spec.path("lombok.config")
+              )
+            );
+        }
+
+        @Test
+        void clearIsLeftAlone() {
+            rewriteRun(
+              text(
+                """
+                  clear lombok.val.flagUsage
+                  """,
+                spec -> spec.path("lombok.config")
+              )
+            );
+        }
+
+        @Test
+        void notALombokConfig() {
+            rewriteRun(
+              text(
+                """
+                  aaa=true
+                  """,
+                spec -> spec.path("application.properties")
+              )
+            );
+        }
     }
 }

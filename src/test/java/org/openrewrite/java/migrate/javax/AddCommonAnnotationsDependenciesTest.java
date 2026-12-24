@@ -16,6 +16,7 @@
 package org.openrewrite.java.migrate.javax;
 import java.util.List;
 import java.util.Map;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.Issue;
@@ -93,58 +94,6 @@ class AddCommonAnnotationsDependenciesTest implements RewriteTest {
     }
 
     @Test
-    void preserveJavaxAlongsideModernTransitiveAnnotations() {
-        rewriteRun(pomXml(
-          """
-          <project>
-            <modelVersion>4.0.0</modelVersion>
-            <groupId>org.sample</groupId>
-            <artifactId>sample</artifactId>
-            <version>1</version>
-            <dependencies>
-              <dependency>
-                <groupId>org.apache.cxf</groupId>
-                <artifactId>cxf-core</artifactId>
-                <version>4.0.5</version>
-              </dependency>
-              <dependency>
-                <groupId>javax.annotation</groupId>
-                <artifactId>javax.annotation-api</artifactId>
-                <version>1.3.2</version>
-                <scope>test</scope>
-              </dependency>
-            </dependencies>
-          </project>
-          """));
-    }
-
-    @Test
-    void preserveJavaxAlongsidePropertyBasedModernAnnotations() {
-        rewriteRun(pomXml(
-          """
-          <project>
-            <modelVersion>4.0.0</modelVersion>
-            <groupId>org.sample</groupId>
-            <artifactId>sample</artifactId>
-            <version>1</version>
-            <properties><annotations.version>2.1.1</annotations.version></properties>
-            <dependencies>
-              <dependency>
-                <groupId>jakarta.annotation</groupId>
-                <artifactId>jakarta.annotation-api</artifactId>
-                <version>${annotations.version}</version>
-              </dependency>
-              <dependency>
-                <groupId>javax.annotation</groupId>
-                <artifactId>javax.annotation-api</artifactId>
-                <version>1.3.2</version>
-              </dependency>
-            </dependencies>
-          </project>
-          """));
-    }
-
-    @Test
     void addSeparateJavaxDependencyForModernGraph() {
         rewriteRun(
           spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn("package javax.annotation; public @interface Generated {}")),
@@ -202,36 +151,6 @@ class AddCommonAnnotationsDependenciesTest implements RewriteTest {
             )
           )
         );
-    }
-
-    @Test
-    void preserveManagedModernAnnotations() {
-        rewriteRun(pomXml(
-          """
-          <project>
-            <modelVersion>4.0.0</modelVersion>
-            <groupId>org.sample</groupId>
-            <artifactId>sample</artifactId>
-            <version>1</version>
-            <properties><annotations.version>3.0.0</annotations.version></properties>
-            <dependencyManagement>
-              <dependencies>
-                <dependency>
-                  <groupId>jakarta.annotation</groupId>
-                  <artifactId>jakarta.annotation-api</artifactId>
-                  <version>${annotations.version}</version>
-                </dependency>
-              </dependencies>
-            </dependencyManagement>
-            <dependencies>
-              <dependency>
-                <groupId>javax.annotation</groupId>
-                <artifactId>javax.annotation-api</artifactId>
-                <version>1.3.2</version>
-              </dependency>
-            </dependencies>
-          </project>
-          """));
     }
 
     @Test
@@ -366,48 +285,134 @@ class AddCommonAnnotationsDependenciesTest implements RewriteTest {
         );
     }
 
-    @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/1312")
-    @Test
-    void doNotAddDependencyForJsr305Annotations() {
-        rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(
-            "package javax.annotation; public @interface Nullable {}",
-            "package javax.annotation.concurrent; public @interface ThreadSafe {}")),
-          mavenProject("my-project",
-            //language=java
-            srcMainJava(
-              java(
-                """
-                  import javax.annotation.Nullable;
-                  import javax.annotation.concurrent.ThreadSafe;
+    @Nested
+    class NoChange {
 
-                  @ThreadSafe
-                  class A {
-                      @Nullable
-                      private String name;
-                  }
-                  """
-              )
-            ),
-            //language=xml
-            pomXml(
+        @Test
+        void preserveJavaxAlongsideModernTransitiveAnnotations() {
+            rewriteRun(pomXml(
               """
-                <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>org.sample</groupId>
-                  <artifactId>sample</artifactId>
-                  <version>1.0.0</version>
+              <project>
+                <modelVersion>4.0.0</modelVersion>
+                <groupId>org.sample</groupId>
+                <artifactId>sample</artifactId>
+                <version>1</version>
+                <dependencies>
+                  <dependency>
+                    <groupId>org.apache.cxf</groupId>
+                    <artifactId>cxf-core</artifactId>
+                    <version>4.0.5</version>
+                  </dependency>
+                  <dependency>
+                    <groupId>javax.annotation</groupId>
+                    <artifactId>javax.annotation-api</artifactId>
+                    <version>1.3.2</version>
+                    <scope>test</scope>
+                  </dependency>
+                </dependencies>
+              </project>
+              """));
+        }
+
+        @Test
+        void preserveJavaxAlongsidePropertyBasedModernAnnotations() {
+            rewriteRun(pomXml(
+              """
+              <project>
+                <modelVersion>4.0.0</modelVersion>
+                <groupId>org.sample</groupId>
+                <artifactId>sample</artifactId>
+                <version>1</version>
+                <properties><annotations.version>2.1.1</annotations.version></properties>
+                <dependencies>
+                  <dependency>
+                    <groupId>jakarta.annotation</groupId>
+                    <artifactId>jakarta.annotation-api</artifactId>
+                    <version>${annotations.version}</version>
+                  </dependency>
+                  <dependency>
+                    <groupId>javax.annotation</groupId>
+                    <artifactId>javax.annotation-api</artifactId>
+                    <version>1.3.2</version>
+                  </dependency>
+                </dependencies>
+              </project>
+              """));
+        }
+
+        @Test
+        void preserveManagedModernAnnotations() {
+            rewriteRun(pomXml(
+              """
+              <project>
+                <modelVersion>4.0.0</modelVersion>
+                <groupId>org.sample</groupId>
+                <artifactId>sample</artifactId>
+                <version>1</version>
+                <properties><annotations.version>3.0.0</annotations.version></properties>
+                <dependencyManagement>
                   <dependencies>
                     <dependency>
-                      <groupId>com.google.code.findbugs</groupId>
-                      <artifactId>jsr305</artifactId>
-                      <version>3.0.2</version>
+                      <groupId>jakarta.annotation</groupId>
+                      <artifactId>jakarta.annotation-api</artifactId>
+                      <version>${annotations.version}</version>
                     </dependency>
                   </dependencies>
-                </project>
-                """
-            )
-          )
-        );
+                </dependencyManagement>
+                <dependencies>
+                  <dependency>
+                    <groupId>javax.annotation</groupId>
+                    <artifactId>javax.annotation-api</artifactId>
+                    <version>1.3.2</version>
+                  </dependency>
+                </dependencies>
+              </project>
+              """));
+        }
+
+        @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/1312")
+        @Test
+        void doNotAddDependencyForJsr305Annotations() {
+            rewriteRun(
+              spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(
+                "package javax.annotation; public @interface Nullable {}",
+                "package javax.annotation.concurrent; public @interface ThreadSafe {}")),
+              mavenProject("my-project",
+                //language=java
+                srcMainJava(
+                  java(
+                    """
+                      import javax.annotation.Nullable;
+                      import javax.annotation.concurrent.ThreadSafe;
+
+                      @ThreadSafe
+                      class A {
+                          @Nullable
+                          private String name;
+                      }
+                      """
+                  )
+                ),
+                //language=xml
+                pomXml(
+                  """
+                    <project>
+                      <modelVersion>4.0.0</modelVersion>
+                      <groupId>org.sample</groupId>
+                      <artifactId>sample</artifactId>
+                      <version>1.0.0</version>
+                      <dependencies>
+                        <dependency>
+                          <groupId>com.google.code.findbugs</groupId>
+                          <artifactId>jsr305</artifactId>
+                          <version>3.0.2</version>
+                        </dependency>
+                      </dependencies>
+                    </project>
+                    """
+                )
+              )
+            );
+        }
     }
 }

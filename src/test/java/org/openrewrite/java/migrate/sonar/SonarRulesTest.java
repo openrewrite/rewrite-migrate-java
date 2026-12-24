@@ -32,15 +32,6 @@ class SonarRulesTest implements RewriteTest {
         spec.recipeFromResources("org.openrewrite.java.migrate.sonar.SonarRules");
     }
 
-    @Test
-    void compositesResolve() {
-        assertThat(Environment.builder().scanRuntimeClasspath().build()
-          .activateRecipes("org.openrewrite.java.migrate.sonar.SonarRules")
-          .validateAll())
-          .filteredOn(Validated::isInvalid)
-          .isEmpty();
-    }
-
     @DocumentExample
     @Test
     void runsSonarRules() {
@@ -69,5 +60,14 @@ class SonarRulesTest implements RewriteTest {
               """
           )
         );
+    }
+
+    @Test
+    void compositesResolve() {
+        assertThat(Environment.builder().scanRuntimeClasspath().build()
+          .activateRecipes("org.openrewrite.java.migrate.sonar.SonarRules")
+          .validateAll())
+          .filteredOn(Validated::isInvalid)
+          .isEmpty();
     }
 }

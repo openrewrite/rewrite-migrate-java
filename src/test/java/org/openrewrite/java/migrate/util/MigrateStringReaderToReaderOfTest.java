@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate.util;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledForJreRange;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -68,24 +69,6 @@ class MigrateStringReaderToReaderOfTest implements RewriteTest {
     }
 
     @Test
-    void doNotMigrateStringReaderVariable() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import java.io.StringReader;
-
-              class Test {
-                  void test(String content) {
-                      StringReader reader = new StringReader(content);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void migrateMethodReturningReader() {
         rewriteRun(
           //language=java
@@ -106,24 +89,6 @@ class MigrateStringReaderToReaderOfTest implements RewriteTest {
               class Test {
                   Reader createReader(String content) {
                       return Reader.of(content);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotMigrateMethodReturningStringReader() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import java.io.StringReader;
-
-              class Test {
-                  StringReader createReader(String content) {
-                      return new StringReader(content);
                   }
               }
               """
@@ -184,25 +149,6 @@ class MigrateStringReaderToReaderOfTest implements RewriteTest {
                   void test(String s1, String s2) {
                       Reader reader1 = Reader.of(s1);
                       Reader reader2 = Reader.of(s2);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotMigrateAsMethodArgument() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import java.io.BufferedReader;
-              import java.io.StringReader;
-
-              class Test {
-                  void test(String content) {
-                      BufferedReader br = new BufferedReader(new StringReader(content));
                   }
               }
               """
@@ -303,26 +249,6 @@ class MigrateStringReaderToReaderOfTest implements RewriteTest {
     }
 
     @Test
-    void doNotMigrateBeforeJava25() {
-        rewriteRun(
-          spec -> spec.allSources(s -> s.markers(javaVersion(24))),
-          //language=java
-          java(
-            """
-              import java.io.Reader;
-              import java.io.StringReader;
-
-              class Test {
-                  void test(String content) {
-                      Reader reader = new StringReader(content);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void migrateComplexReturn() {
         rewriteRun(
           //language=java
@@ -358,39 +284,118 @@ class MigrateStringReaderToReaderOfTest implements RewriteTest {
         );
     }
 
-    @Test
-    void doNotMigrateLambdaReturn() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import java.io.Reader;
-              import java.io.StringReader;
-              import java.util.function.Function;
+    @Nested
+    class NoChange {
 
-              class Test {
-                  Function<String, Reader> factory = s -> new StringReader(s);
-              }
-              """
-          )
-        );
-    }
+        @Test
+        void doNotMigrateStringReaderVariable() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import java.io.StringReader;
 
-    @Test
-    void doNotMigrateMethodReference() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import java.io.Reader;
-              import java.io.StringReader;
-              import java.util.function.Function;
+                  class Test {
+                      void test(String content) {
+                          StringReader reader = new StringReader(content);
+                      }
+                  }
+                  """
+              )
+            );
+        }
 
-              class Test {
-                  Function<String, Reader> factory = StringReader::new;
-              }
-              """
-          )
-        );
+        @Test
+        void doNotMigrateMethodReturningStringReader() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import java.io.StringReader;
+
+                  class Test {
+                      StringReader createReader(String content) {
+                          return new StringReader(content);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotMigrateAsMethodArgument() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import java.io.BufferedReader;
+                  import java.io.StringReader;
+
+                  class Test {
+                      void test(String content) {
+                          BufferedReader br = new BufferedReader(new StringReader(content));
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotMigrateBeforeJava25() {
+            rewriteRun(
+              spec -> spec.allSources(s -> s.markers(javaVersion(24))),
+              //language=java
+              java(
+                """
+                  import java.io.Reader;
+                  import java.io.StringReader;
+
+                  class Test {
+                      void test(String content) {
+                          Reader reader = new StringReader(content);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotMigrateLambdaReturn() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import java.io.Reader;
+                  import java.io.StringReader;
+                  import java.util.function.Function;
+
+                  class Test {
+                      Function<String, Reader> factory = s -> new StringReader(s);
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotMigrateMethodReference() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import java.io.Reader;
+                  import java.io.StringReader;
+                  import java.util.function.Function;
+
+                  class Test {
+                      Function<String, Reader> factory = StringReader::new;
+                  }
+                  """
+              )
+            );
+        }
     }
 }

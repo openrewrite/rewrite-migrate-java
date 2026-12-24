@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate.guava;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -122,189 +123,6 @@ class NoGuavaPredicateTest implements RewriteTest {
         );
     }
 
-    @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/897")
-    @Test
-    void doNotChangeWhenUsingSetsFilter() {
-        // Sets.filter requires Guava Predicate as last parameter
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import com.google.common.base.Predicate;
-              import com.google.common.collect.Sets;
-              import java.util.Set;
-
-              class Test {
-                  Predicate<String> notEmpty = s -> !s.isEmpty();
-
-                  public Set<String> filterSet(Set<String> input) {
-                      return Sets.filter(input, notEmpty);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/883")
-    @Test
-    void doNotChangeWhenUsingIterablesFilter() {
-        // Iterables.filter requires Guava Predicate as last parameter
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import com.google.common.base.Predicate;
-              import com.google.common.collect.Iterables;
-              import java.util.List;
-
-              class Test {
-                  Predicate<Integer> isPositive = n -> n > 0;
-
-                  public Iterable<Integer> filterPositive(List<Integer> numbers) {
-                      return Iterables.filter(numbers, isPositive);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/899")
-    @Test
-    void doNotChangeWhenUsingCollectionsFilter() {
-        // Collections2.filter requires Guava Predicate as last parameter
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import com.google.common.base.Predicate;
-              import com.google.common.collect.Collections2;
-              import java.util.Collection;
-
-              class Test {
-                  Predicate<String> notEmpty = new Predicate<String>() {
-                      @Override public boolean apply(String s) {
-                          return !s.isEmpty();
-                      }
-                  };
-
-                  public Collection<String> filterCollection(Collection<String> input) {
-                      return Collections2.filter(input, notEmpty);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotChangeWhenUsingIteratorsFilter() {
-        // Iterators.filter requires Guava Predicate as last parameter
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import com.google.common.base.Predicate;
-              import com.google.common.collect.Iterators;
-
-              import java.util.Iterator;
-
-              class Test {
-                  Predicate<Integer> isPositive = n -> n > 0;
-
-                  public Iterator<Integer> filterPositive(Iterator<Integer> numbers) {
-                      return Iterators.filter(numbers, isPositive);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotChangeWhenUsingIterablesAny() {
-        // Iterables.any requires Guava Predicate as last parameter
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import com.google.common.base.Predicate;
-              import com.google.common.collect.Iterables;
-              import java.util.List;
-
-              class Test {
-                  public boolean any(List<Integer> input, Predicate<Integer> aPredicate) {
-                      return Iterables.any(input, aPredicate);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotChangeWhenUsingMapsFilterEntries() {
-        // Maps.filterEntries requires Guava Predicate as last parameter
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import com.google.common.base.Predicate;
-              import com.google.common.collect.Maps;
-              import java.util.Map;
-
-              class Test {
-                  public Map<String, String> filterMap(Map<String, String> input, Predicate<Map.Entry<String,String>> aPredicate) {
-                      return Maps.filterEntries(input, aPredicate);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotChangeWhenUsingMapsFilterValues() {
-        // Maps.filterValues requires Guava Predicate as last parameter
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import com.google.common.base.Predicate;
-              import com.google.common.collect.Maps;
-              import java.util.Map;
-
-              class Test {
-                  public Map<String, String> filterMap(Map<String, String> input, Predicate<String> aPredicate) {
-                      return Maps.filterValues(input, aPredicate);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotChangeWhenPredicateIsNotLastParameter() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import com.google.common.base.Predicate;
-              import com.google.common.collect.Iterables;
-              import java.util.List;
-
-              class Test {
-                  String firstEmpty(List<String> strings, Predicate<String> isEmpty) {
-                      return Iterables.find(strings, isEmpty, "none");
-                  }
-              }
-              """
-          )
-        );
-    }
-
     @Test
     void changeWhenCalledMethodReturnsGuavaPredicate() {
         rewriteRun(
@@ -331,24 +149,211 @@ class NoGuavaPredicateTest implements RewriteTest {
         );
     }
 
-    @Test
-    void doNotChangeWhenUsingMapsFilterKeys() {
-        // Maps.filterKeys requires Guava Predicate as last parameter
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import com.google.common.base.Predicate;
-              import com.google.common.collect.Maps;
-              import java.util.Map;
+    @Nested
+    class NoChange {
 
-              class Test {
-                  public Map<String, String> filterMap(Map<String, String> input, Predicate<String> aPredicate) {
-                      return Maps.filterKeys(input, aPredicate);
+        @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/897")
+        @Test
+        void doNotChangeWhenUsingSetsFilter() {
+            // Sets.filter requires Guava Predicate as last parameter
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import com.google.common.base.Predicate;
+                  import com.google.common.collect.Sets;
+                  import java.util.Set;
+
+                  class Test {
+                      Predicate<String> notEmpty = s -> !s.isEmpty();
+
+                      public Set<String> filterSet(Set<String> input) {
+                          return Sets.filter(input, notEmpty);
+                      }
                   }
-              }
-              """
-          )
-        );
+                  """
+              )
+            );
+        }
+
+        @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/883")
+        @Test
+        void doNotChangeWhenUsingIterablesFilter() {
+            // Iterables.filter requires Guava Predicate as last parameter
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import com.google.common.base.Predicate;
+                  import com.google.common.collect.Iterables;
+                  import java.util.List;
+
+                  class Test {
+                      Predicate<Integer> isPositive = n -> n > 0;
+
+                      public Iterable<Integer> filterPositive(List<Integer> numbers) {
+                          return Iterables.filter(numbers, isPositive);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/899")
+        @Test
+        void doNotChangeWhenUsingCollectionsFilter() {
+            // Collections2.filter requires Guava Predicate as last parameter
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import com.google.common.base.Predicate;
+                  import com.google.common.collect.Collections2;
+                  import java.util.Collection;
+
+                  class Test {
+                      Predicate<String> notEmpty = new Predicate<String>() {
+                          @Override public boolean apply(String s) {
+                              return !s.isEmpty();
+                          }
+                      };
+
+                      public Collection<String> filterCollection(Collection<String> input) {
+                          return Collections2.filter(input, notEmpty);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotChangeWhenUsingIteratorsFilter() {
+            // Iterators.filter requires Guava Predicate as last parameter
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import com.google.common.base.Predicate;
+                  import com.google.common.collect.Iterators;
+
+                  import java.util.Iterator;
+
+                  class Test {
+                      Predicate<Integer> isPositive = n -> n > 0;
+
+                      public Iterator<Integer> filterPositive(Iterator<Integer> numbers) {
+                          return Iterators.filter(numbers, isPositive);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotChangeWhenUsingIterablesAny() {
+            // Iterables.any requires Guava Predicate as last parameter
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import com.google.common.base.Predicate;
+                  import com.google.common.collect.Iterables;
+                  import java.util.List;
+
+                  class Test {
+                      public boolean any(List<Integer> input, Predicate<Integer> aPredicate) {
+                          return Iterables.any(input, aPredicate);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotChangeWhenUsingMapsFilterEntries() {
+            // Maps.filterEntries requires Guava Predicate as last parameter
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import com.google.common.base.Predicate;
+                  import com.google.common.collect.Maps;
+                  import java.util.Map;
+
+                  class Test {
+                      public Map<String, String> filterMap(Map<String, String> input, Predicate<Map.Entry<String,String>> aPredicate) {
+                          return Maps.filterEntries(input, aPredicate);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotChangeWhenUsingMapsFilterValues() {
+            // Maps.filterValues requires Guava Predicate as last parameter
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import com.google.common.base.Predicate;
+                  import com.google.common.collect.Maps;
+                  import java.util.Map;
+
+                  class Test {
+                      public Map<String, String> filterMap(Map<String, String> input, Predicate<String> aPredicate) {
+                          return Maps.filterValues(input, aPredicate);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotChangeWhenPredicateIsNotLastParameter() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import com.google.common.base.Predicate;
+                  import com.google.common.collect.Iterables;
+                  import java.util.List;
+
+                  class Test {
+                      String firstEmpty(List<String> strings, Predicate<String> isEmpty) {
+                          return Iterables.find(strings, isEmpty, "none");
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotChangeWhenUsingMapsFilterKeys() {
+            // Maps.filterKeys requires Guava Predicate as last parameter
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import com.google.common.base.Predicate;
+                  import com.google.common.collect.Maps;
+                  import java.util.Map;
+
+                  class Test {
+                      public Map<String, String> filterMap(Map<String, String> input, Predicate<String> aPredicate) {
+                          return Maps.filterKeys(input, aPredicate);
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }

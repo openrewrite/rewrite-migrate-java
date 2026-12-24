@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate.lombok;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.test.RecipeSpec;
@@ -109,49 +110,6 @@ class ConsolidateLombokConfigTest implements RewriteTest {
     }
 
     @Test
-    void conflictingDirectiveInNestedConfig() {
-        rewriteRun(
-          text(
-            """
-              config.stopBubbling = true
-              lombok.addLombokGeneratedAnnotation = true
-              """,
-            spec -> spec.path("lombok.config")
-          ),
-          text(
-            """
-              lombok.addLombokGeneratedAnnotation = false
-              """,
-            spec -> spec.path("a/lombok.config")
-          )
-        );
-    }
-
-    @Test
-    void conflictingDirectivesInNestedConfigs() {
-        rewriteRun(
-          text(
-            """
-              config.stopBubbling = true
-              """,
-            spec -> spec.path("lombok.config")
-          ),
-          text(
-            """
-              lombok.addLombokGeneratedAnnotation = true
-              """,
-            spec -> spec.path("a/lombok.config")
-          ),
-          text(
-            """
-              lombok.addLombokGeneratedAnnotation = false
-              """,
-            spec -> spec.path("b/lombok.config")
-          )
-        );
-    }
-
-    @Test
     void listDirectivesWithDifferentValuesDoNotConflict() {
         rewriteRun(
           text(
@@ -238,55 +196,6 @@ class ConsolidateLombokConfigTest implements RewriteTest {
     }
 
     @Test
-    void singleConfigIsNotChanged() {
-        rewriteRun(
-          text(
-            """
-              config.stopBubbling = true
-              lombok.addLombokGeneratedAnnotation = true
-              lombok.anyConstructor.addConstructorProperties = true
-              lombok.extern.findbugs.addSuppressFBWarnings = true
-              lombok.val.flagUsage = error
-              lombok.var.flagUsage = error
-              """,
-            spec -> spec.path("lombok.config")
-          )
-        );
-    }
-
-    @Test
-    void ignoreUnrelatedConfigFile() {
-        rewriteRun(
-          text(
-            """
-              config.stopBubbling = true
-              lombok.val.flagUsage = error
-              lombok.var.flagUsage = error
-              """,
-            spec -> spec.path("lombok.config")
-          ),
-          text(
-            """
-              whatever=true
-              """,
-            spec -> spec.path("unrelated/unrelated.config")
-          )
-        );
-    }
-
-    @Test
-    void doNothingWhenLombokConfigIsAbsent() {
-        rewriteRun(
-          text(
-            """
-              This is a README file.
-              """,
-            spec -> spec.path("README.md")
-          )
-        );
-    }
-
-    @Test
     void rootConfigIsNotReformatted() {
         rewriteRun(
           text(
@@ -316,25 +225,6 @@ class ConsolidateLombokConfigTest implements RewriteTest {
               lombok.addLombokGeneratedAnnotation = true
               """,
             doesNotExist(),
-            spec -> spec.path("a/lombok.config")
-          )
-        );
-    }
-
-    @Test
-    void rootConfigImportingAFileThatIsNotAmongTheSourcesIsLeftAlone() {
-        rewriteRun(
-          text(
-            """
-              import shared/base.config
-              config.stopBubbling = true
-              """,
-            spec -> spec.path("lombok.config")
-          ),
-          text(
-            """
-              lombok.val.flagUsage = error
-              """,
             spec -> spec.path("a/lombok.config")
           )
         );
@@ -398,31 +288,6 @@ class ConsolidateLombokConfigTest implements RewriteTest {
     }
 
     @Test
-    void directiveConflictingWithWhatTheRootImportsAbortsTheRecipe() {
-        rewriteRun(
-          text(
-            """
-              import shared/base.config
-              config.stopBubbling = true
-              """,
-            spec -> spec.path("lombok.config")
-          ),
-          text(
-            """
-              lombok.val.flagUsage = warning
-              """,
-            spec -> spec.path("shared/base.config")
-          ),
-          text(
-            """
-              lombok.val.flagUsage = error
-              """,
-            spec -> spec.path("a/lombok.config")
-          )
-        );
-    }
-
-    @Test
     void importsAreFollowedThroughTheFilesTheyName() {
         rewriteRun(
           text(
@@ -449,31 +314,6 @@ class ConsolidateLombokConfigTest implements RewriteTest {
               lombok.val.flagUsage = error
               """,
             doesNotExist(),
-            spec -> spec.path("a/lombok.config")
-          )
-        );
-    }
-
-    @Test
-    void importsThatLeadBackAroundAbortTheRecipe() {
-        rewriteRun(
-          text(
-            """
-              import shared/base.config
-              config.stopBubbling = true
-              """,
-            spec -> spec.path("lombok.config")
-          ),
-          text(
-            """
-              import ../lombok.config
-              """,
-            spec -> spec.path("shared/base.config")
-          ),
-          text(
-            """
-              lombok.val.flagUsage = error
-              """,
             spec -> spec.path("a/lombok.config")
           )
         );
@@ -559,140 +399,6 @@ class ConsolidateLombokConfigTest implements RewriteTest {
               lombok.val.flagUsage = error
               """,
             doesNotExist(),
-            spec -> spec.path("a/lombok.config")
-          )
-        );
-    }
-
-    @Test
-    void nestedConfigDeclaringStopBubblingIsLeftInPlace() {
-        rewriteRun(
-          text(
-            """
-              config.stopBubbling = true
-              lombok.val.flagUsage = error
-              """,
-            spec -> spec.path("lombok.config")
-          ),
-          text(
-            """
-              config.stopBubbling = true
-              lombok.addLombokGeneratedAnnotation = true
-              """,
-            spec -> spec.path("generated/lombok.config")
-          )
-        );
-    }
-
-    @Test
-    void nestedConfigTurningOffStopBubblingIsLeftInPlace() {
-        rewriteRun(
-          text(
-            """
-              config.stopBubbling = true
-              lombok.val.flagUsage = error
-              """,
-            spec -> spec.path("lombok.config")
-          ),
-          text(
-            """
-              config.stopBubbling = false
-              a=aValue
-              """,
-            spec -> spec.path("a/lombok.config")
-          )
-        );
-    }
-
-    @Test
-    void nestedImportIsLeftInPlace() {
-        rewriteRun(
-          text(
-            """
-              config.stopBubbling = true
-              """,
-            spec -> spec.path("lombok.config")
-          ),
-          text(
-            """
-              import base.config
-              lombok.val.flagUsage = error
-              """,
-            spec -> spec.path("a/lombok.config")
-          )
-        );
-    }
-
-    @Test
-    void nestedClearIsLeftInPlace() {
-        rewriteRun(
-          text(
-            """
-              config.stopBubbling = true
-              """,
-            spec -> spec.path("lombok.config")
-          ),
-          text(
-            """
-              clear lombok.copyableAnnotations
-              lombok.copyableAnnotations += com.example.Ann
-              """,
-            spec -> spec.path("a/lombok.config")
-          )
-        );
-    }
-
-    @Test
-    void nestedRemoveIsLeftInPlaceBecauseItsOrderMatters() {
-        rewriteRun(
-          text(
-            """
-              config.stopBubbling = true
-              """,
-            spec -> spec.path("lombok.config")
-          ),
-          text(
-            """
-              lombok.copyableAnnotations -= com.example.Ann
-              lombok.copyableAnnotations += com.example.Ann
-              """,
-            spec -> spec.path("a/lombok.config")
-          )
-        );
-    }
-
-    @Test
-    void nestedLinesLombokCannotReadAreLeftInPlace() {
-        rewriteRun(
-          text(
-            """
-              config.stopBubbling = true
-              """,
-            spec -> spec.path("lombok.config")
-          ),
-          text(
-            """
-              this is not a directive
-              lombok.val.flagUsage = error
-              """,
-            spec -> spec.path("a/lombok.config")
-          )
-        );
-    }
-
-    @Test
-    void nestedConfigWithNothingToHoistIsLeftInPlace() {
-        rewriteRun(
-          text(
-            """
-              config.stopBubbling = true
-              """,
-            spec -> spec.path("lombok.config")
-          ),
-          text(
-            """
-              # Nothing to see here.
-              """,
             spec -> spec.path("a/lombok.config")
           )
         );
@@ -806,44 +512,6 @@ class ConsolidateLombokConfigTest implements RewriteTest {
     }
 
     @Test
-    void rootClearOfAKeyBlocksHoistingThatKey() {
-        rewriteRun(
-          text(
-            """
-              config.stopBubbling = true
-              clear lombok.copyableAnnotations
-              """,
-            spec -> spec.path("lombok.config")
-          ),
-          text(
-            """
-              lombok.copyableAnnotations += com.example.Ann
-              """,
-            spec -> spec.path("a/lombok.config")
-          )
-        );
-    }
-
-    @Test
-    void rootRemovalOfAValueBlocksHoistingThatKey() {
-        rewriteRun(
-          text(
-            """
-              config.stopBubbling = true
-              lombok.copyableAnnotations -= com.example.Ann
-              """,
-            spec -> spec.path("lombok.config")
-          ),
-          text(
-            """
-              lombok.copyableAnnotations += com.example.Ann
-              """,
-            spec -> spec.path("a/lombok.config")
-          )
-        );
-    }
-
-    @Test
     void redundantNestedConfigIsDeletedWithoutChangingTheRoot() {
         rewriteRun(
           text(
@@ -923,19 +591,6 @@ class ConsolidateLombokConfigTest implements RewriteTest {
     }
 
     @Test
-    void noRootConfigIsCreatedWhenNoNestedConfigCanBeHoisted() {
-        rewriteRun(
-          text(
-            """
-              config.stopBubbling = true
-              lombok.val.flagUsage = error
-              """,
-            spec -> spec.path("module/lombok.config")
-          )
-        );
-    }
-
-    @Test
     void createdRootConfigLeavesUnhoistableNestedConfigsInPlace() {
         rewriteRun(
           text(
@@ -957,43 +612,6 @@ class ConsolidateLombokConfigTest implements RewriteTest {
               clear lombok.var.flagUsage
               """,
             spec -> spec.path("b/lombok.config")
-          )
-        );
-    }
-
-    @Test
-    void noRootConfigIsCreatedWhenNestedConfigsConflict() {
-        rewriteRun(
-          text(
-            """
-              lombok.val.flagUsage = error
-              """,
-            spec -> spec.path("a/lombok.config")
-          ),
-          text(
-            """
-              lombok.val.flagUsage = allow
-              """,
-            spec -> spec.path("b/lombok.config")
-          )
-        );
-    }
-
-    @Test
-    void nothingIsChangedWhenNothingCanBeHoisted() {
-        rewriteRun(
-          text(
-            """
-              lombok.val.flagUsage = error
-              """,
-            spec -> spec.path("lombok.config")
-          ),
-          text(
-            """
-              import base.config
-              lombok.var.flagUsage = error
-              """,
-            spec -> spec.path("a/lombok.config")
           )
         );
     }
@@ -1024,44 +642,6 @@ class ConsolidateLombokConfigTest implements RewriteTest {
               """,
             doesNotExist(),
             spec -> spec.path("b/lombok.config")
-          )
-        );
-    }
-
-    @Test
-    void commentSyntaxLombokDoesNotSupportIsLeftInPlace() {
-        rewriteRun(
-          text(
-            """
-              config.stopBubbling = true
-              """,
-            spec -> spec.path("lombok.config")
-          ),
-          text(
-            """
-              // Lombok comments start with a hash, so Lombok cannot read this line.
-              lombok.val.flagUsage = error
-              """,
-            spec -> spec.path("a/lombok.config")
-          )
-        );
-    }
-
-    @Test
-    void nestedConfigWithOnlyBlankLinesIsLeftInPlace() {
-        rewriteRun(
-          text(
-            """
-
-
-              """,
-            spec -> spec.path("a/lombok.config")
-          ),
-          text(
-            """
-              config.stopBubbling = true
-              """,
-            spec -> spec.path("lombok.config")
           )
         );
     }
@@ -1212,31 +792,6 @@ class ConsolidateLombokConfigTest implements RewriteTest {
               """,
             doesNotExist(),
             spec -> spec.path("a/lombok.config")
-          )
-        );
-    }
-
-    @Test
-    void nestedConfigUnderAStopBubblingAncestorIsLeftInPlace() {
-        rewriteRun(
-          text(
-            """
-              config.stopBubbling = true
-              """,
-            spec -> spec.path("lombok.config")
-          ),
-          text(
-            """
-              config.stopBubbling = true
-              lombok.addLombokGeneratedAnnotation = true
-              """,
-            spec -> spec.path("generated/lombok.config")
-          ),
-          text(
-            """
-              lombok.val.flagUsage = error
-              """,
-            spec -> spec.path("generated/nested/lombok.config")
           )
         );
     }
@@ -1425,44 +980,6 @@ class ConsolidateLombokConfigTest implements RewriteTest {
     }
 
     @Test
-    void nestedStopBubblingSpelledWithADifferentCaseIsLeftInPlace() {
-        rewriteRun(
-          text(
-            """
-              config.stopBubbling = true
-              """,
-            spec -> spec.path("lombok.config")
-          ),
-          text(
-            """
-              config.stopbubbling = true
-              lombok.addLombokGeneratedAnnotation = true
-              """,
-            spec -> spec.path("a/lombok.config")
-          )
-        );
-    }
-
-    @Test
-    void conflictingValuesForAKeySpelledWithADifferentCaseAbortTheRecipe() {
-        rewriteRun(
-          text(
-            """
-              config.stopBubbling = true
-              lombok.addLombokGeneratedAnnotation = true
-              """,
-            spec -> spec.path("lombok.config")
-          ),
-          text(
-            """
-              lombok.addlombokgeneratedannotation = false
-              """,
-            spec -> spec.path("a/lombok.config")
-          )
-        );
-    }
-
-    @Test
     void keySpelledWithADifferentCaseIsRecognizedAsAlreadyDeclaredByTheRoot() {
         rewriteRun(
           text(
@@ -1478,79 +995,6 @@ class ConsolidateLombokConfigTest implements RewriteTest {
               """,
             doesNotExist(),
             spec -> spec.path("a/lombok.config")
-          )
-        );
-    }
-
-    @Test
-    void nestedConfigShadowedByAnAncestorAssignmentIsLeftInPlace() {
-        rewriteRun(
-          text(
-            """
-              config.stopBubbling = true
-              """,
-            spec -> spec.path("lombok.config")
-          ),
-          text(
-            """
-              clear lombok.copyableAnnotations
-              lombok.fieldDefaults.defaultFinal = false
-              """,
-            spec -> spec.path("a/lombok.config")
-          ),
-          text(
-            """
-              lombok.fieldDefaults.defaultFinal = true
-              """,
-            spec -> spec.path("a/b/lombok.config")
-          )
-        );
-    }
-
-    @Test
-    void nestedConfigWhoseAdditionAnAncestorClearsIsLeftInPlace() {
-        rewriteRun(
-          text(
-            """
-              config.stopBubbling = true
-              """,
-            spec -> spec.path("lombok.config")
-          ),
-          text(
-            """
-              clear lombok.copyableAnnotations
-              """,
-            spec -> spec.path("a/lombok.config")
-          ),
-          text(
-            """
-              lombok.copyableAnnotations += com.example.Ann
-              """,
-            spec -> spec.path("a/b/lombok.config")
-          )
-        );
-    }
-
-    @Test
-    void nestedConfigBelowAnAncestorThatImportsIsLeftInPlace() {
-        rewriteRun(
-          text(
-            """
-              config.stopBubbling = true
-              """,
-            spec -> spec.path("lombok.config")
-          ),
-          text(
-            """
-              import base.config
-              """,
-            spec -> spec.path("a/lombok.config")
-          ),
-          text(
-            """
-              lombok.val.flagUsage = error
-              """,
-            spec -> spec.path("a/b/lombok.config")
           )
         );
     }
@@ -1586,31 +1030,6 @@ class ConsolidateLombokConfigTest implements RewriteTest {
     }
 
     @Test
-    void configWithNoJavaSourceBelowItIsLeftInPlace() {
-        rewriteRun(
-          java(
-            """
-              class Foo {
-              }
-              """,
-            spec -> spec.path("src/main/java/Foo.java")
-          ),
-          text(
-            """
-              config.stopBubbling = true
-              """,
-            spec -> spec.path("lombok.config")
-          ),
-          text(
-            """
-              lombok.val.flagUsage = error
-              """,
-            spec -> spec.path("src/test/resources/fixtures/lombok.config")
-          )
-        );
-    }
-
-    @Test
     void configGoverningTestSourcesIsHoisted() {
         rewriteRun(
           java(
@@ -1640,5 +1059,591 @@ class ConsolidateLombokConfigTest implements RewriteTest {
             spec -> spec.path("src/test/java/com/foo/lombok.config")
           )
         );
+    }
+
+    @Nested
+    class NoChange {
+
+        @Test
+        void conflictingDirectiveInNestedConfig() {
+            rewriteRun(
+              text(
+                """
+                  config.stopBubbling = true
+                  lombok.addLombokGeneratedAnnotation = true
+                  """,
+                spec -> spec.path("lombok.config")
+              ),
+              text(
+                """
+                  lombok.addLombokGeneratedAnnotation = false
+                  """,
+                spec -> spec.path("a/lombok.config")
+              )
+            );
+        }
+
+        @Test
+        void conflictingDirectivesInNestedConfigs() {
+            rewriteRun(
+              text(
+                """
+                  config.stopBubbling = true
+                  """,
+                spec -> spec.path("lombok.config")
+              ),
+              text(
+                """
+                  lombok.addLombokGeneratedAnnotation = true
+                  """,
+                spec -> spec.path("a/lombok.config")
+              ),
+              text(
+                """
+                  lombok.addLombokGeneratedAnnotation = false
+                  """,
+                spec -> spec.path("b/lombok.config")
+              )
+            );
+        }
+
+        @Test
+        void singleConfigIsNotChanged() {
+            rewriteRun(
+              text(
+                """
+                  config.stopBubbling = true
+                  lombok.addLombokGeneratedAnnotation = true
+                  lombok.anyConstructor.addConstructorProperties = true
+                  lombok.extern.findbugs.addSuppressFBWarnings = true
+                  lombok.val.flagUsage = error
+                  lombok.var.flagUsage = error
+                  """,
+                spec -> spec.path("lombok.config")
+              )
+            );
+        }
+
+        @Test
+        void ignoreUnrelatedConfigFile() {
+            rewriteRun(
+              text(
+                """
+                  config.stopBubbling = true
+                  lombok.val.flagUsage = error
+                  lombok.var.flagUsage = error
+                  """,
+                spec -> spec.path("lombok.config")
+              ),
+              text(
+                """
+                  whatever=true
+                  """,
+                spec -> spec.path("unrelated/unrelated.config")
+              )
+            );
+        }
+
+        @Test
+        void doNothingWhenLombokConfigIsAbsent() {
+            rewriteRun(
+              text(
+                """
+                  This is a README file.
+                  """,
+                spec -> spec.path("README.md")
+              )
+            );
+        }
+
+        @Test
+        void rootConfigImportingAFileThatIsNotAmongTheSourcesIsLeftAlone() {
+            rewriteRun(
+              text(
+                """
+                  import shared/base.config
+                  config.stopBubbling = true
+                  """,
+                spec -> spec.path("lombok.config")
+              ),
+              text(
+                """
+                  lombok.val.flagUsage = error
+                  """,
+                spec -> spec.path("a/lombok.config")
+              )
+            );
+        }
+
+        @Test
+        void directiveConflictingWithWhatTheRootImportsAbortsTheRecipe() {
+            rewriteRun(
+              text(
+                """
+                  import shared/base.config
+                  config.stopBubbling = true
+                  """,
+                spec -> spec.path("lombok.config")
+              ),
+              text(
+                """
+                  lombok.val.flagUsage = warning
+                  """,
+                spec -> spec.path("shared/base.config")
+              ),
+              text(
+                """
+                  lombok.val.flagUsage = error
+                  """,
+                spec -> spec.path("a/lombok.config")
+              )
+            );
+        }
+
+        @Test
+        void importsThatLeadBackAroundAbortTheRecipe() {
+            rewriteRun(
+              text(
+                """
+                  import shared/base.config
+                  config.stopBubbling = true
+                  """,
+                spec -> spec.path("lombok.config")
+              ),
+              text(
+                """
+                  import ../lombok.config
+                  """,
+                spec -> spec.path("shared/base.config")
+              ),
+              text(
+                """
+                  lombok.val.flagUsage = error
+                  """,
+                spec -> spec.path("a/lombok.config")
+              )
+            );
+        }
+
+        @Test
+        void nestedConfigDeclaringStopBubblingIsLeftInPlace() {
+            rewriteRun(
+              text(
+                """
+                  config.stopBubbling = true
+                  lombok.val.flagUsage = error
+                  """,
+                spec -> spec.path("lombok.config")
+              ),
+              text(
+                """
+                  config.stopBubbling = true
+                  lombok.addLombokGeneratedAnnotation = true
+                  """,
+                spec -> spec.path("generated/lombok.config")
+              )
+            );
+        }
+
+        @Test
+        void nestedConfigTurningOffStopBubblingIsLeftInPlace() {
+            rewriteRun(
+              text(
+                """
+                  config.stopBubbling = true
+                  lombok.val.flagUsage = error
+                  """,
+                spec -> spec.path("lombok.config")
+              ),
+              text(
+                """
+                  config.stopBubbling = false
+                  a=aValue
+                  """,
+                spec -> spec.path("a/lombok.config")
+              )
+            );
+        }
+
+        @Test
+        void nestedImportIsLeftInPlace() {
+            rewriteRun(
+              text(
+                """
+                  config.stopBubbling = true
+                  """,
+                spec -> spec.path("lombok.config")
+              ),
+              text(
+                """
+                  import base.config
+                  lombok.val.flagUsage = error
+                  """,
+                spec -> spec.path("a/lombok.config")
+              )
+            );
+        }
+
+        @Test
+        void nestedClearIsLeftInPlace() {
+            rewriteRun(
+              text(
+                """
+                  config.stopBubbling = true
+                  """,
+                spec -> spec.path("lombok.config")
+              ),
+              text(
+                """
+                  clear lombok.copyableAnnotations
+                  lombok.copyableAnnotations += com.example.Ann
+                  """,
+                spec -> spec.path("a/lombok.config")
+              )
+            );
+        }
+
+        @Test
+        void nestedRemoveIsLeftInPlaceBecauseItsOrderMatters() {
+            rewriteRun(
+              text(
+                """
+                  config.stopBubbling = true
+                  """,
+                spec -> spec.path("lombok.config")
+              ),
+              text(
+                """
+                  lombok.copyableAnnotations -= com.example.Ann
+                  lombok.copyableAnnotations += com.example.Ann
+                  """,
+                spec -> spec.path("a/lombok.config")
+              )
+            );
+        }
+
+        @Test
+        void nestedLinesLombokCannotReadAreLeftInPlace() {
+            rewriteRun(
+              text(
+                """
+                  config.stopBubbling = true
+                  """,
+                spec -> spec.path("lombok.config")
+              ),
+              text(
+                """
+                  this is not a directive
+                  lombok.val.flagUsage = error
+                  """,
+                spec -> spec.path("a/lombok.config")
+              )
+            );
+        }
+
+        @Test
+        void nestedConfigWithNothingToHoistIsLeftInPlace() {
+            rewriteRun(
+              text(
+                """
+                  config.stopBubbling = true
+                  """,
+                spec -> spec.path("lombok.config")
+              ),
+              text(
+                """
+                  # Nothing to see here.
+                  """,
+                spec -> spec.path("a/lombok.config")
+              )
+            );
+        }
+
+        @Test
+        void rootClearOfAKeyBlocksHoistingThatKey() {
+            rewriteRun(
+              text(
+                """
+                  config.stopBubbling = true
+                  clear lombok.copyableAnnotations
+                  """,
+                spec -> spec.path("lombok.config")
+              ),
+              text(
+                """
+                  lombok.copyableAnnotations += com.example.Ann
+                  """,
+                spec -> spec.path("a/lombok.config")
+              )
+            );
+        }
+
+        @Test
+        void rootRemovalOfAValueBlocksHoistingThatKey() {
+            rewriteRun(
+              text(
+                """
+                  config.stopBubbling = true
+                  lombok.copyableAnnotations -= com.example.Ann
+                  """,
+                spec -> spec.path("lombok.config")
+              ),
+              text(
+                """
+                  lombok.copyableAnnotations += com.example.Ann
+                  """,
+                spec -> spec.path("a/lombok.config")
+              )
+            );
+        }
+
+        @Test
+        void noRootConfigIsCreatedWhenNoNestedConfigCanBeHoisted() {
+            rewriteRun(
+              text(
+                """
+                  config.stopBubbling = true
+                  lombok.val.flagUsage = error
+                  """,
+                spec -> spec.path("module/lombok.config")
+              )
+            );
+        }
+
+        @Test
+        void noRootConfigIsCreatedWhenNestedConfigsConflict() {
+            rewriteRun(
+              text(
+                """
+                  lombok.val.flagUsage = error
+                  """,
+                spec -> spec.path("a/lombok.config")
+              ),
+              text(
+                """
+                  lombok.val.flagUsage = allow
+                  """,
+                spec -> spec.path("b/lombok.config")
+              )
+            );
+        }
+
+        @Test
+        void nothingIsChangedWhenNothingCanBeHoisted() {
+            rewriteRun(
+              text(
+                """
+                  lombok.val.flagUsage = error
+                  """,
+                spec -> spec.path("lombok.config")
+              ),
+              text(
+                """
+                  import base.config
+                  lombok.var.flagUsage = error
+                  """,
+                spec -> spec.path("a/lombok.config")
+              )
+            );
+        }
+
+        @Test
+        void commentSyntaxLombokDoesNotSupportIsLeftInPlace() {
+            rewriteRun(
+              text(
+                """
+                  config.stopBubbling = true
+                  """,
+                spec -> spec.path("lombok.config")
+              ),
+              text(
+                """
+                  // Lombok comments start with a hash, so Lombok cannot read this line.
+                  lombok.val.flagUsage = error
+                  """,
+                spec -> spec.path("a/lombok.config")
+              )
+            );
+        }
+
+        @Test
+        void nestedConfigWithOnlyBlankLinesIsLeftInPlace() {
+            rewriteRun(
+              text(
+                """
+
+
+                  """,
+                spec -> spec.path("a/lombok.config")
+              ),
+              text(
+                """
+                  config.stopBubbling = true
+                  """,
+                spec -> spec.path("lombok.config")
+              )
+            );
+        }
+
+        @Test
+        void nestedConfigUnderAStopBubblingAncestorIsLeftInPlace() {
+            rewriteRun(
+              text(
+                """
+                  config.stopBubbling = true
+                  """,
+                spec -> spec.path("lombok.config")
+              ),
+              text(
+                """
+                  config.stopBubbling = true
+                  lombok.addLombokGeneratedAnnotation = true
+                  """,
+                spec -> spec.path("generated/lombok.config")
+              ),
+              text(
+                """
+                  lombok.val.flagUsage = error
+                  """,
+                spec -> spec.path("generated/nested/lombok.config")
+              )
+            );
+        }
+
+        @Test
+        void nestedStopBubblingSpelledWithADifferentCaseIsLeftInPlace() {
+            rewriteRun(
+              text(
+                """
+                  config.stopBubbling = true
+                  """,
+                spec -> spec.path("lombok.config")
+              ),
+              text(
+                """
+                  config.stopbubbling = true
+                  lombok.addLombokGeneratedAnnotation = true
+                  """,
+                spec -> spec.path("a/lombok.config")
+              )
+            );
+        }
+
+        @Test
+        void conflictingValuesForAKeySpelledWithADifferentCaseAbortTheRecipe() {
+            rewriteRun(
+              text(
+                """
+                  config.stopBubbling = true
+                  lombok.addLombokGeneratedAnnotation = true
+                  """,
+                spec -> spec.path("lombok.config")
+              ),
+              text(
+                """
+                  lombok.addlombokgeneratedannotation = false
+                  """,
+                spec -> spec.path("a/lombok.config")
+              )
+            );
+        }
+
+        @Test
+        void nestedConfigShadowedByAnAncestorAssignmentIsLeftInPlace() {
+            rewriteRun(
+              text(
+                """
+                  config.stopBubbling = true
+                  """,
+                spec -> spec.path("lombok.config")
+              ),
+              text(
+                """
+                  clear lombok.copyableAnnotations
+                  lombok.fieldDefaults.defaultFinal = false
+                  """,
+                spec -> spec.path("a/lombok.config")
+              ),
+              text(
+                """
+                  lombok.fieldDefaults.defaultFinal = true
+                  """,
+                spec -> spec.path("a/b/lombok.config")
+              )
+            );
+        }
+
+        @Test
+        void nestedConfigWhoseAdditionAnAncestorClearsIsLeftInPlace() {
+            rewriteRun(
+              text(
+                """
+                  config.stopBubbling = true
+                  """,
+                spec -> spec.path("lombok.config")
+              ),
+              text(
+                """
+                  clear lombok.copyableAnnotations
+                  """,
+                spec -> spec.path("a/lombok.config")
+              ),
+              text(
+                """
+                  lombok.copyableAnnotations += com.example.Ann
+                  """,
+                spec -> spec.path("a/b/lombok.config")
+              )
+            );
+        }
+
+        @Test
+        void nestedConfigBelowAnAncestorThatImportsIsLeftInPlace() {
+            rewriteRun(
+              text(
+                """
+                  config.stopBubbling = true
+                  """,
+                spec -> spec.path("lombok.config")
+              ),
+              text(
+                """
+                  import base.config
+                  """,
+                spec -> spec.path("a/lombok.config")
+              ),
+              text(
+                """
+                  lombok.val.flagUsage = error
+                  """,
+                spec -> spec.path("a/b/lombok.config")
+              )
+            );
+        }
+
+        @Test
+        void configWithNoJavaSourceBelowItIsLeftInPlace() {
+            rewriteRun(
+              java(
+                """
+                  class Foo {
+                  }
+                  """,
+                spec -> spec.path("src/main/java/Foo.java")
+              ),
+              text(
+                """
+                  config.stopBubbling = true
+                  """,
+                spec -> spec.path("lombok.config")
+              ),
+              text(
+                """
+                  lombok.val.flagUsage = error
+                  """,
+                spec -> spec.path("src/test/resources/fixtures/lombok.config")
+              )
+            );
+        }
     }
 }

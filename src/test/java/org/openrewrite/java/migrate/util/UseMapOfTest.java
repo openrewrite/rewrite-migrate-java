@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate.util;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.Issue;
@@ -156,157 +157,6 @@ class UseMapOfTest implements RewriteTest {
                           "h", 8,
                           "i", 9,
                           "j", 10);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/1092")
-    @Test
-    void doNotChangeWhenNullValue() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.HashMap;
-              import java.util.Map;
-
-              class Test {
-                  Map<String, String> m = new HashMap<>() {{
-                      put("key", "value");
-                      put("nullable", null);
-                  }};
-              }
-              """
-          )
-        );
-    }
-
-    @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/1092")
-    @Test
-    void doNotChangeWhenNullKey() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.HashMap;
-              import java.util.Map;
-
-              class Test {
-                  Map<String, String> m = new HashMap<>() {{
-                      put(null, "value");
-                      put("key", "other");
-                  }};
-              }
-              """
-          )
-        );
-    }
-
-    @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/1148")
-    @Test
-    void doNotChangeConcreteHashMapField() {
-        //language=java
-        rewriteRun(
-          spec -> spec.allSources(s -> s.markers(javaVersion(25))),
-          java(
-            """
-              import java.util.HashMap;
-
-              class Main {
-                  private static final HashMap<String, String> VALUES = new HashMap<String, String>() {{
-                      put("key", "value");
-                  }};
-              }
-              """
-          )
-        );
-    }
-
-    @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/1148")
-    @Test
-    void doNotChangeConcreteHashMapLocalVariable() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.HashMap;
-
-              class Main {
-                  void m() {
-                      HashMap<String, Integer> ages = new HashMap<>() {{
-                          put("Bob", 42);
-                          put("alice", 30);
-                      }};
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/1112")
-    @Test
-    void doNotChangeLinkedHashMap() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.LinkedHashMap;
-              import java.util.Map;
-
-              class Test {
-                  static final Map<String, String> ORDERED = new LinkedHashMap<>() {{
-                      put("a", "1");
-                      put("b", "2");
-                      put("c", "3");
-                  }};
-              }
-              """
-          )
-        );
-    }
-
-    @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/1112")
-    @Test
-    void doNotChangeTreeMap() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.Map;
-              import java.util.TreeMap;
-
-              class Test {
-                  static final Map<String, String> SORTED = new TreeMap<>() {{
-                      put("a", "1");
-                      put("b", "2");
-                  }};
-              }
-              """
-          )
-        );
-    }
-
-    @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/1163")
-    @Test
-    void doNotChangeLinkedHashMapBuiltWithPutStatements() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.LinkedHashMap;
-              import java.util.Map;
-
-              class Test {
-                  static Map<String, String> ordered() {
-                      Map<String, String> m = new LinkedHashMap<>();
-                      m.put("a", "1");
-                      m.put("b", "2");
-                      m.put("c", "3");
-                      return m;
                   }
               }
               """
@@ -471,111 +321,6 @@ class UseMapOfTest implements RewriteTest {
     }
 
     @Test
-    void proseSinglePutBelowThresholdLeftAlone() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.HashMap;
-              import java.util.Map;
-
-              class Test {
-                  void m() {
-                      Map<String, Integer> ages = new HashMap<>();
-                      ages.put("Bob", 42);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void proseInterveningStatementStopsAccumulation() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.HashMap;
-              import java.util.Map;
-
-              class Test {
-                  void m() {
-                      Map<String, Integer> ages = new HashMap<>();
-                      ages.put("Bob", 42);
-                      System.out.println("debug");
-                      ages.put("alice", 30);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void proseValueReferencingTargetIsBail() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.HashMap;
-              import java.util.Map;
-
-              class Test {
-                  void m() {
-                      Map<String, Integer> counts = new HashMap<>();
-                      counts.put("first", 1);
-                      counts.put("size", counts.size());
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void proseNullKeyOrValueIsBail() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.HashMap;
-              import java.util.Map;
-
-              class Test {
-                  void m() {
-                      Map<String, Integer> ages = new HashMap<>();
-                      ages.put("Bob", 42);
-                      ages.put("alice", null);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void proseRawMapLeftAlone() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.HashMap;
-              import java.util.Map;
-
-              class Test {
-                  void m() {
-                      Map ages = new HashMap();
-                      ages.put("Bob", 42);
-                      ages.put("alice", 30);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void proseMapsWithProvablyNonNullValuesAreCollapsed() {
         rewriteRun(
           //language=java
@@ -668,25 +413,285 @@ class UseMapOfTest implements RewriteTest {
         );
     }
 
-    @Test
-    void proseMapWithUnknownNullableValueIsLeftAlone() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.HashMap;
-              import java.util.Map;
+    @Nested
+    class NoChange {
 
-              class Test {
-                  Map<String, Object> prompt(Object card, Object attempt) {
-                      Map<String, Object> values = new HashMap<>();
-                      values.put("card", card);
-                      values.put("attempt", attempt);
-                      return values;
+        @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/1092")
+        @Test
+        void doNotChangeWhenNullValue() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.HashMap;
+                  import java.util.Map;
+
+                  class Test {
+                      Map<String, String> m = new HashMap<>() {{
+                          put("key", "value");
+                          put("nullable", null);
+                      }};
                   }
-              }
-              """
-          )
-        );
+                  """
+              )
+            );
+        }
+
+        @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/1092")
+        @Test
+        void doNotChangeWhenNullKey() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.HashMap;
+                  import java.util.Map;
+
+                  class Test {
+                      Map<String, String> m = new HashMap<>() {{
+                          put(null, "value");
+                          put("key", "other");
+                      }};
+                  }
+                  """
+              )
+            );
+        }
+
+        @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/1148")
+        @Test
+        void doNotChangeConcreteHashMapField() {
+            //language=java
+            rewriteRun(
+              spec -> spec.allSources(s -> s.markers(javaVersion(25))),
+              java(
+                """
+                  import java.util.HashMap;
+
+                  class Main {
+                      private static final HashMap<String, String> VALUES = new HashMap<String, String>() {{
+                          put("key", "value");
+                      }};
+                  }
+                  """
+              )
+            );
+        }
+
+        @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/1148")
+        @Test
+        void doNotChangeConcreteHashMapLocalVariable() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.HashMap;
+
+                  class Main {
+                      void m() {
+                          HashMap<String, Integer> ages = new HashMap<>() {{
+                              put("Bob", 42);
+                              put("alice", 30);
+                          }};
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/1112")
+        @Test
+        void doNotChangeLinkedHashMap() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.LinkedHashMap;
+                  import java.util.Map;
+
+                  class Test {
+                      static final Map<String, String> ORDERED = new LinkedHashMap<>() {{
+                          put("a", "1");
+                          put("b", "2");
+                          put("c", "3");
+                      }};
+                  }
+                  """
+              )
+            );
+        }
+
+        @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/1112")
+        @Test
+        void doNotChangeTreeMap() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.Map;
+                  import java.util.TreeMap;
+
+                  class Test {
+                      static final Map<String, String> SORTED = new TreeMap<>() {{
+                          put("a", "1");
+                          put("b", "2");
+                      }};
+                  }
+                  """
+              )
+            );
+        }
+
+        @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/1163")
+        @Test
+        void doNotChangeLinkedHashMapBuiltWithPutStatements() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.LinkedHashMap;
+                  import java.util.Map;
+
+                  class Test {
+                      static Map<String, String> ordered() {
+                          Map<String, String> m = new LinkedHashMap<>();
+                          m.put("a", "1");
+                          m.put("b", "2");
+                          m.put("c", "3");
+                          return m;
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void proseSinglePutBelowThresholdLeftAlone() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.HashMap;
+                  import java.util.Map;
+
+                  class Test {
+                      void m() {
+                          Map<String, Integer> ages = new HashMap<>();
+                          ages.put("Bob", 42);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void proseInterveningStatementStopsAccumulation() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.HashMap;
+                  import java.util.Map;
+
+                  class Test {
+                      void m() {
+                          Map<String, Integer> ages = new HashMap<>();
+                          ages.put("Bob", 42);
+                          System.out.println("debug");
+                          ages.put("alice", 30);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void proseValueReferencingTargetIsBail() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.HashMap;
+                  import java.util.Map;
+
+                  class Test {
+                      void m() {
+                          Map<String, Integer> counts = new HashMap<>();
+                          counts.put("first", 1);
+                          counts.put("size", counts.size());
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void proseNullKeyOrValueIsBail() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.HashMap;
+                  import java.util.Map;
+
+                  class Test {
+                      void m() {
+                          Map<String, Integer> ages = new HashMap<>();
+                          ages.put("Bob", 42);
+                          ages.put("alice", null);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void proseRawMapLeftAlone() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.HashMap;
+                  import java.util.Map;
+
+                  class Test {
+                      void m() {
+                          Map ages = new HashMap();
+                          ages.put("Bob", 42);
+                          ages.put("alice", 30);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void proseMapWithUnknownNullableValueIsLeftAlone() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import java.util.HashMap;
+                  import java.util.Map;
+
+                  class Test {
+                      Map<String, Object> prompt(Object card, Object attempt) {
+                          Map<String, Object> values = new HashMap<>();
+                          values.put("card", card);
+                          values.put("attempt", attempt);
+                          return values;
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }

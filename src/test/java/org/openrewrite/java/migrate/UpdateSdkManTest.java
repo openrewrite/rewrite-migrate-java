@@ -18,6 +18,7 @@ package org.openrewrite.java.migrate;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.regex.Pattern;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -107,47 +108,8 @@ class UpdateSdkManTest implements RewriteTest {
     }
 
     @Test
-    void nonExistingVersion() {
-        rewriteRun(
-          spec -> spec.recipe(new UpdateSdkMan("42", null)),
-          text(
-            """
-              java=11.1.2-tem
-              """,
-            spec -> spec.path(".sdkmanrc")
-          )
-        );
-    }
-
-    @Test
-    void nonExistingDist() {
-        rewriteRun(
-          spec -> spec.recipe(new UpdateSdkMan(null, "notreal")),
-          text(
-            """
-              java=11.1.2-tem
-              """,
-            spec -> spec.path(".sdkmanrc")
-          )
-        );
-    }
-
-    @Test
     void emptyOptions() {
         assertThat(new UpdateSdkMan(null, null).validate(new InMemoryExecutionContext()).isInvalid()).isTrue();
-    }
-
-    @Test
-    void onlyUpdateSdkManRCFiles() {
-        rewriteRun(
-          spec -> spec.recipe(new UpdateSdkMan("17", "tem")),
-          text(
-            """
-              java=11.1.2-tem
-              """,
-            spec -> spec.path(".not-sdkmanrc")
-          )
-        );
     }
 
     @Test
@@ -302,29 +264,72 @@ class UpdateSdkManTest implements RewriteTest {
         );
     }
 
-    @Test
-    void doNotDowngradeVersionIfAlreadyHighEnoughSameDistribution() {
-        rewriteRun(
-          spec -> spec.recipe(new UpdateSdkMan("17", null)),
-          text(
-            """
-              java=24-librca
-              """,
-            spec -> spec.path(".sdkmanrc")
-          )
-        );
-    }
+    @Nested
+    class NoChange {
 
-    @Test
-    void doNotDowngradeVersionIfAlreadyHighEnoughDifferentDistribution() {
-        rewriteRun(
-          spec -> spec.recipe(new UpdateSdkMan("23", "zulu")),
-          text(
-            """
-              java=24-amzn
-              """,
-            spec -> spec.path(".sdkmanrc")
-          )
-        );
+        @Test
+        void nonExistingVersion() {
+            rewriteRun(
+              spec -> spec.recipe(new UpdateSdkMan("42", null)),
+              text(
+                """
+                  java=11.1.2-tem
+                  """,
+                spec -> spec.path(".sdkmanrc")
+              )
+            );
+        }
+
+        @Test
+        void nonExistingDist() {
+            rewriteRun(
+              spec -> spec.recipe(new UpdateSdkMan(null, "notreal")),
+              text(
+                """
+                  java=11.1.2-tem
+                  """,
+                spec -> spec.path(".sdkmanrc")
+              )
+            );
+        }
+
+        @Test
+        void onlyUpdateSdkManRCFiles() {
+            rewriteRun(
+              spec -> spec.recipe(new UpdateSdkMan("17", "tem")),
+              text(
+                """
+                  java=11.1.2-tem
+                  """,
+                spec -> spec.path(".not-sdkmanrc")
+              )
+            );
+        }
+
+        @Test
+        void doNotDowngradeVersionIfAlreadyHighEnoughSameDistribution() {
+            rewriteRun(
+              spec -> spec.recipe(new UpdateSdkMan("17", null)),
+              text(
+                """
+                  java=24-librca
+                  """,
+                spec -> spec.path(".sdkmanrc")
+              )
+            );
+        }
+
+        @Test
+        void doNotDowngradeVersionIfAlreadyHighEnoughDifferentDistribution() {
+            rewriteRun(
+              spec -> spec.recipe(new UpdateSdkMan("23", "zulu")),
+              text(
+                """
+                  java=24-amzn
+                  """,
+                spec -> spec.path(".sdkmanrc")
+              )
+            );
+        }
     }
 }

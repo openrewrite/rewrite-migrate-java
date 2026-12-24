@@ -71,20 +71,6 @@ class UpdateLombokToJava11Test implements RewriteTest {
           );
     }
 
-    @Test
-    void preservesExistingLombokUsagePolicy() {
-        rewriteRun(
-          text(
-            """
-              config.stopBubbling = true
-              lombok.val.flagUsage = warning
-              """,
-            spec -> spec.path("module/lombok.config")
-          ),
-          text("# Defaults apply", spec -> spec.path("lombok.config"))
-        );
-    }
-
     @DocumentExample
     @SuppressWarnings({"DeprecatedLombok", "deprecation", "Lombok", "RedundantModifiersValueLombok"})
     @Test
@@ -157,6 +143,20 @@ class UpdateLombokToJava11Test implements RewriteTest {
               }
               """
           )
+        );
+    }
+
+    @Test
+    void preservesExistingLombokUsagePolicy() {
+        rewriteRun(
+          text(
+            """
+              config.stopBubbling = true
+              lombok.val.flagUsage = warning
+              """,
+            spec -> spec.path("module/lombok.config")
+          ),
+          text("# Defaults apply", spec -> spec.path("lombok.config"))
         );
     }
 

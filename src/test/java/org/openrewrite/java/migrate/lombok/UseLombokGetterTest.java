@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate.lombok;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.Issue;
@@ -275,138 +276,6 @@ class UseLombokGetterTest implements RewriteTest {
     }
 
     @Test
-    void noChangeWhenMethodNameDoesntMatch() {
-        rewriteRun(// language=java
-          java(
-            """
-              class A {
-
-                  int foo = 9;
-
-                  public A() {
-                  }
-
-                  int getfoo() {//method name wrong
-                      return foo;
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void noChangeWhenReturnTypeDoesntMatch() {
-        rewriteRun(// language=java
-          java(
-            """
-              class A {
-
-                  int foo = 9;
-
-                  public A() {
-                  }
-
-                  long getFoo() { //return type wrong
-                      return foo;
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void noChangeWhenFieldIsNotReturned() {
-        rewriteRun(// language=java
-          java(
-            """
-              class A {
-
-                  int foo = 9;
-                  int ba = 10;
-
-                  public A() {
-                  }
-
-                  int getFoo() {
-                      return 5;//does not return variable
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void noChangeWhenDifferentFieldIsReturned() {
-        rewriteRun(// language=java
-          java(
-            """
-              class A {
-
-                  int foo = 9;
-                  int ba = 10;
-
-                  public A() {
-                  }
-
-                  int getFoo() {
-                      return ba;//returns wrong variable
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void noChangeWhenSideEffects1() {
-        rewriteRun(// language=java
-          java(
-            """
-              class A {
-
-                  int foo = 9;
-                  int ba = 10;
-
-                  public A() {
-                  }
-
-                  int getfoo() {
-                      foo++;//does extra stuff
-                      return foo;
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void noChangeWhenSideEffects2() {
-        rewriteRun(// language=java
-          java(
-            """
-              class A {
-
-                  int foo = 9;
-                  int ba = 10;
-
-                  public A() {
-                  }
-
-                  int getFoo() {
-                      ba++;//does unrelated extra stuff
-                      return foo;
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void replacePrimitiveBoolean() {
         rewriteRun(// language=java
           java(
@@ -461,24 +330,6 @@ class UseLombokGetterTest implements RewriteTest {
     }
 
     @Test
-    void noChangeWhenPrimitiveBooleanUsesGet() {
-        rewriteRun(// language=java
-          java(
-            """
-              class A {
-
-                  boolean foo = true;
-
-                  boolean getFoo() {
-                      return foo;
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void replaceBoolean() {
         rewriteRun(// language=java
           java(
@@ -504,78 +355,6 @@ class UseLombokGetterTest implements RewriteTest {
           )
         );
     }
-
-    @Test
-    void noChangeWhenBooleanUsesIs() {
-        rewriteRun(// language=java
-          java(
-            """
-              class A {
-
-                  Boolean foo = true;
-
-                  Boolean isFoo() {
-                      return foo;
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void noChangeWhenBooleanUsesIs2() {
-        rewriteRun(// language=java
-          java(
-            """
-              class A {
-
-                  Boolean isfoo = true;
-
-                  Boolean isFoo() {
-                      return isfoo;
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void noChangeNestedClassGetter() {
-        rewriteRun(// language=java
-          java(
-            """
-              class Outer {
-                  int foo = 9;
-
-                  class Inner {
-                      public int getFoo() {
-                          return foo;
-                      }
-                  }
-              }
-              """
-          )
-        );
-    }
-
-	@Test
-	void noChangeRecordWithCompactConstructor() {
-		rewriteRun(// language=java
-		  java(
-			"""
-			  public record Foo(String id) {
-			      public Foo {
-			  		if (id == null || id.isBlank()) {
-			  			throw new IllegalArgumentException("ID cannot be null or blank");
-			  		}
-			  	}
-			  }
-			  """
-		  )
-		);
-	}
 
     @Issue("https://github.com/openrewrite/rewrite/issues/5015")
     @Test
@@ -636,65 +415,6 @@ class UseLombokGetterTest implements RewriteTest {
         );
     }
 
-    @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/870")
-    @Test
-    void noChangeWhenInstanceMethodAccessesStaticField() {
-        rewriteRun(// language=java
-          java(
-            """
-              class A {
-                  static int field;
-                  int getField() {
-                      return field;
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/870")
-    @Test
-    void noChangeWhenInstanceMethodAccessesStaticFieldWithThis() {
-        rewriteRun(// language=java
-          java(
-            """
-              class A {
-                  static int field;
-                  int getField() {
-                      return this.field;
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/872")
-    @Test
-    void noChangeWhenMethodReturnsFieldOfAnotherObject() {
-        rewriteRun(// language=java
-          java(
-            """
-              public class A {
-
-                  private class Sample {
-                      public Long number;
-                  }
-
-                  private class Inner {
-                      static Sample sample = null;
-
-                      private Long getNumber() {
-                          return sample.number;
-                      }
-                  }
-              }
-              """
-          )
-        );
-    }
-
     @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/876")
     @Test
     void multipleVariableDeclarations() {
@@ -725,5 +445,290 @@ class UseLombokGetterTest implements RewriteTest {
               """
           )
         );
+    }
+
+    @Nested
+    class NoChange {
+
+        @Test
+        void noChangeWhenMethodNameDoesntMatch() {
+            rewriteRun(// language=java
+              java(
+                """
+                  class A {
+
+                      int foo = 9;
+
+                      public A() {
+                      }
+
+                      int getfoo() {//method name wrong
+                          return foo;
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noChangeWhenReturnTypeDoesntMatch() {
+            rewriteRun(// language=java
+              java(
+                """
+                  class A {
+
+                      int foo = 9;
+
+                      public A() {
+                      }
+
+                      long getFoo() { //return type wrong
+                          return foo;
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noChangeWhenFieldIsNotReturned() {
+            rewriteRun(// language=java
+              java(
+                """
+                  class A {
+
+                      int foo = 9;
+                      int ba = 10;
+
+                      public A() {
+                      }
+
+                      int getFoo() {
+                          return 5;//does not return variable
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noChangeWhenDifferentFieldIsReturned() {
+            rewriteRun(// language=java
+              java(
+                """
+                  class A {
+
+                      int foo = 9;
+                      int ba = 10;
+
+                      public A() {
+                      }
+
+                      int getFoo() {
+                          return ba;//returns wrong variable
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noChangeWhenSideEffects1() {
+            rewriteRun(// language=java
+              java(
+                """
+                  class A {
+
+                      int foo = 9;
+                      int ba = 10;
+
+                      public A() {
+                      }
+
+                      int getfoo() {
+                          foo++;//does extra stuff
+                          return foo;
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noChangeWhenSideEffects2() {
+            rewriteRun(// language=java
+              java(
+                """
+                  class A {
+
+                      int foo = 9;
+                      int ba = 10;
+
+                      public A() {
+                      }
+
+                      int getFoo() {
+                          ba++;//does unrelated extra stuff
+                          return foo;
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noChangeWhenPrimitiveBooleanUsesGet() {
+            rewriteRun(// language=java
+              java(
+                """
+                  class A {
+
+                      boolean foo = true;
+
+                      boolean getFoo() {
+                          return foo;
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noChangeWhenBooleanUsesIs() {
+            rewriteRun(// language=java
+              java(
+                """
+                  class A {
+
+                      Boolean foo = true;
+
+                      Boolean isFoo() {
+                          return foo;
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noChangeWhenBooleanUsesIs2() {
+            rewriteRun(// language=java
+              java(
+                """
+                  class A {
+
+                      Boolean isfoo = true;
+
+                      Boolean isFoo() {
+                          return isfoo;
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noChangeNestedClassGetter() {
+            rewriteRun(// language=java
+              java(
+                """
+                  class Outer {
+                      int foo = 9;
+
+                      class Inner {
+                          public int getFoo() {
+                              return foo;
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+    	@Test
+    	void noChangeRecordWithCompactConstructor() {
+    		rewriteRun(// language=java
+    		  java(
+    			"""
+    			  public record Foo(String id) {
+    			      public Foo {
+    			  		if (id == null || id.isBlank()) {
+    			  			throw new IllegalArgumentException("ID cannot be null or blank");
+    			  		}
+    			  	}
+    			  }
+    			  """
+    		  )
+    		);
+    	}
+
+        @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/870")
+        @Test
+        void noChangeWhenInstanceMethodAccessesStaticField() {
+            rewriteRun(// language=java
+              java(
+                """
+                  class A {
+                      static int field;
+                      int getField() {
+                          return field;
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/870")
+        @Test
+        void noChangeWhenInstanceMethodAccessesStaticFieldWithThis() {
+            rewriteRun(// language=java
+              java(
+                """
+                  class A {
+                      static int field;
+                      int getField() {
+                          return this.field;
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/872")
+        @Test
+        void noChangeWhenMethodReturnsFieldOfAnotherObject() {
+            rewriteRun(// language=java
+              java(
+                """
+                  public class A {
+
+                      private class Sample {
+                          public Long number;
+                      }
+
+                      private class Inner {
+                          static Sample sample = null;
+
+                          private Long getNumber() {
+                              return sample.number;
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }

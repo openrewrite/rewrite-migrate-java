@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.test.RecipeSpec;
@@ -194,87 +195,91 @@ class DanglingDocCommentToBlockCommentTest implements RewriteTest {
         );
     }
 
-    @Test
-    void leaveAttachedDocumentationAlone() {
-        rewriteRun(
-          java(
-            """
-              /** Documents the class. */
-              class A {
-                  /** Documents the field. */
-                  private String a;
+    @Nested
+    class NoChange {
 
-                  /** Documents the method, through an annotation. */
-                  @Deprecated
-                  void a() {
+        @Test
+        void leaveAttachedDocumentationAlone() {
+            rewriteRun(
+              java(
+                """
+                  /** Documents the class. */
+                  class A {
+                      /** Documents the field. */
+                      private String a;
+
+                      /** Documents the method, through an annotation. */
+                      @Deprecated
+                      void a() {
+                      }
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Test
-    void leaveTheFileHeaderAlone() {
-        rewriteRun(
-          java(
-            """
-              /** Copyright the original author or authors. */
-              package a;
+        @Test
+        void leaveTheFileHeaderAlone() {
+            rewriteRun(
+              java(
+                """
+                  /** Copyright the original author or authors. */
+                  package a;
 
-              class A {
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void leaveOrdinaryBlockCommentsAlone() {
-        rewriteRun(
-          java(
-            """
-              class A {
-                  /* Not documentation. */
-                  // private String gone;
-
-                  void a() {
+                  class A {
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Test
-    void leaveKotlinAlone() {
-        rewriteRun(
-          kotlin(
-            """
-              import java.util.UUID
+        @Test
+        void leaveOrdinaryBlockCommentsAlone() {
+            rewriteRun(
+              java(
+                """
+                  class A {
+                      /* Not documentation. */
+                      // private String gone;
 
-              /*******************************************************************
-               * KDoc is parsed as a plain comment, so it would otherwise look dangling.
-               */
-              val id = UUID.randomUUID()
-              """
-          )
-        );
-    }
+                      void a() {
+                      }
+                  }
+                  """
+              )
+            );
+        }
 
-    @Test
-    void leaveGroovyAlone() {
-        rewriteRun(
-          groovy(
-            """
-              import java.util.UUID
+        @Test
+        void leaveKotlinAlone() {
+            rewriteRun(
+              kotlin(
+                """
+                  import java.util.UUID
 
-              /*******************************************************************
-               * Groovydoc is parsed as a plain comment, so it would otherwise look dangling.
-               */
-              def id = UUID.randomUUID()
-              """
-          )
-        );
+                  /*******************************************************************
+                   * KDoc is parsed as a plain comment, so it would otherwise look dangling.
+                   */
+                  val id = UUID.randomUUID()
+                  """
+              )
+            );
+        }
+
+        @Test
+        void leaveGroovyAlone() {
+            rewriteRun(
+              groovy(
+                """
+                  import java.util.UUID
+
+                  /*******************************************************************
+                   * Groovydoc is parsed as a plain comment, so it would otherwise look dangling.
+                   */
+                  def id = UUID.randomUUID()
+                  """
+              )
+            );
+        }
     }
 }

@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate.lang;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.java.JavaParser;
@@ -160,70 +161,6 @@ class MigrateMainMethodToInstanceMainTest implements RewriteTest {
     }
 
     @Test
-    void doNotMigrateNonMainMethod() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              class Application {
-                  public static void notMain(String[] args) {
-                      System.out.println("Not a main method");
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotMigrateMainWithDifferentSignature() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              class Application {
-                  public static int main(String[] args) {
-                      return 0;
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotMigratePrivateMain() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              class Application {
-                  private static void main(String[] args) {
-                      System.out.println("Private main");
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotMigrateInstanceMain() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              class Application {
-                  public void main(String[] args) {
-                      System.out.println("Already instance main");
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void migrateMainWithComplexUnusedArgs() {
         //language=java
         rewriteRun(
@@ -257,38 +194,6 @@ class MigrateMainMethodToInstanceMainTest implements RewriteTest {
     }
 
     @Test
-    void doNotMigrateMainWithMultipleParameters() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              class Application {
-                  public static void main(String first, String[] args) {
-                      System.out.println("Invalid main method");
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotMigrateMainWithNoParameters() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              class Application {
-                  public static void main() {
-                      System.out.println("No parameters");
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void migrateMainWithAnnotations() {
         //language=java
         rewriteRun(
@@ -306,152 +211,6 @@ class MigrateMainMethodToInstanceMainTest implements RewriteTest {
                   @SuppressWarnings("unused")
                   void main() {
                       System.out.println("Hello!");
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotMigrateMainUsedAsMethodReference() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              interface MainMethod {
-                  void run(String[] args);
-              }
-              """
-          ),
-          java(
-            """
-              class Application {
-                  public static void main(String[] args) {
-                      System.out.println("Hello from main");
-                  }
-              }
-
-              class Runner {
-                  void executeMain() {
-                      MainMethod foo = Application::main;
-                      foo.run(null);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotMigrateMainInvokedAsStaticFromAnotherFile() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              class Main {
-                  public static void main(String[] args) {}
-              }
-              """
-          ),
-          java(
-            """
-              class MainTest {
-                  void test() {
-                      Main.main(new String[] {});
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotMigrateMainInvokedAsStaticFromSameFile() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              class Application {
-                  public static void main(String[] args) {
-                      System.out.println("Hello!");
-                  }
-              }
-
-              class Runner {
-                  void executeMain() {
-                      Application.main(new String[] {});
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotMigrateMainWithNonDefaultConstructor() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              class Application {
-                  public static void main(String[] args) {
-                      System.out.println("Hello!");
-                  }
-
-                  public Application(String config) {
-                      // Non-default constructor
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotMigrateMainInSpringBootApplication() {
-        //language=java
-        rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(
-            """
-              package org.springframework.boot.autoconfigure;
-              public @interface SpringBootApplication {}
-              """,
-            """
-              package org.springframework.boot;
-              public class SpringApplication {
-                  public static void run(Class<?> primarySource, String... args) {}
-              }
-              """
-          )),
-          java(
-            """
-              package com.example.demo;
-
-              import org.springframework.boot.SpringApplication;
-              import org.springframework.boot.autoconfigure.SpringBootApplication;
-
-              @SpringBootApplication
-              class DemoApplication {
-                  public static void main(String[] args) {
-                      SpringApplication.run(DemoApplication.class, args);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotMigrateMainWithPrivateNoArgConstructor() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              class Foo {
-                  private Foo() {}
-                  public static void main(String[] args) {
-                      System.out.println("Hello, World!");
                   }
               }
               """
@@ -482,5 +241,251 @@ class MigrateMainMethodToInstanceMainTest implements RewriteTest {
               """
           )
         );
+    }
+
+    @Nested
+    class NoChange {
+
+        @Test
+        void doNotMigrateNonMainMethod() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  class Application {
+                      public static void notMain(String[] args) {
+                          System.out.println("Not a main method");
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotMigrateMainWithDifferentSignature() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  class Application {
+                      public static int main(String[] args) {
+                          return 0;
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotMigratePrivateMain() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  class Application {
+                      private static void main(String[] args) {
+                          System.out.println("Private main");
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotMigrateInstanceMain() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  class Application {
+                      public void main(String[] args) {
+                          System.out.println("Already instance main");
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotMigrateMainWithMultipleParameters() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  class Application {
+                      public static void main(String first, String[] args) {
+                          System.out.println("Invalid main method");
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotMigrateMainWithNoParameters() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  class Application {
+                      public static void main() {
+                          System.out.println("No parameters");
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotMigrateMainUsedAsMethodReference() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  interface MainMethod {
+                      void run(String[] args);
+                  }
+                  """
+              ),
+              java(
+                """
+                  class Application {
+                      public static void main(String[] args) {
+                          System.out.println("Hello from main");
+                      }
+                  }
+
+                  class Runner {
+                      void executeMain() {
+                          MainMethod foo = Application::main;
+                          foo.run(null);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotMigrateMainInvokedAsStaticFromAnotherFile() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  class Main {
+                      public static void main(String[] args) {}
+                  }
+                  """
+              ),
+              java(
+                """
+                  class MainTest {
+                      void test() {
+                          Main.main(new String[] {});
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotMigrateMainInvokedAsStaticFromSameFile() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  class Application {
+                      public static void main(String[] args) {
+                          System.out.println("Hello!");
+                      }
+                  }
+
+                  class Runner {
+                      void executeMain() {
+                          Application.main(new String[] {});
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotMigrateMainWithNonDefaultConstructor() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  class Application {
+                      public static void main(String[] args) {
+                          System.out.println("Hello!");
+                      }
+
+                      public Application(String config) {
+                          // Non-default constructor
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotMigrateMainInSpringBootApplication() {
+            //language=java
+            rewriteRun(
+              spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(
+                """
+                  package org.springframework.boot.autoconfigure;
+                  public @interface SpringBootApplication {}
+                  """,
+                """
+                  package org.springframework.boot;
+                  public class SpringApplication {
+                      public static void run(Class<?> primarySource, String... args) {}
+                  }
+                  """
+              )),
+              java(
+                """
+                  package com.example.demo;
+
+                  import org.springframework.boot.SpringApplication;
+                  import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+                  @SpringBootApplication
+                  class DemoApplication {
+                      public static void main(String[] args) {
+                          SpringApplication.run(DemoApplication.class, args);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotMigrateMainWithPrivateNoArgConstructor() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  class Foo {
+                      private Foo() {}
+                      public static void main(String[] args) {
+                          System.out.println("Hello, World!");
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }

@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate.guava;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -76,23 +77,6 @@ class NoGuavaCreateTempDirTest implements RewriteTest {
     }
 
     @Test
-    void tempDirIsFieldVar() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.io.File;
-              import com.google.common.io.Files;
-
-              class A {
-                  File gDir = Files.createTempDir();
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void tempDirIsStaticBlock() {
         //language=java
         rewriteRun(
@@ -137,84 +121,6 @@ class NoGuavaCreateTempDirTest implements RewriteTest {
                           File dir = Files.createTempDirectory(null).toFile();
                       } catch (Exception ex) {
                           throw new RuntimeException(ex);
-                      }
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void tempDirIsInMethodNotThrowingIOException() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.io.File;
-              import com.google.common.io.Files;
-
-              class A {
-                  void doSomething() {
-                      File gDir = Files.createTempDir();
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void leftAloneInLambdaAndAnonymousClass() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import com.google.common.io.Files;
-              import java.io.File;
-              import java.io.IOException;
-              import java.util.function.Supplier;
-
-              class A {
-                  Supplier<File> tempDirs() throws IOException {
-                      return () -> Files.createTempDir();
-                  }
-                  Object holder() throws IOException {
-                      return new Object() {
-                          final File dir = Files.createTempDir();
-                      };
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void leftAloneInCatchAndFinally() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import com.google.common.io.Files;
-              import java.io.File;
-              import java.io.IOException;
-
-              class A {
-                  File inCatch(File f) {
-                      try {
-                          return f.getCanonicalFile();
-                      } catch (IOException e) {
-                          return Files.createTempDir();
-                      }
-                  }
-                  void inFinally(File f) {
-                      try {
-                          f.getCanonicalFile();
-                      } catch (IOException e) {
-                          throw new RuntimeException(e);
-                      } finally {
-                          Files.createTempDir();
                       }
                   }
               }
@@ -319,24 +225,123 @@ class NoGuavaCreateTempDirTest implements RewriteTest {
         );
     }
 
-    @Test
-    void guavaCreateTempDirIsMethodArgument() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.io.File;
-              import com.google.common.io.Files;
+    @Nested
+    class NoChange {
 
-              class Test {
-                  void someTest() {
-                      doSomething(Files.createTempDir(), "some text");
+        @Test
+        void tempDirIsFieldVar() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.io.File;
+                  import com.google.common.io.Files;
+
+                  class A {
+                      File gDir = Files.createTempDir();
                   }
-                  void doSomething(File file, String content) {
+                  """
+              )
+            );
+        }
+
+        @Test
+        void tempDirIsInMethodNotThrowingIOException() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.io.File;
+                  import com.google.common.io.Files;
+
+                  class A {
+                      void doSomething() {
+                          File gDir = Files.createTempDir();
+                      }
                   }
-              }
-              """
-          )
-        );
+                  """
+              )
+            );
+        }
+
+        @Test
+        void leftAloneInLambdaAndAnonymousClass() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import com.google.common.io.Files;
+                  import java.io.File;
+                  import java.io.IOException;
+                  import java.util.function.Supplier;
+
+                  class A {
+                      Supplier<File> tempDirs() throws IOException {
+                          return () -> Files.createTempDir();
+                      }
+                      Object holder() throws IOException {
+                          return new Object() {
+                              final File dir = Files.createTempDir();
+                          };
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void leftAloneInCatchAndFinally() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import com.google.common.io.Files;
+                  import java.io.File;
+                  import java.io.IOException;
+
+                  class A {
+                      File inCatch(File f) {
+                          try {
+                              return f.getCanonicalFile();
+                          } catch (IOException e) {
+                              return Files.createTempDir();
+                          }
+                      }
+                      void inFinally(File f) {
+                          try {
+                              f.getCanonicalFile();
+                          } catch (IOException e) {
+                              throw new RuntimeException(e);
+                          } finally {
+                              Files.createTempDir();
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void guavaCreateTempDirIsMethodArgument() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.io.File;
+                  import com.google.common.io.Files;
+
+                  class Test {
+                      void someTest() {
+                          doSomething(Files.createTempDir(), "some text");
+                      }
+                      void doSomething(File file, String content) {
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }

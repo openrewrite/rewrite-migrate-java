@@ -16,6 +16,7 @@
 package org.openrewrite.java.migrate.io;
 
 import java.util.stream.Stream;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledForJreRange;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -70,22 +71,6 @@ class ReplaceSystemOutWithIOPrintTest implements RewriteTest {
     }
 
     @Test
-    void noChangeBeforeJava25() {
-        rewriteRun(
-          java(
-            """
-              class Example {
-                  void test() {
-                      System.out.print("Hello");
-                  }
-              }
-              """,
-            spec -> spec.markers(javaVersion(21))
-          )
-        );
-    }
-
-    @Test
     void replaceSystemOutPrintln() {
         rewriteRun(
           java(
@@ -134,26 +119,6 @@ class ReplaceSystemOutWithIOPrintTest implements RewriteTest {
     }
 
     @Test
-    void retainBoundedGenericArguments() {
-        rewriteRun(
-          java(
-            """
-              interface TreeNode {}
-              interface Parser {
-                  <T extends TreeNode> T readValueAsTree();
-              }
-              class Example {
-                  void test(Parser parser) {
-                      System.out.print(parser.readValueAsTree());
-                      System.out.println(parser.readValueAsTree());
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void retainGenericArgumentsWhileMigratingOtherCalls() {
         rewriteRun(
           java(
@@ -174,61 +139,6 @@ class ReplaceSystemOutWithIOPrintTest implements RewriteTest {
                   void test() {
                       System.out.println(value());
                       IO.println("plain");
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void retainGenericConditionalResults() {
-        rewriteRun(
-          java(
-            """
-              class Example {
-                  <T extends CharSequence> T value() { return null; }
-
-                  void test(boolean choose) {
-                      System.out.print(choose ? value() : "fallback");
-                      System.out.println(choose ? value() : "fallback");
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void retainGenericSwitchResults() {
-        rewriteRun(
-          java(
-            """
-              class Example {
-                  <T extends CharSequence> T value() { return null; }
-
-                  void test(int selector) {
-                      System.out.println(switch (selector) {
-                          case 0 -> value();
-                          default -> "fallback";
-                      });
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void retainParenthesizedGenericArguments() {
-        rewriteRun(
-          java(
-            """
-              class Example {
-                  <T extends CharSequence> T value() { return null; }
-
-                  void test() {
-                      System.out.println((value()));
                   }
               }
               """
@@ -591,41 +501,6 @@ class ReplaceSystemOutWithIOPrintTest implements RewriteTest {
     }
 
     @Test
-    void doesNotReplaceSystemErrCalls() {
-        rewriteRun(
-          java(
-            """
-              class Example {
-                  void test() {
-                      System.err.print("Error message");
-                      System.err.println("Error message");
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doesNotReplaceOtherPrintStreams() {
-        rewriteRun(
-          java(
-            """
-              import java.io.PrintStream;
-
-              class Example {
-                  void test() {
-                      PrintStream ps = new PrintStream(System.out);
-                      ps.print("Should not change");
-                      ps.println("Should not change");
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void doesNotAddImportForRegularClassWithPackage() {
         rewriteRun(
           java(
@@ -651,18 +526,148 @@ class ReplaceSystemOutWithIOPrintTest implements RewriteTest {
         );
     }
 
-    @Test
-    void doesNotReplacePrintf() {
-        rewriteRun(
-          java(
-            """
-              class Example {
-                  void test() {
-                      System.out.printf("Hello%n");
+    @Nested
+    class NoChange {
+
+        @Test
+        void noChangeBeforeJava25() {
+            rewriteRun(
+              java(
+                """
+                  class Example {
+                      void test() {
+                          System.out.print("Hello");
+                      }
                   }
-              }
-              """
-          )
-        );
+                  """,
+                spec -> spec.markers(javaVersion(21))
+              )
+            );
+        }
+
+        @Test
+        void retainBoundedGenericArguments() {
+            rewriteRun(
+              java(
+                """
+                  interface TreeNode {}
+                  interface Parser {
+                      <T extends TreeNode> T readValueAsTree();
+                  }
+                  class Example {
+                      void test(Parser parser) {
+                          System.out.print(parser.readValueAsTree());
+                          System.out.println(parser.readValueAsTree());
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void retainGenericConditionalResults() {
+            rewriteRun(
+              java(
+                """
+                  class Example {
+                      <T extends CharSequence> T value() { return null; }
+
+                      void test(boolean choose) {
+                          System.out.print(choose ? value() : "fallback");
+                          System.out.println(choose ? value() : "fallback");
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void retainGenericSwitchResults() {
+            rewriteRun(
+              java(
+                """
+                  class Example {
+                      <T extends CharSequence> T value() { return null; }
+
+                      void test(int selector) {
+                          System.out.println(switch (selector) {
+                              case 0 -> value();
+                              default -> "fallback";
+                          });
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void retainParenthesizedGenericArguments() {
+            rewriteRun(
+              java(
+                """
+                  class Example {
+                      <T extends CharSequence> T value() { return null; }
+
+                      void test() {
+                          System.out.println((value()));
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doesNotReplaceSystemErrCalls() {
+            rewriteRun(
+              java(
+                """
+                  class Example {
+                      void test() {
+                          System.err.print("Error message");
+                          System.err.println("Error message");
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doesNotReplaceOtherPrintStreams() {
+            rewriteRun(
+              java(
+                """
+                  import java.io.PrintStream;
+
+                  class Example {
+                      void test() {
+                          PrintStream ps = new PrintStream(System.out);
+                          ps.print("Should not change");
+                          ps.println("Should not change");
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doesNotReplacePrintf() {
+            rewriteRun(
+              java(
+                """
+                  class Example {
+                      void test() {
+                          System.out.printf("Hello%n");
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }

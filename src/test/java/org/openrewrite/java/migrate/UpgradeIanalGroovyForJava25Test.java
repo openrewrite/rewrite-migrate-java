@@ -16,11 +16,18 @@
 package org.openrewrite.java.migrate;
 
 import org.junit.jupiter.api.Test;
+import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
 import static org.openrewrite.maven.Assertions.pomXml;
 
 class UpgradeIanalGroovyForJava25Test implements RewriteTest {
+
+    @Override
+    public void defaults(RecipeSpec spec) {
+        spec.recipe(new UpgradeIanalGroovyForJava25());
+    }
+
     private static final String CAMEL_COMPONENT = """
       <project>
         <modelVersion>4.0.0</modelVersion>
@@ -37,7 +44,6 @@ class UpgradeIanalGroovyForJava25Test implements RewriteTest {
     @Test
     void overrideInheritedPluginDependenciesWithoutChangingExecution() {
         rewriteRun(
-          spec -> spec.recipe(new UpgradeIanalGroovyForJava25()),
           pomXml(CAMEL_COMPONENT, CAMEL_COMPONENT.replace("</project>", """
           \s\s<build>
               <plugins>
@@ -78,7 +84,6 @@ class UpgradeIanalGroovyForJava25Test implements RewriteTest {
     @Test
     void leavesExecutionWithoutGoalsAlone() {
         rewriteRun(
-          spec -> spec.recipe(new UpgradeIanalGroovyForJava25()),
           pomXml(
             """
               <project>
@@ -110,7 +115,6 @@ class UpgradeIanalGroovyForJava25Test implements RewriteTest {
     @Test
     void leaveCustomPluginDependenciesAlone() {
         rewriteRun(
-          spec -> spec.recipe(new UpgradeIanalGroovyForJava25()),
           pomXml(CAMEL_COMPONENT.replace("</project>", """
           \s\s<build><plugins><plugin>
               <groupId>org.codehaus.mojo</groupId>

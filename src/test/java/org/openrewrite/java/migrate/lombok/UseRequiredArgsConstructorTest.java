@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate.lombok;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.test.RecipeSpec;
@@ -276,136 +277,140 @@ class UseRequiredArgsConstructorTest implements RewriteTest {
         );
     }
 
-    @Test
-    void keepConstructorWithExtraStatements() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              class A {
-                  private final int foo;
+    @Nested
+    class NoChange {
 
-                  public A(int foo) {
-                      this.foo = foo;
-                      System.out.println("created");
-                  }
-              }
-              """
-          )
-        );
-    }
+        @Test
+        void keepConstructorWithExtraStatements() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  class A {
+                      private final int foo;
 
-    @Test
-    void keepConstructorWithValidation() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              class A {
-                  private final int foo;
-
-                  public A(int foo) {
-                      if (foo < 0) throw new IllegalArgumentException();
-                      this.foo = foo;
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void keepConstructorWithWrongParameterOrder() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              class A {
-                  private final String name;
-                  private final int age;
-
-                  public A(int age, String name) {
-                      this.name = name;
-                      this.age = age;
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void keepWhenAlreadyAnnotated() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import lombok.RequiredArgsConstructor;
-
-              @RequiredArgsConstructor
-              class A {
-                  private final int foo;
-
-                  public A(int foo) {
-                      this.foo = foo;
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void keepWhenNoFinalFields() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              class A {
-                  private int foo;
-
-                  public A(int foo) {
-                      this.foo = foo;
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void keepCompactConstructor() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              public record Foo(String id) {
-                  public Foo {
-                      if (id == null || id.isBlank()) {
-                          throw new IllegalArgumentException("ID cannot be null or blank");
+                      public A(int foo) {
+                          this.foo = foo;
+                          System.out.println("created");
                       }
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Test
-    void keepConstructorWithExtraParameters() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              class A {
-                  private final int foo;
+        @Test
+        void keepConstructorWithValidation() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  class A {
+                      private final int foo;
 
-                  public A(int foo, int bar) {
-                      this.foo = foo;
+                      public A(int foo) {
+                          if (foo < 0) throw new IllegalArgumentException();
+                          this.foo = foo;
+                      }
                   }
-              }
-              """
-          )
-        );
+                  """
+              )
+            );
+        }
+
+        @Test
+        void keepConstructorWithWrongParameterOrder() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  class A {
+                      private final String name;
+                      private final int age;
+
+                      public A(int age, String name) {
+                          this.name = name;
+                          this.age = age;
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void keepWhenAlreadyAnnotated() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import lombok.RequiredArgsConstructor;
+
+                  @RequiredArgsConstructor
+                  class A {
+                      private final int foo;
+
+                      public A(int foo) {
+                          this.foo = foo;
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void keepWhenNoFinalFields() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  class A {
+                      private int foo;
+
+                      public A(int foo) {
+                          this.foo = foo;
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void keepCompactConstructor() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  public record Foo(String id) {
+                      public Foo {
+                          if (id == null || id.isBlank()) {
+                              throw new IllegalArgumentException("ID cannot be null or blank");
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void keepConstructorWithExtraParameters() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  class A {
+                      private final int foo;
+
+                      public A(int foo, int bar) {
+                          this.foo = foo;
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }

@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate.search;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.Tree;
@@ -154,17 +155,6 @@ class CheckKotlinGradleJava25CompatibilityTest implements RewriteTest {
           kotlin("class Fixture", s -> s.path("src/test/resources/project/src/main/kotlin/Fixture.kt")));
     }
 
-    @Test void unresolvedCompilerRequiresAManualPrerequisite() {
-        rewriteRun(
-          buildGradleKts(
-            """
-            plugins { kotlin("jvm") version compilerVersion }
-            java { toolchain { languageVersion.set(JavaLanguageVersion.of(17)) } }
-            """
-          ),
-          kotlin("class Proof", s -> s.path("src/main/kotlin/Proof.kt")));
-    }
-
     @Test void editableK2MinorCompilerIsUpgradedBeforeJava25() {
         rewriteRun(
           buildGradleKts(
@@ -197,17 +187,6 @@ class CheckKotlinGradleJava25CompatibilityTest implements RewriteTest {
           kotlin("class Proof", s -> s.path("src/main/kotlin/Proof.kt")));
     }
 
-    @Test void oneLegacyChildPreservesTheSharedBuildTransactionally() {
-        rewriteRun(
-          settingsGradleKts("include(\"legacy\", \"modern\")"),
-          buildGradleKts("plugins { java }"),
-          buildGradleKts("plugins { kotlin(\"jvm\") version \"1.8.20\" }", s -> s.path("legacy/build.gradle.kts")),
-          buildGradleKts("plugins { kotlin(\"jvm\") version \"2.2.21\" }", s -> s.path("modern/build.gradle.kts")),
-          kotlin("class Legacy", s -> s.path("legacy/src/main/kotlin/Legacy.kt")),
-          kotlin("class Modern", s -> s.path("modern/src/main/kotlin/Modern.kt")),
-          properties("distributionUrl=old-wrapper", s -> s.path("gradle/wrapper/gradle-wrapper.properties")));
-    }
-
     @Test void opaqueManagedK2CompilerIsPreserved() {
         rewriteRun(
           spec -> spec.dataTable(KotlinGradleJava25Prerequisites.Row.class, rows -> assertThat(rows).singleElement().satisfies(row -> assertThat(row.getCompilerVersion()).isEqualTo("2.0.0"))),
@@ -220,13 +199,6 @@ class CheckKotlinGradleJava25CompatibilityTest implements RewriteTest {
           ),
           properties("compilerVersion=2.0.0", s -> s.path("gradle.properties")),
           kotlin("class Proof", s -> s.path("src/main/kotlin/Proof.kt")));
-    }
-
-    @Test void unparsedKotlinSourceStillPreservesItsBuild() {
-        rewriteRun(
-          buildGradleKts("plugins { kotlin(\"jvm\") version \"1.8.20\" }"),
-          text("class Proof", s -> s.path("src/main/kotlin/Proof.kt")),
-          properties("distributionUrl=old-wrapper", s -> s.path("gradle/wrapper/gradle-wrapper.properties")));
     }
 
     @Test void unparsedBuildWithActualKotlinRequiresAPrerequisite() {
@@ -354,18 +326,6 @@ class CheckKotlinGradleJava25CompatibilityTest implements RewriteTest {
           kotlin("class Proof", s -> s.path("src/main/kotlin/Proof.kt")));
     }
 
-    @Test void appliedCompilerInheritsOldSettingsDefault() {
-        rewriteRun(
-          settingsGradleKts("pluginManagement { plugins { kotlin(\"jvm\") version \"1.8.20\" } }"),
-          buildGradleKts(
-            """
-            plugins { kotlin("jvm") }
-            java { toolchain { languageVersion.set(JavaLanguageVersion.of(17)) } }
-            """
-          ),
-          kotlin("class Proof", s -> s.path("src/main/kotlin/Proof.kt")));
-    }
-
     @Test void uniquelyOwnedCompilerLiteralVariableIsEditable() {
         rewriteRun(
           buildGradleKts(
@@ -380,32 +340,6 @@ class CheckKotlinGradleJava25CompatibilityTest implements RewriteTest {
             java { toolchain { languageVersion.set(JavaLanguageVersion.of(25)) } }
             """
           ),
-          kotlin("class Proof", s -> s.path("src/main/kotlin/Proof.kt")));
-    }
-
-    @Test void collidingVariableNamesRequireAManualDecision() {
-        rewriteRun(
-          buildGradleKts(
-            """
-            val compilerVersion = "2.2.21"
-            plugins { kotlin("jvm") version compilerVersion }
-            class Other { val compilerVersion = "unrelated" }
-            java { toolchain { languageVersion.set(JavaLanguageVersion.of(17)) } }
-            """
-          ),
-          kotlin("class Proof", s -> s.path("src/main/kotlin/Proof.kt")));
-    }
-
-    @Test void providerVersionIsOpaqueEvenWithAMatchingDefaultProperty() {
-        rewriteRun(
-          buildGradleKts(
-            """
-            val compilerVersion = providers.gradleProperty("externalCompiler").get()
-            plugins { kotlin("jvm") version compilerVersion }
-            java { toolchain { languageVersion.set(JavaLanguageVersion.of(17)) } }
-            """
-          ),
-          properties("compilerVersion=2.4.0", s -> s.path("gradle.properties")),
           kotlin("class Proof", s -> s.path("src/main/kotlin/Proof.kt")));
     }
 
@@ -425,19 +359,6 @@ class CheckKotlinGradleJava25CompatibilityTest implements RewriteTest {
                 kotlin("jvm") version compilerVersion
             }
             java { toolchain { languageVersion.set(JavaLanguageVersion.of(25)) } }
-            """
-          ),
-          kotlin("class Proof", s -> s.path("src/main/kotlin/Proof.kt")));
-    }
-
-    @Test void reassignedCompilerVariableIsOpaque() {
-        rewriteRun(
-          buildGradleKts(
-            """
-            var compilerVersion = "2.2.21"
-            compilerVersion = "1.8.20"
-            plugins { kotlin("jvm") version compilerVersion }
-            java { toolchain { languageVersion.set(JavaLanguageVersion.of(17)) } }
             """
           ),
           kotlin("class Proof", s -> s.path("src/main/kotlin/Proof.kt")));
@@ -499,21 +420,6 @@ class CheckKotlinGradleJava25CompatibilityTest implements RewriteTest {
           buildGradleKts("plugins { kotlin(\"jvm\") }"),
           kotlin("class Proof", s -> s.path("src/main/kotlin/Proof.kt")));
     }
-
-    @Test void appliedLegacyCompilerNeedsAPrerequisiteBeforeSourcesExist() {
-        rewriteRun(
-          buildGradleKts("plugins { kotlin(\"jvm\") version \"1.8.20\" }"),
-          properties("distributionUrl=old-wrapper", s -> s.path("gradle/wrapper/gradle-wrapper.properties")));
-    }
-
-    @Test void anAppliedLegacyJsChildPreservesTheSharedBuild() {
-        rewriteRun(
-          settingsGradleKts("include(\"jvm\", \"js\")"),
-          buildGradleKts("plugins { java }"),
-          buildGradleKts("plugins { kotlin(\"jvm\") version \"2.2.21\" }", s -> s.path("jvm/build.gradle.kts")),
-          buildGradleKts("plugins { kotlin(\"js\") version \"1.9.22\" }", s -> s.path("js/build.gradle.kts")),
-          properties("distributionUrl=old-wrapper", s -> s.path("gradle/wrapper/gradle-wrapper.properties")));
-    }
     @Test void independentBuildsOwnSameNamedCompilerVariablesSeparately() {
         var before = """
           plugins {
@@ -563,29 +469,6 @@ class CheckKotlinGradleJava25CompatibilityTest implements RewriteTest {
           kotlin("class Proof", source -> source.path("src/main/kotlin/Proof.kt")));
     }
 
-    @Test void alignmentKeepsMarkerlessJavaOnlyRootAndIndependentNestedBuild() {
-        rewriteRun(spec -> spec.recipeFromResources("org.openrewrite.java.migrate.AlignGradleKotlinTargetsForJava25"),
-          settingsGradleKts("includeBuild(\"nested\")"),
-          buildGradleKts("plugins { java }; java { toolchain { languageVersion = JavaLanguageVersion.of(17) } }"),
-          settingsGradleKts("rootProject.name = \"nested\"", source -> source.path("nested/settings.gradle.kts")),
-          buildGradleKts("plugins { kotlin(\"jvm\") version \"2.3.0\" }; java { toolchain { languageVersion = JavaLanguageVersion.of(17) } }",
-            source -> source.path("nested/build.gradle.kts")),
-          kotlin("class Proof", source -> source.path("nested/src/main/kotlin/Proof.kt")));
-    }
-
-    @Test void alignmentDoesNotAssumeOpaqueMarkerlessCompiler() {
-        rewriteRun(spec -> spec.recipeFromResources("org.openrewrite.java.migrate.AlignGradleKotlinTargetsForJava25"),
-          buildGradleKts(
-            """
-            val compilerVersion: String by project
-            plugins { kotlin("jvm") version compilerVersion }
-            java { toolchain { languageVersion = JavaLanguageVersion.of(17) } }
-            """
-          ),
-          properties("compilerVersion=2.3.0", source -> source.path("gradle.properties")),
-          kotlin("class Proof", source -> source.path("src/main/kotlin/Proof.kt")));
-    }
-
     @Test void alignmentRetainsModeledLegacyCompilerCap() {
         var module = new JavaProject(Tree.randomId(), "legacy", null);
         var before = """
@@ -596,16 +479,6 @@ class CheckKotlinGradleJava25CompatibilityTest implements RewriteTest {
             .allSources(source -> source.markers(module)),
           buildGradleKts(before, before.replace("of(17)", "of(19)")),
           kotlin("class Proof", source -> source.path("src/main/kotlin/Proof.kt")));
-    }
-    @Test void peerAlignmentDoesNotTreatUnmodeledBuildSrcAsRootKotlinSources() {
-        rewriteRun(spec -> spec.recipeFromResources("org.openrewrite.java.migrate.AlignGradleKotlinTargetsForJava25"),
-          buildGradleKts(
-            """
-            plugins { kotlin("jvm") version "2.3.0" }
-            java { toolchain { languageVersion = JavaLanguageVersion.of(17) } }
-            """
-          ),
-          kotlin("class BuildLogic", source -> source.path("buildSrc/src/main/kotlin/BuildLogic.kt")));
     }
 
     @Test void alignmentMatchesModeledProjectValuesAcrossDifferentMarkerIds() {
@@ -634,5 +507,137 @@ class CheckKotlinGradleJava25CompatibilityTest implements RewriteTest {
         rewriteRun(spec -> spec.recipeFromResources("org.openrewrite.java.migrate.AlignGradleKotlinTargetsForJava25"),
           buildGradleKts(before, before.replace("of(17)", "of(24)")),
           kotlin("class Proof", source -> source.path("src/main/kotlin/Proof.kt")));
+    }
+
+    @Nested
+    class NoChange {
+
+        @Test void unresolvedCompilerRequiresAManualPrerequisite() {
+            rewriteRun(
+              buildGradleKts(
+                """
+                plugins { kotlin("jvm") version compilerVersion }
+                java { toolchain { languageVersion.set(JavaLanguageVersion.of(17)) } }
+                """
+              ),
+              kotlin("class Proof", s -> s.path("src/main/kotlin/Proof.kt")));
+        }
+
+        @Test void oneLegacyChildPreservesTheSharedBuildTransactionally() {
+            rewriteRun(
+              settingsGradleKts("include(\"legacy\", \"modern\")"),
+              buildGradleKts("plugins { java }"),
+              buildGradleKts("plugins { kotlin(\"jvm\") version \"1.8.20\" }", s -> s.path("legacy/build.gradle.kts")),
+              buildGradleKts("plugins { kotlin(\"jvm\") version \"2.2.21\" }", s -> s.path("modern/build.gradle.kts")),
+              kotlin("class Legacy", s -> s.path("legacy/src/main/kotlin/Legacy.kt")),
+              kotlin("class Modern", s -> s.path("modern/src/main/kotlin/Modern.kt")),
+              properties("distributionUrl=old-wrapper", s -> s.path("gradle/wrapper/gradle-wrapper.properties")));
+        }
+
+        @Test void unparsedKotlinSourceStillPreservesItsBuild() {
+            rewriteRun(
+              buildGradleKts("plugins { kotlin(\"jvm\") version \"1.8.20\" }"),
+              text("class Proof", s -> s.path("src/main/kotlin/Proof.kt")),
+              properties("distributionUrl=old-wrapper", s -> s.path("gradle/wrapper/gradle-wrapper.properties")));
+        }
+
+        @Test void appliedCompilerInheritsOldSettingsDefault() {
+            rewriteRun(
+              settingsGradleKts("pluginManagement { plugins { kotlin(\"jvm\") version \"1.8.20\" } }"),
+              buildGradleKts(
+                """
+                plugins { kotlin("jvm") }
+                java { toolchain { languageVersion.set(JavaLanguageVersion.of(17)) } }
+                """
+              ),
+              kotlin("class Proof", s -> s.path("src/main/kotlin/Proof.kt")));
+        }
+
+        @Test void collidingVariableNamesRequireAManualDecision() {
+            rewriteRun(
+              buildGradleKts(
+                """
+                val compilerVersion = "2.2.21"
+                plugins { kotlin("jvm") version compilerVersion }
+                class Other { val compilerVersion = "unrelated" }
+                java { toolchain { languageVersion.set(JavaLanguageVersion.of(17)) } }
+                """
+              ),
+              kotlin("class Proof", s -> s.path("src/main/kotlin/Proof.kt")));
+        }
+
+        @Test void providerVersionIsOpaqueEvenWithAMatchingDefaultProperty() {
+            rewriteRun(
+              buildGradleKts(
+                """
+                val compilerVersion = providers.gradleProperty("externalCompiler").get()
+                plugins { kotlin("jvm") version compilerVersion }
+                java { toolchain { languageVersion.set(JavaLanguageVersion.of(17)) } }
+                """
+              ),
+              properties("compilerVersion=2.4.0", s -> s.path("gradle.properties")),
+              kotlin("class Proof", s -> s.path("src/main/kotlin/Proof.kt")));
+        }
+
+        @Test void reassignedCompilerVariableIsOpaque() {
+            rewriteRun(
+              buildGradleKts(
+                """
+                var compilerVersion = "2.2.21"
+                compilerVersion = "1.8.20"
+                plugins { kotlin("jvm") version compilerVersion }
+                java { toolchain { languageVersion.set(JavaLanguageVersion.of(17)) } }
+                """
+              ),
+              kotlin("class Proof", s -> s.path("src/main/kotlin/Proof.kt")));
+        }
+
+        @Test void appliedLegacyCompilerNeedsAPrerequisiteBeforeSourcesExist() {
+            rewriteRun(
+              buildGradleKts("plugins { kotlin(\"jvm\") version \"1.8.20\" }"),
+              properties("distributionUrl=old-wrapper", s -> s.path("gradle/wrapper/gradle-wrapper.properties")));
+        }
+
+        @Test void anAppliedLegacyJsChildPreservesTheSharedBuild() {
+            rewriteRun(
+              settingsGradleKts("include(\"jvm\", \"js\")"),
+              buildGradleKts("plugins { java }"),
+              buildGradleKts("plugins { kotlin(\"jvm\") version \"2.2.21\" }", s -> s.path("jvm/build.gradle.kts")),
+              buildGradleKts("plugins { kotlin(\"js\") version \"1.9.22\" }", s -> s.path("js/build.gradle.kts")),
+              properties("distributionUrl=old-wrapper", s -> s.path("gradle/wrapper/gradle-wrapper.properties")));
+        }
+
+        @Test void alignmentKeepsMarkerlessJavaOnlyRootAndIndependentNestedBuild() {
+            rewriteRun(spec -> spec.recipeFromResources("org.openrewrite.java.migrate.AlignGradleKotlinTargetsForJava25"),
+              settingsGradleKts("includeBuild(\"nested\")"),
+              buildGradleKts("plugins { java }; java { toolchain { languageVersion = JavaLanguageVersion.of(17) } }"),
+              settingsGradleKts("rootProject.name = \"nested\"", source -> source.path("nested/settings.gradle.kts")),
+              buildGradleKts("plugins { kotlin(\"jvm\") version \"2.3.0\" }; java { toolchain { languageVersion = JavaLanguageVersion.of(17) } }",
+                source -> source.path("nested/build.gradle.kts")),
+              kotlin("class Proof", source -> source.path("nested/src/main/kotlin/Proof.kt")));
+        }
+
+        @Test void alignmentDoesNotAssumeOpaqueMarkerlessCompiler() {
+            rewriteRun(spec -> spec.recipeFromResources("org.openrewrite.java.migrate.AlignGradleKotlinTargetsForJava25"),
+              buildGradleKts(
+                """
+                val compilerVersion: String by project
+                plugins { kotlin("jvm") version compilerVersion }
+                java { toolchain { languageVersion = JavaLanguageVersion.of(17) } }
+                """
+              ),
+              properties("compilerVersion=2.3.0", source -> source.path("gradle.properties")),
+              kotlin("class Proof", source -> source.path("src/main/kotlin/Proof.kt")));
+        }
+        @Test void peerAlignmentDoesNotTreatUnmodeledBuildSrcAsRootKotlinSources() {
+            rewriteRun(spec -> spec.recipeFromResources("org.openrewrite.java.migrate.AlignGradleKotlinTargetsForJava25"),
+              buildGradleKts(
+                """
+                plugins { kotlin("jvm") version "2.3.0" }
+                java { toolchain { languageVersion = JavaLanguageVersion.of(17) } }
+                """
+              ),
+              kotlin("class BuildLogic", source -> source.path("buildSrc/src/main/kotlin/BuildLogic.kt")));
+        }
     }
 }

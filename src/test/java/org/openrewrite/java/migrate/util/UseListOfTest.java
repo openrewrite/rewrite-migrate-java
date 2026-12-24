@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate.util;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.Issue;
@@ -154,47 +155,6 @@ class UseListOfTest implements RewriteTest {
     }
 
     @Test
-    void doesNotChangeArrayListWithConstructorArgs() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.ArrayList;
-              import java.util.List;
-
-              class Test {
-                  List<String> existing = List.of("x");
-                  List<String> l = new ArrayList<>(existing) {{
-                      add("a");
-                  }};
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doesNotChangeWhenContainsNonAddStatements() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.ArrayList;
-              import java.util.List;
-
-              class Test {
-                  List<String> l = new ArrayList<>() {{
-                      add("a");
-                      System.out.println("debug");
-                      add("b");
-                  }};
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void transformsWhenUsedAsMethodArgument() {
         //language=java
         rewriteRun(
@@ -303,34 +263,6 @@ class UseListOfTest implements RewriteTest {
 
     @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/1181")
     @Test
-    void doNotChangeArrayListSubclass() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.ArrayList;
-
-              class Names extends ArrayList<String> {}
-              """
-          ),
-          java(
-            """
-              import java.util.List;
-
-              class Test {
-                  void m() {
-                      List<String> names = new Names();
-                      names.add("alpha");
-                      names.add("beta");
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/1181")
-    @Test
     void convertLinkedHashSetToUseListOf() {
         //language=java
         rewriteRun(
@@ -400,165 +332,238 @@ class UseListOfTest implements RewriteTest {
         );
     }
 
-    @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/1181")
-    @Test
-    void doNotChangeLinkedHashSetSubclass() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.LinkedHashSet;
+    @Nested
+    class NoChange {
 
-              class Tags extends LinkedHashSet<String> {}
-              """
-          ),
-          java(
-            """
-              import java.util.Set;
+        @Test
+        void doesNotChangeArrayListWithConstructorArgs() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.ArrayList;
+                  import java.util.List;
 
-              class Test {
-                  void m() {
-                      Set<String> tags = new Tags();
-                      tags.add("alpha");
-                      tags.add("beta");
+                  class Test {
+                      List<String> existing = List.of("x");
+                      List<String> l = new ArrayList<>(existing) {{
+                          add("a");
+                      }};
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Test
-    void proseSingleAddBelowThresholdLeftAlone() {
-        // A single add is below the threshold — the rewrite would be more noise than benefit.
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.ArrayList;
-              import java.util.List;
+        @Test
+        void doesNotChangeWhenContainsNonAddStatements() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.ArrayList;
+                  import java.util.List;
 
-              class Test {
-                  void m() {
-                      List<String> names = new ArrayList<>();
-                      names.add("Bob");
-                      names.sort(null);
+                  class Test {
+                      List<String> l = new ArrayList<>() {{
+                          add("a");
+                          System.out.println("debug");
+                          add("b");
+                      }};
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Test
-    void proseInterveningStatementStopsAccumulation() {
-        // Anything other than a recognised add(x) between the decl and a later add breaks the chain.
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.ArrayList;
-              import java.util.List;
+        @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/1181")
+        @Test
+        void doNotChangeArrayListSubclass() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.ArrayList;
 
-              class Test {
-                  void m() {
-                      List<String> names = new ArrayList<>();
-                      names.add("Bob");
-                      System.out.println("debug");
-                      names.add("alice");
+                  class Names extends ArrayList<String> {}
+                  """
+              ),
+              java(
+                """
+                  import java.util.List;
+
+                  class Test {
+                      void m() {
+                          List<String> names = new Names();
+                          names.add("alpha");
+                          names.add("beta");
+                      }
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Test
-    void proseArgReferencingTargetIsBail() {
-        // names.add(names.size() + "") depends on names being mutated step-by-step.
-        // Collapsing into List.of(...) would evaluate all args against the pre-add state and break semantics.
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.ArrayList;
-              import java.util.List;
+        @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/1181")
+        @Test
+        void doNotChangeLinkedHashSetSubclass() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.LinkedHashSet;
 
-              class Test {
-                  void m() {
-                      List<String> names = new ArrayList<>();
-                      names.add("first");
-                      names.add("size:" + names.size());
+                  class Tags extends LinkedHashSet<String> {}
+                  """
+              ),
+              java(
+                """
+                  import java.util.Set;
+
+                  class Test {
+                      void m() {
+                          Set<String> tags = new Tags();
+                          tags.add("alpha");
+                          tags.add("beta");
+                      }
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Test
-    void proseNullArgIsBail() {
-        // List.of(...) rejects null at runtime.
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.ArrayList;
-              import java.util.List;
+        @Test
+        void proseSingleAddBelowThresholdLeftAlone() {
+            // A single add is below the threshold — the rewrite would be more noise than benefit.
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.ArrayList;
+                  import java.util.List;
 
-              class Test {
-                  void m() {
-                      List<String> names = new ArrayList<>();
-                      names.add("Bob");
-                      names.add(null);
+                  class Test {
+                      void m() {
+                          List<String> names = new ArrayList<>();
+                          names.add("Bob");
+                          names.sort(null);
+                      }
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Test
-    void proseRawListLeftAlone() {
-        // Raw LHS — ParameterizeRawCollection (or hand-edit) should run first.
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.ArrayList;
-              import java.util.List;
+        @Test
+        void proseInterveningStatementStopsAccumulation() {
+            // Anything other than a recognised add(x) between the decl and a later add breaks the chain.
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.ArrayList;
+                  import java.util.List;
 
-              class Test {
-                  void m() {
-                      List names = new ArrayList();
-                      names.add("Bob");
-                      names.add("alice");
+                  class Test {
+                      void m() {
+                          List<String> names = new ArrayList<>();
+                          names.add("Bob");
+                          System.out.println("debug");
+                          names.add("alice");
+                      }
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Test
-    void proseArrayListWithCapacityArgLeftAlone() {
-        // new ArrayList<>(10) has a capacity hint that we'd be silently dropping.
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.ArrayList;
-              import java.util.List;
+        @Test
+        void proseArgReferencingTargetIsBail() {
+            // names.add(names.size() + "") depends on names being mutated step-by-step.
+            // Collapsing into List.of(...) would evaluate all args against the pre-add state and break semantics.
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.ArrayList;
+                  import java.util.List;
 
-              class Test {
-                  void m() {
-                      List<String> names = new ArrayList<>(10);
-                      names.add("Bob");
-                      names.add("alice");
+                  class Test {
+                      void m() {
+                          List<String> names = new ArrayList<>();
+                          names.add("first");
+                          names.add("size:" + names.size());
+                      }
                   }
-              }
-              """
-          )
-        );
+                  """
+              )
+            );
+        }
+
+        @Test
+        void proseNullArgIsBail() {
+            // List.of(...) rejects null at runtime.
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.ArrayList;
+                  import java.util.List;
+
+                  class Test {
+                      void m() {
+                          List<String> names = new ArrayList<>();
+                          names.add("Bob");
+                          names.add(null);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void proseRawListLeftAlone() {
+            // Raw LHS — ParameterizeRawCollection (or hand-edit) should run first.
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.ArrayList;
+                  import java.util.List;
+
+                  class Test {
+                      void m() {
+                          List names = new ArrayList();
+                          names.add("Bob");
+                          names.add("alice");
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void proseArrayListWithCapacityArgLeftAlone() {
+            // new ArrayList<>(10) has a capacity hint that we'd be silently dropping.
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.ArrayList;
+                  import java.util.List;
+
+                  class Test {
+                      void m() {
+                          List<String> names = new ArrayList<>(10);
+                          names.add("Bob");
+                          names.add("alice");
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }

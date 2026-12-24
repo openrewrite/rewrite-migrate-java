@@ -16,6 +16,7 @@
 package org.openrewrite.java.migrate;
 
 import org.junit.jupiter.api.Test;
+import org.openrewrite.DocumentExample;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
@@ -63,6 +64,7 @@ class UpgradeEclipseJavaVersionTest implements RewriteTest {
         );
     }
 
+    @DocumentExample
     @Test
     void updatesOnlyManifestsInProjectsWithRaisedEclipseLevels() {
         String manifest = "Manifest-Version: 1.0\r\n" +
@@ -86,7 +88,7 @@ class UpgradeEclipseJavaVersionTest implements RewriteTest {
 
     @Test
     void preservesFoldingInsideVersionTokensAndNamedSections() {
-        String manifest = """
+        var manifest = """
                 Manifest-Version: 1.0
                 Bundle-RequiredExecutionEnvironment: J2SE-
                  1.5
@@ -105,14 +107,16 @@ class UpgradeEclipseJavaVersionTest implements RewriteTest {
 
     @Test
     void leavesOtherFilesAndUnknownValuesAlone() {
-        String oldSetting = "org.eclipse.jdt.core.compiler.source=1.5";
+        var oldSetting = "org.eclipse.jdt.core.compiler.source=1.5";
         rewriteRun(
           text(oldSetting, spec -> spec.path("project/org.eclipse.jdt.core.prefs")),
           text(oldSetting, spec -> spec.path("project/.settings/other.prefs")),
-          text("""
+          text(
+               """
                org.eclipse.jdt.core.compiler.source=${java.version}
                org.eclipse.jdt.core.compiler.release=enabled
-               """, spec -> spec.path(PREFS)),
+               """,
+                  spec -> spec.path(PREFS)),
           xml("<unrelated><classpathentry kind='con' path='" + STANDARD_VM + "J2SE-1.5'/></unrelated>",
             spec -> spec.path("project/.classpath"))
         );

@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate.lang;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.Issue;
@@ -31,24 +32,25 @@ class StringFormattedTest implements RewriteTest {
         spec.recipe(new StringFormatted(null));
     }
 
+    @DocumentExample
     @Test
-    void retainNullTypedFormatExpressions() {
+    void concatenatedText() {
+        //language=java
         rewriteRun(
           version(
             java(
               """
-                class NullFormats {
-                    String literal(Object[] args) {
-                        return String.format(null, args);
-                    }
-
-                    String parenthesized(Object[] args) {
-                        return String.format((null), args);
-                    }
-
-                    String conditional(boolean choose, Object[] args) {
-                        return String.format(choose ? null : null, args);
-                    }
+                package com.example.app;
+                class A {
+                    String str = String.format("foo"
+                            + "%s", "a");
+                }
+                """,
+              """
+                package com.example.app;
+                class A {
+                    String str = ("foo"
+                            + "%s").formatted("a");
                 }
                 """
             ),
@@ -81,34 +83,6 @@ class StringFormattedTest implements RewriteTest {
 
                     String conditional(boolean choose, Object[] args) {
                         return (choose ? null : (String) null).formatted(args);
-                    }
-                }
-                """
-            ),
-            17
-          )
-        );
-    }
-
-    @Test
-    void retainExpressionQualifiedStaticCalls() {
-        rewriteRun(
-          version(
-            java(
-              """
-                class QualifierEffects {
-                    static int evaluations;
-
-                    static String qualifier(boolean fail) {
-                        evaluations++;
-                        if (fail) {
-                            throw new IllegalStateException();
-                        }
-                        return null;
-                    }
-
-                    String format(boolean fail) {
-                        return qualifier(fail).format("%s", "ok");
                     }
                 }
                 """
@@ -169,33 +143,6 @@ class StringFormattedTest implements RewriteTest {
         );
     }
 
-    @DocumentExample
-    @Test
-    void concatenatedText() {
-        //language=java
-        rewriteRun(
-          version(
-            java(
-              """
-                package com.example.app;
-                class A {
-                    String str = String.format("foo"
-                            + "%s", "a");
-                }
-                """,
-              """
-                package com.example.app;
-                class A {
-                    String str = ("foo"
-                            + "%s").formatted("a");
-                }
-                """
-            ),
-            17
-          )
-        );
-    }
-
     @Issue("https://github.com/openrewrite/rewrite/issues/2163")
     @Test
     void textBlock() {
@@ -219,27 +166,6 @@ class StringFormattedTest implements RewriteTest {
                             foo
                             %s
                             \""".formatted("a");
-                }
-                """
-            ),
-            17
-          )
-        );
-    }
-
-    @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/616")
-    @Test
-    void concatenatedFormatStringNotConvertedIfIndicated() {
-        //language=java
-        rewriteRun(
-          spec -> spec.recipe(new StringFormatted(false)),
-          version(
-            java(
-              """
-                package com.example.app;
-                class A {
-                    String str = String.format("foo"
-                            + "%s", "a");
                 }
                 """
             ),
@@ -547,24 +473,6 @@ class StringFormattedTest implements RewriteTest {
 
     @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/122")
     @Test
-    void doNotMatchLocale() {
-        //language=java
-        rewriteRun(
-          version(
-            java("""
-              import java.util.Locale;
-              class A {
-                  String str = String.format(Locale.US, "foo %s", "a");
-              }
-              """
-            ),
-            17
-          )
-        );
-    }
-
-    @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/122")
-    @Test
     void doNotChangeLackOfWhitespace() {
         //language=java
         rewriteRun(
@@ -666,5 +574,102 @@ class StringFormattedTest implements RewriteTest {
             17
           )
         );
+    }
+
+    @Nested
+    class NoChange {
+
+        @Test
+        void retainNullTypedFormatExpressions() {
+            rewriteRun(
+              version(
+                java(
+                  """
+                    class NullFormats {
+                        String literal(Object[] args) {
+                            return String.format(null, args);
+                        }
+
+                        String parenthesized(Object[] args) {
+                            return String.format((null), args);
+                        }
+
+                        String conditional(boolean choose, Object[] args) {
+                            return String.format(choose ? null : null, args);
+                        }
+                    }
+                    """
+                ),
+                17
+              )
+            );
+        }
+
+        @Test
+        void retainExpressionQualifiedStaticCalls() {
+            rewriteRun(
+              version(
+                java(
+                  """
+                    class QualifierEffects {
+                        static int evaluations;
+
+                        static String qualifier(boolean fail) {
+                            evaluations++;
+                            if (fail) {
+                                throw new IllegalStateException();
+                            }
+                            return null;
+                        }
+
+                        String format(boolean fail) {
+                            return qualifier(fail).format("%s", "ok");
+                        }
+                    }
+                    """
+                ),
+                17
+              )
+            );
+        }
+
+        @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/616")
+        @Test
+        void concatenatedFormatStringNotConvertedIfIndicated() {
+            //language=java
+            rewriteRun(
+              spec -> spec.recipe(new StringFormatted(false)),
+              version(
+                java(
+                  """
+                    package com.example.app;
+                    class A {
+                        String str = String.format("foo"
+                                + "%s", "a");
+                    }
+                    """
+                ),
+                17
+              )
+            );
+        }
+
+        @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/122")
+        @Test
+        void doNotMatchLocale() {
+            //language=java
+            rewriteRun(
+              version(
+                java("""
+                  import java.util.Locale;
+                  class A {
+                      String str = String.format(Locale.US, "foo %s", "a");
+                  }
+                  """
+                ),
+                17
+              )
+            );
+        }
     }
 }

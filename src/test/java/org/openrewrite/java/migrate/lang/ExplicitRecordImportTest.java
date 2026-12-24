@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate.lang;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.Issue;
@@ -78,27 +79,6 @@ class ExplicitRecordImportTest implements RewriteTest {
     }
 
     @Test
-    void noChangeIfUsingVar() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              package com.acme.music;
-
-              import com.acme.music.RecordList;
-
-              class Test {
-                  void test() {
-                      for (var record : new RecordList().records) {
-                      }
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void genericUseOfRecordClass() {
         rewriteRun(
           //language=java
@@ -154,38 +134,63 @@ class ExplicitRecordImportTest implements RewriteTest {
         );
     }
 
+    @Nested
+    class NoChange {
 
-    @Test
-    void noChangeIfAlreadyImported() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              package com.acme.music;
+        @Test
+        void noChangeIfUsingVar() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  package com.acme.music;
 
-              import com.acme.music.Record;
+                  import com.acme.music.RecordList;
 
-              class Test {
-                  Record record;
-              }
-              """
-          )
-        );
-    }
+                  class Test {
+                      void test() {
+                          for (var record : new RecordList().records) {
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
 
-    @Test
-    void noImportAddedForJavaLangRecord() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              package foo.bar;
 
-              class Test {
-                  Record record;
-              }
-              """
-          )
-        );
+        @Test
+        void noChangeIfAlreadyImported() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  package com.acme.music;
+
+                  import com.acme.music.Record;
+
+                  class Test {
+                      Record record;
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noImportAddedForJavaLangRecord() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  package foo.bar;
+
+                  class Test {
+                      Record record;
+                  }
+                  """
+              )
+            );
+        }
     }
 }

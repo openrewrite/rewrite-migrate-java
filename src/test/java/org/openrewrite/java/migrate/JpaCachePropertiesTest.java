@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.test.RecipeSpec;
@@ -363,29 +364,6 @@ class JpaCachePropertiesTest implements RewriteTest {
     }
 
     @Test
-    void set_notset_set1() {
-        rewriteRun(
-          //language=xml
-          xml(
-            """
-              <?xml version="1.0" encoding="UTF-8"?>
-              <persistence version="2.0" xmlns="http://java.sun.com/xml/ns/persistence" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://java.sun.com/xml/ns/persistence http://java.sun.com/xml/ns/persistence/persistence_2_0.xsd">
-                  <persistence-unit name="set_notset_set1"><!-- flag -->
-                      <shared-cache-mode>NONE</shared-cache-mode><!-- leave -->
-                      <validation-mode>NONE</validation-mode>
-                      <properties>
-                          <!-- Connection properties -->
-                          <property name="openjpa.DataCache" value="true(ExcludedTypes=foo.bar.Person;foo.bar.Employee)"/>
-                      </properties>
-                  </persistence-unit>
-              </persistence>
-              """,
-            sourceSpecs -> sourceSpecs.path(PERSISTENCE_FILENAME)
-          )
-        );
-    }
-
-    @Test
     void set_notset_set2() {
         rewriteRun(
           //language=xml
@@ -492,47 +470,6 @@ class JpaCachePropertiesTest implements RewriteTest {
     }
 
     @Test
-    void set_notset_notset1() {
-        rewriteRun(
-          //language=xml
-          xml(
-            """
-              <?xml version="1.0" encoding="UTF-8"?>
-              <persistence version="2.0" xmlns="http://java.sun.com/xml/ns/persistence" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://java.sun.com/xml/ns/persistence http://java.sun.com/xml/ns/persistence/persistence_2_0.xsd">
-                  <persistence-unit name="set_notset_notset1"><!-- don't flag -->
-                      <shared-cache-mode>NONE</shared-cache-mode>
-                      <validation-mode>NONE</validation-mode>
-                  </persistence-unit>
-              </persistence>
-              """,
-            sourceSpecs -> sourceSpecs.path(PERSISTENCE_FILENAME)
-          )
-        );
-    }
-
-    @Test
-    void set_notset_notset2() {
-        rewriteRun(
-          //language=xml
-          xml(
-            """
-              <?xml version="1.0" encoding="UTF-8"?>
-              <persistence version="2.0" xmlns="http://java.sun.com/xml/ns/persistence" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://java.sun.com/xml/ns/persistence http://java.sun.com/xml/ns/persistence/persistence_2_0.xsd">
-                  <persistence-unit name="set_notset_notset2"><!-- don't flag -->
-                      <shared-cache-mode>ALL</shared-cache-mode>
-                      <validation-mode>NONE</validation-mode>
-                      <properties>
-                          <!-- Connection properties -->
-                      </properties>
-                  </persistence-unit>
-              </persistence>
-              """,
-            sourceSpecs -> sourceSpecs.path(PERSISTENCE_FILENAME)
-          )
-        );
-    }
-
-    @Test
     void set_notset_notset3() {
         rewriteRun(
           //language=xml
@@ -553,27 +490,6 @@ class JpaCachePropertiesTest implements RewriteTest {
                       <shared-cache-mode>NONE</shared-cache-mode><!-- change to NONE -->
                       <validation-mode>NONE</validation-mode>
                   </persistence-unit>
-              </persistence>
-              """,
-            sourceSpecs -> sourceSpecs.path(PERSISTENCE_FILENAME)
-          )
-        );
-    }
-
-    @Test
-    void set_notset_notset4() {
-        rewriteRun(
-          //language=xml
-          xml(
-            """
-              <?xml version="1.0" encoding="UTF-8"?>
-              <persistence version="2.0" xmlns="http://java.sun.com/xml/ns/persistence" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://java.sun.com/xml/ns/persistence http://java.sun.com/xml/ns/persistence/persistence_2_0.xsd">
-                  <persistence-unit name="set_notset_notset4"><!-- don't flag -->
-                      <shared-cache-mode>DISABLE_SELECTIVE</shared-cache-mode>
-                      <validation-mode>NONE</validation-mode>
-                      <properties>
-                      </properties>
-                  </persistence-unit> \s
               </persistence>
               """,
             sourceSpecs -> sourceSpecs.path(PERSISTENCE_FILENAME)
@@ -690,73 +606,6 @@ class JpaCachePropertiesTest implements RewriteTest {
     }
 
     @Test
-    void notset_set_set4() {
-        rewriteRun(
-          //language=xml
-          xml(
-            """
-              <?xml version="1.0" encoding="UTF-8"?>
-              <persistence version="2.0" xmlns="http://java.sun.com/xml/ns/persistence" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://java.sun.com/xml/ns/persistence http://java.sun.com/xml/ns/persistence/persistence_2_0.xsd">
-                  <persistence-unit name="notset_set_set4"><!-- flag -->
-                      <validation-mode>NONE</validation-mode>
-                      <properties>
-                          <!-- Connection properties -->
-                          <property name="openjpa.DataCache" value="true(ExcludedTypes=foo.bar.Person;foo.bar.Employee)"/><!-- leave -->
-                          <property name="javax.persistence.sharedCache.mode" value="DISABLE_SELECTIVE"/><!-- leave -->
-                      </properties>
-                  </persistence-unit>
-              </persistence>
-              """,
-            sourceSpecs -> sourceSpecs.path(PERSISTENCE_FILENAME)
-          )
-        );
-    }
-
-    @Test
-    void notset_set_notset1() {
-        rewriteRun(
-          //language=xml
-          xml(
-            """
-              <?xml version="1.0" encoding="UTF-8"?>
-              <persistence version="2.0" xmlns="http://java.sun.com/xml/ns/persistence" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://java.sun.com/xml/ns/persistence http://java.sun.com/xml/ns/persistence/persistence_2_0.xsd">
-                  <persistence-unit name="notset_set_notset1"><!-- don't flag -->
-                      <validation-mode>NONE</validation-mode>
-                      <properties>
-                          <!-- Connection properties -->
-                          <property name="javax.persistence.sharedCache.mode" value="NONE"/><!-- leave -->
-                      </properties>
-                  </persistence-unit>
-              </persistence>
-              """,
-            sourceSpecs -> sourceSpecs.path(PERSISTENCE_FILENAME)
-          )
-        );
-    }
-
-    @Test
-    void notset_set_notset2() {
-        rewriteRun(
-          //language=xml
-          xml(
-            """
-              <?xml version="1.0" encoding="UTF-8"?>
-              <persistence version="2.0" xmlns="http://java.sun.com/xml/ns/persistence" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://java.sun.com/xml/ns/persistence http://java.sun.com/xml/ns/persistence/persistence_2_0.xsd">
-                  <persistence-unit name="notset_set_notset2"><!-- don't flag -->
-                      <validation-mode>NONE</validation-mode>
-                      <properties>
-                          <!-- Connection properties -->
-                          <property name="javax.persistence.sharedCache.mode" value="ALL"/><!-- leave -->
-                      </properties>
-                  </persistence-unit>
-              </persistence>
-              """,
-            sourceSpecs -> sourceSpecs.path(PERSISTENCE_FILENAME)
-          )
-        );
-    }
-
-    @Test
     void notset_set_notset3() {
         rewriteRun(
           //language=xml
@@ -781,28 +630,6 @@ class JpaCachePropertiesTest implements RewriteTest {
                       <properties>
                           <!-- Connection properties -->
                           <property name="javax.persistence.sharedCache.mode" value="NONE"/><!-- change to NONE -->
-                      </properties>
-                  </persistence-unit>
-              </persistence>
-              """,
-            sourceSpecs -> sourceSpecs.path(PERSISTENCE_FILENAME)
-          )
-        );
-    }
-
-    @Test
-    void notset_set_notset4() {
-        rewriteRun(
-          //language=xml
-          xml(
-            """
-              <?xml version="1.0" encoding="UTF-8"?>
-              <persistence version="2.0" xmlns="http://java.sun.com/xml/ns/persistence" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://java.sun.com/xml/ns/persistence http://java.sun.com/xml/ns/persistence/persistence_2_0.xsd">
-                  <persistence-unit name="notset_set_notset4"><!-- don't flag -->
-                      <validation-mode>NONE</validation-mode>
-                      <properties>
-                          <!-- Connection properties -->
-                          <property name="javax.persistence.sharedCache.mode" value="DISABLE_SELECTIVE"/><!-- leave -->
                       </properties>
                   </persistence-unit>
               </persistence>
@@ -1240,50 +1067,6 @@ class JpaCachePropertiesTest implements RewriteTest {
     }
 
     @Test
-    void openjpa_cache7_notflagged() {
-        rewriteRun(
-          //language=xml
-          xml(
-            """
-              <?xml version="1.0" encoding="UTF-8"?>
-              <persistence version="2.0" xmlns="http://java.sun.com/xml/ns/persistence" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://java.sun.com/xml/ns/persistence http://java.sun.com/xml/ns/persistence/persistence_2_0.xsd">
-                  <!-- don't flag -->
-                  <persistence-unit name="openjpa_cache7_notflagged">
-                      <shared-cache-mode>NONE</shared-cache-mode>
-                      <validation-mode>NONE</validation-mode>
-                      <properties>
-                      </properties>
-                  </persistence-unit>
-              </persistence>
-              """,
-            sourceSpecs -> sourceSpecs.path(PERSISTENCE_FILENAME)
-          )
-        );
-    }
-
-    @Test
-    void openjpa_cache8_notflagged() {
-        rewriteRun(
-          //language=xml
-          xml(
-            """
-              <?xml version="1.0" encoding="UTF-8"?>
-              <persistence version="2.0" xmlns="http://java.sun.com/xml/ns/persistence" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://java.sun.com/xml/ns/persistence http://java.sun.com/xml/ns/persistence/persistence_2_0.xsd">
-                  <!-- don't flag -->
-                  <persistence-unit name="openjpa_cache8_notflagged">
-                      <shared-cache-mode>ALL</shared-cache-mode>
-                      <validation-mode>NONE</validation-mode>
-                      <properties>
-                      </properties>
-                  </persistence-unit>
-              </persistence>
-              """,
-            sourceSpecs -> sourceSpecs.path(PERSISTENCE_FILENAME)
-          )
-        );
-    }
-
-    @Test
     void openjpa_cache9_flagged() {
         rewriteRun(
           //language=xml
@@ -1467,5 +1250,227 @@ class JpaCachePropertiesTest implements RewriteTest {
             sourceSpecs -> sourceSpecs.path("jpa22/" + PERSISTENCE_FILENAME)
           )
         );
+    }
+
+    @Nested
+    class NoChange {
+
+        @Test
+        void set_notset_set1() {
+            rewriteRun(
+              //language=xml
+              xml(
+                """
+                  <?xml version="1.0" encoding="UTF-8"?>
+                  <persistence version="2.0" xmlns="http://java.sun.com/xml/ns/persistence" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://java.sun.com/xml/ns/persistence http://java.sun.com/xml/ns/persistence/persistence_2_0.xsd">
+                      <persistence-unit name="set_notset_set1"><!-- flag -->
+                          <shared-cache-mode>NONE</shared-cache-mode><!-- leave -->
+                          <validation-mode>NONE</validation-mode>
+                          <properties>
+                              <!-- Connection properties -->
+                              <property name="openjpa.DataCache" value="true(ExcludedTypes=foo.bar.Person;foo.bar.Employee)"/>
+                          </properties>
+                      </persistence-unit>
+                  </persistence>
+                  """,
+                sourceSpecs -> sourceSpecs.path(PERSISTENCE_FILENAME)
+              )
+            );
+        }
+
+        @Test
+        void set_notset_notset1() {
+            rewriteRun(
+              //language=xml
+              xml(
+                """
+                  <?xml version="1.0" encoding="UTF-8"?>
+                  <persistence version="2.0" xmlns="http://java.sun.com/xml/ns/persistence" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://java.sun.com/xml/ns/persistence http://java.sun.com/xml/ns/persistence/persistence_2_0.xsd">
+                      <persistence-unit name="set_notset_notset1"><!-- don't flag -->
+                          <shared-cache-mode>NONE</shared-cache-mode>
+                          <validation-mode>NONE</validation-mode>
+                      </persistence-unit>
+                  </persistence>
+                  """,
+                sourceSpecs -> sourceSpecs.path(PERSISTENCE_FILENAME)
+              )
+            );
+        }
+
+        @Test
+        void set_notset_notset2() {
+            rewriteRun(
+              //language=xml
+              xml(
+                """
+                  <?xml version="1.0" encoding="UTF-8"?>
+                  <persistence version="2.0" xmlns="http://java.sun.com/xml/ns/persistence" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://java.sun.com/xml/ns/persistence http://java.sun.com/xml/ns/persistence/persistence_2_0.xsd">
+                      <persistence-unit name="set_notset_notset2"><!-- don't flag -->
+                          <shared-cache-mode>ALL</shared-cache-mode>
+                          <validation-mode>NONE</validation-mode>
+                          <properties>
+                              <!-- Connection properties -->
+                          </properties>
+                      </persistence-unit>
+                  </persistence>
+                  """,
+                sourceSpecs -> sourceSpecs.path(PERSISTENCE_FILENAME)
+              )
+            );
+        }
+
+        @Test
+        void set_notset_notset4() {
+            rewriteRun(
+              //language=xml
+              xml(
+                """
+                  <?xml version="1.0" encoding="UTF-8"?>
+                  <persistence version="2.0" xmlns="http://java.sun.com/xml/ns/persistence" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://java.sun.com/xml/ns/persistence http://java.sun.com/xml/ns/persistence/persistence_2_0.xsd">
+                      <persistence-unit name="set_notset_notset4"><!-- don't flag -->
+                          <shared-cache-mode>DISABLE_SELECTIVE</shared-cache-mode>
+                          <validation-mode>NONE</validation-mode>
+                          <properties>
+                          </properties>
+                      </persistence-unit> \s
+                  </persistence>
+                  """,
+                sourceSpecs -> sourceSpecs.path(PERSISTENCE_FILENAME)
+              )
+            );
+        }
+
+        @Test
+        void notset_set_set4() {
+            rewriteRun(
+              //language=xml
+              xml(
+                """
+                  <?xml version="1.0" encoding="UTF-8"?>
+                  <persistence version="2.0" xmlns="http://java.sun.com/xml/ns/persistence" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://java.sun.com/xml/ns/persistence http://java.sun.com/xml/ns/persistence/persistence_2_0.xsd">
+                      <persistence-unit name="notset_set_set4"><!-- flag -->
+                          <validation-mode>NONE</validation-mode>
+                          <properties>
+                              <!-- Connection properties -->
+                              <property name="openjpa.DataCache" value="true(ExcludedTypes=foo.bar.Person;foo.bar.Employee)"/><!-- leave -->
+                              <property name="javax.persistence.sharedCache.mode" value="DISABLE_SELECTIVE"/><!-- leave -->
+                          </properties>
+                      </persistence-unit>
+                  </persistence>
+                  """,
+                sourceSpecs -> sourceSpecs.path(PERSISTENCE_FILENAME)
+              )
+            );
+        }
+
+        @Test
+        void notset_set_notset1() {
+            rewriteRun(
+              //language=xml
+              xml(
+                """
+                  <?xml version="1.0" encoding="UTF-8"?>
+                  <persistence version="2.0" xmlns="http://java.sun.com/xml/ns/persistence" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://java.sun.com/xml/ns/persistence http://java.sun.com/xml/ns/persistence/persistence_2_0.xsd">
+                      <persistence-unit name="notset_set_notset1"><!-- don't flag -->
+                          <validation-mode>NONE</validation-mode>
+                          <properties>
+                              <!-- Connection properties -->
+                              <property name="javax.persistence.sharedCache.mode" value="NONE"/><!-- leave -->
+                          </properties>
+                      </persistence-unit>
+                  </persistence>
+                  """,
+                sourceSpecs -> sourceSpecs.path(PERSISTENCE_FILENAME)
+              )
+            );
+        }
+
+        @Test
+        void notset_set_notset2() {
+            rewriteRun(
+              //language=xml
+              xml(
+                """
+                  <?xml version="1.0" encoding="UTF-8"?>
+                  <persistence version="2.0" xmlns="http://java.sun.com/xml/ns/persistence" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://java.sun.com/xml/ns/persistence http://java.sun.com/xml/ns/persistence/persistence_2_0.xsd">
+                      <persistence-unit name="notset_set_notset2"><!-- don't flag -->
+                          <validation-mode>NONE</validation-mode>
+                          <properties>
+                              <!-- Connection properties -->
+                              <property name="javax.persistence.sharedCache.mode" value="ALL"/><!-- leave -->
+                          </properties>
+                      </persistence-unit>
+                  </persistence>
+                  """,
+                sourceSpecs -> sourceSpecs.path(PERSISTENCE_FILENAME)
+              )
+            );
+        }
+
+        @Test
+        void notset_set_notset4() {
+            rewriteRun(
+              //language=xml
+              xml(
+                """
+                  <?xml version="1.0" encoding="UTF-8"?>
+                  <persistence version="2.0" xmlns="http://java.sun.com/xml/ns/persistence" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://java.sun.com/xml/ns/persistence http://java.sun.com/xml/ns/persistence/persistence_2_0.xsd">
+                      <persistence-unit name="notset_set_notset4"><!-- don't flag -->
+                          <validation-mode>NONE</validation-mode>
+                          <properties>
+                              <!-- Connection properties -->
+                              <property name="javax.persistence.sharedCache.mode" value="DISABLE_SELECTIVE"/><!-- leave -->
+                          </properties>
+                      </persistence-unit>
+                  </persistence>
+                  """,
+                sourceSpecs -> sourceSpecs.path(PERSISTENCE_FILENAME)
+              )
+            );
+        }
+
+        @Test
+        void openjpa_cache7_notflagged() {
+            rewriteRun(
+              //language=xml
+              xml(
+                """
+                  <?xml version="1.0" encoding="UTF-8"?>
+                  <persistence version="2.0" xmlns="http://java.sun.com/xml/ns/persistence" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://java.sun.com/xml/ns/persistence http://java.sun.com/xml/ns/persistence/persistence_2_0.xsd">
+                      <!-- don't flag -->
+                      <persistence-unit name="openjpa_cache7_notflagged">
+                          <shared-cache-mode>NONE</shared-cache-mode>
+                          <validation-mode>NONE</validation-mode>
+                          <properties>
+                          </properties>
+                      </persistence-unit>
+                  </persistence>
+                  """,
+                sourceSpecs -> sourceSpecs.path(PERSISTENCE_FILENAME)
+              )
+            );
+        }
+
+        @Test
+        void openjpa_cache8_notflagged() {
+            rewriteRun(
+              //language=xml
+              xml(
+                """
+                  <?xml version="1.0" encoding="UTF-8"?>
+                  <persistence version="2.0" xmlns="http://java.sun.com/xml/ns/persistence" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://java.sun.com/xml/ns/persistence http://java.sun.com/xml/ns/persistence/persistence_2_0.xsd">
+                      <!-- don't flag -->
+                      <persistence-unit name="openjpa_cache8_notflagged">
+                          <shared-cache-mode>ALL</shared-cache-mode>
+                          <validation-mode>NONE</validation-mode>
+                          <properties>
+                          </properties>
+                      </persistence-unit>
+                  </persistence>
+                  """,
+                sourceSpecs -> sourceSpecs.path(PERSISTENCE_FILENAME)
+              )
+            );
+        }
     }
 }

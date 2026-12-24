@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate.lombok;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.test.RecipeSpec;
@@ -43,175 +44,6 @@ class AddStopBubblingToLombokConfigTest implements RewriteTest {
               config.stopBubbling = true
               """,
             spec -> spec.path("lombok.config")
-          )
-        );
-    }
-
-    @Test
-    void rootConfigThatAlreadyStopsBubblingIsNotChanged() {
-        rewriteRun(
-          text(
-            """
-              config.stopBubbling = true
-              lombok.val.flagUsage = error
-              """,
-            spec -> spec.path("lombok.config")
-          )
-        );
-    }
-
-    @Test
-    void rootConfigThatTurnsOffStopBubblingIsLeftAlone() {
-        rewriteRun(
-          text(
-            """
-              config.stopBubbling = false
-              lombok.val.flagUsage = error
-              """,
-            spec -> spec.path("lombok.config")
-          )
-        );
-    }
-
-    @Test
-    void stopBubblingSpelledWithADifferentCaseIsNotAddedAgain() {
-        rewriteRun(
-          text(
-            """
-              config.stopbubbling = true
-              lombok.val.flagUsage = error
-              """,
-            spec -> spec.path("lombok.config")
-          )
-        );
-    }
-
-    @Test
-    void stopBubblingDeclaredByAnImportedFileIsNotAddedAgain() {
-        rewriteRun(
-          text(
-            """
-              import shared/base.config
-              lombok.val.flagUsage = error
-              """,
-            spec -> spec.path("lombok.config")
-          ),
-          text(
-            """
-              config.stopBubbling = true
-              """,
-            spec -> spec.path("shared/base.config")
-          )
-        );
-    }
-
-    @Test
-    void rootConfigImportingAFileThatIsNotAmongTheSourcesIsLeftAlone() {
-        rewriteRun(
-          text(
-            """
-              import shared/base.config
-              lombok.val.flagUsage = error
-              """,
-            spec -> spec.path("lombok.config")
-          )
-        );
-    }
-
-    @Test
-    void importsAreFollowedThroughTheFilesTheyName() {
-        rewriteRun(
-          text(
-            """
-              import shared/base.config
-              lombok.val.flagUsage = error
-              """,
-            spec -> spec.path("lombok.config")
-          ),
-          text(
-            """
-              import deeper.config
-              """,
-            spec -> spec.path("shared/base.config")
-          ),
-          text(
-            """
-              config.stopBubbling = true
-              """,
-            spec -> spec.path("shared/deeper.config")
-          )
-        );
-    }
-
-    @Test
-    void importsThatLeadBackAroundLeaveTheRootAlone() {
-        rewriteRun(
-          text(
-            """
-              import shared/base.config
-              lombok.val.flagUsage = error
-              """,
-            spec -> spec.path("lombok.config")
-          ),
-          text(
-            """
-              import ../lombok.config
-              """,
-            spec -> spec.path("shared/base.config")
-          )
-        );
-    }
-
-    @Test
-    void nestedConfigsAreNotChanged() {
-        rewriteRun(
-          text(
-            """
-              config.stopBubbling = true
-              """,
-            spec -> spec.path("lombok.config")
-          ),
-          text(
-            """
-              lombok.val.flagUsage = error
-              """,
-            spec -> spec.path("a/lombok.config")
-          )
-        );
-    }
-
-    @Test
-    void nestedConfigIsNotTreatedAsTheRootConfig() {
-        rewriteRun(
-          text(
-            """
-              lombok.val.flagUsage = error
-              """,
-            spec -> spec.path("a/lombok.config")
-          )
-        );
-    }
-
-    @Test
-    void doNothingWhenLombokConfigIsAbsent() {
-        rewriteRun(
-          text(
-            """
-              This is a README file.
-              """,
-            spec -> spec.path("README.md")
-          )
-        );
-    }
-
-    @Test
-    void unrelatedConfigFileIsNotChanged() {
-        rewriteRun(
-          text(
-            """
-              whatever=true
-              """,
-            spec -> spec.path("unrelated.config")
           )
         );
     }
@@ -274,5 +106,178 @@ class AddStopBubblingToLombokConfigTest implements RewriteTest {
             spec -> spec.path("lombok.config")
           )
         );
+    }
+
+    @Nested
+    class NoChange {
+
+        @Test
+        void rootConfigThatAlreadyStopsBubblingIsNotChanged() {
+            rewriteRun(
+              text(
+                """
+                  config.stopBubbling = true
+                  lombok.val.flagUsage = error
+                  """,
+                spec -> spec.path("lombok.config")
+              )
+            );
+        }
+
+        @Test
+        void rootConfigThatTurnsOffStopBubblingIsLeftAlone() {
+            rewriteRun(
+              text(
+                """
+                  config.stopBubbling = false
+                  lombok.val.flagUsage = error
+                  """,
+                spec -> spec.path("lombok.config")
+              )
+            );
+        }
+
+        @Test
+        void stopBubblingSpelledWithADifferentCaseIsNotAddedAgain() {
+            rewriteRun(
+              text(
+                """
+                  config.stopbubbling = true
+                  lombok.val.flagUsage = error
+                  """,
+                spec -> spec.path("lombok.config")
+              )
+            );
+        }
+
+        @Test
+        void stopBubblingDeclaredByAnImportedFileIsNotAddedAgain() {
+            rewriteRun(
+              text(
+                """
+                  import shared/base.config
+                  lombok.val.flagUsage = error
+                  """,
+                spec -> spec.path("lombok.config")
+              ),
+              text(
+                """
+                  config.stopBubbling = true
+                  """,
+                spec -> spec.path("shared/base.config")
+              )
+            );
+        }
+
+        @Test
+        void rootConfigImportingAFileThatIsNotAmongTheSourcesIsLeftAlone() {
+            rewriteRun(
+              text(
+                """
+                  import shared/base.config
+                  lombok.val.flagUsage = error
+                  """,
+                spec -> spec.path("lombok.config")
+              )
+            );
+        }
+
+        @Test
+        void importsAreFollowedThroughTheFilesTheyName() {
+            rewriteRun(
+              text(
+                """
+                  import shared/base.config
+                  lombok.val.flagUsage = error
+                  """,
+                spec -> spec.path("lombok.config")
+              ),
+              text(
+                """
+                  import deeper.config
+                  """,
+                spec -> spec.path("shared/base.config")
+              ),
+              text(
+                """
+                  config.stopBubbling = true
+                  """,
+                spec -> spec.path("shared/deeper.config")
+              )
+            );
+        }
+
+        @Test
+        void importsThatLeadBackAroundLeaveTheRootAlone() {
+            rewriteRun(
+              text(
+                """
+                  import shared/base.config
+                  lombok.val.flagUsage = error
+                  """,
+                spec -> spec.path("lombok.config")
+              ),
+              text(
+                """
+                  import ../lombok.config
+                  """,
+                spec -> spec.path("shared/base.config")
+              )
+            );
+        }
+
+        @Test
+        void nestedConfigsAreNotChanged() {
+            rewriteRun(
+              text(
+                """
+                  config.stopBubbling = true
+                  """,
+                spec -> spec.path("lombok.config")
+              ),
+              text(
+                """
+                  lombok.val.flagUsage = error
+                  """,
+                spec -> spec.path("a/lombok.config")
+              )
+            );
+        }
+
+        @Test
+        void nestedConfigIsNotTreatedAsTheRootConfig() {
+            rewriteRun(
+              text(
+                """
+                  lombok.val.flagUsage = error
+                  """,
+                spec -> spec.path("a/lombok.config")
+              )
+            );
+        }
+
+        @Test
+        void doNothingWhenLombokConfigIsAbsent() {
+            rewriteRun(
+              text(
+                """
+                  This is a README file.
+                  """,
+                spec -> spec.path("README.md")
+              )
+            );
+        }
+
+        @Test
+        void unrelatedConfigFileIsNotChanged() {
+            rewriteRun(
+              text(
+                """
+                  whatever=true
+                  """,
+                spec -> spec.path("unrelated.config")
+              )
+            );
+        }
     }
 }

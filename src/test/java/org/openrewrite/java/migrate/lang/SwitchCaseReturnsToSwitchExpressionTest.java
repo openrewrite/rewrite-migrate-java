@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate.lang;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.Issue;
@@ -236,73 +237,6 @@ class SwitchCaseReturnsToSwitchExpressionTest implements RewriteTest {
     }
 
     @Test
-    void doNotConvertWhenNotAllCasesReturn() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-            class Test {
-                String process(String str) {
-                    switch (str) {
-                        case "foo":
-                            return "Foo";
-                        case "bar":
-                            System.out.println("Bar case");
-                            break;
-                        default:
-                            return "Other";
-                    }
-                    return "End";
-                }
-            }
-            """
-          )
-        );
-    }
-
-    @Test
-    void doNotConvertWhenNoDefaultAndNotExhaustive() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-            class Test {
-                String format(String str) {
-                    switch (str) {
-                        case "foo": return "Foo";
-                        case "bar": return "Bar";
-                    }
-                    return "Not found";
-                }
-            }
-            """
-          )
-        );
-    }
-
-    @Test
-    void doNotConvertIfNotOnlyStatementInBlock() {
-        rewriteRun(
-            //language=java
-            java(
-                """
-                class Test {
-                    String process(String str) {
-                        switch (str) {
-                            case "foo":
-                                System.out.println("Processing: " + str);
-                                return "Foo";
-                            case "bar": return "Bar";
-                            default: return "Other";
-                        }
-                    }
-                }
-                """
-            )
-        );
-    }
-
-    @Test
     void supportMultiLabelWithNullSwitch() {
         rewriteRun(
             //language=java
@@ -366,5 +300,76 @@ class SwitchCaseReturnsToSwitchExpressionTest implements RewriteTest {
                 """
             )
         );
+    }
+
+    @Nested
+    class NoChange {
+
+        @Test
+        void doNotConvertWhenNotAllCasesReturn() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                class Test {
+                    String process(String str) {
+                        switch (str) {
+                            case "foo":
+                                return "Foo";
+                            case "bar":
+                                System.out.println("Bar case");
+                                break;
+                            default:
+                                return "Other";
+                        }
+                        return "End";
+                    }
+                }
+                """
+              )
+            );
+        }
+
+        @Test
+        void doNotConvertWhenNoDefaultAndNotExhaustive() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                class Test {
+                    String format(String str) {
+                        switch (str) {
+                            case "foo": return "Foo";
+                            case "bar": return "Bar";
+                        }
+                        return "Not found";
+                    }
+                }
+                """
+              )
+            );
+        }
+
+        @Test
+        void doNotConvertIfNotOnlyStatementInBlock() {
+            rewriteRun(
+                //language=java
+                java(
+                    """
+                    class Test {
+                        String process(String str) {
+                            switch (str) {
+                                case "foo":
+                                    System.out.println("Processing: " + str);
+                                    return "Foo";
+                                case "bar": return "Bar";
+                                default: return "Other";
+                            }
+                        }
+                    }
+                    """
+                )
+            );
+        }
     }
 }

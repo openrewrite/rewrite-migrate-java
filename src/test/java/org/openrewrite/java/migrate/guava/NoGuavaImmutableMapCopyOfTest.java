@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate.guava;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -55,76 +56,6 @@ class NoGuavaImmutableMapCopyOfTest implements RewriteTest {
 
                 class Test {
                     Map<String, String> m = Map.copyOf(new HashMap<>());
-                }
-                """
-            ),
-            10
-          )
-        );
-    }
-
-    @Test
-    void doNotChangeReturnsImmutableMap() {
-        rewriteRun(
-          version(
-            //language=java
-            java(
-              """
-                import java.util.HashMap;
-                import com.google.common.collect.ImmutableMap;
-
-                class Test {
-                    ImmutableMap<String, String> getMap() {
-                        return ImmutableMap.copyOf(new HashMap<>());
-                    }
-                }
-                """
-            ),
-            10
-          )
-        );
-    }
-
-    @Test
-    void doNotChangeFieldAssignmentToImmutableMap() {
-        rewriteRun(
-          version(
-            //language=java
-            java(
-              """
-                import java.util.HashMap;
-                import com.google.common.collect.ImmutableMap;
-
-                class Test {
-                    ImmutableMap<String, String> m;
-
-                    {
-                        this.m = ImmutableMap.copyOf(new HashMap<>());
-                    }
-                }
-                """
-            ),
-            10
-          )
-        );
-    }
-
-    @Test
-    void doNotChangeAssignsToImmutableMap() {
-        rewriteRun(
-          version(
-            //language=java
-            java(
-              """
-                import java.util.HashMap;
-                import com.google.common.collect.ImmutableMap;
-
-                class Test {
-                    ImmutableMap<String, String> m;
-
-                    void init() {
-                        m = ImmutableMap.copyOf(new HashMap<>());
-                    }
                 }
                 """
             ),
@@ -318,28 +249,6 @@ class NoGuavaImmutableMapCopyOfTest implements RewriteTest {
     }
 
     @Test
-    void doNotChangeIterableEntryArgument() {
-        rewriteRun(
-          version(
-            //language=java
-            java(
-              """
-                import java.util.Map;
-                import com.google.common.collect.ImmutableMap;
-
-                class Test {
-                    Map<String, String> copy(Iterable<Map.Entry<String, String>> entries) {
-                        return ImmutableMap.copyOf(entries);
-                    }
-                }
-                """
-            ),
-            21
-          )
-        );
-    }
-
-    @Test
     void doChangeAssignFromImmutableMapToMap() {
         rewriteRun(
           spec -> spec.recipe(new NoGuavaImmutableMapCopyOf(true)),
@@ -370,5 +279,101 @@ class NoGuavaImmutableMapCopyOfTest implements RewriteTest {
             11
           )
         );
+    }
+
+    @Nested
+    class NoChange {
+
+        @Test
+        void doNotChangeReturnsImmutableMap() {
+            rewriteRun(
+              version(
+                //language=java
+                java(
+                  """
+                    import java.util.HashMap;
+                    import com.google.common.collect.ImmutableMap;
+
+                    class Test {
+                        ImmutableMap<String, String> getMap() {
+                            return ImmutableMap.copyOf(new HashMap<>());
+                        }
+                    }
+                    """
+                ),
+                10
+              )
+            );
+        }
+
+        @Test
+        void doNotChangeFieldAssignmentToImmutableMap() {
+            rewriteRun(
+              version(
+                //language=java
+                java(
+                  """
+                    import java.util.HashMap;
+                    import com.google.common.collect.ImmutableMap;
+
+                    class Test {
+                        ImmutableMap<String, String> m;
+
+                        {
+                            this.m = ImmutableMap.copyOf(new HashMap<>());
+                        }
+                    }
+                    """
+                ),
+                10
+              )
+            );
+        }
+
+        @Test
+        void doNotChangeAssignsToImmutableMap() {
+            rewriteRun(
+              version(
+                //language=java
+                java(
+                  """
+                    import java.util.HashMap;
+                    import com.google.common.collect.ImmutableMap;
+
+                    class Test {
+                        ImmutableMap<String, String> m;
+
+                        void init() {
+                            m = ImmutableMap.copyOf(new HashMap<>());
+                        }
+                    }
+                    """
+                ),
+                10
+              )
+            );
+        }
+
+        @Test
+        void doNotChangeIterableEntryArgument() {
+            rewriteRun(
+              version(
+                //language=java
+                java(
+                  """
+                    import java.util.Map;
+                    import com.google.common.collect.ImmutableMap;
+
+                    class Test {
+                        Map<String, String> copy(Iterable<Map.Entry<String, String>> entries) {
+                            return ImmutableMap.copyOf(entries);
+                        }
+                    }
+                    """
+                ),
+                21
+              )
+            );
+        }
     }
 }

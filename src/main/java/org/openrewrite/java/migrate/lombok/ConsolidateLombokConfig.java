@@ -123,7 +123,7 @@ public class ConsolidateLombokConfig extends ScanningRecipe<ConsolidateLombokCon
         }
         return PlainTextParser.builder().build()
                 .parse(append("", consolidation.additions))
-                .map(config -> (SourceFile) config.withSourcePath(Paths.get(LOMBOK_CONFIG)))
+                .map(config -> config.withSourcePath(Paths.get(LOMBOK_CONFIG)))
                 .collect(toList());
     }
 

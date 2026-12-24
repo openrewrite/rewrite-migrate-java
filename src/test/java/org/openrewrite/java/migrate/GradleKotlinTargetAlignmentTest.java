@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.test.RewriteTest;
@@ -86,24 +87,6 @@ class GradleKotlinTargetAlignmentTest implements RewriteTest {
             """
           ));
     }
-    @Test void unmodeledNestedBuildStaysUnchanged() {
-        rewriteRun(spec -> spec.recipe(new UpgradeJavaVersion(25)),
-          buildGradleKts(
-            """
-            plugins { kotlin("jvm") version "1.9.22" }
-            java { toolchain { languageVersion.set(JavaLanguageVersion.of(17)) } }
-            """,
-                  s -> s.path("buildSrc/build.gradle.kts")));
-    }
-    @Test void unrelatedEnumAndHigherTargetStayUnchanged() {
-        rewriteRun(spec -> spec.recipe(new UpgradeKotlinJvmTargetVersion(24)),
-          buildGradle(
-            """
-            kotlin { compilerOptions { jvmTarget = JvmTarget.JVM_25 } }
-            custom { jvmTarget = JvmTarget.JVM_17 }
-            """
-          ));
-    }
 
     @Test void dynamicLegacyTargetUsesModernVersionString() {
         rewriteRun(spec -> spec.recipe(new UpgradeJavaVersion(25)),
@@ -122,17 +105,6 @@ class GradleKotlinTargetAlignmentTest implements RewriteTest {
             java { toolchain.languageVersion.set(jvmVersion) }
             tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile> {
                 kotlinOptions { jvmTarget = "$jvmVersion" }
-            }
-            """
-          ));
-    }
-    @Test void unknownDynamicTargetIsPreserved() {
-        rewriteRun(spec -> spec.recipe(new UpgradeKotlinJvmTargetVersion(25)),
-          buildGradleKts(
-            """
-            val jvmVersion = providers.gradleProperty("target")
-            tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile> {
-                kotlinOptions { jvmTarget = "1.$jvmVersion" }
             }
             """
           ));
@@ -162,16 +134,6 @@ class GradleKotlinTargetAlignmentTest implements RewriteTest {
             """
             plugins { custom.id(123).version(456) }
             java { toolchain { languageVersion = JavaLanguageVersion.of(25) } }
-            """
-          ));
-    }
-
-    @Test void unresolvedCompilerVersionDoesNotAssumeNewBytecodeSupport() {
-        rewriteRun(spec -> spec.recipe(new UpgradeJavaVersion(25)),
-          buildGradle(
-            """
-            plugins { id 'org.jetbrains.kotlin.jvm' version kotlinVersion }
-            java { toolchain { languageVersion = JavaLanguageVersion.of(17) } }
             """
           ));
     }
@@ -221,16 +183,6 @@ class GradleKotlinTargetAlignmentTest implements RewriteTest {
                 id 'org.jetbrains.kotlin.plugin.spring'
             }
             java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
-            """
-          ));
-    }
-    @Test void peerVersionlessJvmDoesNotAssumeCompilerSupport() {
-        rewriteRun(spec -> spec.recipe(new UpgradeGradleJavaVersion(25)),
-          buildGradle(
-            """
-            plugins { id 'org.jetbrains.kotlin.jvm' }
-            java { toolchain { languageVersion = JavaLanguageVersion.of(17) } }
-            kotlin { compilerOptions { jvmTarget = JvmTarget.JVM_17 } }
             """
           ));
     }
@@ -357,16 +309,6 @@ class GradleKotlinTargetAlignmentTest implements RewriteTest {
             """
           ));
     }
-    @Test void versionlessExplicitApplicationRemainsConservative() {
-        rewriteRun(spec -> spec.recipe(new UpgradeJavaVersion(25)),
-          buildGradle(
-            """
-            plugins { id 'org.jetbrains.kotlin.jvm' apply true }
-            java { toolchain { languageVersion = JavaLanguageVersion.of(17) } }
-            kotlin { compilerOptions { jvmTarget = JvmTarget.JVM_17 } }
-            """
-          ));
-    }
 
     @Test void ownedPluginVersionVariableAlignsTargets() {
         rewriteRun(spec -> spec.recipe(new UpgradeJavaVersion(25)),
@@ -404,43 +346,6 @@ class GradleKotlinTargetAlignmentTest implements RewriteTest {
             """
           ));
     }
-    @Test void reassignedPluginVersionVariableRemainsUnknown() {
-        rewriteRun(spec -> spec.recipe(new UpgradeJavaVersion(25)),
-          buildGradleKts(
-            """
-            plugins {
-                var compilerVersion = "2.3.0"
-                compilerVersion = "1.8.20"
-                kotlin("jvm") version compilerVersion
-            }
-            java { toolchain { languageVersion.set(JavaLanguageVersion.of(17)) } }
-            """
-          ));
-    }
-    @Test void collidingPluginVersionVariablesRemainUnknown() {
-        rewriteRun(spec -> spec.recipe(new UpgradeJavaVersion(25)),
-          buildGradleKts(
-            """
-            plugins {
-                val compilerVersion = "2.3.0"
-                class Other { val compilerVersion = "1.8.20" }
-                kotlin("jvm") version compilerVersion
-            }
-            java { toolchain { languageVersion.set(JavaLanguageVersion.of(17)) } }
-            """
-          ));
-    }
-
-    @Test void pluginVersionVariableFromAnotherScopeRemainsUnknown() {
-        rewriteRun(spec -> spec.recipe(new UpgradeJavaVersion(25)),
-          buildGradleKts(
-            """
-            val compilerVersion = "2.3.0"
-            plugins { kotlin("jvm") version compilerVersion }
-            java { toolchain { languageVersion.set(JavaLanguageVersion.of(17)) } }
-            """
-          ));
-    }
     @Test void unappliedPluginVersionVariableDoesNotCapJava() {
         rewriteRun(spec -> spec.recipe(new UpgradeJavaVersion(25)),
           buildGradleKts(
@@ -453,5 +358,105 @@ class GradleKotlinTargetAlignmentTest implements RewriteTest {
             java { toolchain { languageVersion.set(JavaLanguageVersion.of(25)) } }
             """
           ));
+    }
+
+    @Nested
+    class NoChange {
+        @Test void unmodeledNestedBuildStaysUnchanged() {
+            rewriteRun(spec -> spec.recipe(new UpgradeJavaVersion(25)),
+              buildGradleKts(
+                """
+                plugins { kotlin("jvm") version "1.9.22" }
+                java { toolchain { languageVersion.set(JavaLanguageVersion.of(17)) } }
+                """,
+                      s -> s.path("buildSrc/build.gradle.kts")));
+        }
+        @Test void unrelatedEnumAndHigherTargetStayUnchanged() {
+            rewriteRun(spec -> spec.recipe(new UpgradeKotlinJvmTargetVersion(24)),
+              buildGradle(
+                """
+                kotlin { compilerOptions { jvmTarget = JvmTarget.JVM_25 } }
+                custom { jvmTarget = JvmTarget.JVM_17 }
+                """
+              ));
+        }
+        @Test void unknownDynamicTargetIsPreserved() {
+            rewriteRun(spec -> spec.recipe(new UpgradeKotlinJvmTargetVersion(25)),
+              buildGradleKts(
+                """
+                val jvmVersion = providers.gradleProperty("target")
+                tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile> {
+                    kotlinOptions { jvmTarget = "1.$jvmVersion" }
+                }
+                """
+              ));
+        }
+
+        @Test void unresolvedCompilerVersionDoesNotAssumeNewBytecodeSupport() {
+            rewriteRun(spec -> spec.recipe(new UpgradeJavaVersion(25)),
+              buildGradle(
+                """
+                plugins { id 'org.jetbrains.kotlin.jvm' version kotlinVersion }
+                java { toolchain { languageVersion = JavaLanguageVersion.of(17) } }
+                """
+              ));
+        }
+        @Test void peerVersionlessJvmDoesNotAssumeCompilerSupport() {
+            rewriteRun(spec -> spec.recipe(new UpgradeGradleJavaVersion(25)),
+              buildGradle(
+                """
+                plugins { id 'org.jetbrains.kotlin.jvm' }
+                java { toolchain { languageVersion = JavaLanguageVersion.of(17) } }
+                kotlin { compilerOptions { jvmTarget = JvmTarget.JVM_17 } }
+                """
+              ));
+        }
+        @Test void versionlessExplicitApplicationRemainsConservative() {
+            rewriteRun(spec -> spec.recipe(new UpgradeJavaVersion(25)),
+              buildGradle(
+                """
+                plugins { id 'org.jetbrains.kotlin.jvm' apply true }
+                java { toolchain { languageVersion = JavaLanguageVersion.of(17) } }
+                kotlin { compilerOptions { jvmTarget = JvmTarget.JVM_17 } }
+                """
+              ));
+        }
+        @Test void reassignedPluginVersionVariableRemainsUnknown() {
+            rewriteRun(spec -> spec.recipe(new UpgradeJavaVersion(25)),
+              buildGradleKts(
+                """
+                plugins {
+                    var compilerVersion = "2.3.0"
+                    compilerVersion = "1.8.20"
+                    kotlin("jvm") version compilerVersion
+                }
+                java { toolchain { languageVersion.set(JavaLanguageVersion.of(17)) } }
+                """
+              ));
+        }
+        @Test void collidingPluginVersionVariablesRemainUnknown() {
+            rewriteRun(spec -> spec.recipe(new UpgradeJavaVersion(25)),
+              buildGradleKts(
+                """
+                plugins {
+                    val compilerVersion = "2.3.0"
+                    class Other { val compilerVersion = "1.8.20" }
+                    kotlin("jvm") version compilerVersion
+                }
+                java { toolchain { languageVersion.set(JavaLanguageVersion.of(17)) } }
+                """
+              ));
+        }
+
+        @Test void pluginVersionVariableFromAnotherScopeRemainsUnknown() {
+            rewriteRun(spec -> spec.recipe(new UpgradeJavaVersion(25)),
+              buildGradleKts(
+                """
+                val compilerVersion = "2.3.0"
+                plugins { kotlin("jvm") version compilerVersion }
+                java { toolchain { languageVersion.set(JavaLanguageVersion.of(17)) } }
+                """
+              ));
+        }
     }
 }
