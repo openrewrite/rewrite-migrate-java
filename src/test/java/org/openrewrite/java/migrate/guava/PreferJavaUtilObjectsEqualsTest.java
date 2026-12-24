@@ -15,6 +15,8 @@
  */
 package org.openrewrite.java.migrate.guava;
 
+import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -25,8 +27,6 @@ import org.openrewrite.test.RecipeQualityValidation;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
-import static java.util.Collections.emptyList;
-import static java.util.Collections.emptyMap;
 import static org.openrewrite.java.Assertions.java;
 
 @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/434")
@@ -39,6 +39,47 @@ class PreferJavaUtilObjectsEqualsTest implements RewriteTest {
           .beforeRecipe(GuavaEqualitySourceSet::attach)
           .cycles(2)
           .expectedCyclesThatMakeChanges(1);
+    }
+
+    @DocumentExample
+    @Test
+    void qualifyCallsInsidePublicEqualsOverride() {
+        rewriteRun(
+          java(
+            """
+              import static com.google.common.base.Objects.equal;
+
+              class Value {
+                  Object left;
+                  Object right;
+
+                  @Override
+                  public boolean equals(Object other) {
+                      if (!(other instanceof Value)) {
+                          return false;
+                      }
+                      Value that = (Value) other;
+                      return equal(left, that.left) && equal(right, that.right);
+                  }
+              }
+              """,
+            """
+              class Value {
+                  Object left;
+                  Object right;
+
+                  @Override
+                  public boolean equals(Object other) {
+                      if (!(other instanceof Value)) {
+                          return false;
+                      }
+                      Value that = (Value) other;
+                      return java.util.Objects.equals(left, that.left) && java.util.Objects.equals(right, that.right);
+                  }
+              }
+              """
+          )
+        );
     }
 
     @Test
@@ -390,7 +431,7 @@ class PreferJavaUtilObjectsEqualsTest implements RewriteTest {
           spec -> spec
             .beforeRecipe(sources -> sources.replaceAll(source -> source.withMarkers(
               source.getMarkers().computeByType(new JavaSourceSet(
-                org.openrewrite.Tree.randomId(), "main", emptyList(), emptyMap()),
+                org.openrewrite.Tree.randomId(), "main", List.of(), Map.of()),
                 (old, marker) -> marker))))
             .expectedCyclesThatMakeChanges(0),
           java(
@@ -687,47 +728,6 @@ class PreferJavaUtilObjectsEqualsTest implements RewriteTest {
 
                   int hash(Object left, Object right) {
                       return Objects.hashCode(left, right);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @DocumentExample
-    @Test
-    void qualifyCallsInsidePublicEqualsOverride() {
-        rewriteRun(
-          java(
-            """
-              import static com.google.common.base.Objects.equal;
-
-              class Value {
-                  Object left;
-                  Object right;
-
-                  @Override
-                  public boolean equals(Object other) {
-                      if (!(other instanceof Value)) {
-                          return false;
-                      }
-                      Value that = (Value) other;
-                      return equal(left, that.left) && equal(right, that.right);
-                  }
-              }
-              """,
-            """
-              class Value {
-                  Object left;
-                  Object right;
-
-                  @Override
-                  public boolean equals(Object other) {
-                      if (!(other instanceof Value)) {
-                          return false;
-                      }
-                      Value that = (Value) other;
-                      return java.util.Objects.equals(left, that.left) && java.util.Objects.equals(right, that.right);
                   }
               }
               """

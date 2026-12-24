@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate.jspecify;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.java.JavaParser;
@@ -224,58 +225,62 @@ class RemoveAnnotationFromVoidMethodTest implements RewriteTest {
         );
     }
 
-    @Test
-    void keepAnnotationOnNonVoidMethod() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import org.jetbrains.annotations.Nullable;
+    @Nested
+    class NoChange {
 
-              class Foo {
-                  @Nullable
-                  public String bar() {
-                      return null;
+        @Test
+        void keepAnnotationOnNonVoidMethod() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.jetbrains.annotations.Nullable;
+
+                  class Foo {
+                      @Nullable
+                      public String bar() {
+                          return null;
+                      }
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Test
-    void keepAnnotationOnParameterOfVoidMethod() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import org.jetbrains.annotations.Nullable;
+        @Test
+        void keepAnnotationOnParameterOfVoidMethod() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.jetbrains.annotations.Nullable;
 
-              class Foo {
-                  public void bar(@Nullable String baz) {
+                  class Foo {
+                      public void bar(@Nullable String baz) {
+                      }
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Test
-    void keepAnnotationOnBoxedVoidMethod() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import org.jetbrains.annotations.Nullable;
+        @Test
+        void keepAnnotationOnBoxedVoidMethod() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.jetbrains.annotations.Nullable;
 
-              class Foo {
-                  @Nullable
-                  public Void bar() {
-                      return null;
+                  class Foo {
+                      @Nullable
+                      public Void bar() {
+                          return null;
+                      }
                   }
-              }
-              """
-          )
-        );
+                  """
+              )
+            );
+        }
     }
 }

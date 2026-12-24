@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate.guava;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -120,70 +121,6 @@ class NoGuavaSetsNewHashSetTest implements RewriteTest {
     }
 
     @Test
-    void setsNewHashSetWithIterablesFilter() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.ArrayList;
-              import java.util.List;
-
-              import com.google.common.collect.Iterables;
-              import com.google.common.collect.Sets;
-
-              class Test {
-                  void test() {
-                      final List<ClassCastException> result = new ArrayList<ClassCastException>();
-                      List<Exception> myExceptions = new ArrayList<Exception>();
-                      result.addAll(Sets.newHashSet(Iterables.filter(myExceptions, ClassCastException.class)));
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void setsNewHashSetWithIteratorsFilter() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.Collection;
-              import java.util.Iterator;
-
-              import com.google.common.collect.Iterators;
-              import com.google.common.collect.Sets;
-
-              class Test {
-                  public Collection<String> collectExistingRepresentations(Iterator<Object> iterator) {
-                      return Sets.newHashSet(Iterators.filter(iterator, String.class));
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void setsNewHashSetWithCustomIterable() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import com.google.common.collect.Sets;
-
-              class Test {
-                  void test(Iterable<String> myIterable) {
-                      var result = Sets.newHashSet(myIterable);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void setsNewHashSetWithCollectionStillWorks() {
         //language=java
         rewriteRun(
@@ -213,5 +150,73 @@ class NoGuavaSetsNewHashSetTest implements RewriteTest {
               """
           )
         );
+    }
+
+    @Nested
+    class NoChange {
+
+        @Test
+        void setsNewHashSetWithIterablesFilter() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.ArrayList;
+                  import java.util.List;
+
+                  import com.google.common.collect.Iterables;
+                  import com.google.common.collect.Sets;
+
+                  class Test {
+                      void test() {
+                          final List<ClassCastException> result = new ArrayList<ClassCastException>();
+                          List<Exception> myExceptions = new ArrayList<Exception>();
+                          result.addAll(Sets.newHashSet(Iterables.filter(myExceptions, ClassCastException.class)));
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void setsNewHashSetWithIteratorsFilter() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.Collection;
+                  import java.util.Iterator;
+
+                  import com.google.common.collect.Iterators;
+                  import com.google.common.collect.Sets;
+
+                  class Test {
+                      public Collection<String> collectExistingRepresentations(Iterator<Object> iterator) {
+                          return Sets.newHashSet(Iterators.filter(iterator, String.class));
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void setsNewHashSetWithCustomIterable() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import com.google.common.collect.Sets;
+
+                  class Test {
+                      void test(Iterable<String> myIterable) {
+                          var result = Sets.newHashSet(myIterable);
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }

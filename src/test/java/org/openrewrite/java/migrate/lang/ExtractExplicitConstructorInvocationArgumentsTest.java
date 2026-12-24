@@ -16,6 +16,7 @@
 package org.openrewrite.java.migrate.lang;
 
 import java.util.ArrayList;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledForJreRange;
 import org.openrewrite.DocumentExample;
@@ -151,64 +152,6 @@ class ExtractExplicitConstructorInvocationArgumentsTest implements RewriteTest {
     }
 
     @Test
-    void doNotExtractSimpleIdentifier() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              class Parent {
-                  Parent(String name) {
-                  }
-              }
-
-              class Child extends Parent {
-                  Child(String name) {
-                      super(name);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotExtractLiteral() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              class Parent {
-                  Parent(String name) {
-                  }
-              }
-
-              class Child extends Parent {
-                  Child() {
-                      super("constant");
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotChangeImplicitSuper() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              class Child {
-                  Child(String name) {
-                      System.out.println(name);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void extractMultipleArgumentsInOrder() {
         rewriteRun(
           //language=java
@@ -278,50 +221,6 @@ class ExtractExplicitConstructorInvocationArgumentsTest implements RewriteTest {
     }
 
     @Test
-    void doNotExtractWhenNoArgumentDoesWork() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              class Parent {
-                  Parent(String a, String b) {
-                  }
-              }
-
-              class Child extends Parent {
-                  Child(String value) {
-                      super(value, value);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotExtractGenericParameterType() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.List;
-
-              class Parent {
-                  Parent(List<String> values) {
-                  }
-              }
-
-              class Child extends Parent {
-                  Child() {
-                      super(java.util.Collections.singletonList("a"));
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void doNotClobberLocalClassConstructorInvocation() {
         rewriteRun(
           //language=java
@@ -368,27 +267,6 @@ class ExtractExplicitConstructorInvocationArgumentsTest implements RewriteTest {
                               super("literal");
                           }
                       }
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotExtractFromVarargsConstructor() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              class Parent {
-                  Parent(String... values) {
-                  }
-              }
-
-              class Child extends Parent {
-                  Child(String value) {
-                      super(value.trim(), value.strip());
                   }
               }
               """
@@ -780,32 +658,6 @@ class ExtractExplicitConstructorInvocationArgumentsTest implements RewriteTest {
     }
 
     @Test
-    void doNotRunOnGroovySources() {
-        rewriteRun(
-          //language=groovy
-          groovy(
-            // `@CompileStatic` gives the `super(..)` call a method type; without one the recipe returns early
-            // and this source would not reach the guard under test
-            """
-              import groovy.transform.CompileStatic
-
-              class Parent {
-                  Parent(String name) {
-                  }
-              }
-
-              @CompileStatic
-              class Child extends Parent {
-                  Child(String name) {
-                      super(name.trim())
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void nameExtractedNestedTypeArgumentsBySimpleName() {
         rewriteRun(
           //language=java
@@ -944,5 +796,158 @@ class ExtractExplicitConstructorInvocationArgumentsTest implements RewriteTest {
               """
           )
         );
+    }
+
+    @Nested
+    class NoChange {
+
+        @Test
+        void doNotExtractSimpleIdentifier() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  class Parent {
+                      Parent(String name) {
+                      }
+                  }
+
+                  class Child extends Parent {
+                      Child(String name) {
+                          super(name);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotExtractLiteral() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  class Parent {
+                      Parent(String name) {
+                      }
+                  }
+
+                  class Child extends Parent {
+                      Child() {
+                          super("constant");
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotChangeImplicitSuper() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  class Child {
+                      Child(String name) {
+                          System.out.println(name);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotExtractWhenNoArgumentDoesWork() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  class Parent {
+                      Parent(String a, String b) {
+                      }
+                  }
+
+                  class Child extends Parent {
+                      Child(String value) {
+                          super(value, value);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotExtractGenericParameterType() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import java.util.List;
+
+                  class Parent {
+                      Parent(List<String> values) {
+                      }
+                  }
+
+                  class Child extends Parent {
+                      Child() {
+                          super(java.util.Collections.singletonList("a"));
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotExtractFromVarargsConstructor() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  class Parent {
+                      Parent(String... values) {
+                      }
+                  }
+
+                  class Child extends Parent {
+                      Child(String value) {
+                          super(value.trim(), value.strip());
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotRunOnGroovySources() {
+            rewriteRun(
+              //language=groovy
+              groovy(
+                // `@CompileStatic` gives the `super(..)` call a method type; without one the recipe returns early
+                // and this source would not reach the guard under test
+                """
+                  import groovy.transform.CompileStatic
+
+                  class Parent {
+                      Parent(String name) {
+                      }
+                  }
+
+                  @CompileStatic
+                  class Child extends Parent {
+                      Child(String name) {
+                          super(name.trim())
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }

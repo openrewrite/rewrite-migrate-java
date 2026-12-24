@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.Issue;
@@ -179,81 +180,6 @@ class UpgradeKotlinJvmTargetVersionTest implements RewriteTest {
     }
 
     @Test
-    void doNotDowngradeGradleGroovy() {
-        rewriteRun(
-          buildGradle(
-            """
-              plugins {
-                  id 'org.jetbrains.kotlin.jvm' version '2.0.0'
-              }
-              tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
-                  kotlinOptions {
-                      jvmTarget = '25'
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotChangeGradleGroovyJvmTargetOutsideKotlinBlock() {
-        rewriteRun(
-          buildGradle(
-            """
-              plugins {
-                  id 'org.jetbrains.kotlin.jvm' version '1.9.24'
-              }
-              ext {
-                  jvmTarget = '11'
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotDowngradeGradleKotlinDsl() {
-        rewriteRun(
-          buildGradleKts(
-            """
-              import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-
-              plugins {
-                  kotlin("jvm") version "2.0.0"
-              }
-              kotlin {
-                  compilerOptions {
-                      jvmTarget = JvmTarget.JVM_25
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotBumpStringJvmTargetInsideCompilerOptions() {
-        // A String `jvmTarget` is invalid inside `compilerOptions` (it is a `Property<JvmTarget>`). Bumping the
-        // number would leave a still-non-compiling String assignment, so leave this already-invalid input alone;
-        // `UseJvmTargetProviderSyntax` is responsible for converting it to the provider form.
-        rewriteRun(
-          buildGradleKts(
-            """
-              plugins {
-                  kotlin("jvm") version "1.9.24"
-              }
-              kotlin {
-                  compilerOptions {
-                      jvmTarget = "11"
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void bumpStringJvmTargetInsideLegacyKotlinOptions() {
         // In the legacy `kotlinOptions` block `jvmTarget` is a String, so bumping the string value is correct.
         rewriteRun(
@@ -339,92 +265,171 @@ class UpgradeKotlinJvmTargetVersionTest implements RewriteTest {
         );
     }
 
-    @Test
-    void doNotDowngradeJavaVersionConstant() {
-        rewriteRun(
-          buildGradleKts(
-            """
-              plugins {
-                  kotlin("jvm") version "2.2.21"
-              }
-              tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile> {
-                  kotlinOptions {
-                      jvmTarget = JavaVersion.VERSION_25.toString()
+    @Nested
+    class NoChange {
+
+        @Test
+        void doNotDowngradeGradleGroovy() {
+            rewriteRun(
+              buildGradle(
+                """
+                  plugins {
+                      id 'org.jetbrains.kotlin.jvm' version '2.0.0'
                   }
-              }
-              """
-          )
-        );
-    }
+                  tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+                      kotlinOptions {
+                          jvmTarget = '25'
+                      }
+                  }
+                  """
+              )
+            );
+        }
 
-    @Test
-    void doNotChangeGradleKotlinDslJvmTargetOutsideKotlinBlock() {
-        rewriteRun(
-          buildGradleKts(
-            """
-              plugins {
-                  kotlin("jvm") version "1.9.24"
-              }
-              val jvmTarget = "11"
-              """
-          )
-        );
-    }
+        @Test
+        void doNotChangeGradleGroovyJvmTargetOutsideKotlinBlock() {
+            rewriteRun(
+              buildGradle(
+                """
+                  plugins {
+                      id 'org.jetbrains.kotlin.jvm' version '1.9.24'
+                  }
+                  ext {
+                      jvmTarget = '11'
+                  }
+                  """
+              )
+            );
+        }
 
-    @Test
-    void doNotDowngradeMaven() {
-        rewriteRun(
-          pomXml(
-            //language=xml
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>org.example</groupId>
-                  <artifactId>demo</artifactId>
-                  <version>1.0.0</version>
-                  <build>
-                      <plugins>
-                          <plugin>
-                              <groupId>org.jetbrains.kotlin</groupId>
-                              <artifactId>kotlin-maven-plugin</artifactId>
-                              <version>2.0.0</version>
-                              <configuration>
-                                  <jvmTarget>25</jvmTarget>
-                              </configuration>
-                          </plugin>
-                      </plugins>
-                  </build>
-              </project>
-              """
-          )
-        );
-    }
+        @Test
+        void doNotDowngradeGradleKotlinDsl() {
+            rewriteRun(
+              buildGradleKts(
+                """
+                  import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
-    @Test
-    void doNotChangeNonKotlinMavenPlugin() {
-        rewriteRun(
-          pomXml(
-            //language=xml
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>org.example</groupId>
-                  <artifactId>demo</artifactId>
-                  <version>1.0.0</version>
-                  <build>
-                      <plugins>
-                          <plugin>
-                              <groupId>org.apache.maven.plugins</groupId>
-                              <artifactId>maven-compiler-plugin</artifactId>
-                              <configuration>
-                                  <jvmTarget>11</jvmTarget>
-                              </configuration>
-                          </plugin>
-                      </plugins>
-                  </build>
-              </project>
-              """
-          )
-        );
+                  plugins {
+                      kotlin("jvm") version "2.0.0"
+                  }
+                  kotlin {
+                      compilerOptions {
+                          jvmTarget = JvmTarget.JVM_25
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotBumpStringJvmTargetInsideCompilerOptions() {
+            // A String `jvmTarget` is invalid inside `compilerOptions` (it is a `Property<JvmTarget>`). Bumping the
+            // number would leave a still-non-compiling String assignment, so leave this already-invalid input alone;
+            // `UseJvmTargetProviderSyntax` is responsible for converting it to the provider form.
+            rewriteRun(
+              buildGradleKts(
+                """
+                  plugins {
+                      kotlin("jvm") version "1.9.24"
+                  }
+                  kotlin {
+                      compilerOptions {
+                          jvmTarget = "11"
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotDowngradeJavaVersionConstant() {
+            rewriteRun(
+              buildGradleKts(
+                """
+                  plugins {
+                      kotlin("jvm") version "2.2.21"
+                  }
+                  tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile> {
+                      kotlinOptions {
+                          jvmTarget = JavaVersion.VERSION_25.toString()
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotChangeGradleKotlinDslJvmTargetOutsideKotlinBlock() {
+            rewriteRun(
+              buildGradleKts(
+                """
+                  plugins {
+                      kotlin("jvm") version "1.9.24"
+                  }
+                  val jvmTarget = "11"
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotDowngradeMaven() {
+            rewriteRun(
+              pomXml(
+                //language=xml
+                """
+                  <project>
+                      <modelVersion>4.0.0</modelVersion>
+                      <groupId>org.example</groupId>
+                      <artifactId>demo</artifactId>
+                      <version>1.0.0</version>
+                      <build>
+                          <plugins>
+                              <plugin>
+                                  <groupId>org.jetbrains.kotlin</groupId>
+                                  <artifactId>kotlin-maven-plugin</artifactId>
+                                  <version>2.0.0</version>
+                                  <configuration>
+                                      <jvmTarget>25</jvmTarget>
+                                  </configuration>
+                              </plugin>
+                          </plugins>
+                      </build>
+                  </project>
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotChangeNonKotlinMavenPlugin() {
+            rewriteRun(
+              pomXml(
+                //language=xml
+                """
+                  <project>
+                      <modelVersion>4.0.0</modelVersion>
+                      <groupId>org.example</groupId>
+                      <artifactId>demo</artifactId>
+                      <version>1.0.0</version>
+                      <build>
+                          <plugins>
+                              <plugin>
+                                  <groupId>org.apache.maven.plugins</groupId>
+                                  <artifactId>maven-compiler-plugin</artifactId>
+                                  <configuration>
+                                      <jvmTarget>11</jvmTarget>
+                                  </configuration>
+                              </plugin>
+                          </plugins>
+                      </build>
+                  </project>
+                  """
+              )
+            );
+        }
     }
 }

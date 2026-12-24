@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate.lang;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -73,26 +74,6 @@ class ReplaceUnusedVariablesWithUnderscoreTest implements RewriteTest {
     }
 
     @Test
-    void doNotReplaceUsedForEachVariable() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.List;
-
-              class Test {
-                  void processOrders(List<String> orders) {
-                      for (String order : orders) {
-                          System.out.println(order);
-                      }
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void replaceUnusedCatchVariable() {
         rewriteRun(
           //language=java
@@ -115,26 +96,6 @@ class ReplaceUnusedVariablesWithUnderscoreTest implements RewriteTest {
                           Integer.parseInt(s);
                       } catch (NumberFormatException _) {
                           System.out.println("Bad number: " + s);
-                      }
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotReplaceUsedCatchVariable() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              class Test {
-                  void parseNumber(String s) {
-                      try {
-                          Integer.parseInt(s);
-                      } catch (NumberFormatException ex) {
-                          System.out.println("Error: " + ex.getMessage());
                       }
                   }
               }
@@ -249,49 +210,6 @@ class ReplaceUnusedVariablesWithUnderscoreTest implements RewriteTest {
     }
 
     @Test
-    void doNotReplaceUsedLambdaParameter() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.stream.Stream;
-              import java.util.stream.Collectors;
-
-              class Test {
-                  void example() {
-                      Stream.of("a", "b", "c")
-                          .collect(Collectors.toMap(String::toUpperCase, item -> item.length()));
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void noChangeOnJava21() {
-        rewriteRun(
-          spec -> spec.allSources(s -> s.markers(javaVersion(21))),
-          //language=java
-          java(
-            """
-              import java.util.List;
-
-              class Test {
-                  int countOrders(List<String> orders) {
-                      int total = 0;
-                      for (String order : orders) {
-                          total++;
-                      }
-                      return total;
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void handleNestedLoops() {
         rewriteRun(
           //language=java
@@ -391,24 +309,6 @@ class ReplaceUnusedVariablesWithUnderscoreTest implements RewriteTest {
     }
 
     @Test
-    void doNotReplaceUsedInMethodReference() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.stream.Stream;
-
-              class Test {
-                  void test() {
-                      Stream.of("a").forEach(item -> System.out.println(item.toString()));
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void replaceUnusedInNestedLambda() {
         rewriteRun(
           //language=java
@@ -496,26 +396,6 @@ class ReplaceUnusedVariablesWithUnderscoreTest implements RewriteTest {
     }
 
     @Test
-    void doNotReplaceUnrelatedVariables() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.List;
-
-              class Test {
-                  int countOrders(List<String> orders) {
-                      for (String order : orders) {
-                          String o = order;
-                      }
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void doNotReplaceWhenLambdaParamIsAssignmentTarget() {
         rewriteRun(
           //language=java
@@ -569,21 +449,146 @@ class ReplaceUnusedVariablesWithUnderscoreTest implements RewriteTest {
         );
     }
 
-    @Test
-    void doNotReplaceWhenSingleLambdaParamIsAssignmentTarget() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.function.UnaryOperator;
+    @Nested
+    class NoChange {
 
-              class Test {
-                  void test() {
-                      UnaryOperator<String> op = a -> a = "value";
+        @Test
+        void doNotReplaceUsedForEachVariable() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import java.util.List;
+
+                  class Test {
+                      void processOrders(List<String> orders) {
+                          for (String order : orders) {
+                              System.out.println(order);
+                          }
+                      }
                   }
-              }
-              """
-          )
-        );
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotReplaceUsedCatchVariable() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  class Test {
+                      void parseNumber(String s) {
+                          try {
+                              Integer.parseInt(s);
+                          } catch (NumberFormatException ex) {
+                              System.out.println("Error: " + ex.getMessage());
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotReplaceUsedLambdaParameter() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import java.util.stream.Stream;
+                  import java.util.stream.Collectors;
+
+                  class Test {
+                      void example() {
+                          Stream.of("a", "b", "c")
+                              .collect(Collectors.toMap(String::toUpperCase, item -> item.length()));
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noChangeOnJava21() {
+            rewriteRun(
+              spec -> spec.allSources(s -> s.markers(javaVersion(21))),
+              //language=java
+              java(
+                """
+                  import java.util.List;
+
+                  class Test {
+                      int countOrders(List<String> orders) {
+                          int total = 0;
+                          for (String order : orders) {
+                              total++;
+                          }
+                          return total;
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotReplaceUsedInMethodReference() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import java.util.stream.Stream;
+
+                  class Test {
+                      void test() {
+                          Stream.of("a").forEach(item -> System.out.println(item.toString()));
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotReplaceUnrelatedVariables() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import java.util.List;
+
+                  class Test {
+                      int countOrders(List<String> orders) {
+                          for (String order : orders) {
+                              String o = order;
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotReplaceWhenSingleLambdaParamIsAssignmentTarget() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import java.util.function.UnaryOperator;
+
+                  class Test {
+                      void test() {
+                          UnaryOperator<String> op = a -> a = "value";
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }

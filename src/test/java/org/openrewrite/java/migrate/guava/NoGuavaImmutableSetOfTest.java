@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate.guava;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -61,131 +62,6 @@ class NoGuavaImmutableSetOfTest implements RewriteTest {
                 """
             ),
             9
-          )
-        );
-    }
-
-    @Test
-    void doNotChangeReturnsImmutableSet() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import com.google.common.collect.ImmutableSet;
-
-              class Test {
-                  ImmutableSet<String> getSet() {
-                      return ImmutableSet.of();
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotChangeFieldAssignmentToImmutableSet() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import com.google.common.collect.ImmutableSet;
-
-              class Test {
-                  ImmutableSet<String> m;
-
-                  {
-                      this.m = ImmutableSet.of();
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotChangeAssignsToImmutableSet() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import com.google.common.collect.ImmutableSet;
-
-              class Test {
-                  ImmutableSet<String> m;
-
-                  void init() {
-                      m = ImmutableSet.of();
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotChangeNewClass() {
-        rewriteRun(
-          spec -> spec.parser(
-            JavaParser.fromJavaVersion()
-              .classpath("guava")
-              .dependsOn(
-                //language=java
-                """
-                  import com.google.common.collect.ImmutableSet;
-
-                  public class A {
-                      ImmutableSet<String> immutableSet;
-                      public A(ImmutableSet<String> immutableSet) {
-                          this.immutableSet = immutableSet;
-                      }
-                  }
-                  """
-              )
-          ),
-          java(
-            """
-              import com.google.common.collect.ImmutableSet;
-
-              class Test {
-                  A a = new A(ImmutableSet.of());
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotChangeMethodInvocation() {
-        rewriteRun(
-          spec -> spec.parser(
-            JavaParser.fromJavaVersion()
-              .classpath("guava")
-              .dependsOn(
-                //language=java
-                """
-                  import com.google.common.collect.ImmutableSet;
-
-                  public class A {
-                      ImmutableSet<String> immutableSet;
-                      public void method(ImmutableSet<String> immutableSet) {
-                          this.immutableSet = immutableSet;
-                      }
-                  }
-                  """
-              )
-          ),
-          java(
-            """
-              import com.google.common.collect.ImmutableSet;
-
-              class Test {
-                  void method() {
-                      A a = new A();
-                      a.method(ImmutableSet.of());
-                  }
-              }
-              """
           )
         );
     }
@@ -490,45 +366,6 @@ class NoGuavaImmutableSetOfTest implements RewriteTest {
         );
     }
 
-    @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/256")
-    @Test
-    void doNotChangeNestedSets() {
-        //language=java
-        rewriteRun(
-          version(
-            java(
-              """
-                import com.google.common.collect.ImmutableSet;
-                import java.util.Set;
-
-                class A {
-                    Object o = Set.of(ImmutableSet.of(1, 2));
-                }
-                """
-            ),
-            9
-          )
-        );
-    }
-
-    @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/256")
-    @Test
-    void doNotChangeAssignToImmutableSet() {
-        //language=java
-        rewriteRun(
-          spec -> spec.allSources(all -> all.markers(javaVersion(9))),
-          java(
-            """
-              import com.google.common.collect.ImmutableSet;
-
-              class Test {
-                  ImmutableSet<String> m = ImmutableSet.of();
-              }
-              """
-          )
-        );
-    }
-
     @Test
     void multiLine() {
         //language=java
@@ -615,52 +452,6 @@ class NoGuavaImmutableSetOfTest implements RewriteTest {
     }
 
     @Test
-    void doNotChangeWhenCallingGuavaOnlyMethod() {
-        //language=java
-        rewriteRun(
-          version(
-            java(
-              """
-                import com.google.common.collect.ImmutableSet;
-                import java.util.List;
-
-                class Test {
-                    List<String> m() {
-                        return ImmutableSet.of("a").asList();
-                    }
-                }
-                """
-            ),
-            11)
-        );
-    }
-
-    @Test
-    void doNotChangeElementsThatMayBeEqual() {
-        //language=java
-        rewriteRun(
-          version(
-            java(
-              """
-                import com.google.common.collect.ImmutableSet;
-                import java.util.Set;
-
-                class Test {
-                    Set<String> both(String a, String b) {
-                        return ImmutableSet.of(a, b);
-                    }
-
-                    Set<String> repeated() {
-                        return ImmutableSet.of("a", "a");
-                    }
-                }
-                """
-            ),
-            11)
-        );
-    }
-
-    @Test
     void changeDistinctEnumConstants() {
         //language=java
         rewriteRun(
@@ -692,34 +483,248 @@ class NoGuavaImmutableSetOfTest implements RewriteTest {
         );
     }
 
-    @Test
-    void doNotChangeEnumFieldsThatAreNotConstants() {
-        //language=java
-        rewriteRun(
-          version(
-            java(
-              """
-                import com.google.common.collect.ImmutableSet;
-                import java.util.Set;
+    @Nested
+    class NoChange {
 
-                class Test {
-                    enum Mode {
-                        ON, OFF;
-                        static final Mode DEFAULT = ON;
-                        Mode next;
-                    }
-
-                    Set<Mode> alias() {
-                        return ImmutableSet.of(Mode.ON, Mode.DEFAULT);
-                    }
-
-                    Set<Mode> instance(Mode mode) {
-                        return ImmutableSet.of(mode.next, Mode.OFF);
-                    }
-                }
+        @Test
+        void doNotChangeReturnsImmutableSet() {
+            //language=java
+            rewriteRun(
+              java(
                 """
-            ),
-            11)
-        );
+                  import com.google.common.collect.ImmutableSet;
+
+                  class Test {
+                      ImmutableSet<String> getSet() {
+                          return ImmutableSet.of();
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotChangeFieldAssignmentToImmutableSet() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import com.google.common.collect.ImmutableSet;
+
+                  class Test {
+                      ImmutableSet<String> m;
+
+                      {
+                          this.m = ImmutableSet.of();
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotChangeAssignsToImmutableSet() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import com.google.common.collect.ImmutableSet;
+
+                  class Test {
+                      ImmutableSet<String> m;
+
+                      void init() {
+                          m = ImmutableSet.of();
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotChangeNewClass() {
+            rewriteRun(
+              spec -> spec.parser(
+                JavaParser.fromJavaVersion()
+                  .classpath("guava")
+                  .dependsOn(
+                    //language=java
+                    """
+                      import com.google.common.collect.ImmutableSet;
+
+                      public class A {
+                          ImmutableSet<String> immutableSet;
+                          public A(ImmutableSet<String> immutableSet) {
+                              this.immutableSet = immutableSet;
+                          }
+                      }
+                      """
+                  )
+              ),
+              java(
+                """
+                  import com.google.common.collect.ImmutableSet;
+
+                  class Test {
+                      A a = new A(ImmutableSet.of());
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotChangeMethodInvocation() {
+            rewriteRun(
+              spec -> spec.parser(
+                JavaParser.fromJavaVersion()
+                  .classpath("guava")
+                  .dependsOn(
+                    //language=java
+                    """
+                      import com.google.common.collect.ImmutableSet;
+
+                      public class A {
+                          ImmutableSet<String> immutableSet;
+                          public void method(ImmutableSet<String> immutableSet) {
+                              this.immutableSet = immutableSet;
+                          }
+                      }
+                      """
+                  )
+              ),
+              java(
+                """
+                  import com.google.common.collect.ImmutableSet;
+
+                  class Test {
+                      void method() {
+                          A a = new A();
+                          a.method(ImmutableSet.of());
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/256")
+        @Test
+        void doNotChangeNestedSets() {
+            //language=java
+            rewriteRun(
+              version(
+                java(
+                  """
+                    import com.google.common.collect.ImmutableSet;
+                    import java.util.Set;
+
+                    class A {
+                        Object o = Set.of(ImmutableSet.of(1, 2));
+                    }
+                    """
+                ),
+                9
+              )
+            );
+        }
+
+        @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/256")
+        @Test
+        void doNotChangeAssignToImmutableSet() {
+            //language=java
+            rewriteRun(
+              spec -> spec.allSources(all -> all.markers(javaVersion(9))),
+              java(
+                """
+                  import com.google.common.collect.ImmutableSet;
+
+                  class Test {
+                      ImmutableSet<String> m = ImmutableSet.of();
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotChangeWhenCallingGuavaOnlyMethod() {
+            //language=java
+            rewriteRun(
+              version(
+                java(
+                  """
+                    import com.google.common.collect.ImmutableSet;
+                    import java.util.List;
+
+                    class Test {
+                        List<String> m() {
+                            return ImmutableSet.of("a").asList();
+                        }
+                    }
+                    """
+                ),
+                11)
+            );
+        }
+
+        @Test
+        void doNotChangeElementsThatMayBeEqual() {
+            //language=java
+            rewriteRun(
+              version(
+                java(
+                  """
+                    import com.google.common.collect.ImmutableSet;
+                    import java.util.Set;
+
+                    class Test {
+                        Set<String> both(String a, String b) {
+                            return ImmutableSet.of(a, b);
+                        }
+
+                        Set<String> repeated() {
+                            return ImmutableSet.of("a", "a");
+                        }
+                    }
+                    """
+                ),
+                11)
+            );
+        }
+
+        @Test
+        void doNotChangeEnumFieldsThatAreNotConstants() {
+            //language=java
+            rewriteRun(
+              version(
+                java(
+                  """
+                    import com.google.common.collect.ImmutableSet;
+                    import java.util.Set;
+
+                    class Test {
+                        enum Mode {
+                            ON, OFF;
+                            static final Mode DEFAULT = ON;
+                            Mode next;
+                        }
+
+                        Set<Mode> alias() {
+                            return ImmutableSet.of(Mode.ON, Mode.DEFAULT);
+                        }
+
+                        Set<Mode> instance(Mode mode) {
+                            return ImmutableSet.of(mode.next, Mode.OFF);
+                        }
+                    }
+                    """
+                ),
+                11)
+            );
+        }
     }
 }

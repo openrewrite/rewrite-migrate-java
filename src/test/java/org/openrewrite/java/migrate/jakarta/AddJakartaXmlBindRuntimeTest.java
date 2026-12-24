@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate.jakarta;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.java.JavaIsoVisitor;
@@ -105,16 +106,6 @@ class AddJakartaXmlBindRuntimeTest implements RewriteTest {
     }
 
     @Test
-    void doesNotAddRuntimeForApiReferencesWithoutFactoryCalls() {
-        rewriteRun(
-          mavenProject("app",
-            pomXml(POM),
-            srcMainJava(java("import javax.xml.bind.JAXBContext; class A { JAXBContext context; }"))
-          )
-        );
-    }
-
-    @Test
     void leavesOtherModulesAlone() {
         rewriteRun(
           mavenProject("app",
@@ -123,45 +114,6 @@ class AddJakartaXmlBindRuntimeTest implements RewriteTest {
             mavenProject("nested", pomXml(POM))
           ),
           mavenProject("unrelated", pomXml(POM))
-        );
-    }
-
-    @Test
-    void respectsExplicitMoxyProvider() {
-        rewriteRun(
-          mavenProject("app",
-            pomXml(POM.replace("</project>", """
-                  <dependencies>
-                      <dependency>
-                          <groupId>org.eclipse.persistence</groupId>
-                          <artifactId>org.eclipse.persistence.moxy</artifactId>
-                          <version>3.0.4</version>
-                      </dependency>
-                  </dependencies>
-              </project>
-              """)),
-            srcMainJava(java(FACTORY))
-          )
-        );
-    }
-
-    @Test
-    void respectsProvidedJakartaPlatform() {
-        rewriteRun(
-          mavenProject("app",
-            pomXml(POM.replace("</project>", """
-                  <dependencies>
-                      <dependency>
-                          <groupId>jakarta.platform</groupId>
-                          <artifactId>jakarta.jakartaee-api</artifactId>
-                          <version>9.1.0</version>
-                          <scope>provided</scope>
-                      </dependency>
-                  </dependencies>
-              </project>
-              """)),
-            srcMainJava(java(FACTORY))
-          )
         );
     }
 
@@ -261,5 +213,58 @@ class AddJakartaXmlBindRuntimeTest implements RewriteTest {
             srcMainJava(java(FACTORY))
           )
         );
+    }
+
+    @Nested
+    class NoChange {
+
+        @Test
+        void doesNotAddRuntimeForApiReferencesWithoutFactoryCalls() {
+            rewriteRun(
+              mavenProject("app",
+                pomXml(POM),
+                srcMainJava(java("import javax.xml.bind.JAXBContext; class A { JAXBContext context; }"))
+              )
+            );
+        }
+
+        @Test
+        void respectsExplicitMoxyProvider() {
+            rewriteRun(
+              mavenProject("app",
+                pomXml(POM.replace("</project>", """
+                      <dependencies>
+                          <dependency>
+                              <groupId>org.eclipse.persistence</groupId>
+                              <artifactId>org.eclipse.persistence.moxy</artifactId>
+                              <version>3.0.4</version>
+                          </dependency>
+                      </dependencies>
+                  </project>
+                  """)),
+                srcMainJava(java(FACTORY))
+              )
+            );
+        }
+
+        @Test
+        void respectsProvidedJakartaPlatform() {
+            rewriteRun(
+              mavenProject("app",
+                pomXml(POM.replace("</project>", """
+                      <dependencies>
+                          <dependency>
+                              <groupId>jakarta.platform</groupId>
+                              <artifactId>jakarta.jakartaee-api</artifactId>
+                              <version>9.1.0</version>
+                              <scope>provided</scope>
+                          </dependency>
+                      </dependencies>
+                  </project>
+                  """)),
+                srcMainJava(java(FACTORY))
+              )
+            );
+        }
     }
 }

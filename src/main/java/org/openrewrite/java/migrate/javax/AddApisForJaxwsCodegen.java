@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate.javax;
 
+import java.util.Collection;
 import lombok.Getter;
 import org.openrewrite.ExecutionContext;
 import org.openrewrite.Recipe;
@@ -23,8 +24,6 @@ import org.openrewrite.maven.AddDependencyVisitor;
 import org.openrewrite.maven.MavenIsoVisitor;
 import org.openrewrite.maven.tree.Plugin;
 import org.openrewrite.xml.tree.Xml;
-
-import java.util.Collection;
 
 public class AddApisForJaxwsCodegen extends Recipe {
     @Getter

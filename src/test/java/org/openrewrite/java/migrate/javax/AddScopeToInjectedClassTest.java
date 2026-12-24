@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate.javax;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.java.JavaParser;
@@ -93,100 +94,104 @@ class AddScopeToInjectedClassTest implements RewriteTest {
         );
     }
 
-    @Test
-    void noMemberVariableAnnotation() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              package com.sample.service;
+    @Nested
+    class NoChange {
 
-              public class Bar {}
-              """
-          ),
-          java(
-            """
-              package com.sample;
+        @Test
+        void noMemberVariableAnnotation() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  package com.sample.service;
 
-              import com.sample.service.Bar;
+                  public class Bar {}
+                  """
+              ),
+              java(
+                """
+                  package com.sample;
 
-              public class Foo{
+                  import com.sample.service.Bar;
 
-                  Bar service;
-              }
-              """
-          )
-        );
-    }
+                  public class Foo{
 
-    @Test
-    void nonInjectAnnotation() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              package com.sample.service;
+                      Bar service;
+                  }
+                  """
+              )
+            );
+        }
 
-              public class Bar {}
-              """
-          ),
-          java(
-            """
-              package com.sample;
+        @Test
+        void nonInjectAnnotation() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  package com.sample.service;
 
-              import com.sample.service.Bar;
-              import javax.inject.NotInject;
+                  public class Bar {}
+                  """
+              ),
+              java(
+                """
+                  package com.sample;
 
-              public class Foo{
-                  @NotInject
-                  Bar service;
-              }
-              """
-          ),
-          java(
-            """
-              package javax.inject;
+                  import com.sample.service.Bar;
+                  import javax.inject.NotInject;
 
-              import java.lang.annotation.*;
+                  public class Foo{
+                      @NotInject
+                      Bar service;
+                  }
+                  """
+              ),
+              java(
+                """
+                  package javax.inject;
 
-              @Target({ElementType.TYPE})
-              @Retention(RetentionPolicy.RUNTIME)
-              public @interface NotInject {
-              }
-              """
-          )
-        );
-    }
+                  import java.lang.annotation.*;
+
+                  @Target({ElementType.TYPE})
+                  @Retention(RetentionPolicy.RUNTIME)
+                  public @interface NotInject {
+                  }
+                  """
+              )
+            );
+        }
 
 
-    @Test
-    void scopeAnnotationAlreadyExists() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              package com.sample.service;
+        @Test
+        void scopeAnnotationAlreadyExists() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  package com.sample.service;
 
-              import javax.enterprise.context.Dependent;
+                  import javax.enterprise.context.Dependent;
 
-              @Dependent
-              public class Bar {}
-              """
-          ),
-          java(
-            """
-              package com.sample;
+                  @Dependent
+                  public class Bar {}
+                  """
+              ),
+              java(
+                """
+                  package com.sample;
 
-              import com.sample.service.Bar;
-              import javax.inject.Inject;
+                  import com.sample.service.Bar;
+                  import javax.inject.Inject;
 
-              public class Foo {
+                  public class Foo {
 
-                  @javax.inject.Inject
-                  Bar service;
-              }
-              """
-          )
-        );
+                      @javax.inject.Inject
+                      Bar service;
+                  }
+                  """
+              )
+            );
+        }
     }
 }

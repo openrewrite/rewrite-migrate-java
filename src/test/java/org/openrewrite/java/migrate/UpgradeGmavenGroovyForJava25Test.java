@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.test.RecipeSpec;
@@ -96,34 +97,6 @@ class UpgradeGmavenGroovyForJava25Test implements RewriteTest {
     void upgradeExplicitCompilerInPluginManagement() {
         rewriteRun(pomXml(pluginPom("3.0.23"), pluginPom("3.0.25")));
     }
-
-    @Test
-    void retainCompatibleCompiler() {
-        rewriteRun(pomXml(pluginPom("3.0.25")));
-    }
-
-    @Test
-    void leaveUnrelatedGroovyDependencyAlone() {
-        rewriteRun(pomXml(
-          """
-          <project>
-            <modelVersion>4.0.0</modelVersion>
-            <groupId>com.acme</groupId>
-            <artifactId>example</artifactId>
-            <version>1.0</version>
-            <dependencies><dependency>
-              <groupId>org.codehaus.groovy</groupId>
-              <artifactId>groovy</artifactId>
-              <version>3.0.23</version>
-            </dependency></dependencies>
-          </project>
-          """));
-    }
-
-    @Test
-    void preserveOtherCompilerLinesAndNewerPatches() {
-        rewriteRun(pomXml(pluginPom("2.4.20")), pomXml(pluginPom("3.0.25"), spec -> spec.path("other/pom.xml")));
-    }
     @Test
     void preserveNewerProfileProperty() {
         var before = """
@@ -163,5 +136,37 @@ class UpgradeGmavenGroovyForJava25Test implements RewriteTest {
           """;
         rewriteRun(
           pomXml(before, before.replace("3.0.23", "3.0.25")));
+    }
+
+    @Nested
+    class NoChange {
+
+        @Test
+        void retainCompatibleCompiler() {
+            rewriteRun(pomXml(pluginPom("3.0.25")));
+        }
+
+        @Test
+        void leaveUnrelatedGroovyDependencyAlone() {
+            rewriteRun(pomXml(
+              """
+              <project>
+                <modelVersion>4.0.0</modelVersion>
+                <groupId>com.acme</groupId>
+                <artifactId>example</artifactId>
+                <version>1.0</version>
+                <dependencies><dependency>
+                  <groupId>org.codehaus.groovy</groupId>
+                  <artifactId>groovy</artifactId>
+                  <version>3.0.23</version>
+                </dependency></dependencies>
+              </project>
+              """));
+        }
+
+        @Test
+        void preserveOtherCompilerLinesAndNewerPatches() {
+            rewriteRun(pomXml(pluginPom("2.4.20")), pomXml(pluginPom("3.0.25"), spec -> spec.path("other/pom.xml")));
+        }
     }
 }

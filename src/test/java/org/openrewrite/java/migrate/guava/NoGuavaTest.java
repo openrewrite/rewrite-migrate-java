@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate.guava;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junitpioneer.jupiter.ExpectedToFail;
 import org.openrewrite.DocumentExample;
@@ -556,59 +557,6 @@ class NoGuavaTest implements RewriteTest {
     }
 
     @Test
-    void sortedSetsFilterLeftAloneWhereTheSetCannotBeReadTwice() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.Set;
-              import java.util.SortedSet;
-
-              import com.google.common.base.Predicate;
-              import com.google.common.collect.Sets;
-
-              abstract class Test {
-                  abstract SortedSet<Object> sorted();
-
-                  Set<Object> fromCall(Predicate<Object> isNotNull) {
-                      return Sets.filter(sorted(), isNotNull);
-                  }
-
-                  Set<Object> fromReassigned(SortedSet<Object> set, Predicate<Object> isNotNull) {
-                      if (set.isEmpty()) {
-                          set = sorted();
-                      }
-                      return Sets.filter(set, isNotNull);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void sortedSetsFilterLeftAloneForWildcardElementType() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.Set;
-              import java.util.SortedSet;
-
-              import com.google.common.base.Predicate;
-              import com.google.common.collect.Sets;
-
-              class Test {
-                  Set<? extends Number> test(SortedSet<? extends Number> set, Predicate<Number> positive) {
-                      return Sets.filter(set, positive);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void replaceSetsFilterUsingNavigableSet() {
         //language=java
         rewriteRun(
@@ -777,67 +725,6 @@ class NoGuavaTest implements RewriteTest {
     }
 
     @Test
-    void keepStringsRepeatBeforeJava11() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import com.google.common.base.Strings;
-
-              class A {
-                  String three(String s) {
-                      return Strings.repeat(s, 3);
-                  }
-              }
-              """,
-            spec -> spec.markers(javaVersion(8))
-          )
-        );
-    }
-
-    @Test
-    void keepByteStreamsBeforeJava9() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import com.google.common.io.ByteStreams;
-              import java.io.IOException;
-              import java.io.InputStream;
-
-              class A {
-                  byte[] read(InputStream in) throws IOException {
-                      return ByteStreams.toByteArray(in);
-                  }
-              }
-              """,
-            spec -> spec.markers(javaVersion(8))
-          )
-        );
-    }
-
-    @Test
-    void keepSkipFullyBeforeJava12() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import com.google.common.io.ByteStreams;
-              import java.io.IOException;
-              import java.io.InputStream;
-
-              class A {
-                  void skip(InputStream in) throws IOException {
-                      ByteStreams.skipFully(in, 10L);
-                  }
-              }
-              """,
-            spec -> spec.markers(javaVersion(11))
-          )
-        );
-    }
-
-    @Test
     void useJava11ApisOnJava11() {
         rewriteRun(
           //language=java
@@ -956,5 +843,123 @@ class NoGuavaTest implements RewriteTest {
               """
           )
         );
+    }
+
+    @Nested
+    class NoChange {
+
+        @Test
+        void sortedSetsFilterLeftAloneWhereTheSetCannotBeReadTwice() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.Set;
+                  import java.util.SortedSet;
+
+                  import com.google.common.base.Predicate;
+                  import com.google.common.collect.Sets;
+
+                  abstract class Test {
+                      abstract SortedSet<Object> sorted();
+
+                      Set<Object> fromCall(Predicate<Object> isNotNull) {
+                          return Sets.filter(sorted(), isNotNull);
+                      }
+
+                      Set<Object> fromReassigned(SortedSet<Object> set, Predicate<Object> isNotNull) {
+                          if (set.isEmpty()) {
+                              set = sorted();
+                          }
+                          return Sets.filter(set, isNotNull);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void sortedSetsFilterLeftAloneForWildcardElementType() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.Set;
+                  import java.util.SortedSet;
+
+                  import com.google.common.base.Predicate;
+                  import com.google.common.collect.Sets;
+
+                  class Test {
+                      Set<? extends Number> test(SortedSet<? extends Number> set, Predicate<Number> positive) {
+                          return Sets.filter(set, positive);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void keepStringsRepeatBeforeJava11() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import com.google.common.base.Strings;
+
+                  class A {
+                      String three(String s) {
+                          return Strings.repeat(s, 3);
+                      }
+                  }
+                  """,
+                spec -> spec.markers(javaVersion(8))
+              )
+            );
+        }
+
+        @Test
+        void keepByteStreamsBeforeJava9() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import com.google.common.io.ByteStreams;
+                  import java.io.IOException;
+                  import java.io.InputStream;
+
+                  class A {
+                      byte[] read(InputStream in) throws IOException {
+                          return ByteStreams.toByteArray(in);
+                      }
+                  }
+                  """,
+                spec -> spec.markers(javaVersion(8))
+              )
+            );
+        }
+
+        @Test
+        void keepSkipFullyBeforeJava12() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import com.google.common.io.ByteStreams;
+                  import java.io.IOException;
+                  import java.io.InputStream;
+
+                  class A {
+                      void skip(InputStream in) throws IOException {
+                          ByteStreams.skipFully(in, 10L);
+                      }
+                  }
+                  """,
+                spec -> spec.markers(javaVersion(11))
+              )
+            );
+        }
     }
 }

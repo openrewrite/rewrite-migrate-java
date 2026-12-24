@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate.guava;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -96,42 +97,6 @@ class NoGuavaPreconditionsCheckNotNullFormatTest implements RewriteTest {
     }
 
     @Test
-    void leftAloneWhereTheLambdaCannotCaptureAnArgument() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import static com.google.common.base.Preconditions.checkNotNull;
-
-              class A {
-                  void loop(Object[] values) {
-                      for (int i = 0; i < values.length; i++) {
-                          checkNotNull(values[i], "no value at %s", i);
-                      }
-                  }
-
-                  void reassigned(Object value, String key) {
-                      key = key.trim();
-                      checkNotNull(value, "no value for %s", key);
-                  }
-
-                  void compound(Object value, int count) {
-                      count += 1;
-                      checkNotNull(value, "no value after %s", count);
-                  }
-
-                  void parenthesized(Object[] values) {
-                      for (int i = 0; i < values.length; (i)++) {
-                          checkNotNull(values[i], "no value at %s", i);
-                      }
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void convertedWhereOnlyAnotherVariableOfTheNameIsReassigned() {
         //language=java
         rewriteRun(
@@ -197,45 +162,85 @@ class NoGuavaPreconditionsCheckNotNullFormatTest implements RewriteTest {
         );
     }
 
-    @Test
-    void leftAloneWhereTheMessageAssignsALocal() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import static com.google.common.base.Preconditions.checkNotNull;
+    @Nested
+    class NoChange {
 
-              class A {
-                  void m(Object value) {
-                      int attempts;
-                      checkNotNull(value, "no value after %s attempts", attempts = 3);
+        @Test
+        void leftAloneWhereTheLambdaCannotCaptureAnArgument() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import static com.google.common.base.Preconditions.checkNotNull;
+
+                  class A {
+                      void loop(Object[] values) {
+                          for (int i = 0; i < values.length; i++) {
+                              checkNotNull(values[i], "no value at %s", i);
+                          }
+                      }
+
+                      void reassigned(Object value, String key) {
+                          key = key.trim();
+                          checkNotNull(value, "no value for %s", key);
+                      }
+
+                      void compound(Object value, int count) {
+                          count += 1;
+                          checkNotNull(value, "no value after %s", count);
+                      }
+
+                      void parenthesized(Object[] values) {
+                          for (int i = 0; i < values.length; (i)++) {
+                              checkNotNull(values[i], "no value at %s", i);
+                          }
+                      }
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Test
-    void leftAloneWhereStringFormatWouldFormatDifferently() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import static com.google.common.base.Preconditions.checkNotNull;
+        @Test
+        void leftAloneWhereTheMessageAssignsALocal() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import static com.google.common.base.Preconditions.checkNotNull;
 
-              class A {
-                  static final String TEMPLATE = "no value for %s";
-
-                  void f(Object value, int id, Object[] ids) {
-                      checkNotNull(value, "%s is 100%% missing", id);
-                      checkNotNull(value, "no value for %s", id, id);
-                      checkNotNull(value, TEMPLATE, id);
-                      checkNotNull(value, "no value for %s", ids);
+                  class A {
+                      void m(Object value) {
+                          int attempts;
+                          checkNotNull(value, "no value after %s attempts", attempts = 3);
+                      }
                   }
-              }
-              """
-          )
-        );
+                  """
+              )
+            );
+        }
+
+        @Test
+        void leftAloneWhereStringFormatWouldFormatDifferently() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import static com.google.common.base.Preconditions.checkNotNull;
+
+                  class A {
+                      static final String TEMPLATE = "no value for %s";
+
+                      void f(Object value, int id, Object[] ids) {
+                          checkNotNull(value, "%s is 100%% missing", id);
+                          checkNotNull(value, "no value for %s", id, id);
+                          checkNotNull(value, TEMPLATE, id);
+                          checkNotNull(value, "no value for %s", ids);
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }

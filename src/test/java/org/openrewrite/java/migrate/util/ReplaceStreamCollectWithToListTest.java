@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate.util;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.Issue;
@@ -57,26 +58,6 @@ class ReplaceStreamCollectWithToListTest implements RewriteTest {
               class Example {
                   List<String> test(Stream<String> stream) {
                       return stream.toList();
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doesNotReplaceToListByDefault() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.stream.Collectors;
-              import java.util.stream.Stream;
-              import java.util.List;
-
-              class Example {
-                  List<String> test(Stream<String> stream) {
-                      return stream.collect(Collectors.toList());
                   }
               }
               """
@@ -183,27 +164,6 @@ class ReplaceStreamCollectWithToListTest implements RewriteTest {
 
     @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/791")
     @Test
-    void doesNotReplaceWhenReturnTypeIsIncompatible() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.stream.Collectors;
-              import java.util.stream.Stream;
-              import java.util.List;
-
-              class Example {
-                  List<Number> foo() {
-                      return Stream.of(Integer.valueOf(1)).collect(Collectors.toUnmodifiableList());
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/791")
-    @Test
     void replacesWhenTypesAreCompatible() {
         rewriteRun(
           //language=java
@@ -233,47 +193,92 @@ class ReplaceStreamCollectWithToListTest implements RewriteTest {
         );
     }
 
-    @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/791")
-    @Test
-    void doesNotReplaceInVariableAssignmentWithIncompatibleTypes() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.stream.Collectors;
-              import java.util.stream.Stream;
-              import java.util.List;
+    @Nested
+    class NoChange {
 
-              class Example {
-                  void foo() {
-                      List<Number> numbers = Stream.of(Integer.valueOf(1)).collect(Collectors.toUnmodifiableList());
+        @Test
+        void doesNotReplaceToListByDefault() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import java.util.stream.Collectors;
+                  import java.util.stream.Stream;
+                  import java.util.List;
+
+                  class Example {
+                      List<String> test(Stream<String> stream) {
+                          return stream.collect(Collectors.toList());
+                      }
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/791")
-    @Test
-    void doesNotReplaceWithToListWhenConvertToListFlagIsTrue() {
-        rewriteRun(
-          recipeSpec -> recipeSpec.recipe(new ReplaceStreamCollectWithToList(true)),
-          //language=java
-          java(
-            """
-              import java.util.stream.Collectors;
-              import java.util.stream.Stream;
-              import java.util.List;
+        @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/791")
+        @Test
+        void doesNotReplaceWhenReturnTypeIsIncompatible() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import java.util.stream.Collectors;
+                  import java.util.stream.Stream;
+                  import java.util.List;
 
-              class Example {
-                  List<Number> foo() {
-                      return Stream.of(Integer.valueOf(1)).collect(Collectors.toList());
+                  class Example {
+                      List<Number> foo() {
+                          return Stream.of(Integer.valueOf(1)).collect(Collectors.toUnmodifiableList());
+                      }
                   }
-              }
-              """
-          )
-        );
+                  """
+              )
+            );
+        }
+
+        @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/791")
+        @Test
+        void doesNotReplaceInVariableAssignmentWithIncompatibleTypes() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import java.util.stream.Collectors;
+                  import java.util.stream.Stream;
+                  import java.util.List;
+
+                  class Example {
+                      void foo() {
+                          List<Number> numbers = Stream.of(Integer.valueOf(1)).collect(Collectors.toUnmodifiableList());
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/791")
+        @Test
+        void doesNotReplaceWithToListWhenConvertToListFlagIsTrue() {
+            rewriteRun(
+              recipeSpec -> recipeSpec.recipe(new ReplaceStreamCollectWithToList(true)),
+              //language=java
+              java(
+                """
+                  import java.util.stream.Collectors;
+                  import java.util.stream.Stream;
+                  import java.util.List;
+
+                  class Example {
+                      List<Number> foo() {
+                          return Stream.of(Integer.valueOf(1)).collect(Collectors.toList());
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 
 }

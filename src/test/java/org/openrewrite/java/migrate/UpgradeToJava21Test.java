@@ -30,6 +30,46 @@ class UpgradeToJava21Test implements RewriteTest {
         spec.recipeFromResources("org.openrewrite.java.migrate.UpgradeToJava21");
     }
 
+    @DocumentExample
+    @Test
+    void ifElseIfAssignmentToSwitchExpressionInOnePass() {
+        rewriteRun(
+          version(
+            //language=java
+            java(
+              """
+                class Test {
+                    private static double convertToDouble(Object value) {
+                        double dValue;
+                        if (value instanceof String string) {
+                            dValue = Double.parseDouble(string);
+                        } else if (value instanceof Integer integer) {
+                            dValue = integer.doubleValue();
+                        } else if (value instanceof Long long1) {
+                            dValue = long1.doubleValue();
+                        } else {
+                            dValue = (double) value;
+                        }
+                        return dValue;
+                    }
+                }
+                """,
+              """
+                class Test {
+                    private static double convertToDouble(Object value) {
+                        return switch (value) {
+                            case String string -> Double.parseDouble(string);
+                            case Integer integer -> integer.doubleValue();
+                            case Long long1 -> long1.doubleValue();
+                            case null, default -> (double) value;
+                        };
+                    }
+                }
+                """
+            ), 21)
+        );
+    }
+
     @Test
     void generatedSourcesReceiveCompatibilityMigrationsOnly() {
         rewriteRun(
@@ -101,46 +141,6 @@ class UpgradeToJava21Test implements RewriteTest {
                   }
               }
               """), 21)
-        );
-    }
-
-    @DocumentExample
-    @Test
-    void ifElseIfAssignmentToSwitchExpressionInOnePass() {
-        rewriteRun(
-          version(
-            //language=java
-            java(
-              """
-                class Test {
-                    private static double convertToDouble(Object value) {
-                        double dValue;
-                        if (value instanceof String string) {
-                            dValue = Double.parseDouble(string);
-                        } else if (value instanceof Integer integer) {
-                            dValue = integer.doubleValue();
-                        } else if (value instanceof Long long1) {
-                            dValue = long1.doubleValue();
-                        } else {
-                            dValue = (double) value;
-                        }
-                        return dValue;
-                    }
-                }
-                """,
-              """
-                class Test {
-                    private static double convertToDouble(Object value) {
-                        return switch (value) {
-                            case String string -> Double.parseDouble(string);
-                            case Integer integer -> integer.doubleValue();
-                            case Long long1 -> long1.doubleValue();
-                            case null, default -> (double) value;
-                        };
-                    }
-                }
-                """
-            ), 21)
         );
     }
 }

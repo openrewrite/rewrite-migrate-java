@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate.lang;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.ExecutionContext;
@@ -165,54 +166,6 @@ class RenameUnderscoreIdentifierTest implements RewriteTest {
     }
 
     @Test
-    void noChangeOnJava9() {
-        rewriteRun(
-          spec -> spec.recipe(new RenameUnderscoreIdentifier())
-            .allSources(s -> s.markers(javaVersion(9))),
-          //language=java
-          java(
-            """
-              class Test {
-                  int _foo = 1;
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void noChangeForUnrelatedIdentifiers() {
-        rewriteRun(
-          spec -> spec.recipe(new RenameUnderscoreIdentifier()),
-          //language=java
-          java(
-            """
-              class Test {
-                  int _foo = 1;
-                  int foo_ = 2;
-                  int my_value = 3;
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void noChangeForDoubleUnderscore() {
-        rewriteRun(
-          spec -> spec.recipe(new RenameUnderscoreIdentifier()),
-          //language=java
-          java(
-            """
-              class Test {
-                  int __ = 1;
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void catchParameter() {
         rewriteRun(
           //language=java
@@ -275,25 +228,6 @@ class RenameUnderscoreIdentifierTest implements RewriteTest {
     }
 
     @Test
-    void kotlinFileNotChanged() {
-        rewriteRun(
-          spec -> spec.recipe(new RenameUnderscoreIdentifier())
-            .allSources(s -> s.markers(javaVersion(8))),
-          //language=kotlin
-          kotlin(
-            """
-              class Test {
-                  fun test() {
-                      val pairs = listOf(1 to "a", 2 to "b")
-                      pairs.forEach { _, _ -> println("ignored") }
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void forEachLoopVariable() {
         rewriteRun(
           //language=java
@@ -326,5 +260,76 @@ class RenameUnderscoreIdentifierTest implements RewriteTest {
               """
           )
         );
+    }
+
+    @Nested
+    class NoChange {
+
+        @Test
+        void noChangeOnJava9() {
+            rewriteRun(
+              spec -> spec.recipe(new RenameUnderscoreIdentifier())
+                .allSources(s -> s.markers(javaVersion(9))),
+              //language=java
+              java(
+                """
+                  class Test {
+                      int _foo = 1;
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noChangeForUnrelatedIdentifiers() {
+            rewriteRun(
+              spec -> spec.recipe(new RenameUnderscoreIdentifier()),
+              //language=java
+              java(
+                """
+                  class Test {
+                      int _foo = 1;
+                      int foo_ = 2;
+                      int my_value = 3;
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noChangeForDoubleUnderscore() {
+            rewriteRun(
+              spec -> spec.recipe(new RenameUnderscoreIdentifier()),
+              //language=java
+              java(
+                """
+                  class Test {
+                      int __ = 1;
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void kotlinFileNotChanged() {
+            rewriteRun(
+              spec -> spec.recipe(new RenameUnderscoreIdentifier())
+                .allSources(s -> s.markers(javaVersion(8))),
+              //language=kotlin
+              kotlin(
+                """
+                  class Test {
+                      fun test() {
+                          val pairs = listOf(1 to "a", 2 to "b")
+                          pairs.forEach { _, _ -> println("ignored") }
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }

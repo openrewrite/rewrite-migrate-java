@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate.util;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.java.JavaParser;
@@ -128,36 +129,6 @@ class RemoveFinalizerFromZipTest implements RewriteTest {
     }
 
     @Test
-    void noChangeWithFinalizeOnObject() {
-        //language=java
-        rewriteRun(java(
-                """
-          import java.util.zip.Inflater;
-
-          class FooBar extends Inflater {
-              public void test() {
-                  new Object().finalize();
-              }
-          }
-          """));
-    }
-
-    @Test
-    void noChangeWithoutFinalizerForInflater() {
-        //language=java
-        rewriteRun(java(
-                """
-          import java.util.zip.Inflater;
-
-          class FooBar extends Inflater {
-              public void test() {
-                  FooBar obj = new FooBar();
-              }
-          }
-          """));
-    }
-
-    @Test
     void removeFinalizerForDeflater() {
         //language=java
         rewriteRun(java(
@@ -171,21 +142,6 @@ class RemoveFinalizerFromZipTest implements RewriteTest {
               }
           }
           """,
-                """
-          import java.util.zip.Deflater;
-
-          class FooBar extends Deflater {
-              public void test() {
-                  FooBar obj = new FooBar();
-              }
-          }
-          """));
-    }
-
-    @Test
-    void noChangeWithoutFinalizerForDeflater() {
-        //language=java
-        rewriteRun(java(
                 """
           import java.util.zip.Deflater;
 
@@ -228,64 +184,113 @@ class RemoveFinalizerFromZipTest implements RewriteTest {
           """));
     }
 
-    @Test
-    void noChangeWithoutFinalizerForZipFile() {
-        //language=java
-        rewriteRun(java(
-                """
-          import java.util.zip.ZipFile;
+    @Nested
+    class NoChange {
 
-          class FooBar extends ZipFile {
-              FooBar(){
-                  super("");
-              }
-              public void test() {
-                  FooBar obj = new FooBar();
-              }
-          }
-          """));
-    }
+        @Test
+        void noChangeWithFinalizeOnObject() {
+            //language=java
+            rewriteRun(java(
+                    """
+              import java.util.zip.Inflater;
 
-    @Test
-    void noChangeWithoutExtends() {
-        //language=java
-        rewriteRun(java(
-                """
-          class FooBar {
-              public void test() {
-                  new Object().finalize();
+              class FooBar extends Inflater {
+                  public void test() {
+                      new Object().finalize();
+                  }
               }
-          }
-          """));
-    }
+              """));
+        }
 
-    @Test
-    void noChangeWithoutExtendsOrSelect() {
-        //language=java
-        rewriteRun(java(
-                """
-          class FooBar {
-              public void test() {
-                  finalize();
-              }
-          }
-          """));
-    }
+        @Test
+        void noChangeWithoutFinalizerForInflater() {
+            //language=java
+            rewriteRun(java(
+                    """
+              import java.util.zip.Inflater;
 
-    @Test
-    void noChangeOnJava11() {
-        //language=java
-        rewriteRun(version(java("""
-          import java.util.zip.ZipFile;
+              class FooBar extends Inflater {
+                  public void test() {
+                      FooBar obj = new FooBar();
+                  }
+              }
+              """));
+        }
 
-          class FooBar extends ZipFile {
-              FooBar(){
-                  super("");
+        @Test
+        void noChangeWithoutFinalizerForDeflater() {
+            //language=java
+            rewriteRun(java(
+                    """
+              import java.util.zip.Deflater;
+
+              class FooBar extends Deflater {
+                  public void test() {
+                      FooBar obj = new FooBar();
+                  }
               }
-              public void test() {
-                  finalize();
+              """));
+        }
+
+        @Test
+        void noChangeWithoutFinalizerForZipFile() {
+            //language=java
+            rewriteRun(java(
+                    """
+              import java.util.zip.ZipFile;
+
+              class FooBar extends ZipFile {
+                  FooBar(){
+                      super("");
+                  }
+                  public void test() {
+                      FooBar obj = new FooBar();
+                  }
               }
-          }
-          """), 11));
+              """));
+        }
+
+        @Test
+        void noChangeWithoutExtends() {
+            //language=java
+            rewriteRun(java(
+                    """
+              class FooBar {
+                  public void test() {
+                      new Object().finalize();
+                  }
+              }
+              """));
+        }
+
+        @Test
+        void noChangeWithoutExtendsOrSelect() {
+            //language=java
+            rewriteRun(java(
+                    """
+              class FooBar {
+                  public void test() {
+                      finalize();
+                  }
+              }
+              """));
+        }
+
+        @Test
+        void noChangeOnJava11() {
+            //language=java
+            rewriteRun(version(java("""
+              import java.util.zip.ZipFile;
+
+              class FooBar extends ZipFile {
+                  FooBar(){
+                      super("");
+                  }
+                  public void test() {
+                      finalize();
+                  }
+              }
+              """), 11));
+        }
     }
 }

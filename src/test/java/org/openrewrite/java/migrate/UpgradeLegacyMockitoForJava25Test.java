@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -118,43 +119,6 @@ class UpgradeLegacyMockitoForJava25Test implements RewriteTest {
                 }
                 """
             ))
-          )
-        );
-    }
-
-    @Test
-    void excludeTransitiveOnlyLegacyMockitoFromApiMigration() {
-        rewriteRun(
-          spec -> spec.recipeFromResources("org.openrewrite.java.migrate.UpgradeMockito1ForJava25"),
-          mavenProject("example",
-            pomXml(TRANSITIVE_POM),
-            srcTestJava(java("""
-              import static org.mockito.Matchers.eq;
-
-              class ExampleTest {
-                  String match(String value) {
-                      return eq(value);
-                  }
-              }
-              """))
-          )
-        );
-    }
-
-    @Test
-    void compositeLeavesTransitiveLegacyMockitoApisAndAgentAlone() {
-        rewriteRun(
-          mavenProject("example",
-            pomXml(TRANSITIVE_POM),
-            srcTestJava(java("""
-              import static org.mockito.Matchers.eq;
-
-              class ExampleTest {
-                  String match(String value) {
-                      return eq(value);
-                  }
-              }
-              """))
           )
         );
     }
@@ -340,16 +304,57 @@ class UpgradeLegacyMockitoForJava25Test implements RewriteTest {
         );
     }
 
-    @Test
-    void leaveBuildWithoutMockitoAlone() {
-        rewriteRun(pomXml(
-          """
-          <project>
-              <modelVersion>4.0.0</modelVersion>
-              <groupId>org.example</groupId>
-              <artifactId>example</artifactId>
-              <version>1</version>
-          </project>
-          """));
+    @Nested
+    class NoChange {
+
+        @Test
+        void excludeTransitiveOnlyLegacyMockitoFromApiMigration() {
+            rewriteRun(
+              spec -> spec.recipeFromResources("org.openrewrite.java.migrate.UpgradeMockito1ForJava25"),
+              mavenProject("example",
+                pomXml(TRANSITIVE_POM),
+                srcTestJava(java("""
+                  import static org.mockito.Matchers.eq;
+
+                  class ExampleTest {
+                      String match(String value) {
+                          return eq(value);
+                      }
+                  }
+                  """))
+              )
+            );
+        }
+
+        @Test
+        void compositeLeavesTransitiveLegacyMockitoApisAndAgentAlone() {
+            rewriteRun(
+              mavenProject("example",
+                pomXml(TRANSITIVE_POM),
+                srcTestJava(java("""
+                  import static org.mockito.Matchers.eq;
+
+                  class ExampleTest {
+                      String match(String value) {
+                          return eq(value);
+                      }
+                  }
+                  """))
+              )
+            );
+        }
+
+        @Test
+        void leaveBuildWithoutMockitoAlone() {
+            rewriteRun(pomXml(
+              """
+              <project>
+                  <modelVersion>4.0.0</modelVersion>
+                  <groupId>org.example</groupId>
+                  <artifactId>example</artifactId>
+                  <version>1</version>
+              </project>
+              """));
+        }
     }
 }

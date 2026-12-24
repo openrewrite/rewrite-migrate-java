@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.Issue;
@@ -123,27 +124,6 @@ class AddMockitoJavaAgentToMavenSurefirePluginTest implements RewriteTest {
       )
     );
   }
-
-    @Test
-    void legacyMockitoWithoutByteBuddyAgentIsUnchanged() {
-        rewriteRun(pomXml(
-          """
-          <project>
-              <modelVersion>4.0.0</modelVersion>
-              <groupId>org.example</groupId>
-              <artifactId>example</artifactId>
-              <version>1</version>
-              <dependencies>
-                  <dependency>
-                      <groupId>org.mockito</groupId>
-                      <artifactId>mockito-core</artifactId>
-                      <version>1.10.19</version>
-                      <scope>test</scope>
-                  </dependency>
-              </dependencies>
-          </project>
-          """));
-    }
 
     @Test
     void transitiveMockito1FromExternalBootParentsHasNoAgent() {
@@ -1374,257 +1354,6 @@ class AddMockitoJavaAgentToMavenSurefirePluginTest implements RewriteTest {
   }
 
   @Test
-  void makesNoChangeWhenMockitoAgentFlagAlreadyExists() {
-    rewriteRun(
-      mavenProject("test-project",
-        pomXml(
-          """
-            <project>
-              <modelVersion>4.0.0</modelVersion>
-              <groupId>org.sample</groupId>
-              <artifactId>test</artifactId>
-              <version>${revision}</version>
-
-              <parent>
-                <groupId>org.springframework.boot</groupId>
-                <artifactId>spring-boot-starter-parent</artifactId>
-                <version>3.5.4</version>
-                <relativePath/>
-              </parent>
-
-              <dependencies>
-                <dependency>
-                  <groupId>org.springframework.boot</groupId>
-                  <artifactId>spring-boot-starter-test</artifactId>
-                  <scope>test</scope>
-                </dependency>
-              </dependencies>
-              <build>
-                <plugins>
-                  <plugin>
-                    <groupId>org.apache.maven.plugins</groupId>
-                    <artifactId>maven-dependency-plugin</artifactId>
-                    <executions>
-                      <execution>
-                        <goals>
-                          <goal>properties</goal>
-                        </goals>
-                      </execution>
-                    </executions>
-                  </plugin>
-                  <plugin>
-                    <groupId>org.apache.maven.plugins</groupId>
-                    <artifactId>maven-surefire-plugin</artifactId>
-                    <configuration>
-                      <!--suppress MavenModelInspection -->
-                      <argLine>-javaagent:${org.mockito:mockito-core:jar}</argLine>
-                      <systemPropertyVariables>
-                        <jacoco-agent.destfile>${project.build.directory}/jacoco.exec</jacoco-agent.destfile>
-                      </systemPropertyVariables>
-                    </configuration>
-                  </plugin>
-                </plugins>
-              </build>
-            </project>
-            """
-        )
-      )
-    );
-  }
-
-  @Test
-  void makesNoChangeWhenMockitoAgentFlagAlreadyExistsUsingSingleLineArgline() {
-    rewriteRun(
-      mavenProject("test-project",
-        pomXml(
-          """
-            <project>
-              <modelVersion>4.0.0</modelVersion>
-              <groupId>org.sample</groupId>
-              <artifactId>test</artifactId>
-              <version>${revision}</version>
-
-              <parent>
-                <groupId>org.springframework.boot</groupId>
-                <artifactId>spring-boot-starter-parent</artifactId>
-                <version>3.5.4</version>
-                <relativePath/>
-              </parent>
-              <properties>
-                <argLine/>
-              </properties>
-
-              <dependencies>
-                <dependency>
-                  <groupId>org.springframework.boot</groupId>
-                  <artifactId>spring-boot-starter-test</artifactId>
-                  <scope>test</scope>
-                </dependency>
-              </dependencies>
-              <build>
-                <plugins>
-                  <plugin>
-                    <groupId>org.apache.maven.plugins</groupId>
-                    <artifactId>maven-dependency-plugin</artifactId>
-                    <executions>
-                      <execution>
-                        <goals>
-                          <goal>properties</goal>
-                        </goals>
-                      </execution>
-                    </executions>
-                  </plugin>
-                  <plugin>
-                    <groupId>org.apache.maven.plugins</groupId>
-                    <artifactId>maven-surefire-plugin</artifactId>
-                    <configuration>
-                      <!--suppress MavenModelInspection -->
-                      <argLine>-javaagent:${org.mockito:mockito-core:jar}</argLine>
-                      <systemPropertyVariables>
-                        <jacoco-agent.destfile>${project.build.directory}/jacoco.exec</jacoco-agent.destfile>
-                      </systemPropertyVariables>
-                    </configuration>
-                  </plugin>
-                </plugins>
-              </build>
-            </project>
-            """
-        )
-      )
-    );
-  }
-
-  @Test
-  void makesNoChangeWhenMockitoCoreDependencyIsNotOnClasspath() {
-    rewriteRun(
-      mavenProject("test-project",
-        pomXml(
-          """
-            <project>
-              <modelVersion>4.0.0</modelVersion>
-              <groupId>org.sample</groupId>
-              <artifactId>test</artifactId>
-              <version>${revision}</version>
-
-              <parent>
-                <groupId>org.springframework.boot</groupId>
-                <artifactId>spring-boot-starter-parent</artifactId>
-                <version>3.5.4</version>
-                <relativePath/>
-              </parent>
-
-              <build>
-                <plugins>
-                  <plugin>
-                    <groupId>org.apache.maven.plugins</groupId>
-                    <artifactId>maven-dependency-plugin</artifactId>
-                  </plugin>
-                  <plugin>
-                    <groupId>org.apache.maven.plugins</groupId>
-                    <artifactId>maven-surefire-plugin</artifactId>
-                    <configuration>
-                      <systemPropertyVariables>
-                        <jacoco-agent.destfile>${project.build.directory}/jacoco.exec</jacoco-agent.destfile>
-                      </systemPropertyVariables>
-                    </configuration>
-                  </plugin>
-                </plugins>
-              </build>
-            </project>
-            """
-        )
-      )
-    );
-  }
-
-  @Test
-  void makesNoChangesWhenParentPomManagesSurefirePluginAndHasAgentConfiguration() {
-    rewriteRun(
-      mavenProject("test-project",
-        pomXml(
-          """
-            <project>
-              <modelVersion>4.0.0</modelVersion>
-              <groupId>org.sample</groupId>
-              <artifactId>test</artifactId>
-              <version>1.0</version>
-              <packaging>pom</packaging>
-
-              <modules>
-                <module>test-module1</module>
-              </modules>
-
-              <parent>
-                <groupId>org.springframework.boot</groupId>
-                <artifactId>spring-boot-starter-parent</artifactId>
-                <version>3.5.4</version>
-                <relativePath/>
-              </parent>
-
-              <build>
-                <pluginManagement>
-                  <plugins>
-                    <plugin>
-                      <groupId>org.apache.maven.plugins</groupId>
-                      <artifactId>maven-surefire-plugin</artifactId>
-                        <configuration>
-                          <!--suppress MavenModelInspection -->
-                          <argLine>-javaagent:${org.mockito:mockito-core:jar}</argLine>
-                          <systemPropertyVariables>
-                            <jacoco-agent.destfile>${project.build.directory}/jacoco.exec</jacoco-agent.destfile>
-                          </systemPropertyVariables>
-                        </configuration>
-                      </plugin>
-                  </plugins>
-                </pluginManagement>
-              </build>
-            </project>
-            """,
-          spec -> spec.path("pom.xml")
-        ),
-        pomXml(
-          """
-            <project>
-              <modelVersion>4.0.0</modelVersion>
-              <groupId>org.sample</groupId>
-              <artifactId>test-module1</artifactId>
-              <version>${revision}</version>
-
-              <parent>
-                <groupId>org.sample</groupId>
-                <artifactId>test</artifactId>
-                <version>1.0</version>
-                <relativePath>../pom.xml</relativePath>
-              </parent>
-
-              <dependencies>
-                <dependency>
-                  <groupId>org.springframework.boot</groupId>
-                  <artifactId>spring-boot-starter-test</artifactId>
-                  <scope>test</scope>
-                </dependency>
-              </dependencies>
-              <build>
-                <plugins>
-                  <plugin>
-                    <groupId>org.apache.maven.plugins</groupId>
-                    <artifactId>maven-dependency-plugin</artifactId>
-                  </plugin>
-                  <plugin>
-                    <groupId>org.apache.maven.plugins</groupId>
-                    <artifactId>maven-surefire-plugin</artifactId>
-                  </plugin>
-                </plugins>
-              </build>
-            </project>
-            """,
-          spec -> spec.path("test-module1/pom.xml")
-        )
-      )
-    );
-  }
-
-  @Test
   void updatesIndividualPomsWhenParentPomManagesSurefirePluginWithoutAgentConfiguration() {
     rewriteRun(
       mavenProject("test-project",
@@ -1759,140 +1488,6 @@ class AddMockitoJavaAgentToMavenSurefirePluginTest implements RewriteTest {
             </project>
             """,
           spec -> spec.path("test-module1/pom.xml")
-        )
-      )
-    );
-  }
-
-  @Test
-  void makesNoChangesWhenParentPomDeclaresSurefirePluginWithAgentConfiguration() {
-    rewriteRun(
-      mavenProject("test-project",
-        pomXml(
-          """
-            <project>
-              <modelVersion>4.0.0</modelVersion>
-              <groupId>org.sample</groupId>
-              <artifactId>test</artifactId>
-              <version>1.0</version>
-              <packaging>pom</packaging>
-
-              <modules>
-                <module>test-module1</module>
-              </modules>
-
-              <parent>
-                <groupId>org.springframework.boot</groupId>
-                <artifactId>spring-boot-starter-parent</artifactId>
-                <version>3.5.4</version>
-                <relativePath/>
-              </parent>
-
-              <dependencies>
-                <dependency>
-                  <groupId>org.springframework.boot</groupId>
-                  <artifactId>spring-boot-starter-test</artifactId>
-                  <scope>test</scope>
-                </dependency>
-              </dependencies>
-              <build>
-                <plugins>
-                  <plugin>
-                    <groupId>org.apache.maven.plugins</groupId>
-                    <artifactId>maven-dependency-plugin</artifactId>
-                    <executions>
-                      <execution>
-                        <goals>
-                          <goal>properties</goal>
-                        </goals>
-                      </execution>
-                    </executions>
-                  </plugin>
-                  <plugin>
-                    <groupId>org.apache.maven.plugins</groupId>
-                    <artifactId>maven-surefire-plugin</artifactId>
-                    <configuration>
-                      <!--suppress MavenModelInspection -->
-                      <argLine>-Xmx204m -javaagent:${org.mockito:mockito-core:jar}</argLine>
-                    </configuration>
-                  </plugin>
-                </plugins>
-              </build>
-            </project>
-            """,
-          spec -> spec.path("pom.xml")
-        ),
-        pomXml(
-          """
-            <project>
-              <modelVersion>4.0.0</modelVersion>
-              <groupId>org.sample</groupId>
-              <artifactId>test-module1</artifactId>
-              <version>1.0</version>
-
-              <parent>
-                <groupId>org.sample</groupId>
-                <artifactId>test</artifactId>
-                <version>1.0</version>
-                <relativePath>../pom.xml</relativePath>
-              </parent>
-            </project>
-            """,
-          spec -> spec.path("test-module1/pom.xml")
-        )
-      )
-    );
-  }
-
-  @Test
-  void makesNoChangesWhenAgentConfiguredOnPluginsWithImpliedGroupId() {
-    rewriteRun(
-      mavenProject("test-project",
-        pomXml(
-          """
-            <project>
-              <modelVersion>4.0.0</modelVersion>
-              <groupId>org.sample</groupId>
-              <artifactId>test</artifactId>
-              <version>1.0</version>
-
-              <parent>
-                <groupId>org.springframework.boot</groupId>
-                <artifactId>spring-boot-starter-parent</artifactId>
-                <version>3.5.4</version>
-                <relativePath/>
-              </parent>
-
-              <dependencies>
-                <dependency>
-                  <groupId>org.springframework.boot</groupId>
-                  <artifactId>spring-boot-starter-test</artifactId>
-                  <scope>test</scope>
-                </dependency>
-              </dependencies>
-              <build>
-                <plugins>
-                  <plugin>
-                    <artifactId>maven-dependency-plugin</artifactId>
-                    <executions>
-                      <execution>
-                        <goals>
-                          <goal>properties</goal>
-                        </goals>
-                      </execution>
-                    </executions>
-                  </plugin>
-                  <plugin>
-                    <artifactId>maven-surefire-plugin</artifactId>
-                    <configuration>
-                      <!--suppress MavenModelInspection -->
-                      <argLine>-Xmx204m -javaagent:${org.mockito:mockito-core:jar}</argLine>
-                    </configuration>
-                  </plugin>
-                </plugins>
-              </build>
-            </project>
-            """
         )
       )
     );
@@ -2545,37 +2140,447 @@ class AddMockitoJavaAgentToMavenSurefirePluginTest implements RewriteTest {
     );
   }
 
-  @Test
-  void keepsArgLineWithComment() {
-    rewriteRun(
-      pomXml(
-        """
-          <project>
-            <groupId>org.sample</groupId>
-            <artifactId>test</artifactId>
-            <version>1</version>
-            <dependencies>
-              <dependency>
-                <groupId>org.mockito</groupId>
-                <artifactId>mockito-core</artifactId>
-                <version>5.14.0</version>
-                <scope>test</scope>
-              </dependency>
-            </dependencies>
-            <build>
-              <plugins>
-                <plugin>
-                  <groupId>org.apache.maven.plugins</groupId>
-                  <artifactId>maven-surefire-plugin</artifactId>
-                  <configuration>
-                    <argLine><!-- heap -->-Xmx1g</argLine>
-                  </configuration>
-                </plugin>
-              </plugins>
-            </build>
-          </project>
-          """
-      )
-    );
-  }
+    @Nested
+    class NoChange {
+
+        @Test
+        void legacyMockitoWithoutByteBuddyAgentIsUnchanged() {
+            rewriteRun(pomXml(
+              """
+              <project>
+                  <modelVersion>4.0.0</modelVersion>
+                  <groupId>org.example</groupId>
+                  <artifactId>example</artifactId>
+                  <version>1</version>
+                  <dependencies>
+                      <dependency>
+                          <groupId>org.mockito</groupId>
+                          <artifactId>mockito-core</artifactId>
+                          <version>1.10.19</version>
+                          <scope>test</scope>
+                      </dependency>
+                  </dependencies>
+              </project>
+              """));
+        }
+
+      @Test
+      void makesNoChangeWhenMockitoAgentFlagAlreadyExists() {
+        rewriteRun(
+          mavenProject("test-project",
+            pomXml(
+              """
+                <project>
+                  <modelVersion>4.0.0</modelVersion>
+                  <groupId>org.sample</groupId>
+                  <artifactId>test</artifactId>
+                  <version>${revision}</version>
+
+                  <parent>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-starter-parent</artifactId>
+                    <version>3.5.4</version>
+                    <relativePath/>
+                  </parent>
+
+                  <dependencies>
+                    <dependency>
+                      <groupId>org.springframework.boot</groupId>
+                      <artifactId>spring-boot-starter-test</artifactId>
+                      <scope>test</scope>
+                    </dependency>
+                  </dependencies>
+                  <build>
+                    <plugins>
+                      <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-dependency-plugin</artifactId>
+                        <executions>
+                          <execution>
+                            <goals>
+                              <goal>properties</goal>
+                            </goals>
+                          </execution>
+                        </executions>
+                      </plugin>
+                      <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <configuration>
+                          <!--suppress MavenModelInspection -->
+                          <argLine>-javaagent:${org.mockito:mockito-core:jar}</argLine>
+                          <systemPropertyVariables>
+                            <jacoco-agent.destfile>${project.build.directory}/jacoco.exec</jacoco-agent.destfile>
+                          </systemPropertyVariables>
+                        </configuration>
+                      </plugin>
+                    </plugins>
+                  </build>
+                </project>
+                """
+            )
+          )
+        );
+      }
+
+      @Test
+      void makesNoChangeWhenMockitoAgentFlagAlreadyExistsUsingSingleLineArgline() {
+        rewriteRun(
+          mavenProject("test-project",
+            pomXml(
+              """
+                <project>
+                  <modelVersion>4.0.0</modelVersion>
+                  <groupId>org.sample</groupId>
+                  <artifactId>test</artifactId>
+                  <version>${revision}</version>
+
+                  <parent>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-starter-parent</artifactId>
+                    <version>3.5.4</version>
+                    <relativePath/>
+                  </parent>
+                  <properties>
+                    <argLine/>
+                  </properties>
+
+                  <dependencies>
+                    <dependency>
+                      <groupId>org.springframework.boot</groupId>
+                      <artifactId>spring-boot-starter-test</artifactId>
+                      <scope>test</scope>
+                    </dependency>
+                  </dependencies>
+                  <build>
+                    <plugins>
+                      <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-dependency-plugin</artifactId>
+                        <executions>
+                          <execution>
+                            <goals>
+                              <goal>properties</goal>
+                            </goals>
+                          </execution>
+                        </executions>
+                      </plugin>
+                      <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <configuration>
+                          <!--suppress MavenModelInspection -->
+                          <argLine>-javaagent:${org.mockito:mockito-core:jar}</argLine>
+                          <systemPropertyVariables>
+                            <jacoco-agent.destfile>${project.build.directory}/jacoco.exec</jacoco-agent.destfile>
+                          </systemPropertyVariables>
+                        </configuration>
+                      </plugin>
+                    </plugins>
+                  </build>
+                </project>
+                """
+            )
+          )
+        );
+      }
+
+      @Test
+      void makesNoChangeWhenMockitoCoreDependencyIsNotOnClasspath() {
+        rewriteRun(
+          mavenProject("test-project",
+            pomXml(
+              """
+                <project>
+                  <modelVersion>4.0.0</modelVersion>
+                  <groupId>org.sample</groupId>
+                  <artifactId>test</artifactId>
+                  <version>${revision}</version>
+
+                  <parent>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-starter-parent</artifactId>
+                    <version>3.5.4</version>
+                    <relativePath/>
+                  </parent>
+
+                  <build>
+                    <plugins>
+                      <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-dependency-plugin</artifactId>
+                      </plugin>
+                      <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <configuration>
+                          <systemPropertyVariables>
+                            <jacoco-agent.destfile>${project.build.directory}/jacoco.exec</jacoco-agent.destfile>
+                          </systemPropertyVariables>
+                        </configuration>
+                      </plugin>
+                    </plugins>
+                  </build>
+                </project>
+                """
+            )
+          )
+        );
+      }
+
+      @Test
+      void makesNoChangesWhenParentPomManagesSurefirePluginAndHasAgentConfiguration() {
+        rewriteRun(
+          mavenProject("test-project",
+            pomXml(
+              """
+                <project>
+                  <modelVersion>4.0.0</modelVersion>
+                  <groupId>org.sample</groupId>
+                  <artifactId>test</artifactId>
+                  <version>1.0</version>
+                  <packaging>pom</packaging>
+
+                  <modules>
+                    <module>test-module1</module>
+                  </modules>
+
+                  <parent>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-starter-parent</artifactId>
+                    <version>3.5.4</version>
+                    <relativePath/>
+                  </parent>
+
+                  <build>
+                    <pluginManagement>
+                      <plugins>
+                        <plugin>
+                          <groupId>org.apache.maven.plugins</groupId>
+                          <artifactId>maven-surefire-plugin</artifactId>
+                            <configuration>
+                              <!--suppress MavenModelInspection -->
+                              <argLine>-javaagent:${org.mockito:mockito-core:jar}</argLine>
+                              <systemPropertyVariables>
+                                <jacoco-agent.destfile>${project.build.directory}/jacoco.exec</jacoco-agent.destfile>
+                              </systemPropertyVariables>
+                            </configuration>
+                          </plugin>
+                      </plugins>
+                    </pluginManagement>
+                  </build>
+                </project>
+                """,
+              spec -> spec.path("pom.xml")
+            ),
+            pomXml(
+              """
+                <project>
+                  <modelVersion>4.0.0</modelVersion>
+                  <groupId>org.sample</groupId>
+                  <artifactId>test-module1</artifactId>
+                  <version>${revision}</version>
+
+                  <parent>
+                    <groupId>org.sample</groupId>
+                    <artifactId>test</artifactId>
+                    <version>1.0</version>
+                    <relativePath>../pom.xml</relativePath>
+                  </parent>
+
+                  <dependencies>
+                    <dependency>
+                      <groupId>org.springframework.boot</groupId>
+                      <artifactId>spring-boot-starter-test</artifactId>
+                      <scope>test</scope>
+                    </dependency>
+                  </dependencies>
+                  <build>
+                    <plugins>
+                      <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-dependency-plugin</artifactId>
+                      </plugin>
+                      <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                      </plugin>
+                    </plugins>
+                  </build>
+                </project>
+                """,
+              spec -> spec.path("test-module1/pom.xml")
+            )
+          )
+        );
+      }
+
+      @Test
+      void makesNoChangesWhenParentPomDeclaresSurefirePluginWithAgentConfiguration() {
+        rewriteRun(
+          mavenProject("test-project",
+            pomXml(
+              """
+                <project>
+                  <modelVersion>4.0.0</modelVersion>
+                  <groupId>org.sample</groupId>
+                  <artifactId>test</artifactId>
+                  <version>1.0</version>
+                  <packaging>pom</packaging>
+
+                  <modules>
+                    <module>test-module1</module>
+                  </modules>
+
+                  <parent>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-starter-parent</artifactId>
+                    <version>3.5.4</version>
+                    <relativePath/>
+                  </parent>
+
+                  <dependencies>
+                    <dependency>
+                      <groupId>org.springframework.boot</groupId>
+                      <artifactId>spring-boot-starter-test</artifactId>
+                      <scope>test</scope>
+                    </dependency>
+                  </dependencies>
+                  <build>
+                    <plugins>
+                      <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-dependency-plugin</artifactId>
+                        <executions>
+                          <execution>
+                            <goals>
+                              <goal>properties</goal>
+                            </goals>
+                          </execution>
+                        </executions>
+                      </plugin>
+                      <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <configuration>
+                          <!--suppress MavenModelInspection -->
+                          <argLine>-Xmx204m -javaagent:${org.mockito:mockito-core:jar}</argLine>
+                        </configuration>
+                      </plugin>
+                    </plugins>
+                  </build>
+                </project>
+                """,
+              spec -> spec.path("pom.xml")
+            ),
+            pomXml(
+              """
+                <project>
+                  <modelVersion>4.0.0</modelVersion>
+                  <groupId>org.sample</groupId>
+                  <artifactId>test-module1</artifactId>
+                  <version>1.0</version>
+
+                  <parent>
+                    <groupId>org.sample</groupId>
+                    <artifactId>test</artifactId>
+                    <version>1.0</version>
+                    <relativePath>../pom.xml</relativePath>
+                  </parent>
+                </project>
+                """,
+              spec -> spec.path("test-module1/pom.xml")
+            )
+          )
+        );
+      }
+
+      @Test
+      void makesNoChangesWhenAgentConfiguredOnPluginsWithImpliedGroupId() {
+        rewriteRun(
+          mavenProject("test-project",
+            pomXml(
+              """
+                <project>
+                  <modelVersion>4.0.0</modelVersion>
+                  <groupId>org.sample</groupId>
+                  <artifactId>test</artifactId>
+                  <version>1.0</version>
+
+                  <parent>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-starter-parent</artifactId>
+                    <version>3.5.4</version>
+                    <relativePath/>
+                  </parent>
+
+                  <dependencies>
+                    <dependency>
+                      <groupId>org.springframework.boot</groupId>
+                      <artifactId>spring-boot-starter-test</artifactId>
+                      <scope>test</scope>
+                    </dependency>
+                  </dependencies>
+                  <build>
+                    <plugins>
+                      <plugin>
+                        <artifactId>maven-dependency-plugin</artifactId>
+                        <executions>
+                          <execution>
+                            <goals>
+                              <goal>properties</goal>
+                            </goals>
+                          </execution>
+                        </executions>
+                      </plugin>
+                      <plugin>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <configuration>
+                          <!--suppress MavenModelInspection -->
+                          <argLine>-Xmx204m -javaagent:${org.mockito:mockito-core:jar}</argLine>
+                        </configuration>
+                      </plugin>
+                    </plugins>
+                  </build>
+                </project>
+                """
+            )
+          )
+        );
+      }
+
+      @Test
+      void keepsArgLineWithComment() {
+        rewriteRun(
+          pomXml(
+            """
+              <project>
+                <groupId>org.sample</groupId>
+                <artifactId>test</artifactId>
+                <version>1</version>
+                <dependencies>
+                  <dependency>
+                    <groupId>org.mockito</groupId>
+                    <artifactId>mockito-core</artifactId>
+                    <version>5.14.0</version>
+                    <scope>test</scope>
+                  </dependency>
+                </dependencies>
+                <build>
+                  <plugins>
+                    <plugin>
+                      <groupId>org.apache.maven.plugins</groupId>
+                      <artifactId>maven-surefire-plugin</artifactId>
+                      <configuration>
+                        <argLine><!-- heap -->-Xmx1g</argLine>
+                      </configuration>
+                    </plugin>
+                  </plugins>
+                </build>
+              </project>
+              """
+          )
+        );
+      }
+    }
 }

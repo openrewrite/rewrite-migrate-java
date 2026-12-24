@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate.jspecify;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.Issue;
@@ -141,42 +142,6 @@ class MoveAnnotationToArrayTypeTest implements RewriteTest {
     }
 
     @Test
-    void noChangeForNonArrayReturnType() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import javax.annotation.Nullable;
-
-              class Foo {
-                  @Nullable
-                  public String bar() {
-                      return null;
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void noChangeForNonArrayParameter() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import javax.annotation.Nullable;
-
-              class Foo {
-                  public void baz(@Nullable String a) {
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void multiDimensionalArray() {
         rewriteRun(
           //language=java
@@ -230,22 +195,62 @@ class MoveAnnotationToArrayTypeTest implements RewriteTest {
         );
     }
 
-    @Test
-    void noChangeForPreExistingJSpecifyAnnotation() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import org.jspecify.annotations.Nullable;
+    @Nested
+    class NoChange {
 
-              class Foo {
-                  @Nullable
-                  public String[] bar() {
-                      return null;
+        @Test
+        void noChangeForNonArrayReturnType() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import javax.annotation.Nullable;
+
+                  class Foo {
+                      @Nullable
+                      public String bar() {
+                          return null;
+                      }
                   }
-              }
-              """
-          )
-        );
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noChangeForNonArrayParameter() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import javax.annotation.Nullable;
+
+                  class Foo {
+                      public void baz(@Nullable String a) {
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noChangeForPreExistingJSpecifyAnnotation() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.jspecify.annotations.Nullable;
+
+                  class Foo {
+                      @Nullable
+                      public String[] bar() {
+                          return null;
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }

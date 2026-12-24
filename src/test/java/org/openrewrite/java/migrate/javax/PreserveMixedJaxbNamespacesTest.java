@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.gradle.marker.GradleDependencyConfiguration;
@@ -65,66 +66,12 @@ class PreserveMixedJaxbNamespacesTest implements RewriteTest {
     }
 
     @Test
-    void modernOnlyGradleDoesNotAddLegacyApi() {
-        rewriteRun(buildGradle(
-          """
-          plugins { id 'java' }
-          repositories { mavenCentral() }
-          dependencies {
-              implementation 'jakarta.xml.bind:jakarta.xml.bind-api:4.0.2'
-          }
-          """,
-                s -> s.markers(graph(false))));
-    }
-
-    @Test
-    void existingGradleLegacyApiAndScopeArePreserved() {
-        // The input refers to `JAXBContext`, which is not on the classpath, so it has no type.
-        rewriteRun(spec -> spec.typeValidationOptions(TypeValidation.all().identifiers(false)),
-          java("import javax.xml.bind.JAXBContext; class Example { JAXBContext context; }",
-            spec -> spec.path("src/main/java/Example.java")),
-          buildGradle(
-          """
-          plugins { id 'java' }
-          repositories { mavenCentral() }
-          dependencies {
-              implementation 'jakarta.xml.bind:jakarta.xml.bind-api:4.0.2'
-              compileOnly 'javax.xml.bind:jaxb-api:2.3.1'
-              runtimeOnly 'org.glassfish.jaxb:jaxb-runtime:2.3.9'
-          }
-          """,
-                  s -> s.markers(graph(true).withNameToConfiguration(Map.of("compileOnly",
-                          GradleDependencyConfiguration.builder().name("compileOnly")
-                                  .isTransitive(true).isCanBeResolved(true).extendsFrom(List.of())
-                                  .requested(List.of(Dependency.builder().gav(new GroupArtifactVersion("javax.xml.bind", "jaxb-api", "2.3.1")).build()))
-                                  .directResolved(List.of(dep("jakarta.xml.bind", "jakarta.xml.bind-api", "4.0.2"), dep("org.glassfish.jaxb", "jaxb-runtime", "2.3.9")))
-                                  .build())))));
-    }
-
-    @Test
     void mavenMixedNamespacesAddSeparateApi() {
         String dependencies = dependency("jakarta.xml.bind", "jakarta.xml.bind-api", "4.0.2", "") +
           dependency("org.glassfish.jaxb", "jaxb-runtime", "2.3.9", "runtime");
         rewriteRun(pomXml(pom(dependencies), pom(dependency("jakarta.xml.bind", "jakarta.xml.bind-api", "4.0.2", "") +
           dependency("javax.xml.bind", "jaxb-api", "2.3.1", "runtime") +
           dependency("org.glassfish.jaxb", "jaxb-runtime", "2.3.9", "runtime"))));
-    }
-
-    @Test
-    void mavenExistingLegacyScopeAndVersionArePreserved() {
-        // The input refers to `JAXBContext`, which is not on the classpath, so it has no type.
-        rewriteRun(spec -> spec.typeValidationOptions(TypeValidation.all().identifiers(false)),
-          java("import javax.xml.bind.JAXBContext; class Example { JAXBContext context; }",
-            spec -> spec.path("src/main/java/Example.java")),
-          pomXml(pom(dependency("jakarta.xml.bind", "jakarta.xml.bind-api", "3.0.1", "") +
-          dependency("javax.xml.bind", "jaxb-api", "2.3.0", "provided") +
-          dependency("org.apache.cxf", "cxf-rt-frontend-jaxws", "3.6.5", "runtime"))));
-    }
-
-    @Test
-    void modernOnlyMavenDoesNotAddLegacyApi() {
-        rewriteRun(pomXml(pom(dependency("jakarta.xml.bind", "jakarta.xml.bind-api", "4.0.2", "") +
-          dependency("org.glassfish.jaxb", "jaxb-runtime", "4.0.5", "runtime"))));
     }
 
     @Test
@@ -241,6 +188,64 @@ class PreserveMixedJaxbNamespacesTest implements RewriteTest {
             }
             """,
                   source -> source.markers(graph(true))));
+    }
+
+    @Nested
+    class NoChange {
+
+        @Test
+        void modernOnlyGradleDoesNotAddLegacyApi() {
+            rewriteRun(buildGradle(
+              """
+              plugins { id 'java' }
+              repositories { mavenCentral() }
+              dependencies {
+                  implementation 'jakarta.xml.bind:jakarta.xml.bind-api:4.0.2'
+              }
+              """,
+                    s -> s.markers(graph(false))));
+        }
+
+        @Test
+        void existingGradleLegacyApiAndScopeArePreserved() {
+            // The input refers to `JAXBContext`, which is not on the classpath, so it has no type.
+            rewriteRun(spec -> spec.typeValidationOptions(TypeValidation.all().identifiers(false)),
+              java("import javax.xml.bind.JAXBContext; class Example { JAXBContext context; }",
+                spec -> spec.path("src/main/java/Example.java")),
+              buildGradle(
+              """
+              plugins { id 'java' }
+              repositories { mavenCentral() }
+              dependencies {
+                  implementation 'jakarta.xml.bind:jakarta.xml.bind-api:4.0.2'
+                  compileOnly 'javax.xml.bind:jaxb-api:2.3.1'
+                  runtimeOnly 'org.glassfish.jaxb:jaxb-runtime:2.3.9'
+              }
+              """,
+                      s -> s.markers(graph(true).withNameToConfiguration(Map.of("compileOnly",
+                              GradleDependencyConfiguration.builder().name("compileOnly")
+                                      .isTransitive(true).isCanBeResolved(true).extendsFrom(List.of())
+                                      .requested(List.of(Dependency.builder().gav(new GroupArtifactVersion("javax.xml.bind", "jaxb-api", "2.3.1")).build()))
+                                      .directResolved(List.of(dep("jakarta.xml.bind", "jakarta.xml.bind-api", "4.0.2"), dep("org.glassfish.jaxb", "jaxb-runtime", "2.3.9")))
+                                      .build())))));
+        }
+
+        @Test
+        void mavenExistingLegacyScopeAndVersionArePreserved() {
+            // The input refers to `JAXBContext`, which is not on the classpath, so it has no type.
+            rewriteRun(spec -> spec.typeValidationOptions(TypeValidation.all().identifiers(false)),
+              java("import javax.xml.bind.JAXBContext; class Example { JAXBContext context; }",
+                spec -> spec.path("src/main/java/Example.java")),
+              pomXml(pom(dependency("jakarta.xml.bind", "jakarta.xml.bind-api", "3.0.1", "") +
+              dependency("javax.xml.bind", "jaxb-api", "2.3.0", "provided") +
+              dependency("org.apache.cxf", "cxf-rt-frontend-jaxws", "3.6.5", "runtime"))));
+        }
+
+        @Test
+        void modernOnlyMavenDoesNotAddLegacyApi() {
+            rewriteRun(pomXml(pom(dependency("jakarta.xml.bind", "jakarta.xml.bind-api", "4.0.2", "") +
+              dependency("org.glassfish.jaxb", "jaxb-runtime", "4.0.5", "runtime"))));
+        }
     }
 
     private static String pom(String dependencies) {

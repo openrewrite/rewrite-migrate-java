@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.test.RecipeSpec;
@@ -225,31 +226,6 @@ class AddSurefireFailsafeArgLineTest implements RewriteTest {
     }
 
     @Test
-    void keepsArgLineWithComment() {
-        rewriteRun(
-          pomXml(
-            """
-              <project>
-                  <groupId>com.example</groupId>
-                  <artifactId>app</artifactId>
-                  <version>1</version>
-                  <build>
-                      <plugins>
-                          <plugin>
-                              <artifactId>maven-surefire-plugin</artifactId>
-                              <configuration>
-                                  <argLine><!-- heap -->-Xmx1g</argLine>
-                              </configuration>
-                          </plugin>
-                      </plugins>
-                  </build>
-              </project>
-              """
-          )
-        );
-    }
-
-    @Test
     void escapesTheArgLineOption() {
         rewriteRun(
           spec -> spec.recipe(new AddSurefireFailsafeArgLine("-Durl=http://host/?a=1&b=2")),
@@ -381,35 +357,6 @@ class AddSurefireFailsafeArgLineTest implements RewriteTest {
     }
 
     @Test
-    void idempotentWhenAllFlagsPresent() {
-        rewriteRun(
-          mavenProject("project",
-            pomXml(
-              """
-                <project>
-                    <groupId>com.mycompany.app</groupId>
-                    <artifactId>my-app</artifactId>
-                    <version>1</version>
-                    <build>
-                        <plugins>
-                            <plugin>
-                                <groupId>org.apache.maven.plugins</groupId>
-                                <artifactId>maven-surefire-plugin</artifactId>
-                                <version>3.5.2</version>
-                                <configuration>
-                                    <argLine>@{argLine} --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED --add-opens java.base/java.lang.reflect=ALL-UNNAMED</argLine>
-                                </configuration>
-                            </plugin>
-                        </plugins>
-                    </build>
-                </project>
-                """
-            )
-          )
-        );
-    }
-
-    @Test
     void failsafePlugin() {
         rewriteRun(
           mavenProject("project",
@@ -505,23 +452,6 @@ class AddSurefireFailsafeArgLineTest implements RewriteTest {
                             </plugin>
                         </plugins>
                     </build>
-                </project>
-                """
-            )
-          )
-        );
-    }
-
-    @Test
-    void noPluginDeclared() {
-        rewriteRun(
-          mavenProject("project",
-            pomXml(
-              """
-                <project>
-                    <groupId>com.mycompany.app</groupId>
-                    <artifactId>my-app</artifactId>
-                    <version>1</version>
                 </project>
                 """
             )
@@ -715,5 +645,80 @@ class AddSurefireFailsafeArgLineTest implements RewriteTest {
             )
           )
         );
+    }
+
+    @Nested
+    class NoChange {
+
+        @Test
+        void keepsArgLineWithComment() {
+            rewriteRun(
+              pomXml(
+                """
+                  <project>
+                      <groupId>com.example</groupId>
+                      <artifactId>app</artifactId>
+                      <version>1</version>
+                      <build>
+                          <plugins>
+                              <plugin>
+                                  <artifactId>maven-surefire-plugin</artifactId>
+                                  <configuration>
+                                      <argLine><!-- heap -->-Xmx1g</argLine>
+                                  </configuration>
+                              </plugin>
+                          </plugins>
+                      </build>
+                  </project>
+                  """
+              )
+            );
+        }
+
+        @Test
+        void idempotentWhenAllFlagsPresent() {
+            rewriteRun(
+              mavenProject("project",
+                pomXml(
+                  """
+                    <project>
+                        <groupId>com.mycompany.app</groupId>
+                        <artifactId>my-app</artifactId>
+                        <version>1</version>
+                        <build>
+                            <plugins>
+                                <plugin>
+                                    <groupId>org.apache.maven.plugins</groupId>
+                                    <artifactId>maven-surefire-plugin</artifactId>
+                                    <version>3.5.2</version>
+                                    <configuration>
+                                        <argLine>@{argLine} --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED --add-opens java.base/java.lang.reflect=ALL-UNNAMED</argLine>
+                                    </configuration>
+                                </plugin>
+                            </plugins>
+                        </build>
+                    </project>
+                    """
+                )
+              )
+            );
+        }
+
+        @Test
+        void noPluginDeclared() {
+            rewriteRun(
+              mavenProject("project",
+                pomXml(
+                  """
+                    <project>
+                        <groupId>com.mycompany.app</groupId>
+                        <artifactId>my-app</artifactId>
+                        <version>1</version>
+                    </project>
+                    """
+                )
+              )
+            );
+        }
     }
 }

@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate.guava;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -164,25 +165,6 @@ class NoGuavaPredicatesAndOrTest implements RewriteTest {
               class Test {
                   Predicate<List<? extends Number>> nonEmpty(Predicate<List<? extends Number>> other) {
                       return ((Predicate<List<? extends Number>>) l -> !l.isEmpty()).and(other);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotReplaceWhenCastNeedsTypeVariable() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import com.google.common.base.Predicate;
-              import com.google.common.base.Predicates;
-
-              class Test {
-                  <T> Predicate<T> nonNull(Predicate<T> other) {
-                      return Predicates.and(t -> t != null, other);
                   }
               }
               """
@@ -486,65 +468,88 @@ class NoGuavaPredicatesAndOrTest implements RewriteTest {
         );
     }
 
-    @Test
-    void doNotReplacePredicatesAndWithNotHandledPredicatesMethodAsFirstParameter() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import com.google.common.base.Predicate;
-              import com.google.common.base.Predicates;
+    @Nested
+    class NoChange {
 
-              import java.util.Collection;
-              import java.util.Objects;
+        @Test
+        void doNotReplaceWhenCastNeedsTypeVariable() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import com.google.common.base.Predicate;
+                  import com.google.common.base.Predicates;
 
-              class Test {
-                  Predicate<String> getMinSizePredicate() {
-                      return new Predicate<String>() {
-                          @Override
-                          public boolean apply(String input) {
-                              return input.length() > 5;
-                          }
-                      };
+                  class Test {
+                      <T> Predicate<T> nonNull(Predicate<T> other) {
+                          return Predicates.and(t -> t != null, other);
+                      }
                   }
+                  """
+              )
+            );
+        }
 
-                  public void test(Collection<String> aCollection) {
-                      Predicate<String> combined = Predicates.and(Predicates.in(aCollection), getMinSizePredicate());
+        @Test
+        void doNotReplacePredicatesAndWithNotHandledPredicatesMethodAsFirstParameter() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import com.google.common.base.Predicate;
+                  import com.google.common.base.Predicates;
+
+                  import java.util.Collection;
+                  import java.util.Objects;
+
+                  class Test {
+                      Predicate<String> getMinSizePredicate() {
+                          return new Predicate<String>() {
+                              @Override
+                              public boolean apply(String input) {
+                                  return input.length() > 5;
+                              }
+                          };
+                      }
+
+                      public void test(Collection<String> aCollection) {
+                          Predicate<String> combined = Predicates.and(Predicates.in(aCollection), getMinSizePredicate());
+                      }
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Test
-    void doNotReplacePredicatesAndWithNotHandledPredicatesMethodAsSecondParameter() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import com.google.common.base.Predicate;
-              import com.google.common.base.Predicates;
+        @Test
+        void doNotReplacePredicatesAndWithNotHandledPredicatesMethodAsSecondParameter() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import com.google.common.base.Predicate;
+                  import com.google.common.base.Predicates;
 
-              import java.util.Collection;
-              import java.util.Objects;
+                  import java.util.Collection;
+                  import java.util.Objects;
 
-              class Test {
-                  Predicate<String> getMinSizePredicate() {
-                      return new Predicate<String>() {
-                          @Override
-                          public boolean apply(String input) {
-                              return input.length() > 5;
-                          }
-                      };
+                  class Test {
+                      Predicate<String> getMinSizePredicate() {
+                          return new Predicate<String>() {
+                              @Override
+                              public boolean apply(String input) {
+                                  return input.length() > 5;
+                              }
+                          };
+                      }
+
+                      public void test(Collection<String> aCollection) {
+                          Predicate<String> combined = Predicates.and(getMinSizePredicate(), Predicates.in(aCollection));
+                      }
                   }
-
-                  public void test(Collection<String> aCollection) {
-                      Predicate<String> combined = Predicates.and(getMinSizePredicate(), Predicates.in(aCollection));
-                  }
-              }
-              """
-          )
-        );
+                  """
+              )
+            );
+        }
     }
 }

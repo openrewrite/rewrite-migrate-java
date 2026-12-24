@@ -572,7 +572,7 @@ class UpgradeMavenPluginJavaVersionTest implements RewriteTest {
     @ParameterizedTest
     void enforcerMessageNamingSeveralVersionsOrAPath(String message, String before, String after, String expectedMessage) {
         //language=xml
-        String pom = """
+        var pom = """
               <project>
                   <groupId>org.example</groupId>
                   <artifactId>demo</artifactId>

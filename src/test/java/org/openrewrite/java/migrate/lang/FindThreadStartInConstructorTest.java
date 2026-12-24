@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate.lang;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.test.RecipeSpec;
@@ -117,115 +118,119 @@ class FindThreadStartInConstructorTest implements RewriteTest {
         );
     }
 
-    @Test
-    void allowsStartInConstructorOfFinalClass() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              final class Worker {
-                  private final Thread thread;
+    @Nested
+    class NoChange {
 
-                  Worker(Runnable r) {
-                      thread = new Thread(r);
-                      thread.start();
+        @Test
+        void allowsStartInConstructorOfFinalClass() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  final class Worker {
+                      private final Thread thread;
+
+                      Worker(Runnable r) {
+                          thread = new Thread(r);
+                          thread.start();
+                      }
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Test
-    void allowsStartInRegularMethod() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              class Worker {
-                  void run(Runnable r) {
-                      Thread t = new Thread(r);
-                      t.start();
+        @Test
+        void allowsStartInRegularMethod() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  class Worker {
+                      void run(Runnable r) {
+                          Thread t = new Thread(r);
+                          t.start();
+                      }
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Test
-    void allowsStartInStaticInitializer() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              class Worker {
-                  private static final Thread background;
-                  static {
-                      background = new Thread();
-                      background.start();
+        @Test
+        void allowsStartInStaticInitializer() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  class Worker {
+                      private static final Thread background;
+                      static {
+                          background = new Thread();
+                          background.start();
+                      }
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Test
-    void allowsStartInRecord() {
-        // Records are implicitly final; the subclass concern doesn't apply.
-        rewriteRun(
-          //language=java
-          java(
-            """
-              record Worker(Thread t) {
-                  Worker {
-                      t.start();
+        @Test
+        void allowsStartInRecord() {
+            // Records are implicitly final; the subclass concern doesn't apply.
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  record Worker(Thread t) {
+                      Worker {
+                          t.start();
+                      }
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Test
-    void allowsStartInAnonymousClassMethod() {
-        // Anonymous classes can't be extended, so the S2693 subclass concern doesn't apply.
-        rewriteRun(
-          //language=java
-          java(
-            """
-              class Worker {
-                  Runnable make(Thread t) {
-                      return new Runnable() {
-                          @Override
-                          public void run() {
-                              t.start();
-                          }
-                      };
+        @Test
+        void allowsStartInAnonymousClassMethod() {
+            // Anonymous classes can't be extended, so the S2693 subclass concern doesn't apply.
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  class Worker {
+                      Runnable make(Thread t) {
+                          return new Runnable() {
+                              @Override
+                              public void run() {
+                                  t.start();
+                              }
+                          };
+                      }
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Test
-    void allowsStartInLambdaBodyDeferredFromConstructor() {
-        // The lambda body executes later, outside the constructor scope.
-        rewriteRun(
-          //language=java
-          java(
-            """
-              class Worker {
-                  private final Runnable deferred;
+        @Test
+        void allowsStartInLambdaBodyDeferredFromConstructor() {
+            // The lambda body executes later, outside the constructor scope.
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  class Worker {
+                      private final Runnable deferred;
 
-                  Worker(Thread t) {
-                      deferred = () -> t.start();
+                      Worker(Thread t) {
+                          deferred = () -> t.start();
+                      }
                   }
-              }
-              """
-          )
-        );
+                  """
+              )
+            );
+        }
     }
 }

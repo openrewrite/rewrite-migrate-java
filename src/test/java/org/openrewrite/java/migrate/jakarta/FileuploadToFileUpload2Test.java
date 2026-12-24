@@ -202,22 +202,6 @@ class FileuploadToFileUpload2Test implements RewriteTest {
     }
 
     @Test
-    void leaveJakartaServlet5Untouched() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import org.apache.commons.fileupload2.jakarta.servlet5.JakartaServletFileUpload;
-
-              class Upload {
-                  JakartaServletFileUpload upload;
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void migrateEveryModuleOfRepositoryUsingServletClasses() {
         rewriteRun(
           mavenProject("parent",
@@ -435,6 +419,22 @@ class FileuploadToFileUpload2Test implements RewriteTest {
                           </dependency>
                       </dependencies>
                   </project>
+                  """
+              )
+            );
+        }
+
+        @Test
+        void leaveJakartaServlet5Untouched() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.apache.commons.fileupload2.jakarta.servlet5.JakartaServletFileUpload;
+
+                  class Upload {
+                      JakartaServletFileUpload upload;
+                  }
                   """
               )
             );

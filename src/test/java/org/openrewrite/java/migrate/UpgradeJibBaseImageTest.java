@@ -389,8 +389,7 @@ class UpgradeJibBaseImageTest implements RewriteTest {
                   </project>
                   """,
                 spec -> spec.afterRecipe(pom -> assertThat(pom.getMarkers().findFirst(MavenResolutionResult.class)
-                  .map(result -> result.getPom().getProperties().get("jib.from.image")))
-                  .contains("eclipse-temurin:25-jre"))
+                        .map(result -> result.getPom().getProperties().get("jib.from.image"))).hasValue("eclipse-temurin:25-jre"))
               )
             );
         }

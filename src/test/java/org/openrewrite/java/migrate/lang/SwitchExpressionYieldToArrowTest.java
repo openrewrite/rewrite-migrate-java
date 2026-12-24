@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate.lang;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.Issue;
@@ -134,72 +135,6 @@ class SwitchExpressionYieldToArrowTest implements RewriteTest {
     }
 
     @Test
-    void doNotConvertArrowCases() {
-        rewriteRun(
-            //language=java
-            java(
-                """
-                class Test {
-                    String format(String str) {
-                        return switch (str) {
-                            case "foo" -> "Foo";
-                            case "bar" -> "Bar";
-                            default -> "Other";
-                        };
-                    }
-                }
-                """
-            )
-        );
-    }
-
-    @Test
-    void doNotConvertComplexYieldCases() {
-        rewriteRun(
-            //language=java
-            java(
-                """
-                class Test {
-                    String process(String str) {
-                        return switch (str) {
-                            case "foo":
-                                System.out.println("Processing foo");
-                                yield "Foo";
-                            case "bar": yield "Bar";
-                            default: yield "Other";
-                        };
-                    }
-                }
-                """
-            )
-        );
-    }
-
-    @Test
-    void doNotConvertEmptyCases() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              class Test {
-                  enum TrafficLight {
-                      RED, GREEN, YELLOW
-                  }
-                  void doFormat(TrafficLight light) {
-                      String status = switch (light) {
-                          case RED:
-                          case GREEN:
-                          case YELLOW: yield "unsure";
-                          default: yield "unknown";
-                      };
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void supportMultiLabelWithNullSwitch() {
         rewriteRun(
             //language=java
@@ -228,5 +163,75 @@ class SwitchExpressionYieldToArrowTest implements RewriteTest {
               """
             )
         );
+    }
+
+    @Nested
+    class NoChange {
+
+        @Test
+        void doNotConvertArrowCases() {
+            rewriteRun(
+                //language=java
+                java(
+                    """
+                    class Test {
+                        String format(String str) {
+                            return switch (str) {
+                                case "foo" -> "Foo";
+                                case "bar" -> "Bar";
+                                default -> "Other";
+                            };
+                        }
+                    }
+                    """
+                )
+            );
+        }
+
+        @Test
+        void doNotConvertComplexYieldCases() {
+            rewriteRun(
+                //language=java
+                java(
+                    """
+                    class Test {
+                        String process(String str) {
+                            return switch (str) {
+                                case "foo":
+                                    System.out.println("Processing foo");
+                                    yield "Foo";
+                                case "bar": yield "Bar";
+                                default: yield "Other";
+                            };
+                        }
+                    }
+                    """
+                )
+            );
+        }
+
+        @Test
+        void doNotConvertEmptyCases() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  class Test {
+                      enum TrafficLight {
+                          RED, GREEN, YELLOW
+                      }
+                      void doFormat(TrafficLight light) {
+                          String status = switch (light) {
+                              case RED:
+                              case GREEN:
+                              case YELLOW: yield "unsure";
+                              default: yield "unknown";
+                          };
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }
