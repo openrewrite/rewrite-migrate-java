@@ -86,6 +86,8 @@ recipeList:
   - org.openrewrite.staticanalysis.RemoveRedundantTypeCast
   - org.openrewrite.staticanalysis.UseListSort
   - org.openrewrite.staticanalysis.EqualsToContentEquals
+  # Package documentation in package-info.java, which can also hold package annotations
+  - org.openrewrite.java.migrate.ConvertPackageHtmlToPackageInfo
   # Markdown documentation comments (JEP 467, Java 23+)
   - org.openrewrite.java.migrate.lang.JavadocToMarkdownDocComment
   # Cleanup imports left behind by transformations
