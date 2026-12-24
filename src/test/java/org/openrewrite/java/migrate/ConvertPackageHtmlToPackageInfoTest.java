@@ -19,6 +19,7 @@ import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import javax.tools.ToolProvider;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -26,7 +27,11 @@ import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.openrewrite.DocumentExample;
+import org.openrewrite.ExecutionContext;
 import org.openrewrite.InMemoryExecutionContext;
+import org.openrewrite.Result;
+import org.openrewrite.SourceFile;
+import org.openrewrite.internal.InMemoryLargeSourceSet;
 import org.openrewrite.java.JavaParser;
 import org.openrewrite.java.marker.JavaProject;
 import org.openrewrite.java.migrate.table.PackageHtmlConversions;
@@ -34,6 +39,8 @@ import org.openrewrite.java.tree.J;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 import org.openrewrite.test.SourceSpecs;
+import org.openrewrite.tree.ParseError;
+import org.openrewrite.xml.XmlParser;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.openrewrite.java.Assertions.java;
@@ -348,6 +355,143 @@ class ConvertPackageHtmlToPackageInfoTest implements RewriteTest {
     }
 
     @Test
+    void strayEndTagDoesNotEndBody() {
+        rewriteRun(
+          strings(),
+          converted(
+            """
+              <html>
+              <body>
+              <ul>
+              <li>One
+              </ul> </p>
+
+              <p>Last.
+              </body>
+              </html>
+              """
+          ),
+          generated(
+            """
+              /**
+               * <ul>
+               * <li>One
+               * </ul> </p>
+               *
+               * <p>Last.
+               */
+              package com.acme.util;
+              """
+          )
+        );
+    }
+
+    @Test
+    void contentOfMain() {
+        rewriteRun(
+          strings(),
+          converted(
+            """
+              <html>
+              <body>
+              <main role="main">
+              Utilities.
+              </main>
+              </body>
+              </html>
+              """
+          ),
+          generated(
+            """
+              /**
+               * Utilities.
+               */
+              package com.acme.util;
+              """
+          )
+        );
+    }
+
+    @Test
+    void bodyTagsInComments() {
+        rewriteRun(
+          strings(),
+          converted(
+            """
+              <html>
+              <!-- <body>Template</body> -->
+              <body>
+              Utilities. <!-- </body> -->
+              </body>
+              </html>
+              """
+          ),
+          generated(
+            """
+              /**
+               * Utilities. <!-- </body> -->
+               */
+              package com.acme.util;
+              """
+          )
+        );
+    }
+
+    @Test
+    void pageThatFailsToParse() {
+        ExecutionContext ctx = new InMemoryExecutionContext(t -> {
+        });
+        SourceFile page = new XmlParser().parse(ctx, "<html><body><p><code>Utilities.</p></body></html>").findFirst().orElseThrow()
+          .withSourcePath(Path.of(PACKAGE_HTML));
+        assertThat(page).isInstanceOf(ParseError.class);
+        SourceFile source = JavaParser.fromJavaVersion().build().parse(ctx, "package com.acme.util; class Strings {}").findFirst().orElseThrow()
+          .withSourcePath(Path.of(DIRECTORY + "Strings.java"));
+
+        List<Result> results = new ConvertPackageHtmlToPackageInfo()
+          .run(new InMemoryLargeSourceSet(List.of(page, source)), ctx).getChangeset().getAllResults();
+
+        assertThat(results).hasSize(2);
+        assertThat(results).filteredOn(result -> result.getAfter() == null).singleElement()
+          .extracting(Result::getBefore).isSameAs(page);
+        assertThat(results).filteredOn(result -> result.getBefore() == null).singleElement()
+          .extracting(result -> result.getAfter().printAll()).isEqualTo(
+            """
+              /**
+               * <p><code>Utilities.</p>
+               */
+              package com.acme.util;
+              """
+          );
+    }
+
+    @Test
+    void keepBytesInTheEncodingOfTheProject() {
+        rewriteRun(
+          java(
+            "package com.acme.util; class Café {}",
+            spec -> spec.path(DIRECTORY + "Café.java")
+              .mapBeforeRecipe(cu -> (J.CompilationUnit) cu.withCharset(WINDOWS_1252))
+          ),
+          html(
+            "<html><body>Café.</body></html>",
+            null,
+            spec -> spec.path(PACKAGE_HTML).mapBeforeRecipe(page -> page.withCharset(WINDOWS_1252))
+          ),
+          java(
+            null,
+            """
+              /**
+               * Café.
+               */
+              package com.acme.util;
+              """,
+            spec -> spec.path(PACKAGE_INFO)
+              .afterRecipe(cu -> assertThat(cu.getCharset()).isEqualTo(WINDOWS_1252))
+          )
+        );
+    }
+
+    @Test
     void windowsLineEndings() {
         rewriteRun(
           strings(),
@@ -608,9 +752,27 @@ class ConvertPackageHtmlToPackageInfoTest implements RewriteTest {
         @Test
         void withoutBody() {
             rewriteRun(
-              spec -> assertSkipped(spec, "single <body>"),
+              spec -> assertSkipped(spec, "have a <body>"),
               strings(),
               kept("<html><head><title>Utilities</title></head></html>")
+            );
+        }
+
+        @Test
+        void textAfterBody() {
+            rewriteRun(
+              spec -> assertSkipped(spec, "after the end"),
+              strings(),
+              kept("<html><body>Utilities.</body><body>More.</body></html>")
+            );
+        }
+
+        @Test
+        void resource() {
+            rewriteRun(
+              spec -> assertSkipped(spec, "resource"),
+              java("package com.acme; class Fixture {}", spec -> spec.path("src/test/resources/com/acme/Fixture.java")),
+              html("<html><body>Fixture.</body></html>", spec -> spec.path("src/test/resources/com/acme/package.html"))
             );
         }
 
@@ -623,16 +785,12 @@ class ConvertPackageHtmlToPackageInfoTest implements RewriteTest {
             );
         }
 
-        @ParameterizedTest
-        @ValueSource(strings = {
-          "<html><body>Caf\uFFFD</body></html>",
-          "<html><body>\u001B$B%F\u001B(B</body></html>"
-        })
-        void undecodableCharacters(String page) {
+        @Test
+        void undecodableCharacters() {
             rewriteRun(
-              spec -> assertSkipped(spec, "encoding"),
+              spec -> assertSkipped(spec, "could not be decoded"),
               strings(),
-              kept(page)
+              kept("<html><body>Caf\uFFFD</body></html>")
             );
         }
 

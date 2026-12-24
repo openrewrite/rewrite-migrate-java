@@ -39,8 +39,7 @@ import org.openrewrite.java.tree.Javadoc;
 import org.openrewrite.java.tree.TextComment;
 import org.openrewrite.marker.Markers;
 import org.openrewrite.text.PlainText;
-import org.openrewrite.xml.XmlVisitor;
-import org.openrewrite.xml.tree.Content;
+import org.openrewrite.tree.ParseError;
 import org.openrewrite.xml.tree.Xml;
 
 import static java.util.Collections.emptyList;
@@ -56,8 +55,9 @@ public class ConvertPackageHtmlToPackageInfo extends ScanningRecipe<Map<Path, Co
     private static final String PACKAGE_HTML = "package.html";
     private static final String PACKAGE_INFO = "package-info.java";
 
-    private static final Pattern BODY = Pattern.compile("<body\\b[^>]*>(.*)</body\\s*>", Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
-    private static final Pattern HTML_COMMENT = Pattern.compile("<!--(.*?)-->", Pattern.DOTALL);
+    private static final Pattern RESOURCES = Pattern.compile("(?:^|/)src/[^/]+/resources/");
+    private static final Pattern MARKUP = Pattern.compile("<!--(.*?)-->|<(/?)(body|main|html)\\b[^>]*>", Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
+    private static final Pattern COMMENT_OR_TAG = Pattern.compile("<!--.*?-->|<[^>]*>", Pattern.DOTALL);
     private static final Pattern LICENSE = Pattern.compile("licen[sc]e|copyright", Pattern.CASE_INSENSITIVE);
     private static final Pattern DECLARES_LATIN_1 = Pattern.compile("(?:charset|encoding)\\s*=\\s*[\"']?(?:iso-8859-1|windows-1252)\\b", Pattern.CASE_INSENSITIVE);
     private static final Pattern PRE_TAG = Pattern.compile("<(/?)pre\\b", Pattern.CASE_INSENSITIVE);
@@ -83,7 +83,9 @@ public class ConvertPackageHtmlToPackageInfo extends ScanningRecipe<Map<Path, Co
             public Tree visit(@Nullable Tree tree, ExecutionContext ctx) {
                 SourceFile sourceFile = (SourceFile) requireNonNull(tree);
                 if (isNamed(sourceFile, PACKAGE_HTML)) {
-                    directory(acc, sourceFile).page = Page.read(sourceFile);
+                    directory(acc, sourceFile).page = RESOURCES.matcher(PathUtils.separatorsToUnix(sourceFile.getSourcePath().toString())).find() ?
+                            Page.unreadable("The page is a resource, not documentation of a source package") :
+                            Page.read(sourceFile);
                 } else if (sourceFile instanceof J.CompilationUnit && !isNamed(sourceFile, "module-info.java")) {
                     directory(acc, sourceFile).add((J.CompilationUnit) sourceFile);
                 } else if (isNamed(sourceFile, PACKAGE_INFO)) {
@@ -217,7 +219,11 @@ public class ConvertPackageHtmlToPackageInfo extends ScanningRecipe<Map<Path, Co
             if (packageInfo == PackageInfo.UNREADABLE) {
                 return "The existing package-info.java could not be parsed";
             }
-            return requireNonNull(page).unreadableReason;
+            if (requireNonNull(page).unreadableReason == null && !page.isDecoded() &&
+                    (packageInfo != PackageInfo.ABSENT || !page.charset.equals(charset))) {
+                return "The encoding of the page is not certain";
+            }
+            return page.unreadableReason;
         }
     }
 
@@ -228,76 +234,72 @@ public class ConvertPackageHtmlToPackageInfo extends ScanningRecipe<Map<Path, Co
         Charset charset;
         String newline;
 
+        /// Whether the characters are known to be the ones the author wrote. When they are not, only a file in the same
+        /// encoding still gets the bytes right.
+        boolean decoded;
+
         @Nullable
         String unreadableReason;
 
+        /// Follows how Javadoc finds the documentation, which goes by the text. The elements of the parsed page are no
+        /// guide, as a stray end tag either closes `<body>` early or keeps the page from being parsed at all.
         static Page read(SourceFile sourceFile) {
-            List<String> bodies = new ArrayList<>();
-            List<String> comments = new ArrayList<>();
-            if (sourceFile instanceof Xml.Document) {
-                new XmlVisitor<Integer>() {
-                    @Override
-                    public Xml visitTag(Xml.Tag tag, Integer p) {
-                        if (!"body".equalsIgnoreCase(tag.getName())) {
-                            return super.visitTag(tag, p);
-                        }
-                        List<? extends Content> content = tag.getContent();
-                        bodies.add(content == null ? "" : content.stream().map(c -> c.print(getCursor())).collect(joining()));
-                        return tag;
+            if (!(sourceFile instanceof Xml.Document || sourceFile instanceof PlainText || sourceFile instanceof ParseError)) {
+                return unreadable("The page is not text");
+            }
+            String source = sourceFile.printAll();
+            List<String> licenses = new ArrayList<>();
+            int start = -1;
+            int end = -1;
+            Matcher markup = MARKUP.matcher(source);
+            while (markup.find()) {
+                if (markup.group(1) != null) {
+                    if ((start < 0 || end >= 0) && LICENSE.matcher(markup.group(1)).find()) {
+                        licenses.add(markup.group(1));
                     }
-
-                    @Override
-                    public Xml visitComment(Xml.Comment comment, Integer p) {
-                        comments.add(comment.getText());
-                        return comment;
+                } else if (markup.group(2).isEmpty()) {
+                    boolean main = "main".equalsIgnoreCase(markup.group(3));
+                    if (start < 0 && !"html".equalsIgnoreCase(markup.group(3)) ||
+                            main && end < 0 && start >= 0 && StringUtils.isBlank(source.substring(start, markup.start()))) {
+                        start = markup.end();
                     }
-                }.visit(sourceFile, 0);
-            } else if (sourceFile instanceof PlainText) {
-                // A stray closing tag keeps a page from parsing as markup, but does not move where its body starts and ends
-                String text = ((PlainText) sourceFile).getText();
-                Matcher body = BODY.matcher(text);
-                if (body.find()) {
-                    bodies.add(body.group(1));
-                    Matcher comment = HTML_COMMENT.matcher(text.substring(0, body.start()) + text.substring(body.end()));
-                    while (comment.find()) {
-                        comments.add(comment.group(1));
-                    }
+                } else if (start >= 0 && end < 0) {
+                    end = markup.start();
                 }
             }
-            if (bodies.size() != 1) {
-                return unreadable("The page does not have a single <body>");
+            if (start < 0) {
+                return unreadable("The page does not have a <body>");
             }
-            if (StringUtils.isBlank(bodies.get(0))) {
+            if (end < 0) {
+                end = source.length();
+            }
+            String body = source.substring(start, end);
+            if (StringUtils.isBlank(body)) {
                 return unreadable("The <body> is empty");
             }
-            if (hasCommentEndInLiteralTag(bodies.get(0))) {
+            if (!StringUtils.isBlank(COMMENT_OR_TAG.matcher(source.substring(end)).replaceAll(""))) {
+                return unreadable("The page has text after the end of its <body>");
+            }
+            if (hasCommentEndInLiteralTag(body)) {
                 return unreadable("The page has a `*/` in a {@code} or {@literal} tag, where it can not be escaped");
             }
-
-            String source = sourceFile.printAll();
-            if (isMisread(source, sourceFile.getCharset())) {
-                return unreadable("The encoding of the page is not certain");
+            if (source.indexOf('\uFFFD') >= 0) {
+                return unreadable("The page has characters that could not be decoded");
             }
-            return new Page(
-                    bodies.get(0),
-                    comments.stream().filter(comment -> LICENSE.matcher(comment).find()).collect(toList()),
-                    sourceFile.getCharset(),
-                    source.contains("\r\n") ? "\r\n" : "\n",
-                    null);
+            return new Page(body, licenses, sourceFile.getCharset(), source.contains("\r\n") ? "\r\n" : "\n",
+                    isDecoded(source, source.substring(0, start), sourceFile.getCharset()), null);
         }
 
         private static Page unreadable(String reason) {
-            return new Page("", emptyList(), StandardCharsets.UTF_8, "\n", reason);
+            return new Page("", emptyList(), StandardCharsets.UTF_8, "\n", true, reason);
         }
 
         /// The parser does not look at the charset a page declares, and reads what is not UTF-8 as Windows-1252, which
-        /// browsers also take ISO-8859-1 to mean. An escape character means a 7-bit encoding such as ISO-2022-JP.
-        private static boolean isMisread(String source, Charset charset) {
-            if (source.indexOf('\uFFFD') >= 0 || source.indexOf('\u001B') >= 0) {
-                return true;
-            }
-            return !StandardCharsets.UTF_8.equals(charset) &&
-                    !DECLARES_LATIN_1.matcher(BODY.matcher(source).replaceFirst("")).find();
+        /// browsers also take ISO-8859-1 to mean.
+        private static boolean isDecoded(String source, String head, Charset charset) {
+            return StandardCharsets.UTF_8.equals(charset) ||
+                    source.chars().allMatch(c -> c < 128) ||
+                    DECLARES_LATIN_1.matcher(head).find();
         }
 
         private static boolean hasCommentEndInLiteralTag(String body) {
