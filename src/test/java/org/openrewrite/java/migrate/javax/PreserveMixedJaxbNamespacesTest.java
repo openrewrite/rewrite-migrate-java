@@ -58,7 +58,7 @@ class PreserveMixedJaxbNamespacesTest implements RewriteTest {
           repositories { mavenCentral() }
           dependencies {
               implementation 'jakarta.xml.bind:jakarta.xml.bind-api:2.3.3'
-              runtimeOnly "javax.xml.bind:jaxb-api:2.3.1"
+              runtimeOnly 'javax.xml.bind:jaxb-api:2.3.1'
               runtimeOnly 'org.glassfish.jaxb:jaxb-runtime:2.3.9'
           }
           """,
@@ -141,7 +141,7 @@ class PreserveMixedJaxbNamespacesTest implements RewriteTest {
             repositories { mavenCentral() }
             dependencies {
                 implementation 'jakarta.xml.bind:jakarta.xml.bind-api:4.0.2'
-                implementation "javax.xml.bind:jaxb-api:2.3.1"
+                implementation 'javax.xml.bind:jaxb-api:2.3.1'
                 runtimeOnly 'org.glassfish.jaxb:jaxb-runtime:2.3.9'
             }
             """,
@@ -183,7 +183,7 @@ class PreserveMixedJaxbNamespacesTest implements RewriteTest {
             repositories { mavenCentral() }
             dependencies {
                 implementation 'jakarta.xml.bind:jakarta.xml.bind-api:4.0.2'
-                implementation "javax.xml.bind:jaxb-api:2.3.1"
+                implementation 'javax.xml.bind:jaxb-api:2.3.1'
                 runtimeOnly 'org.glassfish.jaxb:jaxb-runtime:2.3.9'
             }
             """,
