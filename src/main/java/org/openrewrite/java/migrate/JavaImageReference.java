@@ -47,11 +47,15 @@ final class JavaImageReference {
             "25-azurelinux", "25-distroless", "25-mariner", "25-ubuntu"));
     /// Amazon publishes the same Corretto images to ECR Public as `amazoncorretto/amazoncorretto`, except the Alpine ones.
     private static final String CORRETTO_ON_ECR = "amazoncorretto/amazoncorretto";
-    private static final int LAST_CORRETTO_AL2 = 21;
-    private static final int LAST_CORRETTO_AL2022 = 17;
-    private static final int LAST_CORRETTO_NATIVE = 17;
-    private static final int LAST_CORRETTO_JRE = 8;
-    private static final int LAST_CORRETTO_ARCHITECTURE_TAG = 21;
+    /// Beyond its last Java version a JRE gives way to the JDK, as `8-alpine-jre` becomes `25-alpine`.
+    private static final Map<String, RetiredPart> CORRETTO_PARTS = retiredParts(
+            new RetiredPart("jre", 8, ""),
+            new RetiredPart("al2", 21, "al2023"),
+            new RetiredPart("al2022", 17, "al2023"),
+            new RetiredPart("native", 17, ""),
+            new RetiredPart("RC", 17, ""),
+            new RetiredPart("amd64", 21, ""),
+            new RetiredPart("arm64", 21, ""));
     /// Distroless and Red Hat UBI images carry the Java version in their name, and are published for a few
     /// combinations of Java version and operating system release only.
     private static final Pattern DISTROLESS = Pattern.compile("distroless/java(\\d+)-debian(\\d+)");
@@ -82,6 +86,10 @@ final class JavaImageReference {
             "hotspot", "slim", "stretch", "buster", "bullseye", "bookworm", "trixie", "bionic", "xenial"));
     /// Temurin builds no Ubuntu 20.04 images for a later Java version.
     private static final int LAST_TEMURIN_FOCAL = 17;
+
+    /// A pinned Alpine release, as Corretto's `17-alpine3.15` or Temurin's `17-jre-alpine-3.20`, is dropped.
+    private static final Pattern ALPINE_RELEASE = Pattern.compile("alpine\\d+(?:\\.\\d+)*");
+    private static final Pattern RELEASE_NUMBER = Pattern.compile("\\d+(?:\\.\\d+)*");
     /// The `adoptopenjdk/openjdk11` images carry the Java version in their name rather than their tag. The OpenJ9
     /// and architecture or release specific variants have no `eclipse-temurin` counterpart and are not matched.
     private static final Pattern VERSIONED_ADOPTOPENJDK = Pattern.compile("adoptopenjdk/openjdk(\\d{1,3})");
@@ -246,34 +254,33 @@ final class JavaImageReference {
         if (vendorImage && MICROSOFT_OPENJDK.equals(repository)) {
             return MICROSOFT_OPENJDK_TAGS.contains(version + variant) ? version + variant : null;
         }
-        if ("amazoncorretto".equals(repository) &&
-            !isPublishedCorrettoVariant(variant, version, path(imageName).endsWith(CORRETTO_ON_ECR))) {
-            return null;
+        if ("amazoncorretto".equals(repository)) {
+            String published = correttoVariant(variant, version, path(imageName).endsWith(CORRETTO_ON_ECR));
+            return published == null ? null : version + published;
         }
         return version + variant;
     }
 
-    /// Corretto stopped publishing Amazon Linux 2, `native` and `jre` images after some Java version, builds `generic`
-    /// images on Amazon Linux 2 only, publishes Amazon Linux 2027 images for long-term support releases only, and tags
-    /// single architectures without an operating system only on ECR Public, where it has no Alpine images.
-    private static boolean isPublishedCorrettoVariant(String variant, int version, boolean onEcr) {
-        String[] parts = variant.startsWith("-") ? variant.substring(1).split("-") : new String[0];
-        if (parts.length == 1 && ("amd64".equals(parts[0]) || "arm64".equals(parts[0])) &&
-            version > LAST_CORRETTO_ARCHITECTURE_TAG) {
-            return false;
+    private static @Nullable String correttoVariant(String variant, int version, boolean onEcr) {
+        List<String> parts = new ArrayList<>(asList(retire(variant, version, CORRETTO_PARTS).split("-")));
+        parts.remove("");
+        if (onEcr && parts.contains("alpine")) {
+            return null;
         }
-        for (String part : parts) {
-            if (("al2".equals(part) && version > LAST_CORRETTO_AL2) ||
-                ("al2022".equals(part) && version > LAST_CORRETTO_AL2022) ||
-                ("generic".equals(part) && !asList(parts).contains("al2")) ||
-                ("native".equals(part) && version > LAST_CORRETTO_NATIVE) ||
-                ("jre".equals(part) && version > LAST_CORRETTO_JRE) ||
-                ("al2027".equals(part) && !isLongTermSupport(version)) ||
-                ("alpine".equals(part) && onEcr)) {
-                return false;
+        if (!isLongTermSupport(version)) {
+            parts.replaceAll(part -> "al2027".equals(part) ? "al2023" : part);
+        }
+        if (!parts.contains("al2")) {
+            parts.remove("generic");
+            if (!parts.contains("alpine")) {
+                parts.remove("full");
             }
         }
-        return true;
+        StringBuilder published = new StringBuilder();
+        for (String part : new LinkedHashSet<>(parts)) {
+            published.append('-').append(part);
+        }
+        return published.toString();
     }
 
     private static boolean isLongTermSupport(int version) {
@@ -294,6 +301,57 @@ final class JavaImageReference {
             }
         }
         return supported.toString();
+    }
+
+    /// A part of a tag's variant, such as the `jre` of Corretto's `8-alpine-jre`, published up to a Java version only.
+    private static final class RetiredPart {
+        final String part;
+        final int last;
+        /// The part that takes its place beyond the last Java version, or empty where the part is dropped.
+        final String successor;
+
+        RetiredPart(String part, int last, String successor) {
+            this.part = part;
+            this.last = last;
+            this.successor = successor;
+        }
+    }
+
+    private static Map<String, RetiredPart> retiredParts(RetiredPart... parts) {
+        Map<String, RetiredPart> byPart = new HashMap<>();
+        for (RetiredPart part : parts) {
+            byPart.put(part.part, part);
+        }
+        return byPart;
+    }
+
+    /// As Corretto's `-alpine3.15-jre` becomes `-alpine` for Java 25.
+    private static String retire(String variant, int version, Map<String, RetiredPart> retired) {
+        if (!variant.startsWith("-")) {
+            return variant;
+        }
+        Set<String> published = new LinkedHashSet<>();
+        String previous = "";
+        for (String part : variant.substring(1).split("-")) {
+            String replacement = part;
+            RetiredPart retiredPart = retired.get(part);
+            if (ALPINE_RELEASE.matcher(part).matches()) {
+                replacement = "alpine";
+            } else if ("alpine".equals(previous) && RELEASE_NUMBER.matcher(part).matches()) {
+                replacement = "";
+            } else if (retiredPart != null && version > retiredPart.last) {
+                replacement = retiredPart.successor;
+            }
+            if (!replacement.isEmpty()) {
+                published.add(replacement);
+            }
+            previous = part;
+        }
+        StringBuilder result = new StringBuilder();
+        for (String part : published) {
+            result.append('-').append(part);
+        }
+        return result.toString();
     }
 
     private static @Nullable String upgradedMavenTag(String tag, int version) {
