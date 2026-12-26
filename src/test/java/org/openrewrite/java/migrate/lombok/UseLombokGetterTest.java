@@ -730,5 +730,20 @@ class UseLombokGetterTest implements RewriteTest {
               )
             );
         }
+
+        @Test
+        void noChangeWhenThisIsReturned() {
+            rewriteRun(// language=java
+              java(
+                """
+                  class Builder {
+                      Builder getThis() {
+                          return this;
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }

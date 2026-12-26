@@ -548,6 +548,34 @@ class AdoptLombokSetterMethodNamesTest implements RewriteTest {
         );
     }
 
+    @Test
+    void shouldWorkOnGenericClasses() {
+        rewriteRun(// language=java
+          java(
+            """
+              import java.util.List;
+
+              class Box<T> {
+                  int size;
+                  List<T> history;
+                  void resize(int size) { this.size = size; }
+                  void replay(List<T> items) { history = items; }
+              }
+              """,
+            """
+              import java.util.List;
+
+              class Box<T> {
+                  int size;
+                  List<T> history;
+                  void setSize(int size) { this.size = size; }
+                  void setHistory(List<T> items) { history = items; }
+              }
+              """
+          )
+        );
+    }
+
     @Nested
     class NoChange {
 
@@ -615,6 +643,96 @@ class AdoptLombokSetterMethodNamesTest implements RewriteTest {
 
                       public void setFoo(long foo) {
                       }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void staticFields() {
+            rewriteRun(// language=java
+              java(
+                """
+                  class A {
+                      static int size;
+                      static int count;
+                      static int limit;
+                      void updateSize(int newSize) { size = newSize; }
+                      void updateCount(int count) { this.count = count; }
+                      void updateLimit(int limit) { A.limit = limit; }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void fieldsOfOtherObjects() {
+            rewriteRun(// language=java
+              java(
+                """
+                  class Owner {
+                      String name;
+                  }
+                  class Pet {
+                      int age;
+                      Owner owner;
+                      Pet parent;
+                      void renameOwner(String name) { owner.name = name; }
+                      void updateParentAge(int age) { parent.age = age; }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void outerClassFields() {
+            rewriteRun(// language=java
+              java(
+                """
+                  class Outer {
+                      int foo;
+                      int bar;
+                      class Inner {
+                          void updateOuterFoo(int newFoo) { foo = newFoo; }
+                          void updateOuterBar(int bar) { Outer.this.bar = bar; }
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void inheritedFields() {
+            rewriteRun(// language=java
+              java(
+                """
+                  class Shape {
+                      int width;
+                      int height;
+                      int depth;
+                  }
+                  class Cube extends Shape {
+                      void widen(int newWidth) { width = newWidth; }
+                      void raise(int height) { this.height = height; }
+                      void deepen(int depth) { super.depth = depth; }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void parameterAssignedToItself() {
+            rewriteRun(// language=java
+              java(
+                """
+                  class A {
+                      int size;
+                      void resize(int size) { size = size; }
                   }
                   """
               )
