@@ -39,7 +39,7 @@ public class NoGuavaFunctionsCompose extends Recipe {
     final String description = "Prefer `Function.compose(Function)` over `Functions.compose(Function, Function)`.";
 
     @Getter
-    final Set<String> tags = singleton( "guava" );
+    final Set<String> tags = singleton("guava");
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
@@ -53,7 +53,7 @@ public class NoGuavaFunctionsCompose extends Recipe {
                             maybeRemoveImport("com.google.common.base.Functions");
                             maybeAddImport("java.util.function.Function");
 
-                            return JavaTemplate.apply( "#{any(java.util.function.Function)}.compose(#{any(java.util.function.Function)})", getCursor(), method.getCoordinates().replace(), method.getArguments().get( 0 ), method.getArguments().get( 1 ) );
+                            return JavaTemplate.apply("#{any(java.util.function.Function)}.compose(#{any(java.util.function.Function)})", getCursor(), method.getCoordinates().replace(), method.getArguments().get(0), method.getArguments().get(1));
                         }
                         return super.visitMethodInvocation(method, ctx);
                     }

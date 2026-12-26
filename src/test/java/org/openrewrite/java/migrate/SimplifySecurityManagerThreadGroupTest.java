@@ -27,75 +27,77 @@ class SimplifySecurityManagerThreadGroupTest implements RewriteTest {
     @Test
     void removeNullLocalAndDeadBranch() {
         rewriteRun(
-          spec -> spec.recipeFromResources("org.openrewrite.java.migrate.SystemGetSecurityManagerToNull")
-            .allSources(s -> s.markers(javaVersion(25))),
-          java(
-            """
-              class Test {
-                  ThreadGroup group;
-                  Test() {
-                      SecurityManager s = System.getSecurityManager();
-                      group = (s != null) ? s.getThreadGroup() : Thread.currentThread().getThreadGroup();
-                  }
-              }
-              """,
-            """
-              class Test {
-                  ThreadGroup group;
-                  Test() {
-                      group = Thread.currentThread().getThreadGroup();
-                  }
-              }
-              """
-          )
+                spec -> spec.recipeFromResources("org.openrewrite.java.migrate.SystemGetSecurityManagerToNull")
+                        .allSources(s -> s.markers(javaVersion(25))),
+                java(
+                        """
+                                class Test {
+                                    ThreadGroup group;
+                                    Test() {
+                                        SecurityManager s = System.getSecurityManager();
+                                        group = (s != null) ? s.getThreadGroup() : Thread.currentThread().getThreadGroup();
+                                    }
+                                }
+                                """,
+                        """
+                                class Test {
+                                    ThreadGroup group;
+                                    Test() {
+                                        group = Thread.currentThread().getThreadGroup();
+                                    }
+                                }
+                                """
+                )
         );
     }
+
     @Test
     void retainLocalWithAnotherUse() {
         rewriteRun(
-          spec -> spec.recipe(new SimplifySecurityManagerThreadGroup())
-            .allSources(s -> s.markers(javaVersion(25))),
-          java(
-            """
-              class Test {
-                  ThreadGroup group;
-                  Test() {
-                      SecurityManager s = null;
-                      group = s != null ? s.getThreadGroup() : Thread.currentThread().getThreadGroup();
-                      System.out.println(s);
-                  }
-              }
-              """
-          )
+                spec -> spec.recipe(new SimplifySecurityManagerThreadGroup())
+                        .allSources(s -> s.markers(javaVersion(25))),
+                java(
+                        """
+                                class Test {
+                                    ThreadGroup group;
+                                    Test() {
+                                        SecurityManager s = null;
+                                        group = s != null ? s.getThreadGroup() : Thread.currentThread().getThreadGroup();
+                                        System.out.println(s);
+                                    }
+                                }
+                                """
+                )
         );
     }
+
     @Test
     void retainNestedComments() {
         rewriteRun(
-          spec -> spec.recipe(new SimplifySecurityManagerThreadGroup())
-            .allSources(s -> s.markers(javaVersion(25))),
-          java(
-            """
-              class InitializerComment {
-                  ThreadGroup group;
-                  InitializerComment() {
-                      SecurityManager s = /* keep rationale */ null;
-                      group = s != null ? s.getThreadGroup() : Thread.currentThread().getThreadGroup();
-                  }
-              }
-              """
-          ),
-          java(
-            """
-              class BranchComment {
-                  ThreadGroup group;
-                  BranchComment() {
-                      SecurityManager s = null;
-                      group = s != null ? /* keep rationale */ s.getThreadGroup() : Thread.currentThread().getThreadGroup();
-                  }
-              }
-              """
-          )
+                spec -> spec.recipe(new SimplifySecurityManagerThreadGroup())
+                        .allSources(s -> s.markers(javaVersion(25))),
+                java(
+                        """
+                                class InitializerComment {
+                                    ThreadGroup group;
+                                    InitializerComment() {
+                                        SecurityManager s = /* keep rationale */ null;
+                                        group = s != null ? s.getThreadGroup() : Thread.currentThread().getThreadGroup();
+                                    }
+                                }
+                                """
+                ),
+                java(
+                        """
+                                class BranchComment {
+                                    ThreadGroup group;
+                                    BranchComment() {
+                                        SecurityManager s = null;
+                                        group = s != null ? /* keep rationale */ s.getThreadGroup() : Thread.currentThread().getThreadGroup();
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

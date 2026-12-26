@@ -31,14 +31,14 @@ public class ReplaceLocalizedStreamMethods extends Recipe {
 
     @Option(displayName = "`getLocalizedInputStream` method pattern",
             description = "A method pattern matching the `getLocalizedInputStream(InputStream)` method to replace. " +
-                          "Defaults to the method on `java.lang.Runtime`.",
+                    "Defaults to the method on `java.lang.Runtime`.",
             example = "java.lang.Runtime getLocalizedInputStream(java.io.InputStream)",
             required = false)
     String localizedInputStreamMethodMatcher;
 
     @Option(displayName = "`getLocalizedOutputStream` method pattern",
             description = "A method pattern matching the `getLocalizedOutputStream(OutputStream)` method to replace. " +
-                          "Defaults to the method on `java.lang.Runtime`.",
+                    "Defaults to the method on `java.lang.Runtime`.",
             example = "java.lang.Runtime getLocalizedOutputStream(java.io.OutputStream)",
             required = false)
     String localizedOutputStreamMethodMatcher;
@@ -56,7 +56,7 @@ public class ReplaceLocalizedStreamMethods extends Recipe {
     String displayName = "Replace `getLocalizedInputStream` and `getLocalizedOutputStream` with direct assignment";
 
     String description = "Replaces `Runtime.getLocalizedInputStream(InputStream)` and `Runtime.getLocalizedOutputStream(OutputStream)` with their direct arguments. " +
-               "This modification is made because the previous implementation of `getLocalizedInputStream` and `getLocalizedOutputStream` merely returned the arguments provided.";
+            "This modification is made because the previous implementation of `getLocalizedInputStream` and `getLocalizedOutputStream` merely returned the arguments provided.";
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {

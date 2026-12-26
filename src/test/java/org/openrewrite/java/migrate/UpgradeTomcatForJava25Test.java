@@ -39,104 +39,104 @@ class UpgradeTomcatForJava25Test implements RewriteTest {
     @Test
     void preservesBootParentAndItsTomcatVersionPin() {
         rewriteRun(pomXml(project("${tomcat.version}",
-          """
-            <parent>
-                <groupId>org.springframework.boot</groupId>
-                <artifactId>spring-boot-starter-parent</artifactId>
-                <version>1.3.8.RELEASE</version>
-            </parent>
-            """, "")));
+                """
+                        <parent>
+                            <groupId>org.springframework.boot</groupId>
+                            <artifactId>spring-boot-starter-parent</artifactId>
+                            <version>1.3.8.RELEASE</version>
+                        </parent>
+                        """, "")));
     }
 
     @Test
     void preservesBootBomAndStarterEvenWithAnExplicitContainerVersion() {
         rewriteRun(
-          pomXml(project("8.0.36",
-            """
-              <dependencyManagement>
-                  <dependencies>
-                      <dependency>
-                          <groupId>org.springframework.boot</groupId>
-                          <artifactId>spring-boot-dependencies</artifactId>
-                          <version>1.3.8.RELEASE</version>
-                          <type>pom</type>
-                          <scope>import</scope>
-                      </dependency>
-                  </dependencies>
-              </dependencyManagement>
-              """, "")),
-          pomXml(project("8.0.36", "",
-            """
-              <dependency>
-                  <groupId>org.springframework.boot</groupId>
-                  <artifactId>spring-boot-starter-tomcat</artifactId>
-                  <version>1.3.8.RELEASE</version>
-              </dependency>
-              """), spec -> spec.path("starter/pom.xml"))
+                pomXml(project("8.0.36",
+                        """
+                                <dependencyManagement>
+                                    <dependencies>
+                                        <dependency>
+                                            <groupId>org.springframework.boot</groupId>
+                                            <artifactId>spring-boot-dependencies</artifactId>
+                                            <version>1.3.8.RELEASE</version>
+                                            <type>pom</type>
+                                            <scope>import</scope>
+                                        </dependency>
+                                    </dependencies>
+                                </dependencyManagement>
+                                """, "")),
+                pomXml(project("8.0.36", "",
+                        """
+                                <dependency>
+                                    <groupId>org.springframework.boot</groupId>
+                                    <artifactId>spring-boot-starter-tomcat</artifactId>
+                                    <version>1.3.8.RELEASE</version>
+                                </dependency>
+                                """), spec -> spec.path("starter/pom.xml"))
         );
     }
 
     @Test
     void preservesTomcatWhenEffectiveManagementContainsBootDependencies() {
         rewriteRun(pomXml(project("8.0.36",
-          """
-            <dependencyManagement>
-                <dependencies>
-                    <dependency>
-                        <groupId>org.springframework.boot</groupId>
-                        <artifactId>spring-boot</artifactId>
-                        <version>1.5.1.RELEASE</version>
-                    </dependency>
-                </dependencies>
-            </dependencyManagement>
-            """, "")));
+                """
+                        <dependencyManagement>
+                            <dependencies>
+                                <dependency>
+                                    <groupId>org.springframework.boot</groupId>
+                                    <artifactId>spring-boot</artifactId>
+                                    <version>1.5.1.RELEASE</version>
+                                </dependency>
+                            </dependencies>
+                        </dependencyManagement>
+                        """, "")));
     }
 
     @Test
     void leavesStandaloneJdbcAtItsExplicitVersion() {
         rewriteRun(pomXml(project("8.0.36", "",
-          """
-            <dependency>
-                <groupId>org.apache.tomcat</groupId>
-                <artifactId>tomcat-jdbc</artifactId>
-                <version>8.0.36</version>
-            </dependency>
-            """),
-          spec -> spec.after(actual -> assertThat(actual)
-            .containsPattern("<artifactId>tomcat-embed-core</artifactId>\\s*<version>9\\.0\\.\\d+</version>")
-            .containsPattern("<artifactId>tomcat-jdbc</artifactId>\\s*<version>8\\.0\\.36</version>")
-            .actual())));
+                """
+                        <dependency>
+                            <groupId>org.apache.tomcat</groupId>
+                            <artifactId>tomcat-jdbc</artifactId>
+                            <version>8.0.36</version>
+                        </dependency>
+                        """),
+                spec -> spec.after(actual -> assertThat(actual)
+                        .containsPattern("<artifactId>tomcat-embed-core</artifactId>\\s*<version>9\\.0\\.\\d+</version>")
+                        .containsPattern("<artifactId>tomcat-jdbc</artifactId>\\s*<version>8\\.0\\.36</version>")
+                        .actual())));
     }
 
     @Test
     void preservesVersionPropertySharedWithJdbc() {
         rewriteRun(pomXml(project("${tomcat.version}", "",
-          """
-            <dependency>
-                <groupId>org.apache.tomcat</groupId>
-                <artifactId>tomcat-jdbc</artifactId>
-                <version>${tomcat.version}</version>
-            </dependency>
-            """)));
+                """
+                        <dependency>
+                            <groupId>org.apache.tomcat</groupId>
+                            <artifactId>tomcat-jdbc</artifactId>
+                            <version>${tomcat.version}</version>
+                        </dependency>
+                        """)));
     }
 
     private static String project(String version, String extraConfig, String extraDependency) {
         return """
-          <project>
-              <groupId>example</groupId>
-              <artifactId>embedded</artifactId>
-              <version>1</version>
-              <properties><tomcat.version>8.0.36</tomcat.version></properties>
-              %s
-              <dependencies>
-                  <dependency>
-                      <groupId>org.apache.tomcat.embed</groupId>
-                      <artifactId>tomcat-embed-core</artifactId>
-                      <version>%s</version>
-                  </dependency>
-                  %s
-              </dependencies>
-          </project>
-          """.formatted(extraConfig.stripTrailing(), version, extraDependency.stripTrailing());
+                <project>
+                    <groupId>example</groupId>
+                    <artifactId>embedded</artifactId>
+                    <version>1</version>
+                    <properties><tomcat.version>8.0.36</tomcat.version></properties>
+                    %s
+                    <dependencies>
+                        <dependency>
+                            <groupId>org.apache.tomcat.embed</groupId>
+                            <artifactId>tomcat-embed-core</artifactId>
+                            <version>%s</version>
+                        </dependency>
+                        %s
+                    </dependencies>
+                </project>
+                """.formatted(extraConfig.stripTrailing(), version, extraDependency.stripTrailing());
     }
 }

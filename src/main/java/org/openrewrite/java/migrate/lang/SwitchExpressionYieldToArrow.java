@@ -39,7 +39,7 @@ public class SwitchExpressionYieldToArrow extends Recipe {
     String displayName = "Convert switch expression yield to arrow";
 
     String description = "Convert switch expressions with colon cases and yield statements to arrow syntax. " +
-               "This recipe is only applicable for Java 21 and later.";
+            "This recipe is only applicable for Java 21 and later.";
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {

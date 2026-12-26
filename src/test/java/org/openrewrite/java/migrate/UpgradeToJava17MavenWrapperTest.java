@@ -25,25 +25,25 @@ import static org.openrewrite.properties.Assertions.properties;
 
 class UpgradeToJava17MavenWrapperTest implements RewriteTest {
     private static final String POM = """
-      <project>
-          <modelVersion>4.0.0</modelVersion>
-          <groupId>com.example</groupId>
-          <artifactId>demo</artifactId>
-          <version>1</version>
-          <properties>
-              <java.version>1.8</java.version>
-          </properties>
-          <build>
-              <plugins>
-                  <plugin>
-                      <groupId>org.apache.maven.plugins</groupId>
-                      <artifactId>maven-compiler-plugin</artifactId>
-                      <version>3.7.0</version>
-                  </plugin>
-              </plugins>
-          </build>
-      </project>
-      """;
+            <project>
+                <modelVersion>4.0.0</modelVersion>
+                <groupId>com.example</groupId>
+                <artifactId>demo</artifactId>
+                <version>1</version>
+                <properties>
+                    <java.version>1.8</java.version>
+                </properties>
+                <build>
+                    <plugins>
+                        <plugin>
+                            <groupId>org.apache.maven.plugins</groupId>
+                            <artifactId>maven-compiler-plugin</artifactId>
+                            <version>3.7.0</version>
+                        </plugin>
+                    </plugins>
+                </build>
+            </project>
+            """;
 
     @Override
     public void defaults(RecipeSpec spec) {
@@ -53,44 +53,44 @@ class UpgradeToJava17MavenWrapperTest implements RewriteTest {
     @Test
     void upgradeExistingWrapperAlongsideCompilerPlugin() {
         rewriteRun(
-          pomXml(POM, spec -> spec.after(actual -> assertThat(actual)
-            .contains("<java.version>17</java.version>")
-            .doesNotContain("<version>3.7.0</version>")
-            .actual())),
-          properties(
-            "distributionUrl=https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.5.0/apache-maven-3.5.0-bin.zip",
-            spec -> spec.path(".mvn/wrapper/maven-wrapper.properties")
-              .after(actual -> assertThat(actual)
-                .containsPattern("distributionUrl=https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3\\.9\\.\\d+/apache-maven-3\\.9\\.\\d+-bin.zip")
-                .doesNotContain("apache-maven-3.5.0")
-                .actual())
-          )
+                pomXml(POM, spec -> spec.after(actual -> assertThat(actual)
+                        .contains("<java.version>17</java.version>")
+                        .doesNotContain("<version>3.7.0</version>")
+                        .actual())),
+                properties(
+                        "distributionUrl=https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.5.0/apache-maven-3.5.0-bin.zip",
+                        spec -> spec.path(".mvn/wrapper/maven-wrapper.properties")
+                                .after(actual -> assertThat(actual)
+                                        .containsPattern("distributionUrl=https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3\\.9\\.\\d+/apache-maven-3\\.9\\.\\d+-bin.zip")
+                                        .doesNotContain("apache-maven-3.5.0")
+                                        .actual())
+                )
         );
     }
 
     @Test
     void doNotCreateWrapperWhenAbsent() {
         rewriteRun(
-          spec -> spec.afterRecipe(run -> assertThat(run.getChangeset().getAllResults())
-            .allSatisfy(result -> assertThat( result.getAfter().getSourcePath() ).hasToString( "pom.xml" ))),
-          pomXml(POM, spec -> spec.after(actual -> assertThat(actual)
-            .contains("<java.version>17</java.version>")
-            .doesNotContain("<version>3.7.0</version>")
-            .actual()))
+                spec -> spec.afterRecipe(run -> assertThat(run.getChangeset().getAllResults())
+                        .allSatisfy(result -> assertThat(result.getAfter().getSourcePath()).hasToString("pom.xml"))),
+                pomXml(POM, spec -> spec.after(actual -> assertThat(actual)
+                        .contains("<java.version>17</java.version>")
+                        .doesNotContain("<version>3.7.0</version>")
+                        .actual()))
         );
     }
 
     @Test
     void doNotDowngradeMaven4Wrapper() {
         rewriteRun(
-          pomXml(POM, spec -> spec.after(actual -> assertThat(actual)
-            .contains("<java.version>17</java.version>")
-            .doesNotContain("<version>3.7.0</version>")
-            .actual())),
-          properties(
-            "distributionUrl=https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/4.0.0-rc-5/apache-maven-4.0.0-rc-5-bin.zip",
-            spec -> spec.path(".mvn/wrapper/maven-wrapper.properties")
-          )
+                pomXml(POM, spec -> spec.after(actual -> assertThat(actual)
+                        .contains("<java.version>17</java.version>")
+                        .doesNotContain("<version>3.7.0</version>")
+                        .actual())),
+                properties(
+                        "distributionUrl=https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/4.0.0-rc-5/apache-maven-4.0.0-rc-5-bin.zip",
+                        spec -> spec.path(".mvn/wrapper/maven-wrapper.properties")
+                )
         );
     }
 }

@@ -41,7 +41,7 @@ public class MigrateGetLoggingMXBeanToGetPlatformMXBean extends Recipe {
     final String description = "Use `ManagementFactory#getPlatformMXBean(PlatformLoggingMXBean.class)` instead of the deprecated `LogManager#getLoggingMXBean()` in Java 9 or higher.";
 
     @Getter
-    final Set<String> tags = singleton( "deprecated" );
+    final Set<String> tags = singleton("deprecated");
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {

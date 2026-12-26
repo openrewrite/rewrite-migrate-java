@@ -27,10 +27,10 @@ class JavaNetAPIsTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(
-          Environment.builder()
-            .scanRuntimeClasspath("org.openrewrite.java.migrate.net")
-            .build()
-            .activateRecipes("org.openrewrite.java.migrate.net.JavaNetAPIs"));
+                Environment.builder()
+                        .scanRuntimeClasspath("org.openrewrite.java.migrate.net")
+                        .build()
+                        .activateRecipes("org.openrewrite.java.migrate.net.JavaNetAPIs"));
     }
 
     @DocumentExample
@@ -38,32 +38,32 @@ class JavaNetAPIsTest implements RewriteTest {
     void multicastSocketGetTTLToGetTimeToLive() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package org.openrewrite.example;
+                java(
+                        """
+                                package org.openrewrite.example;
 
-              import java.net.MulticastSocket;
+                                import java.net.MulticastSocket;
 
-              public class Test {
-                  public static void method() {
-                      MulticastSocket s = new MulticastSocket(0);
-                      s.getTTL();
-                  }
-              }
-              """,
-            """
-              package org.openrewrite.example;
+                                public class Test {
+                                    public static void method() {
+                                        MulticastSocket s = new MulticastSocket(0);
+                                        s.getTTL();
+                                    }
+                                }
+                                """,
+                        """
+                                package org.openrewrite.example;
 
-              import java.net.MulticastSocket;
+                                import java.net.MulticastSocket;
 
-              public class Test {
-                  public static void method() {
-                      MulticastSocket s = new MulticastSocket(0);
-                      s.getTimeToLive();
-                  }
-              }
-              """
-          )
+                                public class Test {
+                                    public static void method() {
+                                        MulticastSocket s = new MulticastSocket(0);
+                                        s.getTimeToLive();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -71,26 +71,26 @@ class JavaNetAPIsTest implements RewriteTest {
     void copyTimeToLiveBetweenSockets() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.net.MulticastSocket;
+                java(
+                        """
+                                import java.net.MulticastSocket;
 
-              class Test {
-                  void copy(MulticastSocket from, MulticastSocket to) throws Exception {
-                      to.setTTL(from.getTTL());
-                  }
-              }
-              """,
-            """
-              import java.net.MulticastSocket;
+                                class Test {
+                                    void copy(MulticastSocket from, MulticastSocket to) throws Exception {
+                                        to.setTTL(from.getTTL());
+                                    }
+                                }
+                                """,
+                        """
+                                import java.net.MulticastSocket;
 
-              class Test {
-                  void copy(MulticastSocket from, MulticastSocket to) throws Exception {
-                      to.setTimeToLive(Byte.toUnsignedInt((byte) from.getTimeToLive()));
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void copy(MulticastSocket from, MulticastSocket to) throws Exception {
+                                        to.setTimeToLive(Byte.toUnsignedInt((byte) from.getTimeToLive()));
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

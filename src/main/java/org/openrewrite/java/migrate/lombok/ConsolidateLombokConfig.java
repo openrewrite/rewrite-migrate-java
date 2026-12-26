@@ -262,8 +262,8 @@ public class ConsolidateLombokConfig extends ScanningRecipe<ConsolidateLombokCon
      * The configs left in place between the given one and the root; the root itself is not among them.
      */
     private static List<List<LombokConfig.Line>> leftInPlaceAbove(Path path,
-                                                                 SortedMap<Path, List<LombokConfig.Line>> nested,
-                                                                 SortedMap<Path, List<LombokConfig.Line>> hoistable) {
+                                                                  SortedMap<Path, List<LombokConfig.Line>> nested,
+                                                                  SortedMap<Path, List<LombokConfig.Line>> hoistable) {
         List<List<LombokConfig.Line>> leftInPlace = new ArrayList<>();
         for (Path directory = requireNonNull(path.getParent()).getParent(); directory != null; directory = directory.getParent()) {
             Path config = directory.resolve(LOMBOK_CONFIG);

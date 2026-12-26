@@ -28,46 +28,46 @@ class DontOverfetchDtoTest implements RewriteTest {
     @Test
     void findDtoOverfetching() {
         rewriteRun(
-          spec -> spec.recipe(new DontOverfetchDto("animals.Dog", "name")),
-          //language=java
-          java(
-            """
-              package animals;
-              public class Dog {
-                  String name;
-                  String breed;
-                  public String getName() {
-                      return name;
-                  }
-                  public String getBreed() {
-                      return breed;
-                  }
-              }
-              """
-          ),
-          //language=java
-          java(
-            """
-              import animals.Dog;
+                spec -> spec.recipe(new DontOverfetchDto("animals.Dog", "name")),
+                //language=java
+                java(
+                        """
+                                package animals;
+                                public class Dog {
+                                    String name;
+                                    String breed;
+                                    public String getName() {
+                                        return name;
+                                    }
+                                    public String getBreed() {
+                                        return breed;
+                                    }
+                                }
+                                """
+                ),
+                //language=java
+                java(
+                        """
+                                import animals.Dog;
 
-              class Test {
-                  boolean test(Dog dog, int age) {
-                      if(dog.getName() != null) {
-                          return true;
-                      }
-                  }
-              }
-              """,
-            """
-              class Test {
-                  boolean test(String name, int age) {
-                      if(name != null) {
-                          return true;
-                      }
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    boolean test(Dog dog, int age) {
+                                        if(dog.getName() != null) {
+                                            return true;
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                class Test {
+                                    boolean test(String name, int age) {
+                                        if(name != null) {
+                                            return true;
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

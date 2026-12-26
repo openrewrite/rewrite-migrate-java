@@ -29,111 +29,111 @@ class ChangeDefaultKeyStoreTest implements RewriteTest {
 
     @Language("java")
     private static final String BEFORE = """
-      import java.io.FileInputStream;
-      import java.io.IOException;
-      import java.security.Key;
-      import java.security.KeyStore;
+            import java.io.FileInputStream;
+            import java.io.IOException;
+            import java.security.Key;
+            import java.security.KeyStore;
 
-      class Foo {
-       	void bar() {
-       		try{
-       			KeyStore keystore = KeyStore.getInstance(KeyStore.getDefaultType());
-       			char[] password = "your_keystore_password".toCharArray();
-       			FileInputStream keystoreFile = new FileInputStream("path_to_your_keystore_file.jks");
-       			keystore.load(keystoreFile, password);
-       		}
-       		catch (Exception e) {
-       			e.printStackTrace();
-       		}
-       	}
-      }
-      """;
+            class Foo {
+             	void bar() {
+             		try{
+             			KeyStore keystore = KeyStore.getInstance(KeyStore.getDefaultType());
+             			char[] password = "your_keystore_password".toCharArray();
+             			FileInputStream keystoreFile = new FileInputStream("path_to_your_keystore_file.jks");
+             			keystore.load(keystoreFile, password);
+             		}
+             		catch (Exception e) {
+             			e.printStackTrace();
+             		}
+             	}
+            }
+            """;
 
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new ChangeDefaultKeyStore())
-          .allSources(src -> src.markers(javaVersion(8)));
+                .allSources(src -> src.markers(javaVersion(8)));
     }
 
     @DocumentExample
     @Test
     void keyStoreDefaultTypeChangedToExplicitType() {
         rewriteRun(
-          //language=java
-          java(
-            BEFORE,
-            """
-              import java.io.FileInputStream;
-              import java.io.IOException;
-              import java.security.Key;
-              import java.security.KeyStore;
+                //language=java
+                java(
+                        BEFORE,
+                        """
+                                import java.io.FileInputStream;
+                                import java.io.IOException;
+                                import java.security.Key;
+                                import java.security.KeyStore;
 
-              class Foo {
-               	void bar() {
-               		try{
-               			KeyStore keystore = KeyStore.getInstance("jks");
-               			char[] password = "your_keystore_password".toCharArray();
-               			FileInputStream keystoreFile = new FileInputStream("path_to_your_keystore_file.jks");
-               			keystore.load(keystoreFile, password);
-               		}
-               		catch (Exception e) {
-               			e.printStackTrace();
-               		}
-               	}
-              }
-              """
-          )
+                                class Foo {
+                                 	void bar() {
+                                 		try{
+                                 			KeyStore keystore = KeyStore.getInstance("jks");
+                                 			char[] password = "your_keystore_password".toCharArray();
+                                 			FileInputStream keystoreFile = new FileInputStream("path_to_your_keystore_file.jks");
+                                 			keystore.load(keystoreFile, password);
+                                 		}
+                                 		catch (Exception e) {
+                                 			e.printStackTrace();
+                                 		}
+                                 	}
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void keepPrefixAndRemoveUnusedImport() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.security.KeyStore;
+                //language=java
+                java(
+                        """
+                                import java.security.KeyStore;
 
-              class Foo {
-                  String type() {
-                      return KeyStore.getDefaultType();
-                  }
-              }
-              """,
-            """
-              class Foo {
-                  String type() {
-                      return "jks";
-                  }
-              }
-              """
-          )
+                                class Foo {
+                                    String type() {
+                                        return KeyStore.getDefaultType();
+                                    }
+                                }
+                                """,
+                        """
+                                class Foo {
+                                    String type() {
+                                        return "jks";
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void pinKeyStoreTypeWhenMigratingFromJava8() {
         rewriteRun(
-          spec -> spec.recipeFromResources("org.openrewrite.java.migrate.Java8toJava11"),
-          //language=java
-          java(
-            """
-              import java.security.KeyStore;
+                spec -> spec.recipeFromResources("org.openrewrite.java.migrate.Java8toJava11"),
+                //language=java
+                java(
+                        """
+                                import java.security.KeyStore;
 
-              class Foo {
-                  String type() {
-                      return KeyStore.getDefaultType();
-                  }
-              }
-              """,
-            """
-              class Foo {
-                  String type() {
-                      return "jks";
-                  }
-              }
-              """
-          )
+                                class Foo {
+                                    String type() {
+                                        return KeyStore.getDefaultType();
+                                    }
+                                }
+                                """,
+                        """
+                                class Foo {
+                                    String type() {
+                                        return "jks";
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -143,69 +143,69 @@ class ChangeDefaultKeyStoreTest implements RewriteTest {
         @Test
         void keepExplicitType() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import java.io.FileInputStream;
-                  import java.io.IOException;
-                  import java.security.Key;
-                  import java.security.KeyStore;
+                    //language=java
+                    java(
+                            """
+                                    import java.io.FileInputStream;
+                                    import java.io.IOException;
+                                    import java.security.Key;
+                                    import java.security.KeyStore;
 
-                  class Foo {
-                   	void bar() {
-                   		try{
-                   			KeyStore keystore = KeyStore.getInstance("jks");
-                   			char[] password = "your_keystore_password".toCharArray();
-                   			FileInputStream keystoreFile = new FileInputStream("path_to_your_keystore_file.jks");
-                   			keystore.load(keystoreFile, password);
-                   		}
-                   		catch (Exception e) {
-                   			e.printStackTrace();
-                   		}
-                   	}
-                  }
-                  """
-              )
+                                    class Foo {
+                                     	void bar() {
+                                     		try{
+                                     			KeyStore keystore = KeyStore.getInstance("jks");
+                                     			char[] password = "your_keystore_password".toCharArray();
+                                     			FileInputStream keystoreFile = new FileInputStream("path_to_your_keystore_file.jks");
+                                     			keystore.load(keystoreFile, password);
+                                     		}
+                                     		catch (Exception e) {
+                                     			e.printStackTrace();
+                                     		}
+                                     	}
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void keepStringForJava11() {
             rewriteRun(
-              //language=java
-              java(
-                BEFORE,
-                spec -> spec.markers(javaVersion(11)))
+                    //language=java
+                    java(
+                            BEFORE,
+                            spec -> spec.markers(javaVersion(11)))
             );
         }
 
         @Test
         void keepStringForJava17() {
             rewriteRun(
-              //language=java
-              java(
-                BEFORE,
-                spec -> spec.markers(javaVersion(17)))
+                    //language=java
+                    java(
+                            BEFORE,
+                            spec -> spec.markers(javaVersion(17)))
             );
         }
 
         @Test
         void keepDefaultTypeWhenAlreadyOnJava11() {
             rewriteRun(
-              spec -> spec.recipeFromResources("org.openrewrite.java.migrate.Java8toJava11"),
-              //language=java
-              java(
-                """
-                  import java.security.KeyStore;
+                    spec -> spec.recipeFromResources("org.openrewrite.java.migrate.Java8toJava11"),
+                    //language=java
+                    java(
+                            """
+                                    import java.security.KeyStore;
 
-                  class Foo {
-                      String type() {
-                          return KeyStore.getDefaultType();
-                      }
-                  }
-                  """,
-                spec -> spec.markers(javaVersion(11))
-              )
+                                    class Foo {
+                                        String type() {
+                                            return KeyStore.getDefaultType();
+                                        }
+                                    }
+                                    """,
+                            spec -> spec.markers(javaVersion(11))
+                    )
             );
         }
     }

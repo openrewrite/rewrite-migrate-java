@@ -36,29 +36,29 @@ class SequencedCollectionTest implements RewriteTest {
         @Test
         void firstToGetFirst() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import java.util.*;
+                    //language=java
+                    java(
+                            """
+                                    import java.util.*;
 
-                  class Foo {
-                      void bar(SortedSet<String> collection) {
-                          String first = collection.first();
-                          String last = collection.last();
-                      }
-                  }
-                  """,
-                """
-                  import java.util.*;
+                                    class Foo {
+                                        void bar(SortedSet<String> collection) {
+                                            String first = collection.first();
+                                            String last = collection.last();
+                                        }
+                                    }
+                                    """,
+                            """
+                                    import java.util.*;
 
-                  class Foo {
-                      void bar(SortedSet<String> collection) {
-                          String first = collection.getFirst();
-                          String last = collection.getLast();
-                      }
-                  }
-                  """
-              )
+                                    class Foo {
+                                        void bar(SortedSet<String> collection) {
+                                            String first = collection.getFirst();
+                                            String last = collection.getLast();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }
@@ -68,27 +68,27 @@ class SequencedCollectionTest implements RewriteTest {
         @Test
         void descendingSetToReversed() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import java.util.*;
+                    //language=java
+                    java(
+                            """
+                                    import java.util.*;
 
-                  class Foo {
-                      void bar(NavigableSet<String> collection) {
-                          NavigableSet<String> reversed = collection.descendingSet();
-                      }
-                  }
-                  """,
-                """
-                  import java.util.*;
+                                    class Foo {
+                                        void bar(NavigableSet<String> collection) {
+                                            NavigableSet<String> reversed = collection.descendingSet();
+                                        }
+                                    }
+                                    """,
+                            """
+                                    import java.util.*;
 
-                  class Foo {
-                      void bar(NavigableSet<String> collection) {
-                          NavigableSet<String> reversed = collection.reversed();
-                      }
-                  }
-                  """
-              )
+                                    class Foo {
+                                        void bar(NavigableSet<String> collection) {
+                                            NavigableSet<String> reversed = collection.reversed();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

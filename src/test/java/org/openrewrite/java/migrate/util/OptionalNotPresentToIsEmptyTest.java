@@ -30,8 +30,8 @@ class OptionalNotPresentToIsEmptyTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipe(new OptionalNotPresentToIsEmpty())
-          .parser(JavaParser.fromJavaVersion());
+                .recipe(new OptionalNotPresentToIsEmpty())
+                .parser(JavaParser.fromJavaVersion());
     }
 
     @DocumentExample
@@ -39,29 +39,29 @@ class OptionalNotPresentToIsEmptyTest implements RewriteTest {
     void replaceNotIsPresentWithIsEmpty() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                package com.example.app;
-                import java.util.Optional;
-                class App {
-                    boolean notPresent(Optional<String> bar){
-                        return !bar.isPresent();
-                    }
-                }
-                """,
-              """
-                package com.example.app;
-                import java.util.Optional;
-                class App {
-                    boolean notPresent(Optional<String> bar){
-                        return bar.isEmpty();
-                    }
-                }
-                """
-            ),
-            11
-          )
+                version(
+                        java(
+                                """
+                                        package com.example.app;
+                                        import java.util.Optional;
+                                        class App {
+                                            boolean notPresent(Optional<String> bar){
+                                                return !bar.isPresent();
+                                            }
+                                        }
+                                        """,
+                                """
+                                        package com.example.app;
+                                        import java.util.Optional;
+                                        class App {
+                                            boolean notPresent(Optional<String> bar){
+                                                return bar.isEmpty();
+                                            }
+                                        }
+                                        """
+                        ),
+                        11
+                )
         );
     }
 }

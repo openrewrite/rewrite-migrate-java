@@ -29,98 +29,98 @@ class MigrateZipErrorToZipExceptionTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipeFromResource("/META-INF/rewrite/java-version-25.yml", "org.openrewrite.java.migrate.MigrateZipErrorToZipException")
-          .parser(JavaParser.fromJavaVersion())
-          .allSources(s -> s.markers(javaVersion(25)));
+                .recipeFromResource("/META-INF/rewrite/java-version-25.yml", "org.openrewrite.java.migrate.MigrateZipErrorToZipException")
+                .parser(JavaParser.fromJavaVersion())
+                .allSources(s -> s.markers(javaVersion(25)));
     }
 
     @DocumentExample
     @Test
     void migrateZipErrorInCatchClause() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.zip.ZipError;
+                //language=java
+                java(
+                        """
+                                import java.util.zip.ZipError;
 
-              class Test {
-                  void test() {
-                      try {
-                          // Some zip operation
-                      } catch (ZipError e) {
-                          System.out.println("Zip error occurred: " + e.getMessage());
-                      }
-                  }
-              }
-              """,
-            """
-              import java.util.zip.ZipException;
+                                class Test {
+                                    void test() {
+                                        try {
+                                            // Some zip operation
+                                        } catch (ZipError e) {
+                                            System.out.println("Zip error occurred: " + e.getMessage());
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.zip.ZipException;
 
-              class Test {
-                  void test() {
-                      try {
-                          // Some zip operation
-                      } catch (ZipException e) {
-                          System.out.println("Zip error occurred: " + e.getMessage());
-                      }
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void test() {
+                                        try {
+                                            // Some zip operation
+                                        } catch (ZipException e) {
+                                            System.out.println("Zip error occurred: " + e.getMessage());
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void migrateZipErrorInThrowsClause() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.zip.ZipError;
+                //language=java
+                java(
+                        """
+                                import java.util.zip.ZipError;
 
-              class Test {
-                  void processZip() throws ZipError {
-                      throw new ZipError("Invalid zip file");
-                  }
-              }
-              """,
-            """
-              import java.util.zip.ZipException;
+                                class Test {
+                                    void processZip() throws ZipError {
+                                        throw new ZipError("Invalid zip file");
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.zip.ZipException;
 
-              class Test {
-                  void processZip() throws ZipException {
-                      throw new ZipException("Invalid zip file");
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void processZip() throws ZipException {
+                                        throw new ZipException("Invalid zip file");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void noChangeWhenZipErrorNotUsed() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.zip.ZipException;
+                //language=java
+                java(
+                        """
+                                import java.util.zip.ZipException;
 
-              class Test {
-                  void test(boolean flag) {
-                      try {
-                          if (flag) {
-                              throw new ZipException("This is a zip error");
-                          }
-                          throw new Exception("This is a general exception");
-                      } catch (ZipException e) {
-                          System.out.println("ZipException: " + e.getMessage());
-                      } catch (Exception e) {
-                          System.out.println("Exception: " + e.getMessage());
-                      }
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void test(boolean flag) {
+                                        try {
+                                            if (flag) {
+                                                throw new ZipException("This is a zip error");
+                                            }
+                                            throw new Exception("This is a general exception");
+                                        } catch (ZipException e) {
+                                            System.out.println("ZipException: " + e.getMessage());
+                                        } catch (Exception e) {
+                                            System.out.println("Exception: " + e.getMessage());
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

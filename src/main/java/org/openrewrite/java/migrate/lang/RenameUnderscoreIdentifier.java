@@ -36,8 +36,8 @@ public class RenameUnderscoreIdentifier extends Recipe {
     String displayName = "Rename `_` identifier to `__`";
 
     String description = "Renames single-underscore identifiers to double-underscore " +
-                          "in Java source files with source compatibility of Java 8 or below. " +
-                          "In Java 9+, `_` is a reserved keyword and causes a compile error.";
+            "in Java source files with source compatibility of Java 8 or below. " +
+            "In Java 9+, `_` is a reserved keyword and causes a compile error.";
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
@@ -79,7 +79,7 @@ public class RenameUnderscoreIdentifier extends Recipe {
                     type = type.withName(newName);
                 }
                 method = method.withName(method.getName().withSimpleName(newName)
-                                .withType(type))
+                        .withType(type))
                         .withMethodType(type);
             }
             return method;
@@ -95,7 +95,7 @@ public class RenameUnderscoreIdentifier extends Recipe {
                     type = type.withName(newName);
                 }
                 method = method.withName(method.getName().withSimpleName(newName)
-                                .withType(type))
+                        .withType(type))
                         .withMethodType(type);
             }
             return method;

@@ -89,7 +89,7 @@ public class NoGuavaStringsIsNullOrEmpty extends Recipe {
         if (expression instanceof J.FieldAccess) {
             J.FieldAccess fieldAccess = (J.FieldAccess) expression;
             return isNonVolatileVariable(fieldAccess.getName().getFieldType()) &&
-                   (isClassName(fieldAccess.getTarget()) || readsSameValueTwice(fieldAccess.getTarget()));
+                    (isClassName(fieldAccess.getTarget()) || readsSameValueTwice(fieldAccess.getTarget()));
         }
         return false;
     }
@@ -98,7 +98,7 @@ public class NoGuavaStringsIsNullOrEmpty extends Recipe {
         JavaType.Variable variable = expression instanceof J.Identifier ? ((J.Identifier) expression).getFieldType() :
                 expression instanceof J.FieldAccess ? ((J.FieldAccess) expression).getName().getFieldType() : null;
         return (expression instanceof J.Identifier || expression instanceof J.FieldAccess) &&
-               variable == null && expression.getType() instanceof JavaType.FullyQualified;
+                variable == null && expression.getType() instanceof JavaType.FullyQualified;
     }
 
     private static boolean isNonVolatileVariable(JavaType.@Nullable Variable variable) {

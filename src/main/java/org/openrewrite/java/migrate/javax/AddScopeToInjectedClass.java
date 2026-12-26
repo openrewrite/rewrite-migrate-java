@@ -49,7 +49,7 @@ public class AddScopeToInjectedClass extends ScanningRecipe<Set<String>> {
             @Override
             public J.ClassDeclaration visitClassDeclaration(J.ClassDeclaration classDecl, ExecutionContext ctx) {
                 J.ClassDeclaration cd = super.visitClassDeclaration(classDecl, ctx);
-                if(cd.getType() != null) {
+                if (cd.getType() != null) {
                     for (JavaType.Variable variable : cd.getType().getMembers()) {
                         if (variableTypeRequiresScope(variable)) {
                             injectedTypes.add(((JavaType.FullyQualified) variable.getType()).getFullyQualifiedName());

@@ -29,8 +29,8 @@ class NoGuavaIterablesTransformTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipe(new NoGuavaIterablesTransform())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"));
+                .recipe(new NoGuavaIterablesTransform())
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"));
     }
 
     @DocumentExample
@@ -38,32 +38,32 @@ class NoGuavaIterablesTransformTest implements RewriteTest {
     void replaceIterablesTransform() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.Collection;
+                java(
+                        """
+                                import java.util.Collection;
 
-              import com.google.common.base.Function;
-              import com.google.common.collect.Iterables;
+                                import com.google.common.base.Function;
+                                import com.google.common.collect.Iterables;
 
-              class Test {
-                  Iterable<Integer> test(Collection<String> collection, Function<String, Integer> toSize) {
-                      return Iterables.transform(collection, toSize);
-                  }
-              }
-              """,
-            """
-              import java.util.Collection;
-              import java.util.stream.Collectors;
+                                class Test {
+                                    Iterable<Integer> test(Collection<String> collection, Function<String, Integer> toSize) {
+                                        return Iterables.transform(collection, toSize);
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.Collection;
+                                import java.util.stream.Collectors;
 
-              import com.google.common.base.Function;
+                                import com.google.common.base.Function;
 
-              class Test {
-                  Iterable<Integer> test(Collection<String> collection, Function<String, Integer> toSize) {
-                      return collection.stream().map(toSize).collect(Collectors.toList());
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    Iterable<Integer> test(Collection<String> collection, Function<String, Integer> toSize) {
+                                        return collection.stream().map(toSize).collect(Collectors.toList());
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -71,18 +71,18 @@ class NoGuavaIterablesTransformTest implements RewriteTest {
     void doNotReplaceIterablesTransformWithIterable() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.base.Function;
-              import com.google.common.collect.Iterables;
+                java(
+                        """
+                                import com.google.common.base.Function;
+                                import com.google.common.collect.Iterables;
 
-              class Test {
-                  Iterable<Integer> test(Iterable<String> iterable, Function<String, Integer> toSize) {
-                      return Iterables.transform(iterable, toSize);
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    Iterable<Integer> test(Iterable<String> iterable, Function<String, Integer> toSize) {
+                                        return Iterables.transform(iterable, toSize);
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

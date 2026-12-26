@@ -30,78 +30,78 @@ class UpdateApacheWSSecurityPackagesTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(),
-              "wss4j-1.6.19",
-              "wss4j-ws-security-common-2.0.0",
-              "wss4j-ws-security-dom-2.0.0"))
-          .recipe(Environment.builder()
-            .scanRuntimeClasspath("org.openrewrite.java.migrate.jakarta")
-            .build()
-            .activateRecipes("org.openrewrite.java.migrate.jakarta.UpdateApacheWSSecurityPackages"));
+                .classpathFromResources(new InMemoryExecutionContext(),
+                        "wss4j-1.6.19",
+                        "wss4j-ws-security-common-2.0.0",
+                        "wss4j-ws-security-dom-2.0.0"))
+                .recipe(Environment.builder()
+                        .scanRuntimeClasspath("org.openrewrite.java.migrate.jakarta")
+                        .build()
+                        .activateRecipes("org.openrewrite.java.migrate.jakarta.UpdateApacheWSSecurityPackages"));
     }
 
     @DocumentExample
     @Test
     void updateApacheWSSecurityPackages() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.apache.ws.security.WSSecurityException;
-              import org.apache.ws.security.components.crypto.CryptoBase;
-              class Test {
-                  void foo() {
-                      WSSecurityException x = new WSSecurityException(1,"");
-                      CryptoBase base = null;
-                  }
-              }
-              """,
-            """
-              import org.apache.wss4j.common.ext.WSSecurityException;
-              import org.apache.wss4j.common.crypto.CryptoBase;
-              class Test {
-                  void foo() {
-                      WSSecurityException x = new WSSecurityException(1,"");
-                      CryptoBase base = null;
-                  }
-              }
-              """
-          )
+                //language=java
+                java(
+                        """
+                                import org.apache.ws.security.WSSecurityException;
+                                import org.apache.ws.security.components.crypto.CryptoBase;
+                                class Test {
+                                    void foo() {
+                                        WSSecurityException x = new WSSecurityException(1,"");
+                                        CryptoBase base = null;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.apache.wss4j.common.ext.WSSecurityException;
+                                import org.apache.wss4j.common.crypto.CryptoBase;
+                                class Test {
+                                    void foo() {
+                                        WSSecurityException x = new WSSecurityException(1,"");
+                                        CryptoBase base = null;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void messageTokenTypesRouteToTheirRealWss4j2xPackages() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.apache.ws.security.message.token.UsernameToken;
-              import org.apache.ws.security.message.token.BinarySecurity;
-              import org.apache.ws.security.message.token.Timestamp;
-              import org.apache.ws.security.message.token.KerberosContext;
+                //language=java
+                java(
+                        """
+                                import org.apache.ws.security.message.token.UsernameToken;
+                                import org.apache.ws.security.message.token.BinarySecurity;
+                                import org.apache.ws.security.message.token.Timestamp;
+                                import org.apache.ws.security.message.token.KerberosContext;
 
-              class Test {
-                  UsernameToken token;
-                  BinarySecurity bs;
-                  Timestamp ts;
-                  KerberosContext ctx;
-              }
-              """,
-            """
-              import org.apache.wss4j.common.kerberos.KerberosContext;
-              import org.apache.wss4j.common.token.BinarySecurity;
-              import org.apache.wss4j.dom.message.token.Timestamp;
-              import org.apache.wss4j.dom.message.token.UsernameToken;
+                                class Test {
+                                    UsernameToken token;
+                                    BinarySecurity bs;
+                                    Timestamp ts;
+                                    KerberosContext ctx;
+                                }
+                                """,
+                        """
+                                import org.apache.wss4j.common.kerberos.KerberosContext;
+                                import org.apache.wss4j.common.token.BinarySecurity;
+                                import org.apache.wss4j.dom.message.token.Timestamp;
+                                import org.apache.wss4j.dom.message.token.UsernameToken;
 
-              class Test {
-                  UsernameToken token;
-                  BinarySecurity bs;
-                  Timestamp ts;
-                  KerberosContext ctx;
-              }
-              """
-          )
+                                class Test {
+                                    UsernameToken token;
+                                    BinarySecurity bs;
+                                    Timestamp ts;
+                                    KerberosContext ctx;
+                                }
+                                """
+                )
         );
     }
 }

@@ -34,52 +34,52 @@ class JakartaWebFragmentXml6Test implements RewriteTest {
     @Test
     void upgradeFromJakartaEE9() {
         rewriteRun(
-          //language=xml
-          xml(
-            """
-              <?xml version="1.0" encoding="UTF-8"?>
-              <web-fragment xmlns="https://jakarta.ee/xml/ns/jakartaee"
-                            xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                            xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-fragment_5_0.xsd"
-                            version="5.0">
-              </web-fragment>
-              """,
-            """
-              <?xml version="1.0" encoding="UTF-8"?>
-              <web-fragment xmlns="https://jakarta.ee/xml/ns/jakartaee"
-                            xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                            xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-fragment_6_0.xsd"
-                            version="6.0">
-              </web-fragment>
-              """,
-            sourceSpecs -> sourceSpecs.path("web-fragment.xml")
-          )
+                //language=xml
+                xml(
+                        """
+                                <?xml version="1.0" encoding="UTF-8"?>
+                                <web-fragment xmlns="https://jakarta.ee/xml/ns/jakartaee"
+                                              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                                              xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-fragment_5_0.xsd"
+                                              version="5.0">
+                                </web-fragment>
+                                """,
+                        """
+                                <?xml version="1.0" encoding="UTF-8"?>
+                                <web-fragment xmlns="https://jakarta.ee/xml/ns/jakartaee"
+                                              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                                              xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-fragment_6_0.xsd"
+                                              version="6.0">
+                                </web-fragment>
+                                """,
+                        sourceSpecs -> sourceSpecs.path("web-fragment.xml")
+                )
         );
     }
 
     @Test
     void upgradeWithHttpSchemaLocation() {
         rewriteRun(
-          //language=xml
-          xml(
-            """
-              <?xml version="1.0" encoding="UTF-8"?>
-              <web-fragment xmlns="https://jakarta.ee/xml/ns/jakartaee"
-                            xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                            xsi:schemaLocation="http://jakarta.ee/xml/ns/jakartaee http://jakarta.ee/xml/ns/jakartaee/web-fragment_5_0.xsd"
-                            version="5.0">
-              </web-fragment>
-              """,
-            """
-              <?xml version="1.0" encoding="UTF-8"?>
-              <web-fragment xmlns="https://jakarta.ee/xml/ns/jakartaee"
-                            xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                            xsi:schemaLocation="http://jakarta.ee/xml/ns/jakartaee http://jakarta.ee/xml/ns/jakartaee/web-fragment_6_0.xsd"
-                            version="6.0">
-              </web-fragment>
-              """,
-            sourceSpecs -> sourceSpecs.path("web-fragment.xml")
-          )
+                //language=xml
+                xml(
+                        """
+                                <?xml version="1.0" encoding="UTF-8"?>
+                                <web-fragment xmlns="https://jakarta.ee/xml/ns/jakartaee"
+                                              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                                              xsi:schemaLocation="http://jakarta.ee/xml/ns/jakartaee http://jakarta.ee/xml/ns/jakartaee/web-fragment_5_0.xsd"
+                                              version="5.0">
+                                </web-fragment>
+                                """,
+                        """
+                                <?xml version="1.0" encoding="UTF-8"?>
+                                <web-fragment xmlns="https://jakarta.ee/xml/ns/jakartaee"
+                                              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                                              xsi:schemaLocation="http://jakarta.ee/xml/ns/jakartaee http://jakarta.ee/xml/ns/jakartaee/web-fragment_6_0.xsd"
+                                              version="6.0">
+                                </web-fragment>
+                                """,
+                        sourceSpecs -> sourceSpecs.path("web-fragment.xml")
+                )
         );
     }
 
@@ -88,36 +88,36 @@ class JakartaWebFragmentXml6Test implements RewriteTest {
         @Test
         void javaEEDescriptor() {
             rewriteRun(
-              //language=xml
-              xml(
-                """
-                  <?xml version="1.0" encoding="UTF-8"?>
-                  <web-fragment xmlns="http://xmlns.jcp.org/xml/ns/javaee"
-                                xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                                xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://xmlns.jcp.org/xml/ns/javaee/web-fragment_4_0.xsd"
-                                version="4.0">
-                  </web-fragment>
-                  """,
-                sourceSpecs -> sourceSpecs.path("web-fragment.xml")
-              )
+                    //language=xml
+                    xml(
+                            """
+                                    <?xml version="1.0" encoding="UTF-8"?>
+                                    <web-fragment xmlns="http://xmlns.jcp.org/xml/ns/javaee"
+                                                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                                                  xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://xmlns.jcp.org/xml/ns/javaee/web-fragment_4_0.xsd"
+                                                  version="4.0">
+                                    </web-fragment>
+                                    """,
+                            sourceSpecs -> sourceSpecs.path("web-fragment.xml")
+                    )
             );
         }
 
         @Test
         void alreadyOnJakartaEE11() {
             rewriteRun(
-              //language=xml
-              xml(
-                """
-                  <?xml version="1.0" encoding="UTF-8"?>
-                  <web-fragment xmlns="https://jakarta.ee/xml/ns/jakartaee"
-                                xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                                xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-fragment_6_1.xsd"
-                                version="6.1">
-                  </web-fragment>
-                  """,
-                sourceSpecs -> sourceSpecs.path("web-fragment.xml")
-              )
+                    //language=xml
+                    xml(
+                            """
+                                    <?xml version="1.0" encoding="UTF-8"?>
+                                    <web-fragment xmlns="https://jakarta.ee/xml/ns/jakartaee"
+                                                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                                                  xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-fragment_6_1.xsd"
+                                                  version="6.1">
+                                    </web-fragment>
+                                    """,
+                            sourceSpecs -> sourceSpecs.path("web-fragment.xml")
+                    )
             );
         }
     }

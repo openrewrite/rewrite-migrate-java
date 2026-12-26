@@ -35,14 +35,14 @@ import static lombok.AccessLevel.PUBLIC;
 @Value
 class FieldAnnotator extends JavaIsoVisitor<ExecutionContext> {
 
-	private static final AnnotationMatcher OVERRIDE_MATCHER = new AnnotationMatcher("java.lang.Override");
+    private static final AnnotationMatcher OVERRIDE_MATCHER = new AnnotationMatcher("java.lang.Override");
 
-	Class<?> annotation;
+    Class<?> annotation;
     JavaType field;
     AccessLevel accessLevel;
-	List<J.Annotation> onMethodAnnotations;
+    List<J.Annotation> onMethodAnnotations;
 
-	@Override
+    @Override
     public J.VariableDeclarations visitVariableDeclarations(J.VariableDeclarations multiVariable, ExecutionContext ctx) {
         for (J.VariableDeclarations.NamedVariable variable : multiVariable.getVariables()) {
             if (variable.getName().getFieldType() == field) {
@@ -53,16 +53,16 @@ class FieldAnnotator extends JavaIsoVisitor<ExecutionContext> {
                     maybeAddImport(annotation.getName());
                     maybeAddImport("lombok.AccessLevel");
                     String valueArg = accessLevel == PUBLIC ? "" : String.format("AccessLevel.%s", accessLevel.name());
-					String suffix;
-					onMethodAnnotations.removeIf(OVERRIDE_MATCHER::matches);
-					if (onMethodAnnotations.isEmpty()) {
-						 suffix = valueArg.isEmpty() ? "" : String.format("(%s)", valueArg);
-					} else {
-						String onMethodArg = String.format("onMethod_ = {%s}", onMethodAnnotations.stream().map(J.Annotation::toString).collect(joining(",")));
-						suffix = valueArg.isEmpty() ? String.format("(%s)", onMethodArg) : String.format("(value = %s, %s)", valueArg,  onMethodArg);
-					}
+                    String suffix;
+                    onMethodAnnotations.removeIf(OVERRIDE_MATCHER::matches);
+                    if (onMethodAnnotations.isEmpty()) {
+                        suffix = valueArg.isEmpty() ? "" : String.format("(%s)", valueArg);
+                    } else {
+                        String onMethodArg = String.format("onMethod_ = {%s}", onMethodAnnotations.stream().map(J.Annotation::toString).collect(joining(",")));
+                        suffix = valueArg.isEmpty() ? String.format("(%s)", onMethodArg) : String.format("(value = %s, %s)", valueArg, onMethodArg);
+                    }
 
-					return JavaTemplate.builder("@" + annotation.getSimpleName() + suffix)
+                    return JavaTemplate.builder("@" + annotation.getSimpleName() + suffix)
                             .imports(annotation.getName(), "lombok.AccessLevel")
                             .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "lombok"))
                             .build().apply(getCursor(), multiVariable.getCoordinates().addAnnotation(comparing(J.Annotation::getSimpleName)));

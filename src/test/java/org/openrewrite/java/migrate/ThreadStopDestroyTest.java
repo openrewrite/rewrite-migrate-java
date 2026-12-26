@@ -27,24 +27,24 @@ class ThreadStopDestroyTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipeFromResources("org.openrewrite.java.migrate.ThreadStopDestroy")
-          .allSources(src -> src.markers(javaVersion(8)));
+                .allSources(src -> src.markers(javaVersion(8)));
     }
 
     @DocumentExample
     @Test
     void retainThreadStop() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class Foo {
-                  void bar() {
-                      Thread.currentThread().stop();
-                      // We can't test removal of Thread.destroy() or stop(Throwable) on Java 17
-                  }
-              }
-              """
-          )
+                //language=java
+                java(
+                        """
+                                class Foo {
+                                    void bar() {
+                                        Thread.currentThread().stop();
+                                        // We can't test removal of Thread.destroy() or stop(Throwable) on Java 17
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

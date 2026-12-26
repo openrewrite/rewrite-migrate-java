@@ -29,131 +29,131 @@ class HttpSessionInvalidateTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "javax.servlet-3.0"))
-          .recipe(new HttpSessionInvalidate());
+                .recipe(new HttpSessionInvalidate());
     }
 
     @DocumentExample
     @Test
     void addLogoutBeforeInvalidate() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import javax.servlet.ServletException;
-              import javax.servlet.http.HttpServletResponse;
-              import javax.servlet.http.HttpServletRequest;
-              import javax.servlet.http.HttpSession;
+                //language=java
+                java(
+                        """
+                                import javax.servlet.ServletException;
+                                import javax.servlet.http.HttpServletResponse;
+                                import javax.servlet.http.HttpServletRequest;
+                                import javax.servlet.http.HttpSession;
 
-              import java.io.IOException;
+                                import java.io.IOException;
 
-              class Foo {
-                  void logOut(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
-                      HttpSession session = req.getSession(false);
-                      session.invalidate();
-                      res.sendRedirect("login.html");
-                  }
-              }
-              """,
-            """
-              import javax.servlet.ServletException;
-              import javax.servlet.http.HttpServletResponse;
-              import javax.servlet.http.HttpServletRequest;
-              import javax.servlet.http.HttpSession;
+                                class Foo {
+                                    void logOut(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
+                                        HttpSession session = req.getSession(false);
+                                        session.invalidate();
+                                        res.sendRedirect("login.html");
+                                    }
+                                }
+                                """,
+                        """
+                                import javax.servlet.ServletException;
+                                import javax.servlet.http.HttpServletResponse;
+                                import javax.servlet.http.HttpServletRequest;
+                                import javax.servlet.http.HttpSession;
 
-              import java.io.IOException;
+                                import java.io.IOException;
 
-              class Foo {
-                  void logOut(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
-                      HttpSession session = req.getSession(false);
-                      req.logout();
-                      session.invalidate();
-                      res.sendRedirect("login.html");
-                  }
-              }
-              """
-          )
+                                class Foo {
+                                    void logOut(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
+                                        HttpSession session = req.getSession(false);
+                                        req.logout();
+                                        session.invalidate();
+                                        res.sendRedirect("login.html");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void addLogoutWhenSupertypeOfServletExceptionIsCaught() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import javax.servlet.http.HttpServletRequest;
+                //language=java
+                java(
+                        """
+                                import javax.servlet.http.HttpServletRequest;
 
-              class Foo {
-                  void logOut(HttpServletRequest req) {
-                      try {
-                          req.getSession().invalidate();
-                      } catch (Exception e) {
-                          throw new IllegalStateException(e);
-                      }
-                  }
-              }
-              """,
-            """
-              import javax.servlet.http.HttpServletRequest;
+                                class Foo {
+                                    void logOut(HttpServletRequest req) {
+                                        try {
+                                            req.getSession().invalidate();
+                                        } catch (Exception e) {
+                                            throw new IllegalStateException(e);
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                import javax.servlet.http.HttpServletRequest;
 
-              class Foo {
-                  void logOut(HttpServletRequest req) {
-                      try {
-                          req.logout();
-                          req.getSession().invalidate();
-                      } catch (Exception e) {
-                          throw new IllegalStateException(e);
-                      }
-                  }
-              }
-              """
-          )
+                                class Foo {
+                                    void logOut(HttpServletRequest req) {
+                                        try {
+                                            req.logout();
+                                            req.getSession().invalidate();
+                                        } catch (Exception e) {
+                                            throw new IllegalStateException(e);
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void addLogoutWhenServletExceptionIsMultiCaught() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import javax.servlet.ServletException;
-              import javax.servlet.http.HttpServletResponse;
-              import javax.servlet.http.HttpServletRequest;
+                //language=java
+                java(
+                        """
+                                import javax.servlet.ServletException;
+                                import javax.servlet.http.HttpServletResponse;
+                                import javax.servlet.http.HttpServletRequest;
 
-              import java.io.IOException;
+                                import java.io.IOException;
 
-              class Foo {
-                  void reauthenticate(HttpServletRequest req, HttpServletResponse res) {
-                      try {
-                          req.getSession().invalidate();
-                          req.authenticate(res);
-                      } catch (IOException | ServletException e) {
-                          throw new IllegalStateException(e);
-                      }
-                  }
-              }
-              """,
-            """
-              import javax.servlet.ServletException;
-              import javax.servlet.http.HttpServletResponse;
-              import javax.servlet.http.HttpServletRequest;
+                                class Foo {
+                                    void reauthenticate(HttpServletRequest req, HttpServletResponse res) {
+                                        try {
+                                            req.getSession().invalidate();
+                                            req.authenticate(res);
+                                        } catch (IOException | ServletException e) {
+                                            throw new IllegalStateException(e);
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                import javax.servlet.ServletException;
+                                import javax.servlet.http.HttpServletResponse;
+                                import javax.servlet.http.HttpServletRequest;
 
-              import java.io.IOException;
+                                import java.io.IOException;
 
-              class Foo {
-                  void reauthenticate(HttpServletRequest req, HttpServletResponse res) {
-                      try {
-                          req.logout();
-                          req.getSession().invalidate();
-                          req.authenticate(res);
-                      } catch (IOException | ServletException e) {
-                          throw new IllegalStateException(e);
-                      }
-                  }
-              }
-              """
-          )
+                                class Foo {
+                                    void reauthenticate(HttpServletRequest req, HttpServletResponse res) {
+                                        try {
+                                            req.logout();
+                                            req.getSession().invalidate();
+                                            req.authenticate(res);
+                                        } catch (IOException | ServletException e) {
+                                            throw new IllegalStateException(e);
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -162,125 +162,125 @@ class HttpSessionInvalidateTest implements RewriteTest {
         @Test
         void servletExceptionNotHandled() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import javax.servlet.http.HttpServletResponse;
-                  import javax.servlet.http.HttpServletRequest;
-                  import javax.servlet.http.HttpSession;
+                    //language=java
+                    java(
+                            """
+                                    import javax.servlet.http.HttpServletResponse;
+                                    import javax.servlet.http.HttpServletRequest;
+                                    import javax.servlet.http.HttpSession;
 
-                  import java.io.IOException;
+                                    import java.io.IOException;
 
-                  class Foo {
-                      void logOut(HttpServletRequest req, HttpServletResponse res) throws IOException {
-                          HttpSession session = req.getSession(false);
-                          session.invalidate();
-                          res.sendRedirect("login.html");
-                      }
-                  }
-                  """
-              )
+                                    class Foo {
+                                        void logOut(HttpServletRequest req, HttpServletResponse res) throws IOException {
+                                            HttpSession session = req.getSession(false);
+                                            session.invalidate();
+                                            res.sendRedirect("login.html");
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void alreadyLoggedOut() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import javax.servlet.ServletException;
-                  import javax.servlet.http.HttpServletRequest;
+                    //language=java
+                    java(
+                            """
+                                    import javax.servlet.ServletException;
+                                    import javax.servlet.http.HttpServletRequest;
 
-                  class Foo {
-                      void logOut(HttpServletRequest req) throws ServletException {
-                          req.logout();
-                          req.getSession().invalidate();
-                      }
-                  }
-                  """
-              )
+                                    class Foo {
+                                        void logOut(HttpServletRequest req) throws ServletException {
+                                            req.logout();
+                                            req.getSession().invalidate();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void cannotFindServletRequest() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import javax.servlet.ServletException;
-                  import javax.servlet.http.HttpSession;
+                    //language=java
+                    java(
+                            """
+                                    import javax.servlet.ServletException;
+                                    import javax.servlet.http.HttpSession;
 
-                  class Foo {
-                      void logOut(HttpSession session) throws ServletException {
-                          session.invalidate();
-                      }
-                  }
-                  """
-              )
+                                    class Foo {
+                                        void logOut(HttpSession session) throws ServletException {
+                                            session.invalidate();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void notAStandaloneStatement() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import javax.servlet.ServletException;
-                  import javax.servlet.http.HttpServletRequest;
-                  import javax.servlet.http.HttpSession;
+                    //language=java
+                    java(
+                            """
+                                    import javax.servlet.ServletException;
+                                    import javax.servlet.http.HttpServletRequest;
+                                    import javax.servlet.http.HttpSession;
 
-                  class Foo {
-                      void logOut(HttpServletRequest req) throws ServletException {
-                          HttpSession session = req.getSession(false);
-                          if (session != null) session.invalidate();
-                      }
-                  }
-                  """
-              )
+                                    class Foo {
+                                        void logOut(HttpServletRequest req) throws ServletException {
+                                            HttpSession session = req.getSession(false);
+                                            if (session != null) session.invalidate();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void lambdaInFieldInitializer() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import javax.servlet.http.HttpSession;
+                    //language=java
+                    java(
+                            """
+                                    import javax.servlet.http.HttpSession;
 
-                  import java.util.function.Consumer;
+                                    import java.util.function.Consumer;
 
-                  class Foo {
-                      Consumer<HttpSession> invalidate = session -> {
-                          session.invalidate();
-                      };
-                  }
-                  """
-              )
+                                    class Foo {
+                                        Consumer<HttpSession> invalidate = session -> {
+                                            session.invalidate();
+                                        };
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void lambdaInsideMethodThatThrowsServletException() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import javax.servlet.ServletException;
-                  import javax.servlet.http.HttpServletRequest;
+                    //language=java
+                    java(
+                            """
+                                    import javax.servlet.ServletException;
+                                    import javax.servlet.http.HttpServletRequest;
 
-                  class Foo {
-                      Runnable logOut(HttpServletRequest req) throws ServletException {
-                          return () -> {
-                              req.getSession().invalidate();
-                          };
-                      }
-                  }
-                  """
-              )
+                                    class Foo {
+                                        Runnable logOut(HttpServletRequest req) throws ServletException {
+                                            return () -> {
+                                                req.getSession().invalidate();
+                                            };
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

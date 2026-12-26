@@ -60,14 +60,14 @@ class MavenBuildPluginsForJava25Test implements RewriteTest {
     @Test
     void doesNotIntroducePluginsIntoPlainProjects() {
         rewriteRun(pomXml(
-          """
-          <project>
-              <modelVersion>4.0.0</modelVersion>
-              <groupId>example</groupId>
-              <artifactId>plain</artifactId>
-              <version>1</version>
-          </project>
-          """));
+                """
+                        <project>
+                            <modelVersion>4.0.0</modelVersion>
+                            <groupId>example</groupId>
+                            <artifactId>plain</artifactId>
+                            <version>1</version>
+                        </project>
+                        """));
     }
 
     private static void assertCompatible(String pom, String artifact, String minimum) {
@@ -78,10 +78,10 @@ class MavenBuildPluginsForJava25Test implements RewriteTest {
 
     private static String pom(String artifact, String version, boolean managed) {
         String plugin = "<plugin><groupId>org.apache.maven.plugins</groupId><artifactId>" + artifact +
-                        "</artifactId><version>" + version + "</version></plugin>";
+                "</artifactId><version>" + version + "</version></plugin>";
         String plugins = "<plugins>" + plugin + "</plugins>";
         return "<project><modelVersion>4.0.0</modelVersion><groupId>example</groupId><artifactId>build</artifactId>" +
-               "<version>1</version><build>" + (managed ? "<pluginManagement>" + plugins + "</pluginManagement>" : plugins) +
-               "</build></project>";
+                "<version>1</version><build>" + (managed ? "<pluginManagement>" + plugins + "</pluginManagement>" : plugins) +
+                "</build></project>";
     }
 }

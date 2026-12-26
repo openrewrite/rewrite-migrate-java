@@ -27,7 +27,7 @@ class MigrateURLEncoderEncodeTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new MigrateURLEncoderEncode())
-          .allSources(s -> s.markers(javaVersion(10)));
+                .allSources(s -> s.markers(javaVersion(10)));
     }
 
     @DocumentExample
@@ -35,31 +35,31 @@ class MigrateURLEncoderEncodeTest implements RewriteTest {
     void urlEncoderEncode() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package org.openrewrite.example;
+                java(
+                        """
+                                package org.openrewrite.example;
 
-              import java.net.URLEncoder;
+                                import java.net.URLEncoder;
 
-              class Test {
-                  public static void method(String url) {
-                      String message = URLEncoder.encode(url);
-                  }
-              }
-              """,
-            """
-              package org.openrewrite.example;
+                                class Test {
+                                    public static void method(String url) {
+                                        String message = URLEncoder.encode(url);
+                                    }
+                                }
+                                """,
+                        """
+                                package org.openrewrite.example;
 
-              import java.net.URLEncoder;
-              import java.nio.charset.StandardCharsets;
+                                import java.net.URLEncoder;
+                                import java.nio.charset.StandardCharsets;
 
-              class Test {
-                  public static void method(String url) {
-                      String message = URLEncoder.encode(url, StandardCharsets.UTF_8);
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    public static void method(String url) {
+                                        String message = URLEncoder.encode(url, StandardCharsets.UTF_8);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -67,23 +67,23 @@ class MigrateURLEncoderEncodeTest implements RewriteTest {
     void fieldInitializer() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.net.URLEncoder;
+                java(
+                        """
+                                import java.net.URLEncoder;
 
-              class Test {
-                  private final String message = URLEncoder.encode("a b");
-              }
-              """,
-            """
-              import java.net.URLEncoder;
-              import java.nio.charset.StandardCharsets;
+                                class Test {
+                                    private final String message = URLEncoder.encode("a b");
+                                }
+                                """,
+                        """
+                                import java.net.URLEncoder;
+                                import java.nio.charset.StandardCharsets;
 
-              class Test {
-                  private final String message = URLEncoder.encode("a b", StandardCharsets.UTF_8);
-              }
-              """
-          )
+                                class Test {
+                                    private final String message = URLEncoder.encode("a b", StandardCharsets.UTF_8);
+                                }
+                                """
+                )
         );
     }
 }

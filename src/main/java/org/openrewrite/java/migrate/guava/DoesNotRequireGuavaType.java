@@ -50,7 +50,7 @@ public class DoesNotRequireGuavaType extends Recipe {
 
     @Option(displayName = "Replaced methods",
             description = "Method patterns of the calls that the same recipe list replaces with Java standard library calls, " +
-                          "so these calls do not need the Guava type.",
+                    "so these calls do not need the Guava type.",
             example = "com.google.common.base.Predicates and(..)",
             required = false)
     @Nullable
@@ -59,7 +59,7 @@ public class DoesNotRequireGuavaType extends Recipe {
     String displayName = "Check whether a Guava type can be replaced";
 
     String description = "Useful as a precondition to skip over source files that call a method whose parameter " +
-                         "needs the Guava type, or whose returned Guava type does not fit the Java type.";
+            "needs the Guava type, or whose returned Guava type does not fit the Java type.";
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
@@ -103,7 +103,7 @@ public class DoesNotRequireGuavaType extends Recipe {
                 }
             }
             if (TypeUtils.isOfClassType(method.getReturnType(), guavaType) &&
-                !TypeUtils.isAssignableTo(javaType, method.getReturnType())) {
+                    !TypeUtils.isAssignableTo(javaType, method.getReturnType())) {
                 return true;
             }
         }
@@ -117,6 +117,6 @@ public class DoesNotRequireGuavaType extends Recipe {
         // XXX ChangeMethodName, ChangeType and ChangeMethodTargetToStatic keep the old method's parameter types,
         // so a call they moved to a JDK method still names the Guava type. No JDK method takes a Guava type.
         return declaringType.startsWith("java.") ||
-               typesDeclaredInFile.contains(declaringType);
+                typesDeclaredInFile.contains(declaringType);
     }
 }

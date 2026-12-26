@@ -92,7 +92,7 @@ public class UseJavaUtilBase64 extends Recipe {
             public J visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
                 J.MethodInvocation m = (J.MethodInvocation) super.visitMethodInvocation(method, ctx);
                 if (base64EncodeMethod.matches(m) &&
-                    ("encode".equals(method.getSimpleName()) || "encodeBuffer".equals(method.getSimpleName()))) {
+                        ("encode".equals(method.getSimpleName()) || "encodeBuffer".equals(method.getSimpleName()))) {
                     m = JavaTemplate.builder(useMimeCoder ? "Base64.getMimeEncoder().encodeToString(#{anyArray(byte)})" : "Base64.getEncoder().encodeToString(#{anyArray(byte)})")
                             .imports("java.util.Base64")
                             .build()
@@ -141,11 +141,11 @@ public class UseJavaUtilBase64 extends Recipe {
 
     private boolean alreadyUsingIncompatibleBase64(JavaSourceFile cu) {
         return cu.getClasses().stream().anyMatch(it -> "Base64".equals(it.getSimpleName())) ||
-               cu.getTypesInUse().getTypesInUse().stream()
-                       .filter(JavaType.FullyQualified.class::isInstance)
-                       .map(JavaType.FullyQualified.class::cast)
-                       .map(JavaType.FullyQualified::getFullyQualifiedName)
-                       .filter(it -> !"java.util.Base64".equals(it))
-                       .anyMatch(it -> it.endsWith(".Base64"));
+                cu.getTypesInUse().getTypesInUse().stream()
+                        .filter(JavaType.FullyQualified.class::isInstance)
+                        .map(JavaType.FullyQualified.class::cast)
+                        .map(JavaType.FullyQualified::getFullyQualifiedName)
+                        .filter(it -> !"java.util.Base64".equals(it))
+                        .anyMatch(it -> it.endsWith(".Base64"));
     }
 }

@@ -34,52 +34,52 @@ class JakartaFacesTagLibraryXml4Test implements RewriteTest {
     @Test
     void upgradeFromJakartaEE9() {
         rewriteRun(
-          //language=xml
-          xml(
-            """
-              <?xml version="1.0" encoding="UTF-8"?>
-              <facelet-taglib version="3.0"
-                              xmlns="https://jakarta.ee/xml/ns/jakartaee"
-                              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                              xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-facelettaglibrary_3_0.xsd">
-              </facelet-taglib>
-              """,
-            """
-              <?xml version="1.0" encoding="UTF-8"?>
-              <facelet-taglib version="4.0"
-                              xmlns="https://jakarta.ee/xml/ns/jakartaee"
-                              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                              xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-facelettaglibrary_4_0.xsd">
-              </facelet-taglib>
-              """,
-            sourceSpecs -> sourceSpecs.path("faces-taglib.xml")
-          )
+                //language=xml
+                xml(
+                        """
+                                <?xml version="1.0" encoding="UTF-8"?>
+                                <facelet-taglib version="3.0"
+                                                xmlns="https://jakarta.ee/xml/ns/jakartaee"
+                                                xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                                                xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-facelettaglibrary_3_0.xsd">
+                                </facelet-taglib>
+                                """,
+                        """
+                                <?xml version="1.0" encoding="UTF-8"?>
+                                <facelet-taglib version="4.0"
+                                                xmlns="https://jakarta.ee/xml/ns/jakartaee"
+                                                xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                                                xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-facelettaglibrary_4_0.xsd">
+                                </facelet-taglib>
+                                """,
+                        sourceSpecs -> sourceSpecs.path("faces-taglib.xml")
+                )
         );
     }
 
     @Test
     void upgradeWithHttpSchemaLocation() {
         rewriteRun(
-          //language=xml
-          xml(
-            """
-              <?xml version="1.0" encoding="UTF-8"?>
-              <facelet-taglib version="3.0"
-                              xmlns="https://jakarta.ee/xml/ns/jakartaee"
-                              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                              xsi:schemaLocation="http://jakarta.ee/xml/ns/jakartaee http://jakarta.ee/xml/ns/jakartaee/web-facelettaglibrary_3_0.xsd">
-              </facelet-taglib>
-              """,
-            """
-              <?xml version="1.0" encoding="UTF-8"?>
-              <facelet-taglib version="4.0"
-                              xmlns="https://jakarta.ee/xml/ns/jakartaee"
-                              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                              xsi:schemaLocation="http://jakarta.ee/xml/ns/jakartaee http://jakarta.ee/xml/ns/jakartaee/web-facelettaglibrary_4_0.xsd">
-              </facelet-taglib>
-              """,
-            sourceSpecs -> sourceSpecs.path("faces-taglib.xml")
-          )
+                //language=xml
+                xml(
+                        """
+                                <?xml version="1.0" encoding="UTF-8"?>
+                                <facelet-taglib version="3.0"
+                                                xmlns="https://jakarta.ee/xml/ns/jakartaee"
+                                                xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                                                xsi:schemaLocation="http://jakarta.ee/xml/ns/jakartaee http://jakarta.ee/xml/ns/jakartaee/web-facelettaglibrary_3_0.xsd">
+                                </facelet-taglib>
+                                """,
+                        """
+                                <?xml version="1.0" encoding="UTF-8"?>
+                                <facelet-taglib version="4.0"
+                                                xmlns="https://jakarta.ee/xml/ns/jakartaee"
+                                                xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                                                xsi:schemaLocation="http://jakarta.ee/xml/ns/jakartaee http://jakarta.ee/xml/ns/jakartaee/web-facelettaglibrary_4_0.xsd">
+                                </facelet-taglib>
+                                """,
+                        sourceSpecs -> sourceSpecs.path("faces-taglib.xml")
+                )
         );
     }
 
@@ -88,36 +88,36 @@ class JakartaFacesTagLibraryXml4Test implements RewriteTest {
         @Test
         void javaEEDescriptor() {
             rewriteRun(
-              //language=xml
-              xml(
-                """
-                  <?xml version="1.0" encoding="UTF-8"?>
-                  <facelet-taglib version="2.3"
-                                  xmlns="http://xmlns.jcp.org/xml/ns/javaee"
-                                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                                  xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://xmlns.jcp.org/xml/ns/javaee/web-facelettaglibrary_2_3.xsd">
-                  </facelet-taglib>
-                  """,
-                sourceSpecs -> sourceSpecs.path("faces-taglib.xml")
-              )
+                    //language=xml
+                    xml(
+                            """
+                                    <?xml version="1.0" encoding="UTF-8"?>
+                                    <facelet-taglib version="2.3"
+                                                    xmlns="http://xmlns.jcp.org/xml/ns/javaee"
+                                                    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                                                    xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://xmlns.jcp.org/xml/ns/javaee/web-facelettaglibrary_2_3.xsd">
+                                    </facelet-taglib>
+                                    """,
+                            sourceSpecs -> sourceSpecs.path("faces-taglib.xml")
+                    )
             );
         }
 
         @Test
         void alreadyOnJakartaEE11() {
             rewriteRun(
-              //language=xml
-              xml(
-                """
-                  <?xml version="1.0" encoding="UTF-8"?>
-                  <facelet-taglib version="4.1"
-                                  xmlns="https://jakarta.ee/xml/ns/jakartaee"
-                                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                                  xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-facelettaglibrary_4_1.xsd">
-                  </facelet-taglib>
-                  """,
-                sourceSpecs -> sourceSpecs.path("faces-taglib.xml")
-              )
+                    //language=xml
+                    xml(
+                            """
+                                    <?xml version="1.0" encoding="UTF-8"?>
+                                    <facelet-taglib version="4.1"
+                                                    xmlns="https://jakarta.ee/xml/ns/jakartaee"
+                                                    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                                                    xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-facelettaglibrary_4_1.xsd">
+                                    </facelet-taglib>
+                                    """,
+                            sourceSpecs -> sourceSpecs.path("faces-taglib.xml")
+                    )
             );
         }
     }

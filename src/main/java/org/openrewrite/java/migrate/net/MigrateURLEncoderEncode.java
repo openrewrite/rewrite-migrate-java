@@ -40,7 +40,7 @@ public class MigrateURLEncoderEncode extends Recipe {
     final String description = "Use `java.net.URLEncoder#encode(String, StandardCharsets.UTF_8)` instead of the deprecated `java.net.URLEncoder#encode(String)` in Java 10 or higher.";
 
     @Getter
-    final Set<String> tags = singleton( "deprecated" );
+    final Set<String> tags = singleton("deprecated");
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {

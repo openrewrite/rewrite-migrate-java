@@ -39,7 +39,7 @@ public class MigrateDriverManagerSetLogStream extends Recipe {
     final String description = "Use `DriverManager#setLogWriter(java.io.PrintWriter)` instead of the deprecated `DriverManager#setLogStream(java.io.PrintStream)` in Java 1.2 or higher.";
 
     @Getter
-    final Set<String> tags = singleton( "deprecated" );
+    final Set<String> tags = singleton("deprecated");
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
@@ -49,7 +49,7 @@ public class MigrateDriverManagerSetLogStream extends Recipe {
                 J.MethodInvocation m = super.visitMethodInvocation(method, ctx);
                 if (METHOD_MATCHER.matches(m)) {
                     m = m.withName(m.getName().withSimpleName("setLogWriter"));
-                    m = JavaTemplate.apply( "new java.io.PrintWriter(#{any(java.io.PrintStream)})", updateCursor( m ), m.getCoordinates().replaceArguments(), m.getArguments().get( 0 ) );
+                    m = JavaTemplate.apply("new java.io.PrintWriter(#{any(java.io.PrintStream)})", updateCursor(m), m.getCoordinates().replaceArguments(), m.getArguments().get(0));
                 }
                 return m;
             }

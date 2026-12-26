@@ -29,36 +29,36 @@ class SunNetSslPackageUnavailableTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(),
-              "com.sun.net.ssl"))
-          .recipeFromResource("/META-INF/rewrite/java-version-17.yml", "org.openrewrite.java.migrate.SunNetSslPackageUnavailable");
+                .classpathFromResources(new InMemoryExecutionContext(),
+                        "com.sun.net.ssl"))
+                .recipeFromResource("/META-INF/rewrite/java-version-17.yml", "org.openrewrite.java.migrate.SunNetSslPackageUnavailable");
     }
 
     @DocumentExample
     @Test
     void sunNetSslPackageUnavailableTest() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import com.sun.net.ssl.HttpsURLConnection;
+                //language=java
+                java(
+                        """
+                                import com.sun.net.ssl.HttpsURLConnection;
 
-              class TestSunNetSsl {
-                    void useThePackages() {
-                            HttpsURLConnection con;
-                    }
-              }
-              """,
-            """
-              import javax.net.ssl.HttpsURLConnection;
+                                class TestSunNetSsl {
+                                      void useThePackages() {
+                                              HttpsURLConnection con;
+                                      }
+                                }
+                                """,
+                        """
+                                import javax.net.ssl.HttpsURLConnection;
 
-              class TestSunNetSsl {
-                    void useThePackages() {
-                            HttpsURLConnection con;
-                    }
-              }
-              """
-          )
+                                class TestSunNetSsl {
+                                      void useThePackages() {
+                                              HttpsURLConnection con;
+                                      }
+                                }
+                                """
+                )
         );
     }
 }

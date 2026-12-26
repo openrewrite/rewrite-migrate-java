@@ -32,58 +32,58 @@ class JREThrowableFinalMethodsTest implements RewriteTest {
     @Test
     void renameMethodDeclarationsAndUsagesElsewhere() {
         rewriteRun(
-          // Override method patterns as test examples would not compile otherwise
-          spec -> spec.recipe(new JREThrowableFinalMethods(
-            "*..* add1Suppressed(Throwable)",
-            "*..* get1Suppressed()")),
-          //language=java
-          java(
-            """
-              package com.test;
-              public class ThrowableWithIllegalOverrrides extends Throwable {
-                  public void add1Suppressed(Throwable exception) {
-                  }
+                // Override method patterns as test examples would not compile otherwise
+                spec -> spec.recipe(new JREThrowableFinalMethods(
+                        "*..* add1Suppressed(Throwable)",
+                        "*..* get1Suppressed()")),
+                //language=java
+                java(
+                        """
+                                package com.test;
+                                public class ThrowableWithIllegalOverrrides extends Throwable {
+                                    public void add1Suppressed(Throwable exception) {
+                                    }
 
-                  public Throwable[] get1Suppressed() {
-                      return null;
-                  }
-              }
-              """,
-            """
-              package com.test;
-              public class ThrowableWithIllegalOverrrides extends Throwable {
-                  public void myAddSuppressed(Throwable exception) {
-                  }
+                                    public Throwable[] get1Suppressed() {
+                                        return null;
+                                    }
+                                }
+                                """,
+                        """
+                                package com.test;
+                                public class ThrowableWithIllegalOverrrides extends Throwable {
+                                    public void myAddSuppressed(Throwable exception) {
+                                    }
 
-                  public Throwable[] myGetSuppressed() {
-                      return null;
-                  }
-              }
-              """,
-            spec -> spec.markers(javaVersion(6))
-          ),
-          //language=java
-          java(
-            """
-              import com.test.ThrowableWithIllegalOverrrides;
-              class ClassUsingException {
-                  void methodUsingException(ThrowableWithIllegalOverrrides t1) {
-                      t1.add1Suppressed(null);
-                      t1.get1Suppressed();
-                  }
-              }
-              """,
-            """
-              import com.test.ThrowableWithIllegalOverrrides;
-              class ClassUsingException {
-                  void methodUsingException(ThrowableWithIllegalOverrrides t1) {
-                      t1.myAddSuppressed(null);
-                      t1.myGetSuppressed();
-                  }
-              }
-              """,
-            spec -> spec.markers(javaVersion(6))
-          )
+                                    public Throwable[] myGetSuppressed() {
+                                        return null;
+                                    }
+                                }
+                                """,
+                        spec -> spec.markers(javaVersion(6))
+                ),
+                //language=java
+                java(
+                        """
+                                import com.test.ThrowableWithIllegalOverrrides;
+                                class ClassUsingException {
+                                    void methodUsingException(ThrowableWithIllegalOverrrides t1) {
+                                        t1.add1Suppressed(null);
+                                        t1.get1Suppressed();
+                                    }
+                                }
+                                """,
+                        """
+                                import com.test.ThrowableWithIllegalOverrrides;
+                                class ClassUsingException {
+                                    void methodUsingException(ThrowableWithIllegalOverrrides t1) {
+                                        t1.myAddSuppressed(null);
+                                        t1.myGetSuppressed();
+                                    }
+                                }
+                                """,
+                        spec -> spec.markers(javaVersion(6))
+                )
         );
     }
 
@@ -91,18 +91,18 @@ class JREThrowableFinalMethodsTest implements RewriteTest {
     void shouldNotRenameMethodsDeclaredOnThrowable() {
         //language=java
         rewriteRun(
-          spec -> spec.recipe(new JREThrowableFinalMethods(null, null)),
-          java(
-            """
-              class ClassUsingThrowable {
-                  void methodUsingThrowableMethods(Throwable t1) {
-                      t1.addSuppressed(new Throwable());
-                      t1.getSuppressed();
-                  }
-              }
-              """,
-            spec -> spec.markers(javaVersion(6))
-          )
+                spec -> spec.recipe(new JREThrowableFinalMethods(null, null)),
+                java(
+                        """
+                                class ClassUsingThrowable {
+                                    void methodUsingThrowableMethods(Throwable t1) {
+                                        t1.addSuppressed(new Throwable());
+                                        t1.getSuppressed();
+                                    }
+                                }
+                                """,
+                        spec -> spec.markers(javaVersion(6))
+                )
         );
     }
 
@@ -110,18 +110,18 @@ class JREThrowableFinalMethodsTest implements RewriteTest {
     void shouldNotRenameOnJava7() {
         //language=java
         rewriteRun(
-          spec -> spec.recipe(new JREThrowableFinalMethods(null, null)),
-          java(
-            """
-              class ClassUsingThrowable {
-                  void methodUsingRenamedMethodsAlready(Throwable t1) {
-                      t1.addSuppressed(new Throwable());
-                      t1.getSuppressed();
-                  }
-              }
-              """,
-            spec -> spec.markers(javaVersion(7))
-          )
+                spec -> spec.recipe(new JREThrowableFinalMethods(null, null)),
+                java(
+                        """
+                                class ClassUsingThrowable {
+                                    void methodUsingRenamedMethodsAlready(Throwable t1) {
+                                        t1.addSuppressed(new Throwable());
+                                        t1.getSuppressed();
+                                    }
+                                }
+                                """,
+                        spec -> spec.markers(javaVersion(7))
+                )
         );
     }
 }

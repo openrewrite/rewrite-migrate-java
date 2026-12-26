@@ -49,25 +49,25 @@ class AddJaxwsRuntimeMavenTest implements RewriteTest {
     @Test
     void existingCxfProvider() {
         rewriteRun(
-          pomXml(
-            """
-            <project xmlns="http://maven.apache.org/POM/4.0.0"
-                     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                     xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
-                <modelVersion>4.0.0</modelVersion>
-                <groupId>org.sample</groupId>
-                <artifactId>cxf-sample</artifactId>
-                <version>1.0.0</version>
-                <dependencies>
-                    <dependency>
-                        <groupId>org.apache.cxf</groupId>
-                        <artifactId>cxf-rt-frontend-jaxws</artifactId>
-                        <version>3.5.5</version>
-                    </dependency>
-                </dependencies>
-            </project>
-            """
-          )
+                pomXml(
+                        """
+                                <project xmlns="http://maven.apache.org/POM/4.0.0"
+                                         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                                         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+                                    <modelVersion>4.0.0</modelVersion>
+                                    <groupId>org.sample</groupId>
+                                    <artifactId>cxf-sample</artifactId>
+                                    <version>1.0.0</version>
+                                    <dependencies>
+                                        <dependency>
+                                            <groupId>org.apache.cxf</groupId>
+                                            <artifactId>cxf-rt-frontend-jaxws</artifactId>
+                                            <version>3.5.5</version>
+                                        </dependency>
+                                    </dependencies>
+                                </project>
+                                """
+                )
         );
     }
 
@@ -96,8 +96,8 @@ class AddJaxwsRuntimeMavenTest implements RewriteTest {
     @ValueSource(strings = {"compile", "test"})
     void missingProvider(String scope) {
         rewriteRun(
-          spec -> spec.cycles(3).expectedCyclesThatMakeChanges(1),
-          pomXml(pom(api(scope)), spec -> spec.after(after -> metro(after, "test".equals(scope) ? "test" : "provided")))
+                spec -> spec.cycles(3).expectedCyclesThatMakeChanges(1),
+                pomXml(pom(api(scope)), spec -> spec.after(after -> metro(after, "test".equals(scope) ? "test" : "provided")))
         );
     }
 
@@ -115,20 +115,20 @@ class AddJaxwsRuntimeMavenTest implements RewriteTest {
     @Test
     void onlyMetroDoesNotSatisfyMainApi() {
         rewriteRun(pomXml(pom(api("compile") + dependency("com.sun.xml.ws", "jaxws-rt", "2.3.7", "test")),
-          spec -> spec.after(after -> metro(after, "provided"))));
+                spec -> spec.after(after -> metro(after, "provided"))));
     }
 
     @CsvSource({"org.apache.cxf,cxf-rt-transports-http,3.5.5", "org.springframework.ws,spring-ws-core,3.1.3"})
     @ParameterizedTest
     void unrelatedLibrariesAreNotProviders(String group, String artifact, String version) {
         rewriteRun(pomXml(pom(api("compile") + dependency(group, artifact, version, "compile")),
-          spec -> spec.after(after -> metro(after, "provided"))));
+                spec -> spec.after(after -> metro(after, "provided"))));
     }
 
     @Test
     void jakartaCxfDoesNotSatisfyLegacyApi() {
         rewriteRun(pomXml(pom(api("compile") + cxf("compile", "4.0.0")),
-          spec -> spec.after(after -> metro(after, "provided"))));
+                spec -> spec.after(after -> metro(after, "provided"))));
     }
 
     @ParameterizedTest
@@ -143,12 +143,12 @@ class AddJaxwsRuntimeMavenTest implements RewriteTest {
     @Test
     void emptyClassifierIsTheDefaultRuntimeJar() {
         String provider = cxf("compile", "3.5.5").replace("<scope>compile</scope>",
-          "<scope>compile</scope><classifier></classifier>");
+                "<scope>compile</scope><classifier></classifier>");
         rewriteRun(pomXml(pom(api("compile") + provider), spec -> spec.beforeRecipe(document -> {
             MavenResolutionResult model = document.getMarkers().findFirst(MavenResolutionResult.class).orElseThrow();
             ResolvedDependency resolved = model.getDependencies().get(Scope.Compile).stream()
-              .filter(d -> "org.apache.cxf".equals(d.getGroupId()) && "cxf-rt-frontend-jaxws".equals(d.getArtifactId()))
-              .findFirst().orElseThrow();
+                    .filter(d -> "org.apache.cxf".equals(d.getGroupId()) && "cxf-rt-frontend-jaxws".equals(d.getArtifactId()))
+                    .findFirst().orElseThrow();
             assertThat(resolved.getClassifier()).isEmpty();
             assertThat(resolved.getType()).isEqualTo("jar");
             assertThat(resolved.getVersion()).isEqualTo("3.5.5");
@@ -163,48 +163,48 @@ class AddJaxwsRuntimeMavenTest implements RewriteTest {
     @Test
     void managedProviderIsNotOnClasspath() {
         String before = pom(api("compile")).replace("    <dependencies>", """
-              <dependencyManagement>
-                  <dependencies>
-          %s        </dependencies>
-              </dependencyManagement>
-              <dependencies>""".formatted(dependency("org.apache.cxf", "cxf-rt-frontend-jaxws", "3.5.5", "compile").indent(4)));
+                    <dependencyManagement>
+                        <dependencies>
+                %s        </dependencies>
+                    </dependencyManagement>
+                    <dependencies>""".formatted(dependency("org.apache.cxf", "cxf-rt-frontend-jaxws", "3.5.5", "compile").indent(4)));
         rewriteRun(pomXml(before, spec -> spec.after(after -> metro(after, "provided"))));
     }
 
     @Test
     void excludedProviderIsNotOnClasspath() {
         String starter = dependency("org.apache.cxf", "cxf-spring-boot-starter-jaxws", "3.5.5", "compile")
-          .replace("        </dependency>", """
-                      <exclusions>
-                          <exclusion>
-                              <groupId>org.apache.cxf</groupId>
-                              <artifactId>cxf-rt-frontend-jaxws</artifactId>
-                          </exclusion>
-                      </exclusions>
-                  </dependency>""");
+                .replace("        </dependency>", """
+                            <exclusions>
+                                <exclusion>
+                                    <groupId>org.apache.cxf</groupId>
+                                    <artifactId>cxf-rt-frontend-jaxws</artifactId>
+                                </exclusion>
+                            </exclusions>
+                        </dependency>""");
         rewriteRun(pomXml(pom(api("compile") + starter), spec -> spec.after(after -> metro(after, "provided"))));
     }
 
     @Test
     void moduleIsolation() {
         rewriteRun(
-          spec -> spec.cycles(3).expectedCyclesThatMakeChanges(1),
-          mavenProject("provider", pomXml(pom("provider", cxf("compile", "3.5.5")))),
-          mavenProject("api", pomXml(pom("api", api("compile")), spec -> spec.after(after -> metro(after, "provided"))))
+                spec -> spec.cycles(3).expectedCyclesThatMakeChanges(1),
+                mavenProject("provider", pomXml(pom("provider", cxf("compile", "3.5.5")))),
+                mavenProject("api", pomXml(pom("api", api("compile")), spec -> spec.after(after -> metro(after, "provided"))))
         );
     }
 
     private static String cxf(String scope, String version) {
         // Keep the API's scope/namespace under the fixture's control, independent of the provider's own API dependency.
         return dependency("org.apache.cxf", "cxf-rt-frontend-jaxws", version, scope)
-          .replace("        </dependency>", """
-                      <exclusions>
-                          <exclusion>
-                              <groupId>jakarta.xml.ws</groupId>
-                              <artifactId>jakarta.xml.ws-api</artifactId>
-                          </exclusion>
-                      </exclusions>
-                  </dependency>""");
+                .replace("        </dependency>", """
+                            <exclusions>
+                                <exclusion>
+                                    <groupId>jakarta.xml.ws</groupId>
+                                    <artifactId>jakarta.xml.ws-api</artifactId>
+                                </exclusion>
+                            </exclusions>
+                        </dependency>""");
     }
 
     private static String api(String scope) {
@@ -213,13 +213,13 @@ class AddJaxwsRuntimeMavenTest implements RewriteTest {
 
     private static String dependency(String group, String artifact, String version, String scope) {
         return """
-                  <dependency>
-                      <groupId>%s</groupId>
-                      <artifactId>%s</artifactId>
-                      <version>%s</version>
-                      <scope>%s</scope>
-                  </dependency>
-          """.formatted(group, artifact, version, scope);
+                        <dependency>
+                            <groupId>%s</groupId>
+                            <artifactId>%s</artifactId>
+                            <version>%s</version>
+                            <scope>%s</scope>
+                        </dependency>
+                """.formatted(group, artifact, version, scope);
     }
 
     private static String pom(String dependencies) {
@@ -228,22 +228,22 @@ class AddJaxwsRuntimeMavenTest implements RewriteTest {
 
     private static String pom(String artifact, String dependencies) {
         return """
-          <project>
-              <modelVersion>4.0.0</modelVersion>
-              <groupId>org.sample</groupId>
-              <artifactId>%s</artifactId>
-              <version>1</version>
-              <dependencies>
-          %s    </dependencies>
-          </project>
-          """.formatted(artifact, dependencies);
+                <project>
+                    <modelVersion>4.0.0</modelVersion>
+                    <groupId>org.sample</groupId>
+                    <artifactId>%s</artifactId>
+                    <version>1</version>
+                    <dependencies>
+                %s    </dependencies>
+                </project>
+                """.formatted(artifact, dependencies);
     }
 
     private static String metro(String after, String scope) {
         List<Xml.Tag> dependencies = Xml.Tag.build(after).getChild("dependencies").orElseThrow().getChildren("dependency").stream()
-          .filter(d -> "com.sun.xml.ws".equals(d.getChildValue("groupId").orElse("")) &&
-                       "jaxws-rt".equals(d.getChildValue("artifactId").orElse("")))
-          .toList();
+                .filter(d -> "com.sun.xml.ws".equals(d.getChildValue("groupId").orElse("")) &&
+                        "jaxws-rt".equals(d.getChildValue("artifactId").orElse("")))
+                .toList();
         assertThat(dependencies).hasSize(1);
         assertThat(dependencies.getFirst().getChildValue("scope")).hasValue(scope);
         assertThat(dependencies.getFirst().getChildValue("version").orElseThrow()).startsWith("2.3.");

@@ -32,36 +32,36 @@ class AboutJavaVersionTest implements RewriteTest {
     void aboutJavaVersion() {
         var jv = new JavaVersion(randomId(), "me", "me", "11.0.15+10", "11.0.15+10");
         rewriteRun(
-          spec -> spec.recipe(new AboutJavaVersion(null))
-            .dataTable(JavaVersionRow.class, rows ->
-              assertThat(rows).containsExactly(new JavaVersionRow("", "", jv.getCreatedBy(),
-                jv.getCreatedBy(), jv.getSourceCompatibility(), Integer.toString(jv.getMajorVersion()), jv.getTargetCompatibility()))),
-          java(
-            //language=java
-            """
-              class Test {
-              }
-              """,
-            //language=java
-            """
-              /*~~(Java version: 11)~~>*/class Test {
-              }
-              """,
-            spec -> spec.markers(jv)
-          ),
-          java(
-            //language=java
-            """
-              class Test2 {
-              }
-              """,
-            //language=java
-            """
-              /*~~(Java version: 11)~~>*/class Test2 {
-              }
-              """,
-            spec -> spec.markers(jv.withId(randomId()))
-          )
+                spec -> spec.recipe(new AboutJavaVersion(null))
+                        .dataTable(JavaVersionRow.class, rows ->
+                                assertThat(rows).containsExactly(new JavaVersionRow("", "", jv.getCreatedBy(),
+                                        jv.getCreatedBy(), jv.getSourceCompatibility(), Integer.toString(jv.getMajorVersion()), jv.getTargetCompatibility()))),
+                java(
+                        //language=java
+                        """
+                                class Test {
+                                }
+                                """,
+                        //language=java
+                        """
+                                /*~~(Java version: 11)~~>*/class Test {
+                                }
+                                """,
+                        spec -> spec.markers(jv)
+                ),
+                java(
+                        //language=java
+                        """
+                                class Test2 {
+                                }
+                                """,
+                        //language=java
+                        """
+                                /*~~(Java version: 11)~~>*/class Test2 {
+                                }
+                                """,
+                        spec -> spec.markers(jv.withId(randomId()))
+                )
         );
     }
 
@@ -69,22 +69,22 @@ class AboutJavaVersionTest implements RewriteTest {
     void sourceCompatibilityMajorVersionDiffersFromTarget() {
         var jv = new JavaVersion(randomId(), "me", "me", "11", "17");
         rewriteRun(
-          spec -> spec.recipe(new AboutJavaVersion(null))
-            .dataTable(JavaVersionRow.class, rows ->
-              assertThat(rows).containsExactly(new JavaVersionRow("", "", "me", "me", "11", "11", "17"))),
-          java(
-            //language=java
-            """
-              class Test {
-              }
-              """,
-            //language=java
-            """
-              /*~~(Java version: 11)~~>*/class Test {
-              }
-              """,
-            spec -> spec.markers(jv)
-          )
+                spec -> spec.recipe(new AboutJavaVersion(null))
+                        .dataTable(JavaVersionRow.class, rows ->
+                                assertThat(rows).containsExactly(new JavaVersionRow("", "", "me", "me", "11", "11", "17"))),
+                java(
+                        //language=java
+                        """
+                                class Test {
+                                }
+                                """,
+                        //language=java
+                        """
+                                /*~~(Java version: 11)~~>*/class Test {
+                                }
+                                """,
+                        spec -> spec.markers(jv)
+                )
         );
     }
 
@@ -94,22 +94,22 @@ class AboutJavaVersionTest implements RewriteTest {
         var jv = new JavaVersion(randomId(), "me", "me", "17", "17");
         for (var run = 0; run < 2; run++) {
             rewriteRun(
-              spec -> spec.recipe(recipe)
-                .dataTable(JavaVersionRow.class, rows ->
-                  assertThat(rows).containsExactly(new JavaVersionRow("", "", "me", "me", "17", "17", "17"))),
-              java(
-                //language=java
-                """
-                  class Test {
-                  }
-                  """,
-                //language=java
-                """
-                  /*~~(Java version: 17)~~>*/class Test {
-                  }
-                  """,
-                spec -> spec.markers(jv)
-              )
+                    spec -> spec.recipe(recipe)
+                            .dataTable(JavaVersionRow.class, rows ->
+                                    assertThat(rows).containsExactly(new JavaVersionRow("", "", "me", "me", "17", "17", "17"))),
+                    java(
+                            //language=java
+                            """
+                                    class Test {
+                                    }
+                                    """,
+                            //language=java
+                            """
+                                    /*~~(Java version: 17)~~>*/class Test {
+                                    }
+                                    """,
+                            spec -> spec.markers(jv)
+                    )
             );
         }
     }

@@ -46,7 +46,8 @@ public class JaxbNamespace extends ScanningRecipe<JaxbNamespace.Sources> {
     boolean runtimeRequired;
 
     @Option(displayName = "Source usage", description = "When set, select modules with or without javax JAXB source uses.", required = false)
-    @Nullable Boolean sourceUsage;
+    @Nullable
+    Boolean sourceUsage;
 
     static class Sources {
         final Set<Path> builds = new HashSet<>();
@@ -70,14 +71,14 @@ public class JaxbNamespace extends ScanningRecipe<JaxbNamespace.Sources> {
                 if (tree instanceof SourceFile) {
                     SourceFile file = (SourceFile) tree;
                     if (file.getMarkers().findFirst(MavenResolutionResult.class).isPresent() ||
-                        file.getMarkers().findFirst(GradleProject.class).isPresent()) {
+                            file.getMarkers().findFirst(GradleProject.class).isPresent()) {
                         sources.builds.add(file.getSourcePath());
                     }
                     if (tree instanceof JavaSourceFile) {
                         JavaSourceFile cu = (JavaSourceFile) tree;
                         if (cu.getImports().stream().anyMatch(i -> "javax.xml.bind".equals(i.getTypeName()) ||
                                 i.getTypeName().startsWith("javax.xml.bind.")) ||
-                            new UsesType<>("javax.xml.bind..*", false).visit(cu, ctx) != cu) {
+                                new UsesType<>("javax.xml.bind..*", false).visit(cu, ctx) != cu) {
                             sources.uses.add(cu.getSourcePath());
                         }
                     }
@@ -93,7 +94,7 @@ public class JaxbNamespace extends ScanningRecipe<JaxbNamespace.Sources> {
             for (Path candidate : sources.builds) {
                 Path root = candidate.getParent();
                 if ((root == null || source.startsWith(root)) &&
-                    (nearest == null || candidate.getNameCount() > nearest.getNameCount())) {
+                        (nearest == null || candidate.getNameCount() > nearest.getNameCount())) {
                     nearest = candidate;
                 }
             }
@@ -119,8 +120,8 @@ public class JaxbNamespace extends ScanningRecipe<JaxbNamespace.Sources> {
                         m.getDependencies().values().stream().anyMatch(dependencies ->
                                 ResolvedDependencyGraph.anyMatch(dependencies, d ->
                                         isModern(d.getGroupId(), d.getArtifactId(), d.getVersion()))) ||
-                        m.getPom().getDependencyManagement().stream().anyMatch(d ->
-                                isModern(d.getGroupId(), d.getArtifactId(), d.getVersion()))).orElse(false) ||
+                                m.getPom().getDependencyManagement().stream().anyMatch(d ->
+                                        isModern(d.getGroupId(), d.getArtifactId(), d.getVersion()))).orElse(false) ||
                         tree.getMarkers().findFirst(GradleProject.class).map(g ->
                                 g.getConfigurations().stream().anyMatch(c ->
                                         ResolvedDependencyGraph.anyMatch(c.getDirectResolved(), d ->
@@ -137,7 +138,7 @@ public class JaxbNamespace extends ScanningRecipe<JaxbNamespace.Sources> {
                         tree.getMarkers().findFirst(GradleProject.class).map(g ->
                                 g.getConfigurations().stream().anyMatch(c -> c.findRequestedDependency("javax.xml.bind", "jaxb-api") != null)).orElse(false);
                 return found == modern && (!runtimeRequired || legacy && !existing) &&
-                       (sourceUsage == null || sourceUsage == usesSources(((SourceFile) tree).getSourcePath(), sources)) ? SearchResult.found(tree) : tree;
+                        (sourceUsage == null || sourceUsage == usesSources(((SourceFile) tree).getSourcePath(), sources)) ? SearchResult.found(tree) : tree;
             }
         };
     }
@@ -148,15 +149,15 @@ public class JaxbNamespace extends ScanningRecipe<JaxbNamespace.Sources> {
         }
         // These binaries load javax.xml.bind even when application sources do not import it.
         return (("org.glassfish.jaxb".equals(group) && "jaxb-runtime".equals(artifact) ||
-                 "com.sun.xml.bind".equals(group) && "jaxb-impl".equals(artifact) ||
-                 "com.sun.xml.ws".equals(group) && "jaxws-rt".equals(artifact) ||
-                 "javax.xml.ws".equals(group) && "jaxws-api".equals(artifact) ||
-                 "jakarta.xml.ws".equals(group) && "jakarta.xml.ws-api".equals(artifact)) && version.startsWith("2.")) ||
-               ("org.apache.cxf".equals(group) && ("cxf-rt-databinding-jaxb".equals(artifact) || "cxf-rt-frontend-jaxws".equals(artifact)) && version.startsWith("3."));
+                "com.sun.xml.bind".equals(group) && "jaxb-impl".equals(artifact) ||
+                "com.sun.xml.ws".equals(group) && "jaxws-rt".equals(artifact) ||
+                "javax.xml.ws".equals(group) && "jaxws-api".equals(artifact) ||
+                "jakarta.xml.ws".equals(group) && "jakarta.xml.ws-api".equals(artifact)) && version.startsWith("2.")) ||
+                ("org.apache.cxf".equals(group) && ("cxf-rt-databinding-jaxb".equals(artifact) || "cxf-rt-frontend-jaxws".equals(artifact)) && version.startsWith("3."));
     }
 
     private static boolean isModern(String group, String artifact, @Nullable String version) {
         return "jakarta.xml.bind".equals(group) && "jakarta.xml.bind-api".equals(artifact) &&
-               version != null && MODERN.isValid(null, version);
+                version != null && MODERN.isValid(null, version);
     }
 }

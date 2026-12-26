@@ -32,57 +32,57 @@ class StreamFindFirstTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipe(new StreamFindFirst())
-          .parser(JavaParser.fromJavaVersion().logCompilationWarningsAndErrors(true))
-          .allSources(src -> src.markers(javaVersion(21)));
+                .recipe(new StreamFindFirst())
+                .parser(JavaParser.fromJavaVersion().logCompilationWarningsAndErrors(true))
+                .allSources(src -> src.markers(javaVersion(21)));
     }
 
     @DocumentExample
     @Test
     void sequencedCollection() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.*;
+                //language=java
+                java(
+                        """
+                                import java.util.*;
 
-              class Foo {
-                  void bar(SequencedCollection<String> collection) {
-                      String first = collection.stream().findFirst().orElseThrow();
-                  }
-              }
-              """,
-            """
-              import java.util.*;
+                                class Foo {
+                                    void bar(SequencedCollection<String> collection) {
+                                        String first = collection.stream().findFirst().orElseThrow();
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.*;
 
-              class Foo {
-                  void bar(SequencedCollection<String> collection) {
-                      String first = collection.getFirst();
-                  }
-              }
-              """,
-            spec -> spec.afterRecipe(cu -> assertThat(FindMethods.find(cu, "java.util.SequencedCollection getFirst()"))
-              .singleElement()
-              .satisfies(getFirst -> assertThat(TypeUtils.isString(((J.MethodInvocation) getFirst).getType())).isTrue()))
-          )
+                                class Foo {
+                                    void bar(SequencedCollection<String> collection) {
+                                        String first = collection.getFirst();
+                                    }
+                                }
+                                """,
+                        spec -> spec.afterRecipe(cu -> assertThat(FindMethods.find(cu, "java.util.SequencedCollection getFirst()"))
+                                .singleElement()
+                                .satisfies(getFirst -> assertThat(TypeUtils.isString(((J.MethodInvocation) getFirst).getType())).isTrue()))
+                )
         );
     }
 
     @Test
     void regularCollection() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.*;
+                //language=java
+                java(
+                        """
+                                import java.util.*;
 
-              class Foo {
-                  void bar(Collection<String> collection) {
-                      String first = collection.stream().findFirst().orElseThrow();
-                  }
-              }
-              """
-          )
+                                class Foo {
+                                    void bar(Collection<String> collection) {
+                                        String first = collection.stream().findFirst().orElseThrow();
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

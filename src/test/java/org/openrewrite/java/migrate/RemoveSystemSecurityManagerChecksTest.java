@@ -35,290 +35,290 @@ class RemoveSystemSecurityManagerChecksTest implements RewriteTest {
     @Test
     void removeCheckOnSystemSecurityManager() {
         rewriteRun(
-          java(
-            """
-              class Test {
-                  void read(String file) {
-                      SecurityManager sm = System.getSecurityManager();
-                      if (sm != null) {
-                          sm.checkRead(file);
-                      }
-                  }
-              }
-              """,
-            """
-              class Test {
-                  void read(String file) {
-                  }
-              }
-              """
-          )
+                java(
+                        """
+                                class Test {
+                                    void read(String file) {
+                                        SecurityManager sm = System.getSecurityManager();
+                                        if (sm != null) {
+                                            sm.checkRead(file);
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                class Test {
+                                    void read(String file) {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void removeCheckCalledDirectlyOnSystemSecurityManager() {
         rewriteRun(
-          java(
-            """
-              class Test {
-                  void read(String file) {
-                      System.getSecurityManager().checkRead(file);
-                  }
-              }
-              """,
-            """
-              class Test {
-                  void read(String file) {
-                  }
-              }
-              """
-          )
+                java(
+                        """
+                                class Test {
+                                    void read(String file) {
+                                        System.getSecurityManager().checkRead(file);
+                                    }
+                                }
+                                """,
+                        """
+                                class Test {
+                                    void read(String file) {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void keepVariableUsedOtherwise() {
         rewriteRun(
-          java(
-            """
-              class Test {
-                  void read(String file) {
-                      SecurityManager sm = System.getSecurityManager();
-                      if (sm != null) {
-                          sm.checkRead(file);
-                      }
-                      System.out.println(sm);
-                  }
-              }
-              """,
-            """
-              class Test {
-                  void read(String file) {
-                      SecurityManager sm = System.getSecurityManager();
-                      System.out.println(sm);
-                  }
-              }
-              """
-          )
+                java(
+                        """
+                                class Test {
+                                    void read(String file) {
+                                        SecurityManager sm = System.getSecurityManager();
+                                        if (sm != null) {
+                                            sm.checkRead(file);
+                                        }
+                                        System.out.println(sm);
+                                    }
+                                }
+                                """,
+                        """
+                                class Test {
+                                    void read(String file) {
+                                        SecurityManager sm = System.getSecurityManager();
+                                        System.out.println(sm);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void keepVariableUsedInInitializer() {
         rewriteRun(
-          java(
-            """
-              class Test {
-                  void read(String file) {
-                      SecurityManager sm = System.getSecurityManager();
-                      if (sm != null) {
-                          sm.checkRead(file);
-                      }
-                      Object o = sm;
-                  }
-              }
-              """,
-            """
-              class Test {
-                  void read(String file) {
-                      SecurityManager sm = System.getSecurityManager();
-                      Object o = sm;
-                  }
-              }
-              """
-          )
+                java(
+                        """
+                                class Test {
+                                    void read(String file) {
+                                        SecurityManager sm = System.getSecurityManager();
+                                        if (sm != null) {
+                                            sm.checkRead(file);
+                                        }
+                                        Object o = sm;
+                                    }
+                                }
+                                """,
+                        """
+                                class Test {
+                                    void read(String file) {
+                                        SecurityManager sm = System.getSecurityManager();
+                                        Object o = sm;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void keepAssignmentFromConditionWhenVariableIsReadLater() {
         rewriteRun(
-          java(
-            """
-              class Test {
-                  void read(String file, boolean flag) {
-                      SecurityManager sm;
-                      if (flag) {
-                          if ((sm = System.getSecurityManager()) != null) {
-                              sm.checkRead(file);
-                          }
-                      } else {
-                          sm = System.getSecurityManager();
-                      }
-                      System.out.println(sm);
-                  }
-              }
-              """,
-            """
-              class Test {
-                  void read(String file, boolean flag) {
-                      SecurityManager sm;
-                      if (flag) {
-                          sm = System.getSecurityManager();
-                      } else {
-                          sm = System.getSecurityManager();
-                      }
-                      System.out.println(sm);
-                  }
-              }
-              """
-          )
+                java(
+                        """
+                                class Test {
+                                    void read(String file, boolean flag) {
+                                        SecurityManager sm;
+                                        if (flag) {
+                                            if ((sm = System.getSecurityManager()) != null) {
+                                                sm.checkRead(file);
+                                            }
+                                        } else {
+                                            sm = System.getSecurityManager();
+                                        }
+                                        System.out.println(sm);
+                                    }
+                                }
+                                """,
+                        """
+                                class Test {
+                                    void read(String file, boolean flag) {
+                                        SecurityManager sm;
+                                        if (flag) {
+                                            sm = System.getSecurityManager();
+                                        } else {
+                                            sm = System.getSecurityManager();
+                                        }
+                                        System.out.println(sm);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void invertNullCheckWithElse() {
         rewriteRun(
-          java(
-            """
-              class Test {
-                  void read(String file) {
-                      SecurityManager sm = System.getSecurityManager();
-                      if (sm != null) {
-                          sm.checkRead(file);
-                      } else {
-                          System.out.println(file);
-                      }
-                  }
-              }
-              """,
-            """
-              class Test {
-                  void read(String file) {
-                      SecurityManager sm = System.getSecurityManager();
-                      if (sm == null) {
-                          System.out.println(file);
-                      }
-                  }
-              }
-              """
-          )
+                java(
+                        """
+                                class Test {
+                                    void read(String file) {
+                                        SecurityManager sm = System.getSecurityManager();
+                                        if (sm != null) {
+                                            sm.checkRead(file);
+                                        } else {
+                                            System.out.println(file);
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                class Test {
+                                    void read(String file) {
+                                        SecurityManager sm = System.getSecurityManager();
+                                        if (sm == null) {
+                                            System.out.println(file);
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void removeCheckOnVar() {
         rewriteRun(
-          java(
-            """
-              class Test {
-                  void accept(String host, int port) {
-                      var sm = System.getSecurityManager();
-                      if (sm != null) {
-                          sm.checkAccept(host, port);
-                      }
-                  }
-              }
-              """,
-            """
-              class Test {
-                  void accept(String host, int port) {
-                  }
-              }
-              """
-          )
+                java(
+                        """
+                                class Test {
+                                    void accept(String host, int port) {
+                                        var sm = System.getSecurityManager();
+                                        if (sm != null) {
+                                            sm.checkAccept(host, port);
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                class Test {
+                                    void accept(String host, int port) {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void removeCheckOnVariableAssignedInCondition() {
         rewriteRun(
-          java(
-            """
-              class Test {
-                  void connect(String host, int port) {
-                      SecurityManager sm;
-                      if ((sm = System.getSecurityManager()) != null) {
-                          sm.checkConnect(host, port);
-                      }
-                  }
-              }
-              """,
-            """
-              class Test {
-                  void connect(String host, int port) {
-                  }
-              }
-              """
-          )
+                java(
+                        """
+                                class Test {
+                                    void connect(String host, int port) {
+                                        SecurityManager sm;
+                                        if ((sm = System.getSecurityManager()) != null) {
+                                            sm.checkConnect(host, port);
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                class Test {
+                                    void connect(String host, int port) {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void removeCheckInStaticInitializer() {
         rewriteRun(
-          java(
-            """
-              class Test {
-                  static {
-                      SecurityManager sm = System.getSecurityManager();
-                      if (sm != null) {
-                          sm.checkExit(0);
-                      }
-                  }
-              }
-              """,
-            """
-              class Test {
-                  static {
-                  }
-              }
-              """
-          )
+                java(
+                        """
+                                class Test {
+                                    static {
+                                        SecurityManager sm = System.getSecurityManager();
+                                        if (sm != null) {
+                                            sm.checkExit(0);
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                class Test {
+                                    static {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void removeOnlySystemChecksAsPartOfRemoveSecurityManager() {
         rewriteRun(
-          spec -> spec.recipeFromResources("org.openrewrite.java.migrate.RemoveSecurityManager")
-            .allSources(s -> s.markers(javaVersion(25))),
-          java(
-            """
-              class Test {
-                  void read(SecurityManager policy, String file) {
-                      SecurityManager sm = System.getSecurityManager();
-                      if (sm != null) {
-                          sm.checkRead(file);
-                      }
-                      policy.checkRead(file);
-                  }
-              }
-              """,
-            """
-              class Test {
-                  void read(SecurityManager policy, String file) {
-                      policy.checkRead(file);
-                  }
-              }
-              """
-          )
+                spec -> spec.recipeFromResources("org.openrewrite.java.migrate.RemoveSecurityManager")
+                        .allSources(s -> s.markers(javaVersion(25))),
+                java(
+                        """
+                                class Test {
+                                    void read(SecurityManager policy, String file) {
+                                        SecurityManager sm = System.getSecurityManager();
+                                        if (sm != null) {
+                                            sm.checkRead(file);
+                                        }
+                                        policy.checkRead(file);
+                                    }
+                                }
+                                """,
+                        """
+                                class Test {
+                                    void read(SecurityManager policy, String file) {
+                                        policy.checkRead(file);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void removeDirectCheckBeforeReplacingSystemSecurityManagerWithNull() {
         rewriteRun(
-          spec -> spec.recipeFromResources(
-              "org.openrewrite.java.migrate.RemoveSecurityManager",
-              "org.openrewrite.java.migrate.SystemGetSecurityManagerToNull")
-            .allSources(s -> s.markers(javaVersion(25))),
-          java(
-            """
-              class Test {
-                  void read(String file) {
-                      System.getSecurityManager().checkRead(file);
-                  }
-              }
-              """,
-            """
-              class Test {
-                  void read(String file) {
-                  }
-              }
-              """
-          )
+                spec -> spec.recipeFromResources(
+                        "org.openrewrite.java.migrate.RemoveSecurityManager",
+                        "org.openrewrite.java.migrate.SystemGetSecurityManagerToNull")
+                        .allSources(s -> s.markers(javaVersion(25))),
+                java(
+                        """
+                                class Test {
+                                    void read(String file) {
+                                        System.getSecurityManager().checkRead(file);
+                                    }
+                                }
+                                """,
+                        """
+                                class Test {
+                                    void read(String file) {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -328,164 +328,164 @@ class RemoveSystemSecurityManagerChecksTest implements RewriteTest {
         @Test
         void keepCheckOnParameter() {
             rewriteRun(
-              java(
-                """
-                  class Test {
-                      SecurityManager system() {
-                          return System.getSecurityManager();
-                      }
+                    java(
+                            """
+                                    class Test {
+                                        SecurityManager system() {
+                                            return System.getSecurityManager();
+                                        }
 
-                      void requireRead(SecurityManager sm, String file) {
-                          sm.checkRead(file);
-                      }
-                  }
-                  """
-              )
+                                        void requireRead(SecurityManager sm, String file) {
+                                            sm.checkRead(file);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void keepCheckOnFieldAssignedFromConstructorParameter() {
             rewriteRun(
-              java(
-                """
-                  import java.security.Permission;
+                    java(
+                            """
+                                    import java.security.Permission;
 
-                  class PermissionPolicy {
-                      private final SecurityManager securityManager;
+                                    class PermissionPolicy {
+                                        private final SecurityManager securityManager;
 
-                      PermissionPolicy(SecurityManager securityManager) {
-                          this.securityManager = securityManager;
-                      }
+                                        PermissionPolicy(SecurityManager securityManager) {
+                                            this.securityManager = securityManager;
+                                        }
 
-                      static PermissionPolicy ofSystem() {
-                          return new PermissionPolicy(System.getSecurityManager());
-                      }
+                                        static PermissionPolicy ofSystem() {
+                                            return new PermissionPolicy(System.getSecurityManager());
+                                        }
 
-                      boolean isAllowed(Permission permission) {
-                          try {
-                              securityManager.checkPermission(permission);
-                              return true;
-                          } catch (SecurityException e) {
-                              return false;
-                          }
-                      }
-                  }
-                  """
-              )
+                                        boolean isAllowed(Permission permission) {
+                                            try {
+                                                securityManager.checkPermission(permission);
+                                                return true;
+                                            } catch (SecurityException e) {
+                                                return false;
+                                            }
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void keepCheckOnParameterReassignedFromSystemSecurityManager() {
             rewriteRun(
-              java(
-                """
-                  class Test {
-                      void read(SecurityManager sm, String file) {
-                          if (sm == null) {
-                              sm = System.getSecurityManager();
-                          }
-                          sm.checkRead(file);
-                      }
-                  }
-                  """
-              )
+                    java(
+                            """
+                                    class Test {
+                                        void read(SecurityManager sm, String file) {
+                                            if (sm == null) {
+                                                sm = System.getSecurityManager();
+                                            }
+                                            sm.checkRead(file);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void keepCheckOnLocalReassignedFromParameter() {
             rewriteRun(
-              java(
-                """
-                  class Test {
-                      void read(String file, SecurityManager fallback) {
-                          SecurityManager sm = System.getSecurityManager();
-                          if (sm == null) {
-                              sm = fallback;
-                          }
-                          sm.checkRead(file);
-                      }
-                  }
-                  """
-              )
+                    java(
+                            """
+                                    class Test {
+                                        void read(String file, SecurityManager fallback) {
+                                            SecurityManager sm = System.getSecurityManager();
+                                            if (sm == null) {
+                                                sm = fallback;
+                                            }
+                                            sm.checkRead(file);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void keepCheckOnFieldHoldingSystemSecurityManager() {
             rewriteRun(
-              java(
-                """
-                  class Test {
-                      private static final SecurityManager SM = System.getSecurityManager();
+                    java(
+                            """
+                                    class Test {
+                                        private static final SecurityManager SM = System.getSecurityManager();
 
-                      void exit(int status) {
-                          if (SM != null) {
-                              SM.checkExit(status);
-                          }
-                      }
-                  }
-                  """
-              )
+                                        void exit(int status) {
+                                            if (SM != null) {
+                                                SM.checkExit(status);
+                                            }
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void keepCheckOnInheritedFieldAssignedFromSystemSecurityManager() {
             rewriteRun(
-              java(
-                """
-                  class Base {
-                      protected SecurityManager sm;
+                    java(
+                            """
+                                    class Base {
+                                        protected SecurityManager sm;
 
-                      void setSecurityManager(SecurityManager sm) {
-                          this.sm = sm;
-                      }
-                  }
-                  """
-              ),
-              java(
-                """
-                  class Test extends Base {
-                      void exit(int status) {
-                          sm = System.getSecurityManager();
-                          sm.checkExit(status);
-                      }
-                  }
-                  """
-              )
+                                        void setSecurityManager(SecurityManager sm) {
+                                            this.sm = sm;
+                                        }
+                                    }
+                                    """
+                    ),
+                    java(
+                            """
+                                    class Test extends Base {
+                                        void exit(int status) {
+                                            sm = System.getSecurityManager();
+                                            sm.checkExit(status);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void keepChecksInSecurityManagerSubclass() {
             rewriteRun(
-              java(
-                """
-                  import java.security.Permission;
+                    java(
+                            """
+                                    import java.security.Permission;
 
-                  class SandboxSecurityManager extends SecurityManager {
-                      static boolean isInstalled() {
-                          return System.getSecurityManager() instanceof SandboxSecurityManager;
-                      }
+                                    class SandboxSecurityManager extends SecurityManager {
+                                        static boolean isInstalled() {
+                                            return System.getSecurityManager() instanceof SandboxSecurityManager;
+                                        }
 
-                      @Override
-                      public void checkPermission(Permission perm) {
-                          if (perm.getName().startsWith("exitVM")) {
-                              throw new SecurityException("exit");
-                          }
-                          super.checkPermission(perm);
-                      }
+                                        @Override
+                                        public void checkPermission(Permission perm) {
+                                            if (perm.getName().startsWith("exitVM")) {
+                                                throw new SecurityException("exit");
+                                            }
+                                            super.checkPermission(perm);
+                                        }
 
-                      @Override
-                      public void checkExit(int status) {
-                          checkPermission(new RuntimePermission("exitVM." + status));
-                      }
-                  }
-                  """
-              )
+                                        @Override
+                                        public void checkExit(int status) {
+                                            checkPermission(new RuntimePermission("exitVM." + status));
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

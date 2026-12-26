@@ -53,7 +53,7 @@ public class AddJakartaXmlBindRuntime extends ScanningRecipe<AddJakartaXmlBindRu
             Path nearest = null;
             for (Path candidate : projects) {
                 if ((candidate.toString().isEmpty() || source.startsWith(candidate)) &&
-                    (nearest == null || candidate.toString().length() > nearest.toString().length())) {
+                        (nearest == null || candidate.toString().length() > nearest.toString().length())) {
                     nearest = candidate;
                 }
             }
@@ -83,7 +83,7 @@ public class AddJakartaXmlBindRuntime extends ScanningRecipe<AddJakartaXmlBindRu
                     boolean imported = cu.getImports().stream().anyMatch(i -> {
                         String name = i.isStatic() ? "" : i.getTypeName();
                         return "javax.xml.bind.JAXBContext".equals(name) || "jakarta.xml.bind.JAXBContext".equals(name) ||
-                               "javax.xml.bind.*".equals(name) || "jakarta.xml.bind.*".equals(name);
+                                "javax.xml.bind.*".equals(name) || "jakarta.xml.bind.*".equals(name);
                     });
                     new JavaIsoVisitor<ExecutionContext>() {
                         @Override
@@ -93,8 +93,8 @@ public class AddJakartaXmlBindRuntime extends ScanningRecipe<AddJakartaXmlBindRu
                                         method.getMethodType().getDeclaringType().getFullyQualifiedName();
                                 String select = method.getSelect() == null ? "" : method.getSelect().printTrimmed(getCursor());
                                 if ("javax.xml.bind.JAXBContext".equals(owner) || "jakarta.xml.bind.JAXBContext".equals(owner) ||
-                                    "javax.xml.bind.JAXBContext".equals(select) || "jakarta.xml.bind.JAXBContext".equals(select) ||
-                                    imported && "JAXBContext".equals(select)) {
+                                        "javax.xml.bind.JAXBContext".equals(select) || "jakarta.xml.bind.JAXBContext".equals(select) ||
+                                        imported && "JAXBContext".equals(select)) {
                                     boolean test = cu.getMarkers().findFirst(JavaSourceSet.class)
                                             .map(s -> "test".equals(s.getName()))
                                             .orElse(cu.getSourcePath().toString().replace('\\', '/').contains("src/test/"));
@@ -115,10 +115,10 @@ public class AddJakartaXmlBindRuntime extends ScanningRecipe<AddJakartaXmlBindRu
         return new MavenIsoVisitor<ExecutionContext>() {
             private boolean isProvidedPlatform(MavenResolutionResult model, ResolvedDependency dependency) {
                 if (!dependency.isDirect() ||
-                    !("jakarta.platform".equals(dependency.getGroupId()) &&
-                      ("jakarta.jakartaee-api".equals(dependency.getArtifactId()) || "jakarta.jakartaee-web-api".equals(dependency.getArtifactId())) ||
-                      "javax".equals(dependency.getGroupId()) &&
-                      ("javaee-api".equals(dependency.getArtifactId()) || "javaee-web-api".equals(dependency.getArtifactId())))) {
+                        !("jakarta.platform".equals(dependency.getGroupId()) &&
+                                ("jakarta.jakartaee-api".equals(dependency.getArtifactId()) || "jakarta.jakartaee-web-api".equals(dependency.getArtifactId())) ||
+                                "javax".equals(dependency.getGroupId()) &&
+                                        ("javaee-api".equals(dependency.getArtifactId()) || "javaee-web-api".equals(dependency.getArtifactId())))) {
                     return false;
                 }
                 String declaredScope = model.getPom().getValue(dependency.getRequested().getScope());
@@ -148,10 +148,10 @@ public class AddJakartaXmlBindRuntime extends ScanningRecipe<AddJakartaXmlBindRu
                         .flatMap(e -> e.getValue().stream())
                         .anyMatch(d ->
                                 "org.glassfish.jaxb".equals(d.getGroupId()) && "jaxb-runtime".equals(d.getArtifactId()) ||
-                                "com.sun.xml.bind".equals(d.getGroupId()) && "jaxb-impl".equals(d.getArtifactId()) ||
-                                "org.eclipse.persistence".equals(d.getGroupId()) &&
-                                        ("org.eclipse.persistence.moxy".equals(d.getArtifactId()) || "eclipselink".equals(d.getArtifactId())) ||
-                                isProvidedPlatform(model, d));
+                                        "com.sun.xml.bind".equals(d.getGroupId()) && "jaxb-impl".equals(d.getArtifactId()) ||
+                                        "org.eclipse.persistence".equals(d.getGroupId()) &&
+                                                ("org.eclipse.persistence.moxy".equals(d.getArtifactId()) || "eclipselink".equals(d.getArtifactId())) ||
+                                        isProvidedPlatform(model, d));
                 if (hasProvider || "war".equals(model.getPom().getPackaging()) || "ear".equals(model.getPom().getPackaging())) {
                     return document;
                 }

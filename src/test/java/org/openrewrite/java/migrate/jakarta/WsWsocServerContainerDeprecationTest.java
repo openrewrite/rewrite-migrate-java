@@ -30,46 +30,46 @@ class WsWsocServerContainerDeprecationTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "WsWsocServerContainer_test"))
-          .recipe(Environment.builder()
-            .scanRuntimeClasspath("org.openrewrite.java.migrate.jakarta")
-            .build()
-            .activateRecipes("org.openrewrite.java.migrate.jakarta.WsWsocServerContainerDeprecation"));
+                .classpathFromResources(new InMemoryExecutionContext(), "WsWsocServerContainer_test"))
+                .recipe(Environment.builder()
+                        .scanRuntimeClasspath("org.openrewrite.java.migrate.jakarta")
+                        .build()
+                        .activateRecipes("org.openrewrite.java.migrate.jakarta.WsWsocServerContainerDeprecation"));
     }
 
     @DocumentExample
     @Test
     void deprecateWsWsocServerContainer() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import javax.servlet.http.HttpServletRequest;
-              import javax.servlet.http.HttpServletResponse;
+                //language=java
+                java(
+                        """
+                                import javax.servlet.http.HttpServletRequest;
+                                import javax.servlet.http.HttpServletResponse;
 
-              import com.ibm.websphere.wsoc.ServerEndpointConfig;
-              import com.ibm.websphere.wsoc.WsWsocServerContainer;
+                                import com.ibm.websphere.wsoc.ServerEndpointConfig;
+                                import com.ibm.websphere.wsoc.WsWsocServerContainer;
 
-              class Test {
-                  void doX(HttpServletRequest req, HttpServletResponse res, ServerEndpointConfig sConfig, java.util.Map<String,String> map){
-                      WsWsocServerContainer.doUpgrade(req, res, sConfig, map);
-                  }
-               }
-              """,
-            """
-              import javax.servlet.http.HttpServletRequest;
-              import javax.servlet.http.HttpServletResponse;
+                                class Test {
+                                    void doX(HttpServletRequest req, HttpServletResponse res, ServerEndpointConfig sConfig, java.util.Map<String,String> map){
+                                        WsWsocServerContainer.doUpgrade(req, res, sConfig, map);
+                                    }
+                                 }
+                                """,
+                        """
+                                import javax.servlet.http.HttpServletRequest;
+                                import javax.servlet.http.HttpServletResponse;
 
-              import com.ibm.websphere.wsoc.ServerEndpointConfig;
-              import jakarta.websocket.server.ServerContainer;
+                                import com.ibm.websphere.wsoc.ServerEndpointConfig;
+                                import jakarta.websocket.server.ServerContainer;
 
-              class Test {
-                  void doX(HttpServletRequest req, HttpServletResponse res, ServerEndpointConfig sConfig, java.util.Map<String,String> map){
-                      ServerContainer.upgradeHttpToWebSocket(req, res, sConfig, map);
-                  }
-               }
-              """
-          )
+                                class Test {
+                                    void doX(HttpServletRequest req, HttpServletResponse res, ServerEndpointConfig sConfig, java.util.Map<String,String> map){
+                                        ServerContainer.upgradeHttpToWebSocket(req, res, sConfig, map);
+                                    }
+                                 }
+                                """
+                )
         );
     }
 

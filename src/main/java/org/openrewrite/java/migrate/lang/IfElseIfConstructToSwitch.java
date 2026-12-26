@@ -44,7 +44,7 @@ public class IfElseIfConstructToSwitch extends Recipe {
     String displayName = "Replace if-else-if-else with switch";
 
     String description = "Replace if-else-if-else with switch statements. In order to be replaced with a switch, " +
-                "all conditions must be on the same variable and there must be at least three cases.";
+            "all conditions must be on the same variable and there must be at least three cases.";
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
@@ -69,13 +69,13 @@ public class IfElseIfConstructToSwitch extends Recipe {
                             if (case_.getBody() instanceof J.Block &&
                                     ((J.Block) case_.getBody()).getStatements().isEmpty() &&
                                     !((J.Block) case_.getBody()).getEnd().isEmpty()) {
-                                return case_.withBody( ((J.Block) case_.getBody())
-                                        .withPrefix( Space.SINGLE_SPACE )
-                                        .withEnd( Space.EMPTY ) );
+                                return case_.withBody(((J.Block) case_.getBody())
+                                        .withPrefix(Space.SINGLE_SPACE)
+                                        .withEnd(Space.EMPTY));
                             }
-                            return case_.withBody( case_.getBody().withPrefix( Space.SINGLE_SPACE ) );
+                            return case_.withBody(case_.getBody().withPrefix(Space.SINGLE_SPACE));
                         }
-                    }.visit( switch_, ctx, getCursor().getParentTreeCursor() );
+                    }.visit(switch_, ctx, getCursor().getParentTreeCursor());
                     return super.visitSwitch(switch_, ctx);
                 }
                 return super.visitIf(if_, ctx);
@@ -177,7 +177,7 @@ public class IfElseIfConstructToSwitch extends Recipe {
             if (patternMatchers.keySet().stream().anyMatch(instanceOf -> {
                 J clazz = instanceOf.getClazz();
                 return !(clazz instanceof J.Identifier || clazz instanceof J.FieldAccess || clazz instanceof J.ArrayType || clazz instanceof J.ParameterizedType) ||
-                       hasParameterizedArrayPattern(clazz);
+                        hasParameterizedArrayPattern(clazz);
             })) {
                 return false;
             }
@@ -331,29 +331,29 @@ public class IfElseIfConstructToSwitch extends Recipe {
                         }
                         J.Case case_ = (J.Case) stmt;
                         J.InstanceOf instanceOf = instanceOfs.next();
-                        J label = case_.getCaseLabels().get( 0 );
+                        J label = case_.getCaseLabels().get(0);
 
                         if (label instanceof J.VariableDeclarations) {
                             J.VariableDeclarations varDecl = (J.VariableDeclarations) label;
                             // Replace typeExpression with the original clazz (which has proper type info)
                             varDecl = varDecl.withTypeExpression(
                                     varDecl.getTypeExpression() != null ?
-                                            instanceOf.getClazz().withPrefix( varDecl.getTypeExpression().getPrefix() ) :
-                                            instanceOf.getClazz().withPrefix( Space.EMPTY ) );
+                                            instanceOf.getClazz().withPrefix(varDecl.getTypeExpression().getPrefix()) :
+                                            instanceOf.getClazz().withPrefix(Space.EMPTY));
                             // Fix variable type from original pattern
                             if (instanceOf.getPattern() instanceof J.Identifier && !varDecl.getVariables().isEmpty()) {
                                 J.Identifier originalPattern = (J.Identifier) instanceOf.getPattern();
-                                J.VariableDeclarations.NamedVariable var0 = varDecl.getVariables().get( 0 );
-                                varDecl = varDecl.withVariables( singletonList(
-                                        var0.withType( originalPattern.getType() )
-                                                .withName( var0.getName().withType( originalPattern.getType() ) ) ) );
+                                J.VariableDeclarations.NamedVariable var0 = varDecl.getVariables().get(0);
+                                varDecl = varDecl.withVariables(singletonList(
+                                        var0.withType(originalPattern.getType())
+                                                .withName(var0.getName().withType(originalPattern.getType()))));
                             }
-                            return case_.withCaseLabels( singletonList( varDecl.withPrefix( ensureLeadingSpace( label.getPrefix(), varDecl.getTypeExpression() ) ) ) );
+                            return case_.withCaseLabels(singletonList(varDecl.withPrefix(ensureLeadingSpace(label.getPrefix(), varDecl.getTypeExpression()))));
                         }
                         // JavaTemplate couldn't resolve the type, so no VariableDeclarations was produced.
                         // Reconstruct one from the original instanceof pattern.
-                        return case_.withCaseLabels( singletonList(
-                                buildVariableDeclarations( instanceOf, ensureLeadingSpace( label.getPrefix(), null ) ) ) );
+                        return case_.withCaseLabels(singletonList(
+                                buildVariableDeclarations(instanceOf, ensureLeadingSpace(label.getPrefix(), null))));
                     })));
         }
 

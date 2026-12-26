@@ -44,10 +44,10 @@ public class LombokValToFinalVar extends Recipe {
     final String description = "Prefer the Java standard library's `final var` and `var` over third-party usage of Lombok's `lombok.val` and `lombok.var` in Java 10 or higher.";
 
     @Getter
-    final Set<String> tags = singleton( "lombok" );
+    final Set<String> tags = singleton("lombok");
 
     @Getter
-    final Duration estimatedEffortPerOccurrence = Duration.ofMinutes( 1 );
+    final Duration estimatedEffortPerOccurrence = Duration.ofMinutes(1);
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {

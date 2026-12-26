@@ -33,88 +33,88 @@ class JohnzonJavaxtoJakartaTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(
-          Environment.builder()
-            .scanRuntimeClasspath("org.openrewrite.java.migrate")
-            .build()
-            .activateRecipes("org.openrewrite.java.migrate.jakarta.JohnzonJavaxToJakarta")
+                Environment.builder()
+                        .scanRuntimeClasspath("org.openrewrite.java.migrate")
+                        .build()
+                        .activateRecipes("org.openrewrite.java.migrate.jakarta.JohnzonJavaxToJakarta")
         ).parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "johnzon-core"));
     }
 
     @Test
     void migrateJohnzonDependencies() {
         rewriteRun(
-          mavenProject("demo",
-            pomXml(
-              //language=xml
-              """
-                <project>
-                    <groupId>com.example.ehcache</groupId>
-                    <artifactId>johnzon-legacy</artifactId>
-                    <version>1.0.0</version>
-                    <properties>
-                        <johnzon.version>1.2.5</johnzon.version>
-                    </properties>
-                    <dependencies>
-                        <dependency>
-                            <groupId>org.apache.johnzon</groupId>
-                            <artifactId>johnzon-core</artifactId>
-                            <version>${johnzon.version}</version>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """,
-              spec -> spec.after(actual -> {
-                  assertThat(actual).isNotNull();
-                  Matcher version = Pattern.compile("<johnzon.version>([0-9]+\\.[0-9]+\\.[0-9]+)</johnzon.version>")
-                    .matcher(actual);
+                mavenProject("demo",
+                        pomXml(
+                                //language=xml
+                                """
+                                        <project>
+                                            <groupId>com.example.ehcache</groupId>
+                                            <artifactId>johnzon-legacy</artifactId>
+                                            <version>1.0.0</version>
+                                            <properties>
+                                                <johnzon.version>1.2.5</johnzon.version>
+                                            </properties>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>org.apache.johnzon</groupId>
+                                                    <artifactId>johnzon-core</artifactId>
+                                                    <version>${johnzon.version}</version>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """,
+                                spec -> spec.after(actual -> {
+                                    assertThat(actual).isNotNull();
+                                    Matcher version = Pattern.compile("<johnzon.version>([0-9]+\\.[0-9]+\\.[0-9]+)</johnzon.version>")
+                                            .matcher(actual);
 
-                  Matcher jsonApiVersion = Pattern.compile("(?s)<artifactId>jakarta\\.json-api</artifactId>\\s*<version>(2\\.1\\.\\d+)</version>")
-                    .matcher(actual);
-                  assertThat(jsonApiVersion.find()).describedAs("Expected jakarta.json-api 2.1.x version in %s", actual).isTrue();
+                                    Matcher jsonApiVersion = Pattern.compile("(?s)<artifactId>jakarta\\.json-api</artifactId>\\s*<version>(2\\.1\\.\\d+)</version>")
+                                            .matcher(actual);
+                                    assertThat(jsonApiVersion.find()).describedAs("Expected jakarta.json-api 2.1.x version in %s", actual).isTrue();
 
-                  assertThat(version.find()).isTrue();
-                  return """
-                <project>
-                    <groupId>com.example.ehcache</groupId>
-                    <artifactId>johnzon-legacy</artifactId>
-                    <version>1.0.0</version>
-                    <properties>
-                        <johnzon.version>%s</johnzon.version>
-                    </properties>
-                    <dependencies>
-                        <dependency>
-                            <groupId>org.apache.johnzon</groupId>
-                            <artifactId>johnzon-core</artifactId>
-                            <version>${johnzon.version}</version>
-                        </dependency>
-                        <dependency>
-                            <groupId>jakarta.json</groupId>
-                            <artifactId>jakarta.json-api</artifactId>
-                            <version>%s</version>
-                            <scope>provided</scope>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """.formatted(version.group(1), jsonApiVersion.group(1));
-              })
-            ),
-            srcMainJava(
-              java(
-                //language=java
-                """
-                package com.example.demo;
+                                    assertThat(version.find()).isTrue();
+                                    return """
+                                            <project>
+                                                <groupId>com.example.ehcache</groupId>
+                                                <artifactId>johnzon-legacy</artifactId>
+                                                <version>1.0.0</version>
+                                                <properties>
+                                                    <johnzon.version>%s</johnzon.version>
+                                                </properties>
+                                                <dependencies>
+                                                    <dependency>
+                                                        <groupId>org.apache.johnzon</groupId>
+                                                        <artifactId>johnzon-core</artifactId>
+                                                        <version>${johnzon.version}</version>
+                                                    </dependency>
+                                                    <dependency>
+                                                        <groupId>jakarta.json</groupId>
+                                                        <artifactId>jakarta.json-api</artifactId>
+                                                        <version>%s</version>
+                                                        <scope>provided</scope>
+                                                    </dependency>
+                                                </dependencies>
+                                            </project>
+                                            """.formatted(version.group(1), jsonApiVersion.group(1));
+                                })
+                        ),
+                        srcMainJava(
+                                java(
+                                        //language=java
+                                        """
+                                                package com.example.demo;
 
-                import org.apache.johnzon.core.Snippet;
+                                                import org.apache.johnzon.core.Snippet;
 
-                public class A {
+                                                public class A {
 
-                    void foo(Snippet snippet, String str) {
-                    }
-                }
-                """
-              )
-            )
-          )
+                                                    void foo(Snippet snippet, String str) {
+                                                    }
+                                                }
+                                                """
+                                )
+                        )
+                )
         );
     }
 }

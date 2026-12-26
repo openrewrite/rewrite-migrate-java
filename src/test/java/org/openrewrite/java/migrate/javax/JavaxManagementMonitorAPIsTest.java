@@ -29,9 +29,9 @@ class JavaxManagementMonitorAPIsTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(Environment.builder()
-          .scanRuntimeClasspath("org.openrewrite.java.migrate.javax")
-          .build()
-          .activateRecipes("org.openrewrite.java.migrate.javax.JavaxManagementMonitorAPIs"));
+                .scanRuntimeClasspath("org.openrewrite.java.migrate.javax")
+                .build()
+                .activateRecipes("org.openrewrite.java.migrate.javax.JavaxManagementMonitorAPIs"));
     }
 
     @DocumentExample
@@ -39,28 +39,28 @@ class JavaxManagementMonitorAPIsTest implements RewriteTest {
     void counterMonitorSetInitThreshold() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import javax.management.monitor.CounterMonitor;
+                java(
+                        """
+                                import javax.management.monitor.CounterMonitor;
 
-              public class Test {
-                  public void method() {
-                      CounterMonitor monitor = new CounterMonitor();
-                      monitor.setThreshold(10);
-                  }
-              }
-              """,
-            """
-              import javax.management.monitor.CounterMonitor;
+                                public class Test {
+                                    public void method() {
+                                        CounterMonitor monitor = new CounterMonitor();
+                                        monitor.setThreshold(10);
+                                    }
+                                }
+                                """,
+                        """
+                                import javax.management.monitor.CounterMonitor;
 
-              public class Test {
-                  public void method() {
-                      CounterMonitor monitor = new CounterMonitor();
-                      monitor.setInitThreshold(10);
-                  }
-              }
-              """
-          )
+                                public class Test {
+                                    public void method() {
+                                        CounterMonitor monitor = new CounterMonitor();
+                                        monitor.setInitThreshold(10);
+                                    }
+                                }
+                                """
+                )
         );
     }
 

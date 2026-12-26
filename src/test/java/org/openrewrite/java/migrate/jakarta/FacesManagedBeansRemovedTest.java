@@ -35,96 +35,96 @@ class FacesManagedBeansRemovedTest implements RewriteTest {
     @Test
     void updateFacesManagedBeanFromEE8() {
         rewriteRun(
-          spec -> spec
-            .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-              "cdi-api-2.0.SP1",
-              "jsf-api-2.1.29-11",
-              "jakarta.enterprise.cdi-api-4.0.1")),
-          //language=java
-          java(
-            """
-              import javax.faces.bean.ApplicationScoped;
-              import javax.faces.bean.RequestScoped;
-              import javax.faces.bean.SessionScoped;
-              import javax.faces.bean.ManagedProperty;
-              import javax.faces.bean.NoneScoped;
-              import javax.faces.bean.ViewScoped;
+                spec -> spec
+                        .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                                "cdi-api-2.0.SP1",
+                                "jsf-api-2.1.29-11",
+                                "jakarta.enterprise.cdi-api-4.0.1")),
+                //language=java
+                java(
+                        """
+                                import javax.faces.bean.ApplicationScoped;
+                                import javax.faces.bean.RequestScoped;
+                                import javax.faces.bean.SessionScoped;
+                                import javax.faces.bean.ManagedProperty;
+                                import javax.faces.bean.NoneScoped;
+                                import javax.faces.bean.ViewScoped;
 
-              @ApplicationScoped
-              @RequestScoped
-              @SessionScoped
-              @ManagedProperty
-              @NoneScoped
-              @ViewScoped
-              public class ApplicationBean2 {
-              }
-              """,
-            """
-              import jakarta.enterprise.context.ApplicationScoped;
-              import jakarta.enterprise.context.Dependent;
-              import jakarta.enterprise.context.RequestScoped;
-              import jakarta.enterprise.context.SessionScoped;
-              import jakarta.faces.annotation.ManagedProperty;
-              import jakarta.faces.view.ViewScoped;
+                                @ApplicationScoped
+                                @RequestScoped
+                                @SessionScoped
+                                @ManagedProperty
+                                @NoneScoped
+                                @ViewScoped
+                                public class ApplicationBean2 {
+                                }
+                                """,
+                        """
+                                import jakarta.enterprise.context.ApplicationScoped;
+                                import jakarta.enterprise.context.Dependent;
+                                import jakarta.enterprise.context.RequestScoped;
+                                import jakarta.enterprise.context.SessionScoped;
+                                import jakarta.faces.annotation.ManagedProperty;
+                                import jakarta.faces.view.ViewScoped;
 
-              @ApplicationScoped
-              @RequestScoped
-              @SessionScoped
-              @ManagedProperty
-              @Dependent
-              @ViewScoped
-              public class ApplicationBean2 {
-              }
-              """
-          )
+                                @ApplicationScoped
+                                @RequestScoped
+                                @SessionScoped
+                                @ManagedProperty
+                                @Dependent
+                                @ViewScoped
+                                public class ApplicationBean2 {
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void updateFacesManagedBeanFromEE9() {
         rewriteRun(
-          spec -> spec
-            .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-              "cdi-api-2.0.SP1",
-              "jakarta.faces-api-3.0.0",
-              "jakarta.enterprise.cdi-api-4.0.1")),
-          //language=java
-          java(
-            """
-              import jakarta.faces.bean.ApplicationScoped;
-              import jakarta.faces.bean.RequestScoped;
-              import jakarta.faces.bean.SessionScoped;
-              import jakarta.faces.bean.ManagedProperty;
-              import jakarta.faces.bean.NoneScoped;
-              import jakarta.faces.bean.ViewScoped;
+                spec -> spec
+                        .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                                "cdi-api-2.0.SP1",
+                                "jakarta.faces-api-3.0.0",
+                                "jakarta.enterprise.cdi-api-4.0.1")),
+                //language=java
+                java(
+                        """
+                                import jakarta.faces.bean.ApplicationScoped;
+                                import jakarta.faces.bean.RequestScoped;
+                                import jakarta.faces.bean.SessionScoped;
+                                import jakarta.faces.bean.ManagedProperty;
+                                import jakarta.faces.bean.NoneScoped;
+                                import jakarta.faces.bean.ViewScoped;
 
-              @ApplicationScoped
-              @RequestScoped
-              @SessionScoped
-              @ManagedProperty
-              @NoneScoped
-              @ViewScoped
-              public class ApplicationBean2 {
-              }
-              """,
-            """
-              import jakarta.enterprise.context.ApplicationScoped;
-              import jakarta.enterprise.context.Dependent;
-              import jakarta.enterprise.context.RequestScoped;
-              import jakarta.enterprise.context.SessionScoped;
-              import jakarta.faces.annotation.ManagedProperty;
-              import jakarta.faces.view.ViewScoped;
+                                @ApplicationScoped
+                                @RequestScoped
+                                @SessionScoped
+                                @ManagedProperty
+                                @NoneScoped
+                                @ViewScoped
+                                public class ApplicationBean2 {
+                                }
+                                """,
+                        """
+                                import jakarta.enterprise.context.ApplicationScoped;
+                                import jakarta.enterprise.context.Dependent;
+                                import jakarta.enterprise.context.RequestScoped;
+                                import jakarta.enterprise.context.SessionScoped;
+                                import jakarta.faces.annotation.ManagedProperty;
+                                import jakarta.faces.view.ViewScoped;
 
-              @ApplicationScoped
-              @RequestScoped
-              @SessionScoped
-              @ManagedProperty
-              @Dependent
-              @ViewScoped
-              public class ApplicationBean2 {
-              }
-              """
-          )
+                                @ApplicationScoped
+                                @RequestScoped
+                                @SessionScoped
+                                @ManagedProperty
+                                @Dependent
+                                @ViewScoped
+                                public class ApplicationBean2 {
+                                }
+                                """
+                )
         );
     }
 }

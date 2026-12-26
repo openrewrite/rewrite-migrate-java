@@ -36,7 +36,7 @@ public class AnnotateTypesVisitor extends JavaIsoVisitor<Set<String>> {
     public J.ClassDeclaration visitClassDeclaration(J.ClassDeclaration classDecl, Set<String> injectedTypes) {
         J.ClassDeclaration cd = super.visitClassDeclaration(classDecl, injectedTypes);
         if (cd.getType() != null && injectedTypes.contains(cd.getType().getFullyQualifiedName()) &&
-            cd.getLeadingAnnotations().stream().noneMatch(annotationMatcher::matches)) {
+                cd.getLeadingAnnotations().stream().noneMatch(annotationMatcher::matches)) {
             maybeAddImport(annotationToBeAdded);
             String[] split = annotationToBeAdded.split("\\.");
             String className = split[split.length - 1];

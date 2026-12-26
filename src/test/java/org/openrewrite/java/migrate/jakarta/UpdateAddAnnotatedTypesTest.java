@@ -28,46 +28,46 @@ class UpdateAddAnnotatedTypesTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "jakarta.enterprise.cdi-api-3.0.1"))
-          .recipe(new UpdateAddAnnotatedTypes());
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "jakarta.enterprise.cdi-api-3.0.1"))
+                .recipe(new UpdateAddAnnotatedTypes());
     }
 
     @DocumentExample
     @Test
     void addAnnotatedType() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import jakarta.enterprise.inject.spi.AnnotatedType;
-              import jakarta.enterprise.inject.spi.BeanManager;
-              import jakarta.enterprise.inject.spi.BeforeBeanDiscovery;
+                //language=java
+                java(
+                        """
+                                import jakarta.enterprise.inject.spi.AnnotatedType;
+                                import jakarta.enterprise.inject.spi.BeanManager;
+                                import jakarta.enterprise.inject.spi.BeforeBeanDiscovery;
 
-              class Foo {
-                void bar(BeforeBeanDiscovery beforeBeanDiscovery, BeanManager beanManager) {
-                  AnnotatedType<String> producerType = beanManager.createAnnotatedType(String.class);
-                  beforeBeanDiscovery.addAnnotatedType(producerType); // Flag this one
-                  beforeBeanDiscovery.addAnnotatedType(producerType, "my unique id"); // Not this one
-                  beforeBeanDiscovery.addAnnotatedType(String.class, "my other unique id"); // Not this one
-                }
-              }
-              """,
-            """
-              import jakarta.enterprise.inject.spi.AnnotatedType;
-              import jakarta.enterprise.inject.spi.BeanManager;
-              import jakarta.enterprise.inject.spi.BeforeBeanDiscovery;
+                                class Foo {
+                                  void bar(BeforeBeanDiscovery beforeBeanDiscovery, BeanManager beanManager) {
+                                    AnnotatedType<String> producerType = beanManager.createAnnotatedType(String.class);
+                                    beforeBeanDiscovery.addAnnotatedType(producerType); // Flag this one
+                                    beforeBeanDiscovery.addAnnotatedType(producerType, "my unique id"); // Not this one
+                                    beforeBeanDiscovery.addAnnotatedType(String.class, "my other unique id"); // Not this one
+                                  }
+                                }
+                                """,
+                        """
+                                import jakarta.enterprise.inject.spi.AnnotatedType;
+                                import jakarta.enterprise.inject.spi.BeanManager;
+                                import jakarta.enterprise.inject.spi.BeforeBeanDiscovery;
 
-              class Foo {
-                void bar(BeforeBeanDiscovery beforeBeanDiscovery, BeanManager beanManager) {
-                  AnnotatedType<String> producerType = beanManager.createAnnotatedType(String.class);
-                  beforeBeanDiscovery.addAnnotatedType(producerType, null); // Flag this one
-                  beforeBeanDiscovery.addAnnotatedType(producerType, "my unique id"); // Not this one
-                  beforeBeanDiscovery.addAnnotatedType(String.class, "my other unique id"); // Not this one
-                }
-              }
-              """
-          )
+                                class Foo {
+                                  void bar(BeforeBeanDiscovery beforeBeanDiscovery, BeanManager beanManager) {
+                                    AnnotatedType<String> producerType = beanManager.createAnnotatedType(String.class);
+                                    beforeBeanDiscovery.addAnnotatedType(producerType, null); // Flag this one
+                                    beforeBeanDiscovery.addAnnotatedType(producerType, "my unique id"); // Not this one
+                                    beforeBeanDiscovery.addAnnotatedType(String.class, "my other unique id"); // Not this one
+                                  }
+                                }
+                                """
+                )
         );
     }
 

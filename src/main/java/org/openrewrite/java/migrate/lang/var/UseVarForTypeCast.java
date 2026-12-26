@@ -82,8 +82,8 @@ public class UseVarForTypeCast extends Recipe {
 
             private boolean isInsideMethod(Cursor cursor) {
                 return cursor.dropParentUntil(p -> p instanceof J.MethodDeclaration ||
-                                p instanceof J.ClassDeclaration ||
-                                Cursor.ROOT_VALUE.equals(p))
+                        p instanceof J.ClassDeclaration ||
+                        Cursor.ROOT_VALUE.equals(p))
                         .getValue() instanceof J.MethodDeclaration;
             }
 

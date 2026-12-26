@@ -39,7 +39,7 @@ public class UseLombokGetter extends Recipe {
 
     String description = "Convert trivial getter methods to `@Getter` annotations on their respective fields.";
 
-    Set<String> tags = singleton( "lombok" );
+    Set<String> tags = singleton("lombok");
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
@@ -48,14 +48,14 @@ public class UseLombokGetter extends Recipe {
             public J.@Nullable MethodDeclaration visitMethodDeclaration(J.MethodDeclaration method, ExecutionContext ctx) {
                 if (LombokUtils.isGetter(getCursor())) {
                     Expression returnExpression = ((J.Return) method.getBody().getStatements().get(0)).getExpression();
-					List<J.Annotation> onMethodAnnotations = service(AnnotationService.class).getAllAnnotations(getCursor());
-					if (returnExpression instanceof J.Identifier &&
+                    List<J.Annotation> onMethodAnnotations = service(AnnotationService.class).getAllAnnotations(getCursor());
+                    if (returnExpression instanceof J.Identifier &&
                             ((J.Identifier) returnExpression).getFieldType() != null) {
                         doAfterVisit(new FieldAnnotator(
                                 Getter.class,
                                 ((J.Identifier) returnExpression).getFieldType(),
                                 LombokUtils.getAccessLevel(method),
-								onMethodAnnotations));
+                                onMethodAnnotations));
                         return null;
                     }
                     if (returnExpression instanceof J.FieldAccess &&
@@ -64,7 +64,7 @@ public class UseLombokGetter extends Recipe {
                                 Getter.class,
                                 ((J.FieldAccess) returnExpression).getName().getFieldType(),
                                 LombokUtils.getAccessLevel(method),
-								onMethodAnnotations));
+                                onMethodAnnotations));
                         return null;
                     }
                 }

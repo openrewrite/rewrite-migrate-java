@@ -43,7 +43,7 @@ abstract class AbstractNoGuavaImmutableOf extends Recipe {
 
     @Option(displayName = "Convert return type",
             description = "Also convert declared types from the Guava type to the Java type. " +
-                          "The default value is false.",
+                    "The default value is false.",
             example = "true",
             required = false)
     @Nullable
@@ -84,7 +84,7 @@ abstract class AbstractNoGuavaImmutableOf extends Recipe {
     }
 
     @Getter
-    final Duration estimatedEffortPerOccurrence = Duration.ofMinutes( 10 );
+    final Duration estimatedEffortPerOccurrence = Duration.ofMinutes(10);
 
     boolean isConvertible(List<Expression> arguments) {
         return true;
@@ -109,7 +109,7 @@ abstract class AbstractNoGuavaImmutableOf extends Recipe {
                 // where Guava's `of(array)` holds the array as one element
                 JavaType onlyArgument = mi.getArguments().size() == 1 ? mi.getArguments().get(0).getType() : null;
                 if ("of".equals(methodName) && onlyArgument instanceof JavaType.Array &&
-                    !(((JavaType.Array) onlyArgument).getElemType() instanceof JavaType.Primitive)) {
+                        !(((JavaType.Array) onlyArgument).getElemType() instanceof JavaType.Primitive)) {
                     return mi;
                 }
                 if (!isConvertible(mi.getArguments())) {
@@ -122,7 +122,7 @@ abstract class AbstractNoGuavaImmutableOf extends Recipe {
                         .filter(arg -> !(arg instanceof J.Empty))
                         .toArray();
                 String template = getShortType(javaType) + "." + methodName +
-                                  "(" + String.join(", ", nCopies(templateArguments.length, "#{any()}")) + ")";
+                        "(" + String.join(", ", nCopies(templateArguments.length, "#{any()}")) + ")";
                 J.MethodInvocation m = JavaTemplate.builder(template)
                         .imports(javaType)
                         .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "guava"))
@@ -138,8 +138,8 @@ abstract class AbstractNoGuavaImmutableOf extends Recipe {
             public J.VariableDeclarations visitVariableDeclarations(J.VariableDeclarations multiVariable, ExecutionContext ctx) {
                 J.VariableDeclarations mv = (J.VariableDeclarations) super.visitVariableDeclarations(multiVariable, ctx);
                 if (Boolean.TRUE.equals(convertReturnType) &&
-                    multiVariable != mv &&
-                    TypeUtils.isOfClassType(mv.getType(), guavaType)) {
+                        multiVariable != mv &&
+                        TypeUtils.isOfClassType(mv.getType(), guavaType)) {
                     JavaType newType = JavaType.buildType(javaType);
                     mv = mv.withTypeExpression(mv.getTypeExpression() == null ?
                             null : createNewTypeExpression(mv.getTypeExpression(), newType));
@@ -262,8 +262,8 @@ abstract class AbstractNoGuavaImmutableOf extends Recipe {
             private boolean isParentTypeMatched(@Nullable JavaType type) {
                 JavaType.FullyQualified fq = TypeUtils.asFullyQualified(type);
                 return TypeUtils.isOfClassType(fq, javaType) ||
-                       (Boolean.TRUE.equals(convertReturnType) && TypeUtils.isOfClassType(fq, guavaType)) ||
-                       TypeUtils.isOfClassType(fq, "java.lang.Object");
+                        (Boolean.TRUE.equals(convertReturnType) && TypeUtils.isOfClassType(fq, guavaType)) ||
+                        TypeUtils.isOfClassType(fq, "java.lang.Object");
             }
         });
     }

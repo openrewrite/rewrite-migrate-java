@@ -35,92 +35,92 @@ class ChangeMethodInvocationReturnTypeTest implements RewriteTest {
     @Test
     void replaceVariableAssignment() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class Foo {
-                  void bar() {
-                      int one = Integer.parseInt("1");
-                  }
-              }
-              """,
-            """
-              class Foo {
-                  void bar() {
-                      long one = Integer.parseInt("1");
-                  }
-              }
-              """
-          )
+                //language=java
+                java(
+                        """
+                                class Foo {
+                                    void bar() {
+                                        int one = Integer.parseInt("1");
+                                    }
+                                }
+                                """,
+                        """
+                                class Foo {
+                                    void bar() {
+                                        long one = Integer.parseInt("1");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void shouldOnlyChangeTargetMethodAssignments() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class Foo {
-                  void bar() {
-                      int zero = Integer.valueOf("0");
-                      int one = Integer.parseInt("1");
-                      int two = Integer.valueOf("2");
-                  }
-              }
-              """,
-            """
-              class Foo {
-                  void bar() {
-                      int zero = Integer.valueOf("0");
-                      long one = Integer.parseInt("1");
-                      int two = Integer.valueOf("2");
-                  }
-              }
-              """
-          )
+                //language=java
+                java(
+                        """
+                                class Foo {
+                                    void bar() {
+                                        int zero = Integer.valueOf("0");
+                                        int one = Integer.parseInt("1");
+                                        int two = Integer.valueOf("2");
+                                    }
+                                }
+                                """,
+                        """
+                                class Foo {
+                                    void bar() {
+                                        int zero = Integer.valueOf("0");
+                                        long one = Integer.parseInt("1");
+                                        int two = Integer.valueOf("2");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void replaceVariableAssignmentFullyQualified() {
         rewriteRun(
-          spec -> spec.recipe(new ChangeMethodInvocationReturnType("bar.Bar bar()", "java.math.BigInteger"))
-            .parser(JavaParser.fromJavaVersion()
-              //language=java
-              .dependsOn(
-                """
-                  package bar;
-                  public class Bar {
-                      public static Integer bar() {
-                          return null;
-                      }
-                  }
-                  """
-              )
-            ),
-          //language=java
-          java(
-            """
-              import bar.Bar;
-              class Foo {
-                  void foo() {
-                      Integer one = Bar.bar();
-                  }
-              }
-              """,
-            """
-              import bar.Bar;
+                spec -> spec.recipe(new ChangeMethodInvocationReturnType("bar.Bar bar()", "java.math.BigInteger"))
+                        .parser(JavaParser.fromJavaVersion()
+                                //language=java
+                                .dependsOn(
+                                        """
+                                                package bar;
+                                                public class Bar {
+                                                    public static Integer bar() {
+                                                        return null;
+                                                    }
+                                                }
+                                                """
+                                )
+                        ),
+                //language=java
+                java(
+                        """
+                                import bar.Bar;
+                                class Foo {
+                                    void foo() {
+                                        Integer one = Bar.bar();
+                                    }
+                                }
+                                """,
+                        """
+                                import bar.Bar;
 
-              import java.math.BigInteger;
+                                import java.math.BigInteger;
 
-              class Foo {
-                  void foo() {
-                      BigInteger one = Bar.bar();
-                  }
-              }
-              """
-          )
+                                class Foo {
+                                    void foo() {
+                                        BigInteger one = Bar.bar();
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

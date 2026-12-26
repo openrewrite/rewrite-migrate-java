@@ -29,71 +29,71 @@ class UpdateBeanManagerMethodsTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "jakarta.enterprise.cdi-api-3.0.1"))
-          .recipe(new UpdateBeanManagerMethods());
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                        "jakarta.enterprise.cdi-api-3.0.1"))
+                .recipe(new UpdateBeanManagerMethods());
     }
 
     @DocumentExample
     @Test
     void fireEvent() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import jakarta.enterprise.inject.spi.BeanManager;
-              import jakarta.enterprise.inject.spi.BeforeBeanDiscovery;
-              import java.util.Set;
+                //language=java
+                java(
+                        """
+                                import jakarta.enterprise.inject.spi.BeanManager;
+                                import jakarta.enterprise.inject.spi.BeforeBeanDiscovery;
+                                import java.util.Set;
 
-              class Foo {
-                  void bar(BeanManager beanManager, BeforeBeanDiscovery beforeBeanDiscovery) {
-                      beanManager.fireEvent(beforeBeanDiscovery);
-                  }
-              }
-              """,
-            """
-              import jakarta.enterprise.inject.spi.BeanManager;
-              import jakarta.enterprise.inject.spi.BeforeBeanDiscovery;
-              import java.util.Set;
+                                class Foo {
+                                    void bar(BeanManager beanManager, BeforeBeanDiscovery beforeBeanDiscovery) {
+                                        beanManager.fireEvent(beforeBeanDiscovery);
+                                    }
+                                }
+                                """,
+                        """
+                                import jakarta.enterprise.inject.spi.BeanManager;
+                                import jakarta.enterprise.inject.spi.BeforeBeanDiscovery;
+                                import java.util.Set;
 
-              class Foo {
-                  void bar(BeanManager beanManager, BeforeBeanDiscovery beforeBeanDiscovery) {
-                      beanManager.getEvent().fire(beforeBeanDiscovery);
-                  }
-              }
-              """
-          )
+                                class Foo {
+                                    void bar(BeanManager beanManager, BeforeBeanDiscovery beforeBeanDiscovery) {
+                                        beanManager.getEvent().fire(beforeBeanDiscovery);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void createInjectionTarget() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import jakarta.enterprise.inject.spi.AnnotatedType;
-              import jakarta.enterprise.inject.spi.BeanManager;
+                //language=java
+                java(
+                        """
+                                import jakarta.enterprise.inject.spi.AnnotatedType;
+                                import jakarta.enterprise.inject.spi.BeanManager;
 
-              class Foo {
-                  void bar(BeanManager beanManager) {
-                      AnnotatedType<String> producerType = beanManager.createAnnotatedType(String.class);
-                      beanManager.createInjectionTarget(producerType);
-                  }
-              }
-              """,
-            """
-              import jakarta.enterprise.inject.spi.AnnotatedType;
-              import jakarta.enterprise.inject.spi.BeanManager;
+                                class Foo {
+                                    void bar(BeanManager beanManager) {
+                                        AnnotatedType<String> producerType = beanManager.createAnnotatedType(String.class);
+                                        beanManager.createInjectionTarget(producerType);
+                                    }
+                                }
+                                """,
+                        """
+                                import jakarta.enterprise.inject.spi.AnnotatedType;
+                                import jakarta.enterprise.inject.spi.BeanManager;
 
-              class Foo {
-                  void bar(BeanManager beanManager) {
-                      AnnotatedType<String> producerType = beanManager.createAnnotatedType(String.class);
-                      beanManager.getInjectionTargetFactory(producerType).createInjectionTarget(null);
-                  }
-              }
-              """
-          )
+                                class Foo {
+                                    void bar(BeanManager beanManager) {
+                                        AnnotatedType<String> producerType = beanManager.createAnnotatedType(String.class);
+                                        beanManager.getInjectionTargetFactory(producerType).createInjectionTarget(null);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -101,39 +101,39 @@ class UpdateBeanManagerMethodsTest implements RewriteTest {
     @Test
     void fireEventWithClassifiers() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.lang.annotation.Annotation;
-              import jakarta.enterprise.inject.spi.BeanManager;
-              import jakarta.enterprise.inject.spi.BeforeBeanDiscovery;
-              import java.util.Set;
+                //language=java
+                java(
+                        """
+                                import java.lang.annotation.Annotation;
+                                import jakarta.enterprise.inject.spi.BeanManager;
+                                import jakarta.enterprise.inject.spi.BeforeBeanDiscovery;
+                                import java.util.Set;
 
-              class Foo {
-                  void one(BeanManager beanManager, BeforeBeanDiscovery beforeBeanDiscovery, Annotation classifier) {
-                      beanManager.fireEvent(beforeBeanDiscovery, classifier);
-                  }
-                  void two(BeanManager beanManager, BeforeBeanDiscovery beforeBeanDiscovery, Annotation classifier) {
-                      beanManager.fireEvent(beforeBeanDiscovery, classifier, classifier);
-                  }
-              }
-              """,
-            """
-              import java.lang.annotation.Annotation;
-              import jakarta.enterprise.inject.spi.BeanManager;
-              import jakarta.enterprise.inject.spi.BeforeBeanDiscovery;
-              import java.util.Set;
+                                class Foo {
+                                    void one(BeanManager beanManager, BeforeBeanDiscovery beforeBeanDiscovery, Annotation classifier) {
+                                        beanManager.fireEvent(beforeBeanDiscovery, classifier);
+                                    }
+                                    void two(BeanManager beanManager, BeforeBeanDiscovery beforeBeanDiscovery, Annotation classifier) {
+                                        beanManager.fireEvent(beforeBeanDiscovery, classifier, classifier);
+                                    }
+                                }
+                                """,
+                        """
+                                import java.lang.annotation.Annotation;
+                                import jakarta.enterprise.inject.spi.BeanManager;
+                                import jakarta.enterprise.inject.spi.BeforeBeanDiscovery;
+                                import java.util.Set;
 
-              class Foo {
-                  void one(BeanManager beanManager, BeforeBeanDiscovery beforeBeanDiscovery, Annotation classifier) {
-                      beanManager.getEvent().select(classifier).fire(beforeBeanDiscovery);
-                  }
-                  void two(BeanManager beanManager, BeforeBeanDiscovery beforeBeanDiscovery, Annotation classifier) {
-                      beanManager.getEvent().select(classifier, classifier).fire(beforeBeanDiscovery);
-                  }
-              }
-              """
-          )
+                                class Foo {
+                                    void one(BeanManager beanManager, BeforeBeanDiscovery beforeBeanDiscovery, Annotation classifier) {
+                                        beanManager.getEvent().select(classifier).fire(beforeBeanDiscovery);
+                                    }
+                                    void two(BeanManager beanManager, BeforeBeanDiscovery beforeBeanDiscovery, Annotation classifier) {
+                                        beanManager.getEvent().select(classifier, classifier).fire(beforeBeanDiscovery);
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

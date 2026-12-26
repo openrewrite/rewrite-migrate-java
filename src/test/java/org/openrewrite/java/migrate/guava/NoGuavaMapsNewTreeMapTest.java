@@ -30,8 +30,8 @@ class NoGuavaMapsNewTreeMapTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipeFromResources("org.openrewrite.java.migrate.guava.NoGuavaMapsNewTreeMap")
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"));
+                .recipeFromResources("org.openrewrite.java.migrate.guava.NoGuavaMapsNewTreeMap")
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"));
     }
 
     @DocumentExample
@@ -39,24 +39,24 @@ class NoGuavaMapsNewTreeMapTest implements RewriteTest {
     void replaceWithNewTreeMap() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.collect.*;
-              import java.util.Map;
+                java(
+                        """
+                                import com.google.common.collect.*;
+                                import java.util.Map;
 
-              class Test {
-                  Map<Integer, Integer> cardinalsWorldSeries = Maps.newTreeMap();
-              }
-              """,
-            """
-              import java.util.Map;
-              import java.util.TreeMap;
+                                class Test {
+                                    Map<Integer, Integer> cardinalsWorldSeries = Maps.newTreeMap();
+                                }
+                                """,
+                        """
+                                import java.util.Map;
+                                import java.util.TreeMap;
 
-              class Test {
-                  Map<Integer, Integer> cardinalsWorldSeries = new TreeMap<>();
-              }
-              """
-          )
+                                class Test {
+                                    Map<Integer, Integer> cardinalsWorldSeries = new TreeMap<>();
+                                }
+                                """
+                )
         );
     }
 
@@ -64,28 +64,28 @@ class NoGuavaMapsNewTreeMapTest implements RewriteTest {
     void replaceWithNewTreeMapWithComparator() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.Comparator;
-              import com.google.common.collect.*;
-              import java.util.Map;
+                java(
+                        """
+                                import java.util.Comparator;
+                                import com.google.common.collect.*;
+                                import java.util.Map;
 
-              class Test {
-                  Comparator<Integer> comparator = (o1, o2) -> 0;
-                  Map<Integer, Integer> cardinalsWorldSeries = Maps.newTreeMap(comparator);
-              }
-              """,
-            """
-              import java.util.Comparator;
-              import java.util.Map;
-              import java.util.TreeMap;
+                                class Test {
+                                    Comparator<Integer> comparator = (o1, o2) -> 0;
+                                    Map<Integer, Integer> cardinalsWorldSeries = Maps.newTreeMap(comparator);
+                                }
+                                """,
+                        """
+                                import java.util.Comparator;
+                                import java.util.Map;
+                                import java.util.TreeMap;
 
-              class Test {
-                  Comparator<Integer> comparator = (o1, o2) -> 0;
-                  Map<Integer, Integer> cardinalsWorldSeries = new TreeMap<>(comparator);
-              }
-              """
-          )
+                                class Test {
+                                    Comparator<Integer> comparator = (o1, o2) -> 0;
+                                    Map<Integer, Integer> cardinalsWorldSeries = new TreeMap<>(comparator);
+                                }
+                                """
+                )
         );
     }
 
@@ -93,31 +93,31 @@ class NoGuavaMapsNewTreeMapTest implements RewriteTest {
     void replaceWithNewTreeMapWithMap() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.collect.Maps;
+                java(
+                        """
+                                import com.google.common.collect.Maps;
 
-              import java.util.Collections;
-              import java.util.Map;
-              import java.util.SortedMap;
+                                import java.util.Collections;
+                                import java.util.Map;
+                                import java.util.SortedMap;
 
-              class Test {
-                  SortedMap<Integer, Integer> m = Collections.emptySortedMap();
-                  Map<Integer, Integer> cardinalsWorldSeries = Maps.newTreeMap(m);
-              }
-              """,
-            """
-              import java.util.Collections;
-              import java.util.Map;
-              import java.util.SortedMap;
-              import java.util.TreeMap;
+                                class Test {
+                                    SortedMap<Integer, Integer> m = Collections.emptySortedMap();
+                                    Map<Integer, Integer> cardinalsWorldSeries = Maps.newTreeMap(m);
+                                }
+                                """,
+                        """
+                                import java.util.Collections;
+                                import java.util.Map;
+                                import java.util.SortedMap;
+                                import java.util.TreeMap;
 
-              class Test {
-                  SortedMap<Integer, Integer> m = Collections.emptySortedMap();
-                  Map<Integer, Integer> cardinalsWorldSeries = new TreeMap<>(m);
-              }
-              """
-          )
+                                class Test {
+                                    SortedMap<Integer, Integer> m = Collections.emptySortedMap();
+                                    Map<Integer, Integer> cardinalsWorldSeries = new TreeMap<>(m);
+                                }
+                                """
+                )
         );
     }
 }

@@ -57,10 +57,10 @@ public class CommonAnnotationsCoordinateCanMigrate extends Recipe {
         // Do not infer a binary contract for a common module being built from source in this reactor.
         boolean localHarness = model.getProjectPoms().values().stream().anyMatch(p ->
                 "org.apache.karaf.itests".equals(p.getGroupId()) && "common".equals(p.getArtifactId()) &&
-                "4.4.11".equals(p.getVersion()));
+                        "4.4.11".equals(p.getVersion()));
         return !localHarness && model.getDependencies().values().stream().anyMatch(dependencies ->
                 ResolvedDependencyGraph.anyMatch(dependencies, d ->
                         "org.apache.karaf.itests".equals(d.getGroupId()) && "common".equals(d.getArtifactId()) &&
-                        "4.4.11".equals(d.getVersion())));
+                                "4.4.11".equals(d.getVersion())));
     }
 }

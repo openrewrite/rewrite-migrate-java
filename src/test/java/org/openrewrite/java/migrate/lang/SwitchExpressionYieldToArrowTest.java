@@ -30,7 +30,7 @@ class SwitchExpressionYieldToArrowTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new SwitchExpressionYieldToArrow())
-          .allSources(s -> s.markers(javaVersion(21)));
+                .allSources(s -> s.markers(javaVersion(21)));
     }
 
     @DocumentExample
@@ -38,130 +38,130 @@ class SwitchExpressionYieldToArrowTest implements RewriteTest {
     @Test
     void convertSwitchExpressionWithYield() {
         rewriteRun(
-            //language=java
-            java(
-                """
-                class Test {
-                    String format(String str) {
-                        String formatted = switch (str) {
-                            case "foo", "bar": yield "FooBar";
-                            case "baz": yield "Baz";
-                            default: yield "unknown";
-                        };
-                        return formatted;
-                    }
-                }
-                """,
-                """
-                class Test {
-                    String format(String str) {
-                        String formatted = switch (str) {
-                            case "foo", "bar" -> "FooBar";
-                            case "baz" -> "Baz";
-                            default -> "unknown";
-                        };
-                        return formatted;
-                    }
-                }
-                """
-            )
+                //language=java
+                java(
+                        """
+                                class Test {
+                                    String format(String str) {
+                                        String formatted = switch (str) {
+                                            case "foo", "bar": yield "FooBar";
+                                            case "baz": yield "Baz";
+                                            default: yield "unknown";
+                                        };
+                                        return formatted;
+                                    }
+                                }
+                                """,
+                        """
+                                class Test {
+                                    String format(String str) {
+                                        String formatted = switch (str) {
+                                            case "foo", "bar" -> "FooBar";
+                                            case "baz" -> "Baz";
+                                            default -> "unknown";
+                                        };
+                                        return formatted;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void convertSwitchExpressionWithSimpleYields() {
         rewriteRun(
-            //language=java
-            java(
-                """
-                class Test {
-                    int getValue(String str) {
-                        return switch (str) {
-                            case "one": yield 1;
-                            case "two": yield 2;
-                            default: yield 0;
-                        };
-                    }
-                }
-                """,
-                """
-                class Test {
-                    int getValue(String str) {
-                        return switch (str) {
-                            case "one" -> 1;
-                            case "two" -> 2;
-                            default -> 0;
-                        };
-                    }
-                }
-                """
-            )
+                //language=java
+                java(
+                        """
+                                class Test {
+                                    int getValue(String str) {
+                                        return switch (str) {
+                                            case "one": yield 1;
+                                            case "two": yield 2;
+                                            default: yield 0;
+                                        };
+                                    }
+                                }
+                                """,
+                        """
+                                class Test {
+                                    int getValue(String str) {
+                                        return switch (str) {
+                                            case "one" -> 1;
+                                            case "two" -> 2;
+                                            default -> 0;
+                                        };
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void convertEnumSwitchExpression() {
         rewriteRun(
-          //language=java
-          java(
-            """
-            class Test {
-                enum Color { RED, GREEN, BLUE }
+                //language=java
+                java(
+                        """
+                                class Test {
+                                    enum Color { RED, GREEN, BLUE }
 
-                String colorName(Color color) {
-                    return switch (color) {
-                        case RED: yield "Red";
-                        case GREEN: yield "Green";
-                        case BLUE: yield "Blue";
-                    };
-                }
-            }
-            """,
-            """
-            class Test {
-                enum Color { RED, GREEN, BLUE }
+                                    String colorName(Color color) {
+                                        return switch (color) {
+                                            case RED: yield "Red";
+                                            case GREEN: yield "Green";
+                                            case BLUE: yield "Blue";
+                                        };
+                                    }
+                                }
+                                """,
+                        """
+                                class Test {
+                                    enum Color { RED, GREEN, BLUE }
 
-                String colorName(Color color) {
-                    return switch (color) {
-                        case RED -> "Red";
-                        case GREEN -> "Green";
-                        case BLUE -> "Blue";
-                    };
-                }
-            }
-            """
-          )
+                                    String colorName(Color color) {
+                                        return switch (color) {
+                                            case RED -> "Red";
+                                            case GREEN -> "Green";
+                                            case BLUE -> "Blue";
+                                        };
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void supportMultiLabelWithNullSwitch() {
         rewriteRun(
-            //language=java
-            java(
-              """
-              class Test {
-                  String format(String str) {
-                      String formatted = switch (str) {
-                          case "foo", "bar": yield "FooBar";
-                          case null, default: yield "unknown";
-                      };
-                      return formatted;
-                  }
-              }
-              """,
-              """
-              class Test {
-                  String format(String str) {
-                      String formatted = switch (str) {
-                          case "foo", "bar" -> "FooBar";
-                          case null, default -> "unknown";
-                      };
-                      return formatted;
-                  }
-              }
-              """
-            )
+                //language=java
+                java(
+                        """
+                                class Test {
+                                    String format(String str) {
+                                        String formatted = switch (str) {
+                                            case "foo", "bar": yield "FooBar";
+                                            case null, default: yield "unknown";
+                                        };
+                                        return formatted;
+                                    }
+                                }
+                                """,
+                        """
+                                class Test {
+                                    String format(String str) {
+                                        String formatted = switch (str) {
+                                            case "foo", "bar" -> "FooBar";
+                                            case null, default -> "unknown";
+                                        };
+                                        return formatted;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -171,66 +171,66 @@ class SwitchExpressionYieldToArrowTest implements RewriteTest {
         @Test
         void doNotConvertArrowCases() {
             rewriteRun(
-                //language=java
-                java(
-                    """
-                    class Test {
-                        String format(String str) {
-                            return switch (str) {
-                                case "foo" -> "Foo";
-                                case "bar" -> "Bar";
-                                default -> "Other";
-                            };
-                        }
-                    }
-                    """
-                )
+                    //language=java
+                    java(
+                            """
+                                    class Test {
+                                        String format(String str) {
+                                            return switch (str) {
+                                                case "foo" -> "Foo";
+                                                case "bar" -> "Bar";
+                                                default -> "Other";
+                                            };
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void doNotConvertComplexYieldCases() {
             rewriteRun(
-                //language=java
-                java(
-                    """
-                    class Test {
-                        String process(String str) {
-                            return switch (str) {
-                                case "foo":
-                                    System.out.println("Processing foo");
-                                    yield "Foo";
-                                case "bar": yield "Bar";
-                                default: yield "Other";
-                            };
-                        }
-                    }
-                    """
-                )
+                    //language=java
+                    java(
+                            """
+                                    class Test {
+                                        String process(String str) {
+                                            return switch (str) {
+                                                case "foo":
+                                                    System.out.println("Processing foo");
+                                                    yield "Foo";
+                                                case "bar": yield "Bar";
+                                                default: yield "Other";
+                                            };
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void doNotConvertEmptyCases() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  class Test {
-                      enum TrafficLight {
-                          RED, GREEN, YELLOW
-                      }
-                      void doFormat(TrafficLight light) {
-                          String status = switch (light) {
-                              case RED:
-                              case GREEN:
-                              case YELLOW: yield "unsure";
-                              default: yield "unknown";
-                          };
-                      }
-                  }
-                  """
-              )
+                    //language=java
+                    java(
+                            """
+                                    class Test {
+                                        enum TrafficLight {
+                                            RED, GREEN, YELLOW
+                                        }
+                                        void doFormat(TrafficLight light) {
+                                            String status = switch (light) {
+                                                case RED:
+                                                case GREEN:
+                                                case YELLOW: yield "unsure";
+                                                default: yield "unknown";
+                                            };
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

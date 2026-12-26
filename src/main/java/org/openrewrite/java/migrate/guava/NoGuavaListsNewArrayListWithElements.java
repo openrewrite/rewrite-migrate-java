@@ -62,7 +62,7 @@ public class NoGuavaListsNewArrayListWithElements extends Recipe {
                 maybeAddImport("java.util.ArrayList");
                 maybeAddImport("java.util.Arrays");
                 J.NewClass newArrayList = JavaTemplate.builder("new ArrayList<>(Arrays.asList(" +
-                                                                String.join(", ", nCopies(m.getArguments().size(), "#{any()}")) + "))")
+                        String.join(", ", nCopies(m.getArguments().size(), "#{any()}")) + "))")
                         .imports("java.util.ArrayList", "java.util.Arrays")
                         .build()
                         .apply(getCursor(), m.getCoordinates().replace(), m.getArguments().toArray());

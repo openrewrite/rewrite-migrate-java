@@ -34,113 +34,113 @@ class UpgradeToJava21Test implements RewriteTest {
     @Test
     void ifElseIfAssignmentToSwitchExpressionInOnePass() {
         rewriteRun(
-          version(
-            //language=java
-            java(
-              """
-                class Test {
-                    private static double convertToDouble(Object value) {
-                        double dValue;
-                        if (value instanceof String string) {
-                            dValue = Double.parseDouble(string);
-                        } else if (value instanceof Integer integer) {
-                            dValue = integer.doubleValue();
-                        } else if (value instanceof Long long1) {
-                            dValue = long1.doubleValue();
-                        } else {
-                            dValue = (double) value;
-                        }
-                        return dValue;
-                    }
-                }
-                """,
-              """
-                class Test {
-                    private static double convertToDouble(Object value) {
-                        return switch (value) {
-                            case String string -> Double.parseDouble(string);
-                            case Integer integer -> integer.doubleValue();
-                            case Long long1 -> long1.doubleValue();
-                            case null, default -> (double) value;
-                        };
-                    }
-                }
-                """
-            ), 21)
+                version(
+                        //language=java
+                        java(
+                                """
+                                        class Test {
+                                            private static double convertToDouble(Object value) {
+                                                double dValue;
+                                                if (value instanceof String string) {
+                                                    dValue = Double.parseDouble(string);
+                                                } else if (value instanceof Integer integer) {
+                                                    dValue = integer.doubleValue();
+                                                } else if (value instanceof Long long1) {
+                                                    dValue = long1.doubleValue();
+                                                } else {
+                                                    dValue = (double) value;
+                                                }
+                                                return dValue;
+                                            }
+                                        }
+                                        """,
+                                """
+                                        class Test {
+                                            private static double convertToDouble(Object value) {
+                                                return switch (value) {
+                                                    case String string -> Double.parseDouble(string);
+                                                    case Integer integer -> integer.doubleValue();
+                                                    case Long long1 -> long1.doubleValue();
+                                                    case null, default -> (double) value;
+                                                };
+                                            }
+                                        }
+                                        """
+                        ), 21)
         );
     }
 
     @Test
     void generatedSourcesReceiveCompatibilityMigrationsOnly() {
         rewriteRun(
-          version(java(
-            """
-              import java.net.URL;
-              import java.util.List;
-              import java.util.Locale;
+                version(java(
+                        """
+                                import java.net.URL;
+                                import java.util.List;
+                                import java.util.Locale;
 
-              class Generated {
-                  Generated() {;}
+                                class Generated {
+                                    Generated() {;}
 
-                  String first(List<String> items) {
-                      return items.iterator().next();
-                  }
+                                    String first(List<String> items) {
+                                        return items.iterator().next();
+                                    }
 
-                  Locale locale() {
-                      return new Locale("en", "US");
-                  }
+                                    Locale locale() {
+                                        return new Locale("en", "US");
+                                    }
 
-                  URL url() throws Exception {
-                      return new URL("https://example.com");
-                  }
-              }
-              """,
-            """
-              import java.net.URI;
-              import java.net.URL;
-              import java.util.List;
-              import java.util.Locale;
+                                    URL url() throws Exception {
+                                        return new URL("https://example.com");
+                                    }
+                                }
+                                """,
+                        """
+                                import java.net.URI;
+                                import java.net.URL;
+                                import java.util.List;
+                                import java.util.Locale;
 
-              class Generated {
-                  Generated() {;}
+                                class Generated {
+                                    Generated() {;}
 
-                  String first(List<String> items) {
-                      return items.iterator().next();
-                  }
+                                    String first(List<String> items) {
+                                        return items.iterator().next();
+                                    }
 
-                  Locale locale() {
-                      return new Locale("en", "US");
-                  }
+                                    Locale locale() {
+                                        return new Locale("en", "US");
+                                    }
 
-                  URL url() throws Exception {
-                      return URI.create("https://example.com").toURL();
-                  }
-              }
-              """,
-            spec -> spec.path("src-gen/Generated.java")), 21),
-          version(java(
-            """
-              import java.util.List;
+                                    URL url() throws Exception {
+                                        return URI.create("https://example.com").toURL();
+                                    }
+                                }
+                                """,
+                        spec -> spec.path("src-gen/Generated.java")), 21),
+                version(java(
+                        """
+                                import java.util.List;
 
-              class Handwritten {
-                  Handwritten() {;}
+                                class Handwritten {
+                                    Handwritten() {;}
 
-                  String first(List<String> items) {
-                      return items.iterator().next();
-                  }
-              }
-              """,
-            """
-              import java.util.List;
+                                    String first(List<String> items) {
+                                        return items.iterator().next();
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.List;
 
-              class Handwritten {
-                  Handwritten() {}
+                                class Handwritten {
+                                    Handwritten() {}
 
-                  String first(List<String> items) {
-                      return items.getFirst();
-                  }
-              }
-              """), 21)
+                                    String first(List<String> items) {
+                                        return items.getFirst();
+                                    }
+                                }
+                                """), 21)
         );
     }
 }

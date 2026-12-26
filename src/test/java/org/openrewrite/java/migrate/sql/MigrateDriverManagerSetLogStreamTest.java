@@ -34,30 +34,30 @@ class MigrateDriverManagerSetLogStreamTest implements RewriteTest {
     void migrateDefineClass() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package org.openrewrite;
+                java(
+                        """
+                                package org.openrewrite;
 
-              import java.sql.DriverManager;
+                                import java.sql.DriverManager;
 
-              class Test {
-                  public void method() {
-                      DriverManager.setLogStream(System.out);
-                  }
-              }
-              """,
-            """
-              package org.openrewrite;
+                                class Test {
+                                    public void method() {
+                                        DriverManager.setLogStream(System.out);
+                                    }
+                                }
+                                """,
+                        """
+                                package org.openrewrite;
 
-              import java.sql.DriverManager;
+                                import java.sql.DriverManager;
 
-              class Test {
-                  public void method() {
-                      DriverManager.setLogWriter(new java.io.PrintWriter(System.out));
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    public void method() {
+                                        DriverManager.setLogWriter(new java.io.PrintWriter(System.out));
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

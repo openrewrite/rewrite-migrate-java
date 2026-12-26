@@ -31,59 +31,59 @@ class RetainJaxbApiForArquillianRecorderTest implements RewriteTest {
     @Test
     void doesNotAddWithoutJakartaJaxbApi() {
         rewriteRun(pomXml(
-          """
-            <project>
-                <modelVersion>4.0.0</modelVersion>
-                <groupId>example</groupId>
-                <artifactId>app</artifactId>
-                <version>1</version>
-                <dependencies>
-                    <dependency>
-                        <groupId>org.arquillian.extension</groupId>
-                        <artifactId>arquillian-recorder-spi</artifactId>
-                        <version>1.1.6.Final</version>
-                    </dependency>
-                </dependencies>
-            </project>
-            """
+                """
+                        <project>
+                            <modelVersion>4.0.0</modelVersion>
+                            <groupId>example</groupId>
+                            <artifactId>app</artifactId>
+                            <version>1</version>
+                            <dependencies>
+                                <dependency>
+                                    <groupId>org.arquillian.extension</groupId>
+                                    <artifactId>arquillian-recorder-spi</artifactId>
+                                    <version>1.1.6.Final</version>
+                                </dependency>
+                            </dependencies>
+                        </project>
+                        """
         ));
     }
 
     @Test
     void doesNotRetainForMigratedReactorDependency() {
         rewriteRun(
-          mavenProject("recorder", pomXml(
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>org.arquillian.extension</groupId>
-                  <artifactId>arquillian-recorder-spi</artifactId>
-                  <version>1.1.6.Final</version>
-              </project>
-              """
-          )),
-          mavenProject("app", pomXml(
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>example</groupId>
-                  <artifactId>app</artifactId>
-                  <version>1</version>
-                  <dependencies>
-                      <dependency>
-                          <groupId>org.arquillian.extension</groupId>
-                          <artifactId>arquillian-recorder-spi</artifactId>
-                          <version>1.1.6.Final</version>
-                      </dependency>
-                      <dependency>
-                          <groupId>jakarta.xml.bind</groupId>
-                          <artifactId>jakarta.xml.bind-api</artifactId>
-                          <version>3.0.1</version>
-                      </dependency>
-                  </dependencies>
-              </project>
-              """
-          ))
+                mavenProject("recorder", pomXml(
+                        """
+                                <project>
+                                    <modelVersion>4.0.0</modelVersion>
+                                    <groupId>org.arquillian.extension</groupId>
+                                    <artifactId>arquillian-recorder-spi</artifactId>
+                                    <version>1.1.6.Final</version>
+                                </project>
+                                """
+                )),
+                mavenProject("app", pomXml(
+                        """
+                                <project>
+                                    <modelVersion>4.0.0</modelVersion>
+                                    <groupId>example</groupId>
+                                    <artifactId>app</artifactId>
+                                    <version>1</version>
+                                    <dependencies>
+                                        <dependency>
+                                            <groupId>org.arquillian.extension</groupId>
+                                            <artifactId>arquillian-recorder-spi</artifactId>
+                                            <version>1.1.6.Final</version>
+                                        </dependency>
+                                        <dependency>
+                                            <groupId>jakarta.xml.bind</groupId>
+                                            <artifactId>jakarta.xml.bind-api</artifactId>
+                                            <version>3.0.1</version>
+                                        </dependency>
+                                    </dependencies>
+                                </project>
+                                """
+                ))
         );
     }
 }

@@ -39,7 +39,7 @@ public class SimplifyMicrometerMeterTags extends Recipe {
     final String description = "Use the simplest method to add new tags.";
 
     @Getter
-    final Set<String> tags = singleton( "micrometer" );
+    final Set<String> tags = singleton("micrometer");
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {

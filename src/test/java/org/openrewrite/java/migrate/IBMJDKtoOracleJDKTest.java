@@ -27,37 +27,37 @@ class IBMJDKtoOracleJDKTest implements RewriteTest {
     @Test
     void Krb5LoginModuleTest() {
         rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn("""
-              package com.ibm.security.auth.module;
-              public class Krb5LoginModule {
-                  public void login() {
-                  }
-              }
-              """))
-            .recipeFromResources("org.openrewrite.java.migrate.IBMJDKtoOracleJDK"),
-          //language=java
-          java(
-            """
-              import com.ibm.security.auth.module.Krb5LoginModule;
+                spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn("""
+                        package com.ibm.security.auth.module;
+                        public class Krb5LoginModule {
+                            public void login() {
+                            }
+                        }
+                        """))
+                        .recipeFromResources("org.openrewrite.java.migrate.IBMJDKtoOracleJDK"),
+                //language=java
+                java(
+                        """
+                                import com.ibm.security.auth.module.Krb5LoginModule;
 
-              class TestClass {
-                  public void testClass() {
-                      Krb5LoginModule krb = new Krb5LoginModule();
-                      krb.login();
-                  }
-              }
-              """,
-            """
-              import com.sun.security.auth.module.Krb5LoginModule;
+                                class TestClass {
+                                    public void testClass() {
+                                        Krb5LoginModule krb = new Krb5LoginModule();
+                                        krb.login();
+                                    }
+                                }
+                                """,
+                        """
+                                import com.sun.security.auth.module.Krb5LoginModule;
 
-              class TestClass {
-                  public void testClass() {
-                      Krb5LoginModule krb = new Krb5LoginModule();
-                      krb.login();
-                  }
-              }
-              """
-          )
+                                class TestClass {
+                                    public void testClass() {
+                                        Krb5LoginModule krb = new Krb5LoginModule();
+                                        krb.login();
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

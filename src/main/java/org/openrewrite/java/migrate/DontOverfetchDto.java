@@ -54,7 +54,7 @@ public class DontOverfetchDto extends Recipe {
     String displayName = "Replace DTO method parameters with data elements";
 
     String description = "Replace method parameters that have DTOs with their " +
-               "data elements when only the specified data element is used.";
+            "data elements when only the specified data element is used.";
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {

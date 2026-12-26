@@ -38,8 +38,8 @@ public class ReferenceCloneMethod extends Recipe {
     String displayName = "Replace `java.lang.ref.Reference.clone()` with constructor call";
 
     String description = "The recipe replaces any clone calls that may resolve to a `java.lang.ref.Reference.clone()` " +
-               "or any of its known subclasses: `java.lang.ref.PhantomReference`, `java.lang.ref.SoftReference`, and `java.lang.ref.WeakReference` " +
-               "with a constructor call passing in the referent and reference queue as parameters.";
+            "or any of its known subclasses: `java.lang.ref.PhantomReference`, `java.lang.ref.SoftReference`, and `java.lang.ref.WeakReference` " +
+            "with a constructor call passing in the referent and reference queue as parameters.";
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
@@ -52,7 +52,7 @@ public class ReferenceCloneMethod extends Recipe {
                     public J visitTypeCast(J.TypeCast typeCast, ExecutionContext ctx) {
                         J j = super.visitTypeCast(typeCast, ctx);
                         if (Boolean.TRUE.equals(getCursor().pollNearestMessage(REFERENCE_CLONE_REPLACED)) &&
-                            j instanceof J.TypeCast) {
+                                j instanceof J.TypeCast) {
                             J.TypeCast tc = (J.TypeCast) j;
                             if (TypeUtils.isOfType(tc.getType(), tc.getExpression().getType())) {
                                 return tc.getExpression();

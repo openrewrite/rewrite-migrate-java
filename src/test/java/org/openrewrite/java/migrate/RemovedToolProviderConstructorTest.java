@@ -33,43 +33,43 @@ class RemovedToolProviderConstructorTest implements RewriteTest {
     @Test
     void moveToStaticTest() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import javax.tools.ToolProvider;
-              import javax.tools.JavaCompiler;
-              import javax.tools.DocumentationTool;
-              import java.lang.ClassLoader;
+                //language=java
+                java(
+                        """
+                                import javax.tools.ToolProvider;
+                                import javax.tools.JavaCompiler;
+                                import javax.tools.DocumentationTool;
+                                import java.lang.ClassLoader;
 
-              class RemovedToolProviderConstructorApp {
-                   void test() throws Exception {
-                       ToolProvider tp = null;
-                       JavaCompiler compiler = tp.getSystemJavaCompiler();
-                       DocumentationTool dT = tp.getSystemDocumentationTool();
-                       ClassLoader cl = tp.getSystemToolClassLoader();
-                       System.out.println(ToolProvider.getSystemJavaCompiler());
-                       tp.getSystemJavaCompiler().getSourceVersions();
-                   }
-              }
-              """,
-            """
-              import javax.tools.ToolProvider;
-              import javax.tools.JavaCompiler;
-              import javax.tools.DocumentationTool;
-              import java.lang.ClassLoader;
+                                class RemovedToolProviderConstructorApp {
+                                     void test() throws Exception {
+                                         ToolProvider tp = null;
+                                         JavaCompiler compiler = tp.getSystemJavaCompiler();
+                                         DocumentationTool dT = tp.getSystemDocumentationTool();
+                                         ClassLoader cl = tp.getSystemToolClassLoader();
+                                         System.out.println(ToolProvider.getSystemJavaCompiler());
+                                         tp.getSystemJavaCompiler().getSourceVersions();
+                                     }
+                                }
+                                """,
+                        """
+                                import javax.tools.ToolProvider;
+                                import javax.tools.JavaCompiler;
+                                import javax.tools.DocumentationTool;
+                                import java.lang.ClassLoader;
 
-              class RemovedToolProviderConstructorApp {
-                   void test() throws Exception {
-                       ToolProvider tp = null;
-                       JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();
-                       DocumentationTool dT = ToolProvider.getSystemDocumentationTool();
-                       ClassLoader cl = ToolProvider.getSystemToolClassLoader();
-                       System.out.println(ToolProvider.getSystemJavaCompiler());
-                       ToolProvider.getSystemJavaCompiler().getSourceVersions();
-                   }
-              }
-              """
-          )
+                                class RemovedToolProviderConstructorApp {
+                                     void test() throws Exception {
+                                         ToolProvider tp = null;
+                                         JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();
+                                         DocumentationTool dT = ToolProvider.getSystemDocumentationTool();
+                                         ClassLoader cl = ToolProvider.getSystemToolClassLoader();
+                                         System.out.println(ToolProvider.getSystemJavaCompiler());
+                                         ToolProvider.getSystemJavaCompiler().getSourceVersions();
+                                     }
+                                }
+                                """
+                )
         );
     }
 }

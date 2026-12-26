@@ -28,30 +28,30 @@ class UseLogTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new UseLog(null))
-          .parser(JavaParser.fromJavaVersion()
-            .logCompilationWarningsAndErrors(true));
+                .parser(JavaParser.fromJavaVersion()
+                        .logCompilationWarningsAndErrors(true));
     }
 
     @DocumentExample
     @Test
     void replaceLog() {
         rewriteRun(
-          // language=java
-          java(
-            """
-              import java.util.logging.Logger;
-              class A {
-                  private static final Logger log = Logger.getLogger(A.class.getName());
-              }
-              """,
-            """
-              import lombok.extern.java.Log;
+                // language=java
+                java(
+                        """
+                                import java.util.logging.Logger;
+                                class A {
+                                    private static final Logger log = Logger.getLogger(A.class.getName());
+                                }
+                                """,
+                        """
+                                import lombok.extern.java.Log;
 
-              @Log
-              class A {
-              }
-              """
-          )
+                                @Log
+                                class A {
+                                }
+                                """
+                )
         );
     }
 }

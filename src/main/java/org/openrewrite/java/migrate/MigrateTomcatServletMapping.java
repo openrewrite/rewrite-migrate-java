@@ -46,7 +46,7 @@ public class MigrateTomcatServletMapping extends Recipe {
                     .imports(UDECODER, "java.nio.charset.StandardCharsets")
                     .javaParser(JavaParser.fromJavaVersion().dependsOn(
                             "package org.apache.tomcat.util.buf; public class UDecoder { " +
-                            "public static String URLDecode(String pattern, java.nio.charset.Charset charset) { return pattern; } }"))
+                                    "public static String URLDecode(String pattern, java.nio.charset.Charset charset) { return pattern; } }"))
                     .build();
 
             @Override

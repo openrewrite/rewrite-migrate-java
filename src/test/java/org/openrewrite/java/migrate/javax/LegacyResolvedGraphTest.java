@@ -39,28 +39,28 @@ class LegacyResolvedGraphTest {
     });
 
     private static ResolvedDependency dependency(String group, String artifact, String version, String requested,
-                                                  ResolvedDependency... children) {
+                                                 ResolvedDependency... children) {
         return ResolvedDependency.builder()
-          .gav(new ResolvedGroupArtifactVersion(null, group, artifact, version, null))
-          .requested(Dependency.builder().gav(new GroupArtifactVersion(group, artifact, requested)).build())
-          .type("jar").dependencies(List.of(children)).build();
+                .gav(new ResolvedGroupArtifactVersion(null, group, artifact, version, null))
+                .requested(Dependency.builder().gav(new GroupArtifactVersion(group, artifact, requested)).build())
+                .type("jar").dependencies(List.of(children)).build();
     }
 
     private static GradleDependencyConfiguration configuration(String name, boolean resolve,
-                                                                List<GradleDependencyConfiguration> parents,
-                                                                List<Dependency> requested,
-                                                                List<ResolvedDependency> resolved) {
+                                                               List<GradleDependencyConfiguration> parents,
+                                                               List<Dependency> requested,
+                                                               List<ResolvedDependency> resolved) {
         return GradleDependencyConfiguration.builder().name(name)
-          .isTransitive(true).isCanBeResolved(resolve).isCanBeDeclared(true)
-          .extendsFrom(parents).requested(requested).directResolved(resolved).build();
+                .isTransitive(true).isCanBeResolved(resolve).isCanBeDeclared(true)
+                .extendsFrom(parents).requested(requested).directResolved(resolved).build();
     }
 
     private static SourceFile script(Map<String, GradleDependencyConfiguration> configurations, String name) {
         SourceFile source = GradleParser.builder().build().parse(CTX,
-          "plugins { id 'java' }\nconfigurations { tools }\ndependencies { " + name + " 'com.sun.xml.ws:jaxws-ri:2.3.2' }\n")
-          .findFirst().orElseThrow();
+                "plugins { id 'java' }\nconfigurations { tools }\ndependencies { " + name + " 'com.sun.xml.ws:jaxws-ri:2.3.2' }\n")
+                .findFirst().orElseThrow();
         return source.withMarkers(source.getMarkers().add(GradleProject.builder()
-          .name("sample").path(":sample").nameToConfiguration(configurations).build()));
+                .name("sample").path(":sample").nameToConfiguration(configurations).build()));
     }
 
     @ParameterizedTest
@@ -70,7 +70,7 @@ class LegacyResolvedGraphTest {
         var tools = configuration("tools", true, List.of(), List.of(selected.getRequested()), List.of(selected));
         var source = script(Map.of("tools", tools), "tools");
         assertThat(((SourceFile) new RemoveLegacyJaxwsRi().getVisitor().visit(source, CTX)).printAll())
-          .contains("jaxws-ri");
+                .contains("jaxws-ri");
     }
 
     @ParameterizedTest
@@ -84,13 +84,13 @@ class LegacyResolvedGraphTest {
         var modernRoot = dependency("example", "modern-lib", "1", "1", newRi, newAnnotation);
         var bucket = configuration("implementation", false, List.of(), List.of(oldRi.getRequested()), List.of());
         var consumer = configuration("compileClasspath", true, List.of(bucket), List.of(),
-          legacyFirst ? List.of(legacyRoot, modernRoot) : List.of(modernRoot, legacyRoot));
+                legacyFirst ? List.of(legacyRoot, modernRoot) : List.of(modernRoot, legacyRoot));
         var source = script(Map.of("implementation", bucket, "compileClasspath", consumer), "implementation");
         assertThat(((SourceFile) new RemoveLegacyJaxwsRi().getVisitor().visit(source, CTX)).printAll())
-          .contains("jaxws-ri");
+                .contains("jaxws-ri");
         assertThat(new AnnotationNamespace(true).getVisitor().visit(source, CTX).getMarkers().findFirst(SearchResult.class))
-          .isPresent();
+                .isPresent();
         assertThat(new AnnotationNamespace(false).getVisitor().visit(source, CTX).getMarkers().findFirst(SearchResult.class))
-          .isEmpty();
+                .isEmpty();
     }
 }

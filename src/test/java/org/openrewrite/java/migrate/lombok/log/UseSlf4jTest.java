@@ -30,185 +30,185 @@ class UseSlf4jTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new UseSlf4j(null))
-          .parser(JavaParser.fromJavaVersion()
-            .classpath("slf4j-api"));
+                .parser(JavaParser.fromJavaVersion()
+                        .classpath("slf4j-api"));
     }
 
     @DocumentExample
     @Test
     void replaceSlf4j() {
         rewriteRun(// language=java
-          java(
-            """
-              class A {
-                  private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(A.class);
-              }
-              """,
-            """
-              import lombok.extern.slf4j.Slf4j;
+                java(
+                        """
+                                class A {
+                                    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(A.class);
+                                }
+                                """,
+                        """
+                                import lombok.extern.slf4j.Slf4j;
 
-              @Slf4j
-              class A {
-              }
-              """
-          )
+                                @Slf4j
+                                class A {
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void replaceSlf4jAndRenameFieldUsages() {
         rewriteRun(
-          // language=java
-          java(
-            """
-              class A {
-                  private static final org.slf4j.Logger renamed = org.slf4j.LoggerFactory.getLogger(A.class);
+                // language=java
+                java(
+                        """
+                                class A {
+                                    private static final org.slf4j.Logger renamed = org.slf4j.LoggerFactory.getLogger(A.class);
 
-                  void test() {
-                      renamed.info("test");
-                  }
-              }
-              """,
-            """
-              import lombok.extern.slf4j.Slf4j;
+                                    void test() {
+                                        renamed.info("test");
+                                    }
+                                }
+                                """,
+                        """
+                                import lombok.extern.slf4j.Slf4j;
 
-              @Slf4j
-              class A {
+                                @Slf4j
+                                class A {
 
-                  void test() {
-                      log.info("test");
-                  }
-              }
-              """
-          )
+                                    void test() {
+                                        log.info("test");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void replaceSlf4jImportedType() {
         rewriteRun(// language=java
-          java(
-            """
-              import org.slf4j.Logger;
-              class A {
-                  private static final Logger log = org.slf4j.LoggerFactory.getLogger(A.class);
-              }
-              """,
-            """
-              import lombok.extern.slf4j.Slf4j;
+                java(
+                        """
+                                import org.slf4j.Logger;
+                                class A {
+                                    private static final Logger log = org.slf4j.LoggerFactory.getLogger(A.class);
+                                }
+                                """,
+                        """
+                                import lombok.extern.slf4j.Slf4j;
 
-              @Slf4j
-              class A {
-              }
-              """
-          )
+                                @Slf4j
+                                class A {
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void replaceSlf4jImportedLogger() {
         rewriteRun(// language=java
-          java(
-            """
-              import org.slf4j.LoggerFactory;
-              class A {
-                  private static final org.slf4j.Logger log = LoggerFactory.getLogger(A.class);
-              }
-              """,
-            """
-              import lombok.extern.slf4j.Slf4j;
+                java(
+                        """
+                                import org.slf4j.LoggerFactory;
+                                class A {
+                                    private static final org.slf4j.Logger log = LoggerFactory.getLogger(A.class);
+                                }
+                                """,
+                        """
+                                import lombok.extern.slf4j.Slf4j;
 
-              @Slf4j
-              class A {
-              }
-              """
-          )
+                                @Slf4j
+                                class A {
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void replaceSlf4jStaticallyImportedLogger() {
         rewriteRun(// language=java
-          java(
-            """
-              import static org.slf4j.LoggerFactory.*;
-              class A {
-                  private static final org.slf4j.Logger log = getLogger(A.class);
-              }
-              """,
-            """
-              import lombok.extern.slf4j.Slf4j;
+                java(
+                        """
+                                import static org.slf4j.LoggerFactory.*;
+                                class A {
+                                    private static final org.slf4j.Logger log = getLogger(A.class);
+                                }
+                                """,
+                        """
+                                import lombok.extern.slf4j.Slf4j;
 
-              @Slf4j
-              class A {
-              }
-              """
-          )
+                                @Slf4j
+                                class A {
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void shouldNotReplaceWhenFieldNameDiffersFromSpecifiedName() {
         rewriteRun(
-          spec -> spec.recipe(new UseSlf4j("log"))
-            .parser(JavaParser.fromJavaVersion()
-              .classpath("slf4j-api")),
+                spec -> spec.recipe(new UseSlf4j("log"))
+                        .parser(JavaParser.fromJavaVersion()
+                                .classpath("slf4j-api")),
 
-          // language=java
-          java(
-            """
-              class A {
-                  private static final org.slf4j.Logger logger = org.slf4j.LoggerFactory.getLogger(A.class);
-              }
-              """
-          )
+                // language=java
+                java(
+                        """
+                                class A {
+                                    private static final org.slf4j.Logger logger = org.slf4j.LoggerFactory.getLogger(A.class);
+                                }
+                                """
+                )
         );
     }
 
     @ParameterizedTest
     @ValueSource(strings = {
-      "public static final",
-      "protected static final",
-      "static final",
-      "private final",
-      "private static",
+            "public static final",
+            "protected static final",
+            "static final",
+            "private final",
+            "private static",
     })
     void shouldNotReplaceWhenNotPrivateStaticFinal(String modifiers) {
         rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion()
-              .classpath("slf4j-api")),
+                spec -> spec.parser(JavaParser.fromJavaVersion()
+                        .classpath("slf4j-api")),
 
-          // language=java
-          java(
-            """
-              class A {
-                  %s org.slf4j.Logger logger = org.slf4j.LoggerFactory.getLogger(A.class);
-              }
-              """.formatted(modifiers)
-          )
+                // language=java
+                java(
+                        """
+                                class A {
+                                    %s org.slf4j.Logger logger = org.slf4j.LoggerFactory.getLogger(A.class);
+                                }
+                                """.formatted(modifiers)
+                )
         );
     }
 
     @Test
     void replaceSlf4jWithPackage() {
         rewriteRun(// language=java
-          java(
-            """
-              package com.yourorg.yourapp;
-              class A {
-                  private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(A.class);
-              }
-              """,
-            """
-              package com.yourorg.yourapp;
+                java(
+                        """
+                                package com.yourorg.yourapp;
+                                class A {
+                                    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(A.class);
+                                }
+                                """,
+                        """
+                                package com.yourorg.yourapp;
 
-              import lombok.extern.slf4j.Slf4j;
+                                import lombok.extern.slf4j.Slf4j;
 
-              @Slf4j
-              class A {
-              }
-              """
-          )
+                                @Slf4j
+                                class A {
+                                }
+                                """
+                )
         );
     }
 
@@ -216,19 +216,19 @@ class UseSlf4jTest implements RewriteTest {
     void leaveLoggerWhoseUseSitesHaveAnotherLog() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.slf4j.Logger;
-              import org.slf4j.LoggerFactory;
+                java(
+                        """
+                                import org.slf4j.Logger;
+                                import org.slf4j.LoggerFactory;
 
-              class A {
-                  private static final Logger LOGGER = LoggerFactory.getLogger(A.class);
-                  void m(String log) {
-                      LOGGER.info(log);
-                  }
-              }
-              """
-          )
+                                class A {
+                                    private static final Logger LOGGER = LoggerFactory.getLogger(A.class);
+                                    void m(String log) {
+                                        LOGGER.info(log);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -236,37 +236,37 @@ class UseSlf4jTest implements RewriteTest {
     void renameLoggerWhereAnOuterLogIsNotRead() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.slf4j.Logger;
-              import org.slf4j.LoggerFactory;
+                java(
+                        """
+                                import org.slf4j.Logger;
+                                import org.slf4j.LoggerFactory;
 
-              class A {
-                  private static final Logger log = LoggerFactory.getLogger(A.class);
+                                class A {
+                                    private static final Logger log = LoggerFactory.getLogger(A.class);
 
-                  static class B {
-                      private static final Logger LOGGER = LoggerFactory.getLogger(B.class);
-                      void m() {
-                          LOGGER.info("m");
-                      }
-                  }
-              }
-              """,
-            """
-              import lombok.extern.slf4j.Slf4j;
+                                    static class B {
+                                        private static final Logger LOGGER = LoggerFactory.getLogger(B.class);
+                                        void m() {
+                                            LOGGER.info("m");
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                import lombok.extern.slf4j.Slf4j;
 
-              @Slf4j
-              class A {
+                                @Slf4j
+                                class A {
 
-                  @Slf4j
-                  static class B {
-                      void m() {
-                          log.info("m");
-                      }
-                  }
-              }
-              """
-          )
+                                    @Slf4j
+                                    static class B {
+                                        void m() {
+                                            log.info("m");
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -274,41 +274,41 @@ class UseSlf4jTest implements RewriteTest {
     void leaveNestedLoggerWhoseLogWouldHideTheOuterRenamedLogger() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.slf4j.Logger;
-              import org.slf4j.LoggerFactory;
+                java(
+                        """
+                                import org.slf4j.Logger;
+                                import org.slf4j.LoggerFactory;
 
-              class A {
-                  private static final Logger LOGGER = LoggerFactory.getLogger(A.class);
+                                class A {
+                                    private static final Logger LOGGER = LoggerFactory.getLogger(A.class);
 
-                  static class B {
-                      private static final Logger BLOG = LoggerFactory.getLogger(B.class);
-                      void m() {
-                          LOGGER.info("a");
-                          BLOG.info("b");
-                      }
-                  }
-              }
-              """,
-            """
-              import lombok.extern.slf4j.Slf4j;
-              import org.slf4j.Logger;
-              import org.slf4j.LoggerFactory;
+                                    static class B {
+                                        private static final Logger BLOG = LoggerFactory.getLogger(B.class);
+                                        void m() {
+                                            LOGGER.info("a");
+                                            BLOG.info("b");
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                import lombok.extern.slf4j.Slf4j;
+                                import org.slf4j.Logger;
+                                import org.slf4j.LoggerFactory;
 
-              @Slf4j
-              class A {
+                                @Slf4j
+                                class A {
 
-                  static class B {
-                      private static final Logger BLOG = LoggerFactory.getLogger(B.class);
-                      void m() {
-                          log.info("a");
-                          BLOG.info("b");
-                      }
-                  }
-              }
-              """
-          )
+                                    static class B {
+                                        private static final Logger BLOG = LoggerFactory.getLogger(B.class);
+                                        void m() {
+                                            log.info("a");
+                                            BLOG.info("b");
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

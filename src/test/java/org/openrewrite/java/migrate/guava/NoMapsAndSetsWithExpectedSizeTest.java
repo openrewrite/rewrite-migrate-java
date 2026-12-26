@@ -33,37 +33,37 @@ class NoMapsAndSetsWithExpectedSizeTest implements RewriteTest {
     @Test
     void noMapSetWithExpectedSize() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import com.google.common.collect.Maps;
-              import com.google.common.collect.Sets;
-              import java.util.Map;
-              import java.util.Set;
+                //language=java
+                java(
+                        """
+                                import com.google.common.collect.Maps;
+                                import com.google.common.collect.Sets;
+                                import java.util.Map;
+                                import java.util.Set;
 
-              class A {
-                  void method() {
-                      Map<String, String> a = Maps.newHashMapWithExpectedSize(1);
-                      Map<String, String> b = Maps.newLinkedHashMapWithExpectedSize(1);
-                      Set<String> c = Sets.newHashSetWithExpectedSize(1);
-                      Set<String> d = Sets.newLinkedHashSetWithExpectedSize(1);
-                  }
-              }
-              """,
-            """
-              import java.util.*;
+                                class A {
+                                    void method() {
+                                        Map<String, String> a = Maps.newHashMapWithExpectedSize(1);
+                                        Map<String, String> b = Maps.newLinkedHashMapWithExpectedSize(1);
+                                        Set<String> c = Sets.newHashSetWithExpectedSize(1);
+                                        Set<String> d = Sets.newLinkedHashSetWithExpectedSize(1);
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.*;
 
-              class A {
-                  void method() {
-                      Map<String, String> a = HashMap.newHashMap(1);
-                      Map<String, String> b = LinkedHashMap.newLinkedHashMap(1);
-                      Set<String> c = HashSet.newHashSet(1);
-                      Set<String> d = LinkedHashSet.newLinkedHashSet(1);
-                  }
-              }
-              """,
-            spec -> spec.markers(javaVersion(21))
-          )
+                                class A {
+                                    void method() {
+                                        Map<String, String> a = HashMap.newHashMap(1);
+                                        Map<String, String> b = LinkedHashMap.newLinkedHashMap(1);
+                                        Set<String> c = HashSet.newHashSet(1);
+                                        Set<String> d = LinkedHashSet.newLinkedHashSet(1);
+                                    }
+                                }
+                                """,
+                        spec -> spec.markers(javaVersion(21))
+                )
         );
     }
 }

@@ -40,9 +40,9 @@ public class UpdateManagedBeanToNamed extends Recipe {
     String displayName = "Update Faces `@ManagedBean` to use CDI `@Named`";
 
     String description = "Faces `@ManagedBean` was deprecated in JSF 2.3 (EE8) and removed in Jakarta Faces 4.0 (EE10). " +
-                "Replace `@ManagedBean` with `@Named` for CDI-based bean management.";
+            "Replace `@ManagedBean` with `@Named` for CDI-based bean management.";
 
-    Set<String> tags = new HashSet<>( Arrays.asList( "jakarta", "faces", "jsf" ) );
+    Set<String> tags = new HashSet<>(Arrays.asList("jakarta", "faces", "jsf"));
 
     private static final AnnotationMatcher MANAGED_BEAN_MATCHER = new AnnotationMatcher("*.faces.bean.ManagedBean");
 

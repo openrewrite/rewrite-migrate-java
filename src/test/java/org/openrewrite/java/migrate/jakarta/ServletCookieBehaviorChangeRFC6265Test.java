@@ -29,61 +29,61 @@ class ServletCookieBehaviorChangeRFC6265Test implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.parser(JavaParser.fromJavaVersion().
-            classpathFromResources(new InMemoryExecutionContext(), "jakarta.servlet-api-4.0.2", "jakarta.servlet-api-6.0.0")).
-          recipe(Environment.builder().scanRuntimeClasspath("org.openrewrite.java.migrate.jakarta")
-            .build()
-            .activateRecipes("org.openrewrite.java.migrate.jakarta.ServletCookieBehaviorChangeRFC6265"));
+                classpathFromResources(new InMemoryExecutionContext(), "jakarta.servlet-api-4.0.2", "jakarta.servlet-api-6.0.0")).
+                recipe(Environment.builder().scanRuntimeClasspath("org.openrewrite.java.migrate.jakarta")
+                .build()
+                .activateRecipes("org.openrewrite.java.migrate.jakarta.ServletCookieBehaviorChangeRFC6265"));
     }
 
     @DocumentExample
     @Test
     void removeMethodsJakarta() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              package com.test;
-              import jakarta.servlet.ServletContext;
-              import jakarta.servlet.SessionCookieConfig;
-              import jakarta.servlet.http.HttpServlet;
+                //language=java
+                java(
+                        """
+                                package com.test;
+                                import jakarta.servlet.ServletContext;
+                                import jakarta.servlet.SessionCookieConfig;
+                                import jakarta.servlet.http.HttpServlet;
 
-              import jakarta.servlet.http.Cookie;
+                                import jakarta.servlet.http.Cookie;
 
-              public class TestJakarta extends HttpServlet {
+                                public class TestJakarta extends HttpServlet {
 
-                  public void test() {
-                        Cookie cookie = new Cookie("test", "cookie");
-                        cookie.setComment("comment");
-                        cookie.getComment();
-                        cookie.setVersion(1);
-                        cookie.getVersion();
+                                    public void test() {
+                                          Cookie cookie = new Cookie("test", "cookie");
+                                          cookie.setComment("comment");
+                                          cookie.getComment();
+                                          cookie.setVersion(1);
+                                          cookie.getVersion();
 
-                        ServletContext servletContext = getServletContext();
-                        SessionCookieConfig config = servletContext.getSessionCookieConfig();
-                        config.getComment();
-                        config.setComment("comment");
-                  }
-              }
-              """,
-                """
-              package com.test;
-              import jakarta.servlet.ServletContext;
-              import jakarta.servlet.SessionCookieConfig;
-              import jakarta.servlet.http.HttpServlet;
+                                          ServletContext servletContext = getServletContext();
+                                          SessionCookieConfig config = servletContext.getSessionCookieConfig();
+                                          config.getComment();
+                                          config.setComment("comment");
+                                    }
+                                }
+                                """,
+                        """
+                                package com.test;
+                                import jakarta.servlet.ServletContext;
+                                import jakarta.servlet.SessionCookieConfig;
+                                import jakarta.servlet.http.HttpServlet;
 
-              import jakarta.servlet.http.Cookie;
+                                import jakarta.servlet.http.Cookie;
 
-              public class TestJakarta extends HttpServlet {
+                                public class TestJakarta extends HttpServlet {
 
-                  public void test() {
-                        Cookie cookie = new Cookie("test", "cookie");
+                                    public void test() {
+                                          Cookie cookie = new Cookie("test", "cookie");
 
-                        ServletContext servletContext = getServletContext();
-                        SessionCookieConfig config = servletContext.getSessionCookieConfig();
-                  }
-              }
-              """
-          ));
+                                          ServletContext servletContext = getServletContext();
+                                          SessionCookieConfig config = servletContext.getSessionCookieConfig();
+                                    }
+                                }
+                                """
+                ));
     }
 
 }

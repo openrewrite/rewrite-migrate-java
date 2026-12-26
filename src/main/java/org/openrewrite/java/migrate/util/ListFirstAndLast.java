@@ -133,10 +133,10 @@ public class ListFirstAndLast extends Recipe {
 
         private static boolean observesEmptyListException(@Nullable JavaType caught) {
             return TypeUtils.isAssignableTo("java.lang.IndexOutOfBoundsException", caught) ||
-                   TypeUtils.isAssignableTo("java.util.NoSuchElementException", caught) ||
-                   TypeUtils.isOfClassType(caught, "java.lang.RuntimeException") ||
-                   TypeUtils.isOfClassType(caught, "java.lang.Exception") ||
-                   TypeUtils.isOfClassType(caught, "java.lang.Throwable");
+                    TypeUtils.isAssignableTo("java.util.NoSuchElementException", caught) ||
+                    TypeUtils.isOfClassType(caught, "java.lang.RuntimeException") ||
+                    TypeUtils.isOfClassType(caught, "java.lang.Exception") ||
+                    TypeUtils.isOfClassType(caught, "java.lang.Throwable");
         }
 
         private static J.MethodInvocation getMethodInvocation(J.MethodInvocation mi, String operation, String firstOrLast) {
@@ -167,9 +167,9 @@ public class ListFirstAndLast extends Recipe {
             }
             J.Binary binary = (J.Binary) index.unwrap();
             return binary.getOperator() == J.Binary.Type.Subtraction &&
-                   J.Literal.isLiteralValue(binary.getRight(), 1) &&
-                   SIZE_MATCHER.matches(binary.getLeft()) &&
-                   SemanticallyEqual.areEqual(select, ((J.MethodInvocation) binary.getLeft()).getSelect());
+                    J.Literal.isLiteralValue(binary.getRight(), 1) &&
+                    SIZE_MATCHER.matches(binary.getLeft()) &&
+                    SemanticallyEqual.areEqual(select, ((J.MethodInvocation) binary.getLeft()).getSelect());
         }
 
         private static boolean isSideEffectFree(@Nullable Expression select) {

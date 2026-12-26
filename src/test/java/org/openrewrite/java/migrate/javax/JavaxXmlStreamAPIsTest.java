@@ -34,26 +34,26 @@ class JavaxXmlStreamAPIsTest implements RewriteTest {
     void xmlEventFactoryNewInstance() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import javax.xml.stream.XMLEventFactory;
+                java(
+                        """
+                                import javax.xml.stream.XMLEventFactory;
 
-              public class Test {
-                  public void method() {
-                      XMLEventFactory eventFactory = XMLEventFactory.newInstance("test", Test.class.getClassLoader());
-                  }
-              }
-              """,
-            """
-              import javax.xml.stream.XMLEventFactory;
+                                public class Test {
+                                    public void method() {
+                                        XMLEventFactory eventFactory = XMLEventFactory.newInstance("test", Test.class.getClassLoader());
+                                    }
+                                }
+                                """,
+                        """
+                                import javax.xml.stream.XMLEventFactory;
 
-              public class Test {
-                  public void method() {
-                      XMLEventFactory eventFactory = XMLEventFactory.newFactory("test", Test.class.getClassLoader());
-                  }
-              }
-              """
-          )
+                                public class Test {
+                                    public void method() {
+                                        XMLEventFactory eventFactory = XMLEventFactory.newFactory("test", Test.class.getClassLoader());
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -61,26 +61,26 @@ class JavaxXmlStreamAPIsTest implements RewriteTest {
     void xmlInputFactoryNewInstance() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import javax.xml.stream.XMLInputFactory;
+                java(
+                        """
+                                import javax.xml.stream.XMLInputFactory;
 
-              public class Test {
-                  public void method() {
-                      XMLInputFactory inputFactory = XMLInputFactory.newInstance("test", Test.class.getClassLoader());
-                  }
-              }
-              """,
-            """
-              import javax.xml.stream.XMLInputFactory;
+                                public class Test {
+                                    public void method() {
+                                        XMLInputFactory inputFactory = XMLInputFactory.newInstance("test", Test.class.getClassLoader());
+                                    }
+                                }
+                                """,
+                        """
+                                import javax.xml.stream.XMLInputFactory;
 
-              public class Test {
-                  public void method() {
-                      XMLInputFactory inputFactory = XMLInputFactory.newFactory("test", Test.class.getClassLoader());
-                  }
-              }
-              """
-          )
+                                public class Test {
+                                    public void method() {
+                                        XMLInputFactory inputFactory = XMLInputFactory.newFactory("test", Test.class.getClassLoader());
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -88,26 +88,26 @@ class JavaxXmlStreamAPIsTest implements RewriteTest {
     void xmlOutputFactoryNewInstance() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import javax.xml.stream.XMLOutputFactory;
+                java(
+                        """
+                                import javax.xml.stream.XMLOutputFactory;
 
-              public class Test {
-                  public void method() {
-                      XMLOutputFactory outputFactory = XMLOutputFactory.newInstance("test", Test.class.getClassLoader());
-                  }
-              }
-              """,
-            """
-              import javax.xml.stream.XMLOutputFactory;
+                                public class Test {
+                                    public void method() {
+                                        XMLOutputFactory outputFactory = XMLOutputFactory.newInstance("test", Test.class.getClassLoader());
+                                    }
+                                }
+                                """,
+                        """
+                                import javax.xml.stream.XMLOutputFactory;
 
-              public class Test {
-                  public void method() {
-                      XMLOutputFactory outputFactory = XMLOutputFactory.newFactory("test", Test.class.getClassLoader());
-                  }
-              }
-              """
-          )
+                                public class Test {
+                                    public void method() {
+                                        XMLOutputFactory outputFactory = XMLOutputFactory.newFactory("test", Test.class.getClassLoader());
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

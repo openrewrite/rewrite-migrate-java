@@ -41,17 +41,17 @@ class SwitchUtilsTest {
         assertThat(SwitchUtils.coversAllPossibleValues(
                 extractSwitch(
                         """
-                class Test {
-                    void method(TrafficLight light) {
-                        switch (light) {
-                            case RED -> System.out.println("stop");
-                            case YELLOW -> System.out.println("caution");
-                            case GREEN -> System.out.println("go");
-                        }
-                    }
-                    enum TrafficLight { RED, YELLOW, GREEN }
-                }
-                """
+                                class Test {
+                                    void method(TrafficLight light) {
+                                        switch (light) {
+                                            case RED -> System.out.println("stop");
+                                            case YELLOW -> System.out.println("caution");
+                                            case GREEN -> System.out.println("go");
+                                        }
+                                    }
+                                    enum TrafficLight { RED, YELLOW, GREEN }
+                                }
+                                """
                 )
         )).isTrue();
     }
@@ -61,16 +61,16 @@ class SwitchUtilsTest {
         assertThat(SwitchUtils.coversAllPossibleValues(
                 extractSwitch(
                         """
-                class Test {
-                    void method(TrafficLight light) {
-                        switch (light) {
-                            case RED -> System.out.println("stop");
-                            case YELLOW -> System.out.println("caution");
-                        }
-                    }
-                    enum TrafficLight { RED, YELLOW, GREEN }
-                }
-                """
+                                class Test {
+                                    void method(TrafficLight light) {
+                                        switch (light) {
+                                            case RED -> System.out.println("stop");
+                                            case YELLOW -> System.out.println("caution");
+                                        }
+                                    }
+                                    enum TrafficLight { RED, YELLOW, GREEN }
+                                }
+                                """
                 )
         )).isFalse();
     }
@@ -80,17 +80,17 @@ class SwitchUtilsTest {
         assertThat(SwitchUtils.coversAllPossibleValues(
                 extractSwitch(
                         """
-                class Test {
-                    void method(TrafficLight light) {
-                        switch (light) {
-                            case RED -> System.out.println("stop");
-                            case YELLOW -> System.out.println("caution");
-                            default -> System.out.println("unknown");
-                        }
-                    }
-                    enum TrafficLight { RED, YELLOW, GREEN }
-                }
-                """
+                                class Test {
+                                    void method(TrafficLight light) {
+                                        switch (light) {
+                                            case RED -> System.out.println("stop");
+                                            case YELLOW -> System.out.println("caution");
+                                            default -> System.out.println("unknown");
+                                        }
+                                    }
+                                    enum TrafficLight { RED, YELLOW, GREEN }
+                                }
+                                """
                 )
         )).isTrue();
     }
@@ -100,15 +100,15 @@ class SwitchUtilsTest {
         assertThat(SwitchUtils.coversAllPossibleValues(
                 extractSwitch(
                         """
-                class Test {
-                    void method(TrafficLight light) {
-                        switch (light) {
-                            default -> System.out.println("unknown");
-                        }
-                    }
-                    enum TrafficLight { RED, YELLOW, GREEN }
-                }
-                """
+                                class Test {
+                                    void method(TrafficLight light) {
+                                        switch (light) {
+                                            default -> System.out.println("unknown");
+                                        }
+                                    }
+                                    enum TrafficLight { RED, YELLOW, GREEN }
+                                }
+                                """
                 )
         )).isTrue();
     }
@@ -118,14 +118,14 @@ class SwitchUtilsTest {
         assertThat(SwitchUtils.coversAllPossibleValues(
                 extractSwitch(
                         """
-                class Test {
-                    void method(Object obj) {
-                        switch (obj) {
-                            default -> System.out.println("default");
-                        }
-                    }
-                }
-                """
+                                class Test {
+                                    void method(Object obj) {
+                                        switch (obj) {
+                                            default -> System.out.println("default");
+                                        }
+                                    }
+                                }
+                                """
                 )
         )).isTrue();
     }
@@ -135,17 +135,17 @@ class SwitchUtilsTest {
         assertThat(SwitchUtils.coversAllPossibleValues(
                 extractSwitch(
                         """
-                class Test {
-                    sealed abstract class Shape permits Circle, Square, Rectangle {}
-                    void method(Shape shape) {
-                        switch (shape) {
-                            case Circle c -> System.out.println("circle");
-                            case Square s -> System.out.println("square");
-                            case Rectangle r -> System.out.println("rectangle");
-                        }
-                    }
-                }
-                """
+                                class Test {
+                                    sealed abstract class Shape permits Circle, Square, Rectangle {}
+                                    void method(Shape shape) {
+                                        switch (shape) {
+                                            case Circle c -> System.out.println("circle");
+                                            case Square s -> System.out.println("square");
+                                            case Rectangle r -> System.out.println("rectangle");
+                                        }
+                                    }
+                                }
+                                """
                 )
         )).as("Not implemented yet for sealed classes").isFalse();
     }
@@ -155,19 +155,19 @@ class SwitchUtilsTest {
         assertThat(SwitchUtils.coversAllPossibleValues(
                 extractSwitch(
                         """
-                class Test {
-                    enum EnumWithExtraMembers {
-                        ONE, TWO;
-                        public static final EnumWithExtraMembers THREE = ONE;
-                    }
-                    void method(EnumWithExtraMembers e) {
-                        switch (e) {
-                            case ONE -> System.out.println("one");
-                            case TWO -> System.out.println("two");
-                        }
-                    }
-                }
-                """
+                                class Test {
+                                    enum EnumWithExtraMembers {
+                                        ONE, TWO;
+                                        public static final EnumWithExtraMembers THREE = ONE;
+                                    }
+                                    void method(EnumWithExtraMembers e) {
+                                        switch (e) {
+                                            case ONE -> System.out.println("one");
+                                            case TWO -> System.out.println("two");
+                                        }
+                                    }
+                                }
+                                """
                 )
         )).isTrue();
     }

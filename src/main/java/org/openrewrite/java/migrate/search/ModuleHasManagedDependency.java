@@ -107,8 +107,8 @@ public class ModuleHasManagedDependency extends ScanningRecipe<Set<JavaProject>>
                 .map(model -> MavenExecutionContextView.view(ctx).getResolutionResult(model));
         if (mrr.isPresent()) {
             return mrr.get().getPom().getManagedVersion(groupId, artifactId, null, null) != null ||
-                   Boolean.TRUE.equals(orOnRuntimeClasspath) &&
-                   !mrr.get().findDependencies(groupId, artifactId, Scope.Runtime).isEmpty();
+                    Boolean.TRUE.equals(orOnRuntimeClasspath) &&
+                            !mrr.get().findDependencies(groupId, artifactId, Scope.Runtime).isEmpty();
         }
         Optional<GradleProject> maybeGp = markers.findFirst(GradleProject.class);
         if (!maybeGp.isPresent()) {
@@ -149,7 +149,7 @@ public class ModuleHasManagedDependency extends ScanningRecipe<Set<JavaProject>>
     private static boolean importsPlatformManaging(GradleDependencyConfiguration configuration, GroupArtifact ga,
                                                    GradleProject gp, Set<String> visited, ExecutionContext ctx) {
         return visited.add(configuration.getName()) &&
-               configuration.getPlatformManagedVersion(ga, gp.getMavenRepositories(), ctx) != null;
+                configuration.getPlatformManagedVersion(ga, gp.getMavenRepositories(), ctx) != null;
     }
 
     @Override

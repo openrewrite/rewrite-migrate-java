@@ -32,77 +32,77 @@ class ComIntelliJAnnotationsToOrgJetbrainsAnnotationsTest implements RewriteTest
     @Override
     public void defaults(RecipeSpec spec) {
         spec.beforeRecipe(withToolingApi())
-          .recipeFromResource(
-          "/META-INF/rewrite/intellij-annotations-to-jetbrains-annotations.yml",
-          "org.openrewrite.java.migrate.ComIntelliJAnnotationsToOrgJetbrainsAnnotations"
-          );
+                .recipeFromResource(
+                        "/META-INF/rewrite/intellij-annotations-to-jetbrains-annotations.yml",
+                        "org.openrewrite.java.migrate.ComIntelliJAnnotationsToOrgJetbrainsAnnotations"
+                );
     }
 
     @Test
     void mavenDependencyUpdate() {
         rewriteRun(
-          mavenProject("project",
-            pomXml(
-              //language=xml
-              """
-                <project>
-                  <modelVersion>4.0.0</modelVersion>
+                mavenProject("project",
+                        pomXml(
+                                //language=xml
+                                """
+                                        <project>
+                                          <modelVersion>4.0.0</modelVersion>
 
-                  <groupId>com.mycompany.app</groupId>
-                  <artifactId>my-app</artifactId>
-                  <version>1</version>
+                                          <groupId>com.mycompany.app</groupId>
+                                          <artifactId>my-app</artifactId>
+                                          <version>1</version>
 
-                  <dependencies>
-                    <dependency>
-                      <groupId>com.intellij</groupId>
-                      <artifactId>annotations</artifactId>
-                      <version>5.1</version>
-                    </dependency>
-                  </dependencies>
-                </project>
-                """,
-              spec -> spec
-                .after(identity())
-                .afterRecipe(doc -> assertThat(doc.getMarkers().findFirst(MavenResolutionResult.class)
-                  .get().getDependencies().get(Scope.Compile))
-                  .filteredOn(rd -> rd.getDepth() == 0)
-                  .satisfiesExactly(
-                    rd -> {
-                        assertThat(rd.getGroupId()).isEqualTo("org.jetbrains");
-                        assertThat(rd.getArtifactId()).isEqualTo("annotations");
-                    }))
-            )
-          )
+                                          <dependencies>
+                                            <dependency>
+                                              <groupId>com.intellij</groupId>
+                                              <artifactId>annotations</artifactId>
+                                              <version>5.1</version>
+                                            </dependency>
+                                          </dependencies>
+                                        </project>
+                                        """,
+                                spec -> spec
+                                        .after(identity())
+                                        .afterRecipe(doc -> assertThat(doc.getMarkers().findFirst(MavenResolutionResult.class)
+                                                .get().getDependencies().get(Scope.Compile))
+                                                .filteredOn(rd -> rd.getDepth() == 0)
+                                                .satisfiesExactly(
+                                                        rd -> {
+                                                            assertThat(rd.getGroupId()).isEqualTo("org.jetbrains");
+                                                            assertThat(rd.getArtifactId()).isEqualTo("annotations");
+                                                        }))
+                        )
+                )
         );
     }
 
     @Test
     void gradleDependencyUpdates() {
         rewriteRun(
-          buildGradle(
-            //language=groovy
-            """
-              plugins {
-                  id("java-library")
-              }
-              repositories {
-                  mavenCentral()
-              }
-              dependencies {
-                  implementation("com.intellij:annotations:5.1")
-                  implementation "com.intellij:annotations:6.0.3"
-                  implementation group: "com.intellij", name: "annotations", version: "12.0"
-              }
-              """,
-            spec -> spec.after(buildGradle -> assertThat(buildGradle)
-              .contains("id(\"java-library\")")
-              .contains("mavenCentral()")
-              .doesNotContain("com.intellij")
-              .containsPattern("implementation\\(\"org\\.jetbrains:annotations:(\\d+\\.\\d+(\\.\\d+)?)\"\\)\\s+" +
-                               "implementation \"org\\.jetbrains:annotations:\\1\"\\s+" +
-                               "implementation group: \"org\\.jetbrains\", name: \"annotations\", version: \"\\1\"")
-              .actual())
-          )
+                buildGradle(
+                        //language=groovy
+                        """
+                                plugins {
+                                    id("java-library")
+                                }
+                                repositories {
+                                    mavenCentral()
+                                }
+                                dependencies {
+                                    implementation("com.intellij:annotations:5.1")
+                                    implementation "com.intellij:annotations:6.0.3"
+                                    implementation group: "com.intellij", name: "annotations", version: "12.0"
+                                }
+                                """,
+                        spec -> spec.after(buildGradle -> assertThat(buildGradle)
+                                .contains("id(\"java-library\")")
+                                .contains("mavenCentral()")
+                                .doesNotContain("com.intellij")
+                                .containsPattern("implementation\\(\"org\\.jetbrains:annotations:(\\d+\\.\\d+(\\.\\d+)?)\"\\)\\s+" +
+                                        "implementation \"org\\.jetbrains:annotations:\\1\"\\s+" +
+                                        "implementation group: \"org\\.jetbrains\", name: \"annotations\", version: \"\\1\"")
+                                .actual())
+                )
         );
     }
 }

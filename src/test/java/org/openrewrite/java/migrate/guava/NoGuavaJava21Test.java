@@ -29,8 +29,8 @@ class NoGuavaJava21Test implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipeFromResources("org.openrewrite.java.migrate.guava.NoGuava")
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"));
+                .recipeFromResources("org.openrewrite.java.migrate.guava.NoGuava")
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"));
     }
 
     @DocumentExample
@@ -38,26 +38,26 @@ class NoGuavaJava21Test implements RewriteTest {
     void preferMathClampForDouble() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                import com.google.common.primitives.Doubles;
+                version(
+                        java(
+                                """
+                                        import com.google.common.primitives.Doubles;
 
-                class Test {
-                    public double testMethod() {
-                        return Doubles.constrainToRange(20D, 10D, 100D);
-                    }
-                }
-                """,
-              """
-                class Test {
-                    public double testMethod() {
-                        return Math.clamp(20D, 10D, 100D);
-                    }
-                }
-                """
-            ),
-            21)
+                                        class Test {
+                                            public double testMethod() {
+                                                return Doubles.constrainToRange(20D, 10D, 100D);
+                                            }
+                                        }
+                                        """,
+                                """
+                                        class Test {
+                                            public double testMethod() {
+                                                return Math.clamp(20D, 10D, 100D);
+                                            }
+                                        }
+                                        """
+                        ),
+                        21)
         );
     }
 
@@ -65,26 +65,26 @@ class NoGuavaJava21Test implements RewriteTest {
     void preferMathClampForLongs() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                import com.google.common.primitives.Longs;
+                version(
+                        java(
+                                """
+                                        import com.google.common.primitives.Longs;
 
-                class Test {
-                    public long testMethod() {
-                        return Longs.constrainToRange(20L, 10L, 100L);
-                    }
-                }
-                """,
-              """
-                class Test {
-                    public long testMethod() {
-                        return Math.clamp(20L, 10L, 100L);
-                    }
-                }
-                """
-            ),
-            21)
+                                        class Test {
+                                            public long testMethod() {
+                                                return Longs.constrainToRange(20L, 10L, 100L);
+                                            }
+                                        }
+                                        """,
+                                """
+                                        class Test {
+                                            public long testMethod() {
+                                                return Math.clamp(20L, 10L, 100L);
+                                            }
+                                        }
+                                        """
+                        ),
+                        21)
         );
     }
 
@@ -92,26 +92,26 @@ class NoGuavaJava21Test implements RewriteTest {
     void preferMathClampForFloats() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                import com.google.common.primitives.Floats;
+                version(
+                        java(
+                                """
+                                        import com.google.common.primitives.Floats;
 
-                class Test {
-                    public float testMethod() {
-                        return Floats.constrainToRange(20F, 10F, 100F);
-                    }
-                }
-                """,
-              """
-                class Test {
-                    public float testMethod() {
-                        return Math.clamp(20F, 10F, 100F);
-                    }
-                }
-                """
-            ),
-            21)
+                                        class Test {
+                                            public float testMethod() {
+                                                return Floats.constrainToRange(20F, 10F, 100F);
+                                            }
+                                        }
+                                        """,
+                                """
+                                        class Test {
+                                            public float testMethod() {
+                                                return Math.clamp(20F, 10F, 100F);
+                                            }
+                                        }
+                                        """
+                        ),
+                        21)
         );
     }
 
@@ -119,31 +119,31 @@ class NoGuavaJava21Test implements RewriteTest {
     @Test
     void noGuavaImmutableOfException() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import com.google.common.collect.ImmutableSet;
-              import com.google.common.collect.ImmutableMap;
+                //language=java
+                java(
+                        """
+                                import com.google.common.collect.ImmutableSet;
+                                import com.google.common.collect.ImmutableMap;
 
-              class A {
-                  public Object getMap() {
-                      return ImmutableMap.of("key", ImmutableSet.of("value1", "value2"));
-                  }
-              }
-              """,
-            """
-              import com.google.common.collect.ImmutableSet;
+                                class A {
+                                    public Object getMap() {
+                                        return ImmutableMap.of("key", ImmutableSet.of("value1", "value2"));
+                                    }
+                                }
+                                """,
+                        """
+                                import com.google.common.collect.ImmutableSet;
 
-              import java.util.Map;
+                                import java.util.Map;
 
-              class A {
-                  public Object getMap() {
-                      return Map.of("key", ImmutableSet.of("value1", "value2"));
-                  }
-              }
-              """,
-            spec -> spec.markers(javaVersion(21))
-          )
+                                class A {
+                                    public Object getMap() {
+                                        return Map.of("key", ImmutableSet.of("value1", "value2"));
+                                    }
+                                }
+                                """,
+                        spec -> spec.markers(javaVersion(21))
+                )
         );
     }
 }

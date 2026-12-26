@@ -29,31 +29,31 @@ class UseJBossLogTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new UseJBossLog(null))
-          .parser(JavaParser.fromJavaVersion()
-            .logCompilationWarningsAndErrors(true)
-            .classpathFromResources(new InMemoryExecutionContext(), "jboss-logging"));
+                .parser(JavaParser.fromJavaVersion()
+                        .logCompilationWarningsAndErrors(true)
+                        .classpathFromResources(new InMemoryExecutionContext(), "jboss-logging"));
     }
 
     @DocumentExample
     @Test
     void replaceJbossLog() {
         rewriteRun(
-          // language=java
-          java(
-            """
-              import org.jboss.logging.Logger;
-              class A {
-                  private static final Logger log = Logger.getLogger(A.class);
-              }
-              """,
-            """
-              import lombok.extern.jbosslog.JBossLog;
+                // language=java
+                java(
+                        """
+                                import org.jboss.logging.Logger;
+                                class A {
+                                    private static final Logger log = Logger.getLogger(A.class);
+                                }
+                                """,
+                        """
+                                import lombok.extern.jbosslog.JBossLog;
 
-              @JBossLog
-              class A {
-              }
-              """
-          )
+                                @JBossLog
+                                class A {
+                                }
+                                """
+                )
         );
     }
 }

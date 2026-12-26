@@ -65,13 +65,13 @@ public class ReplaceSystemOutWithIOPrint extends Recipe {
                         }
                         String methodName = m.getName().getSimpleName();
                         return m.getArguments().get(0) instanceof J.Empty ?
-                                JavaTemplate.apply( "IO.#{}()", getCursor(), m.getCoordinates().replace(), methodName ) :
-                                JavaTemplate.apply( "IO.#{}(#{any(java.lang.Object)})", getCursor(), m.getCoordinates().replace(), methodName, m.getArguments().get( 0 ) );
+                                JavaTemplate.apply("IO.#{}()", getCursor(), m.getCoordinates().replace(), methodName) :
+                                JavaTemplate.apply("IO.#{}(#{any(java.lang.Object)})", getCursor(), m.getCoordinates().replace(), methodName, m.getArguments().get(0));
                     }
 
                     private boolean hasGenericArgument(Expression argument) {
                         if (!(argument instanceof J.Empty) &&
-                            (argument.getType() == null || argument.getType() instanceof JavaType.Unknown)) {
+                                (argument.getType() == null || argument.getType() instanceof JavaType.Unknown)) {
                             return true;
                         }
                         boolean[] generic = {false};
@@ -79,20 +79,20 @@ public class ReplaceSystemOutWithIOPrint extends Recipe {
                             @Override
                             public J preVisit(J tree, boolean[] found) {
                                 if (tree instanceof J.TypeCast &&
-                                    (TypeUtils.isString(((J.TypeCast) tree).getType()) ||
-                                     TypeUtils.isOfClassType(((J.TypeCast) tree).getType(), "java.lang.Object"))) {
+                                        (TypeUtils.isString(((J.TypeCast) tree).getType()) ||
+                                                TypeUtils.isOfClassType(((J.TypeCast) tree).getType(), "java.lang.Object"))) {
                                     // An explicit cast supplies its own context independently of print.
                                     stopAfterPreVisit();
                                     return tree;
                                 }
                                 if (tree instanceof Expression &&
-                                    (((Expression) tree).getType() instanceof JavaType.GenericTypeVariable ||
-                                     ((Expression) tree).getType() instanceof JavaType.Intersection)) {
+                                        (((Expression) tree).getType() instanceof JavaType.GenericTypeVariable ||
+                                                ((Expression) tree).getType() instanceof JavaType.Intersection)) {
                                     found[0] = true;
                                 }
                                 if (tree instanceof J.FieldAccess &&
-                                    ((J.FieldAccess) tree).getName().getFieldType() == null &&
-                                    isValueReceiver(((J.FieldAccess) tree).getTarget())) {
+                                        ((J.FieldAccess) tree).getName().getFieldType() == null &&
+                                        isValueReceiver(((J.FieldAccess) tree).getTarget())) {
                                     found[0] = true;
                                 }
                                 if (tree instanceof J.Identifier) {
@@ -100,9 +100,9 @@ public class ReplaceSystemOutWithIOPrint extends Recipe {
                                     // A parameterized field can also have an applied String type
                                     // while its erased storage still requires a generic checkcast.
                                     if (field != null &&
-                                        (field.getType() == null || field.getType() instanceof JavaType.Unknown ||
-                                         field.getType() instanceof JavaType.GenericTypeVariable ||
-                                         field.getType() instanceof JavaType.Intersection)) {
+                                            (field.getType() == null || field.getType() instanceof JavaType.Unknown ||
+                                                    field.getType() instanceof JavaType.GenericTypeVariable ||
+                                                    field.getType() instanceof JavaType.Intersection)) {
                                         found[0] = true;
                                     }
                                 }
@@ -114,10 +114,10 @@ public class ReplaceSystemOutWithIOPrint extends Recipe {
                                             TypeUtils.findDeclaredMethod(method.getDeclaringType(), method.getName(),
                                                     method.getParameterTypes()).orElse(null);
                                     if (declaration == null || declaration.getReturnType() == null ||
-                                        declaration.getReturnType() instanceof JavaType.Unknown ||
-                                        declaration.getReturnType() instanceof JavaType.GenericTypeVariable ||
-                                        declaration.getReturnType() instanceof JavaType.Intersection ||
-                                        !declaration.getDeclaredFormalTypeNames().isEmpty()) {
+                                            declaration.getReturnType() instanceof JavaType.Unknown ||
+                                            declaration.getReturnType() instanceof JavaType.GenericTypeVariable ||
+                                            declaration.getReturnType() instanceof JavaType.Intersection ||
+                                            !declaration.getDeclaredFormalTypeNames().isEmpty()) {
                                         found[0] = true;
                                     }
                                 }
@@ -134,8 +134,8 @@ public class ReplaceSystemOutWithIOPrint extends Recipe {
                         if (expression instanceof J.Identifier) {
                             J.Identifier identifier = (J.Identifier) expression;
                             return identifier.getFieldType() != null ||
-                                   "this".equals(identifier.getSimpleName()) ||
-                                   "super".equals(identifier.getSimpleName());
+                                    "this".equals(identifier.getSimpleName()) ||
+                                    "super".equals(identifier.getSimpleName());
                         }
                         if (expression instanceof J.FieldAccess) {
                             J.FieldAccess field = (J.FieldAccess) expression;

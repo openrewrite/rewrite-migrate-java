@@ -111,8 +111,8 @@ public class UpgradeJavaLambdaRuntime extends Recipe {
                     return e.withValue(upgradedList((Yaml.Sequence) e.getValue()));
                 }
                 if (!serverless && !indirection().parameters.isEmpty() &&
-                    "Parameters".equals(e.getKey().getValue()) && e.getValue() instanceof Yaml.Mapping &&
-                    getCursor().getPathAsStream(Yaml.Mapping.Entry.class::isInstance).count() == 1) {
+                        "Parameters".equals(e.getKey().getValue()) && e.getValue() instanceof Yaml.Mapping &&
+                        getCursor().getPathAsStream(Yaml.Mapping.Entry.class::isInstance).count() == 1) {
                     Yaml.Mapping parameters = (Yaml.Mapping) e.getValue();
                     return e.withValue(parameters.withEntries(ListUtils.map(parameters.getEntries(), parameter ->
                             indirection().parameters.contains(parameter.getKey().getValue()) ?
@@ -151,7 +151,7 @@ public class UpgradeJavaLambdaRuntime extends Recipe {
                 });
                 // In a flow sequence, dropping the last entry must not leave a comma behind on the new last one
                 if (mapped != original && !mapped.isEmpty() &&
-                    original.get(original.size() - 1).getTrailingCommaPrefix() == null) {
+                        original.get(original.size() - 1).getTrailingCommaPrefix() == null) {
                     mapped = ListUtils.mapLast(mapped, e -> e.withTrailingCommaPrefix(null));
                 }
                 return runtimes.withEntries(mapped);
@@ -213,7 +213,7 @@ public class UpgradeJavaLambdaRuntime extends Recipe {
         } else if (runtime instanceof Yaml.Mapping) {
             List<Yaml.Mapping.Entry> entries = ((Yaml.Mapping) runtime).getEntries();
             if (entries.size() == 1 && "Ref".equals(entries.get(0).getKey().getValue()) &&
-                entries.get(0).getValue() instanceof Yaml.Scalar) {
+                    entries.get(0).getValue() instanceof Yaml.Scalar) {
                 found.parameters.add(((Yaml.Scalar) entries.get(0).getValue()).getValue().trim());
             }
         }
@@ -233,8 +233,8 @@ public class UpgradeJavaLambdaRuntime extends Recipe {
             for (Yaml.Mapping.Entry entry : ((Yaml.Mapping) document.getBlock()).getEntries()) {
                 String key = entry.getKey().getValue();
                 if ("AWSTemplateFormatVersion".equals(key) ||
-                    "Transform".equals(key) && mentionsAws(entry.getValue()) ||
-                    "Resources".equals(key) && declaresAwsResource(entry.getValue())) {
+                        "Transform".equals(key) && mentionsAws(entry.getValue()) ||
+                        "Resources".equals(key) && declaresAwsResource(entry.getValue())) {
                     return true;
                 }
             }
@@ -262,7 +262,7 @@ public class UpgradeJavaLambdaRuntime extends Recipe {
             if (resource.getValue() instanceof Yaml.Mapping) {
                 for (Yaml.Mapping.Entry attribute : ((Yaml.Mapping) resource.getValue()).getEntries()) {
                     if ("Type".equals(attribute.getKey().getValue()) && attribute.getValue() instanceof Yaml.Scalar &&
-                        ((Yaml.Scalar) attribute.getValue()).getValue().startsWith("AWS::")) {
+                            ((Yaml.Scalar) attribute.getValue()).getValue().startsWith("AWS::")) {
                         return true;
                     }
                 }

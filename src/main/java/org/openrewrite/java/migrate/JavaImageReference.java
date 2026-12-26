@@ -24,7 +24,7 @@ import static java.util.Arrays.asList;
 import static java.util.Collections.singleton;
 
 /// Upgrades the Java version of a container image reference, as found in a Dockerfile `FROM` or the
- /// `image` of a CI configuration, independent of the file it was read from.
+/// `image` of a CI configuration, independent of the file it was read from.
 final class JavaImageReference {
 
     private static final String NEW_IMAGE = "eclipse-temurin";
@@ -165,12 +165,12 @@ final class JavaImageReference {
             return renamed == null ? null : registryAndPrefix + renamed;
         }
         return CURRENT_IMAGES.contains(repository) || BUILD_IMAGES.contains(repository) ||
-               isVendorImage(imageName, repository) ? imageName : null;
+                isVendorImage(imageName, repository) ? imageName : null;
     }
 
     private static boolean hasVersionInName(String imageName, String repository) {
         return VERSIONED_ADOPTOPENJDK.matcher(repository).matches() ||
-               (!MICROSOFT_OPENJDK.equals(repository) && isVendorImage(imageName, repository));
+                (!MICROSOFT_OPENJDK.equals(repository) && isVendorImage(imageName, repository));
     }
 
     /// The images of Microsoft, Google and Red Hat are published on their own registries only, and pulled through a
@@ -179,10 +179,10 @@ final class JavaImageReference {
     private static boolean isVendorImage(String imageName, String repository) {
         Set<String> vendorRegistries = MICROSOFT_OPENJDK.equals(repository) ? MICROSOFT_REGISTRIES :
                 DISTROLESS.matcher(repository).matches() ? GOOGLE_REGISTRIES :
-                UBI_OPENJDK.matcher(repository).matches() ? RED_HAT_REGISTRIES : null;
+                        UBI_OPENJDK.matcher(repository).matches() ? RED_HAT_REGISTRIES : null;
         String registry = registry(imageName);
         return vendorRegistries != null && isOutsideDockerHub(imageName) &&
-               (vendorRegistries.contains(registry) || !HOSTING_REGISTRIES.contains(registry));
+                (vendorRegistries.contains(registry) || !HOSTING_REGISTRIES.contains(registry));
     }
 
     private static boolean isOutsideDockerHub(String imageName) {
@@ -247,7 +247,7 @@ final class JavaImageReference {
             return MICROSOFT_OPENJDK_TAGS.contains(version + variant) ? version + variant : null;
         }
         if ("amazoncorretto".equals(repository) &&
-            !isPublishedCorrettoVariant(variant, version, path(imageName).endsWith(CORRETTO_ON_ECR))) {
+                !isPublishedCorrettoVariant(variant, version, path(imageName).endsWith(CORRETTO_ON_ECR))) {
             return null;
         }
         return version + variant;
@@ -259,17 +259,17 @@ final class JavaImageReference {
     private static boolean isPublishedCorrettoVariant(String variant, int version, boolean onEcr) {
         String[] parts = variant.startsWith("-") ? variant.substring(1).split("-") : new String[0];
         if (parts.length == 1 && ("amd64".equals(parts[0]) || "arm64".equals(parts[0])) &&
-            version > LAST_CORRETTO_ARCHITECTURE_TAG) {
+                version > LAST_CORRETTO_ARCHITECTURE_TAG) {
             return false;
         }
         for (String part : parts) {
             if (("al2".equals(part) && version > LAST_CORRETTO_AL2) ||
-                ("al2022".equals(part) && version > LAST_CORRETTO_AL2022) ||
-                ("generic".equals(part) && !asList(parts).contains("al2")) ||
-                ("native".equals(part) && version > LAST_CORRETTO_NATIVE) ||
-                ("jre".equals(part) && version > LAST_CORRETTO_JRE) ||
-                ("al2027".equals(part) && !isLongTermSupport(version)) ||
-                ("alpine".equals(part) && onEcr)) {
+                    ("al2022".equals(part) && version > LAST_CORRETTO_AL2022) ||
+                    ("generic".equals(part) && !asList(parts).contains("al2")) ||
+                    ("native".equals(part) && version > LAST_CORRETTO_NATIVE) ||
+                    ("jre".equals(part) && version > LAST_CORRETTO_JRE) ||
+                    ("al2027".equals(part) && !isLongTermSupport(version)) ||
+                    ("alpine".equals(part) && onEcr)) {
                 return false;
             }
         }
@@ -386,9 +386,9 @@ final class JavaImageReference {
 
     private static boolean isKnownRepository(String repository) {
         return DEPRECATED_IMAGES.contains(repository) || CURRENT_IMAGES.contains(repository) ||
-               BUILD_IMAGES.contains(repository) || MICROSOFT_OPENJDK.equals(repository) ||
-               VERSIONED_ADOPTOPENJDK.matcher(repository).matches() || DISTROLESS.matcher(repository).matches() ||
-               UBI_OPENJDK.matcher(repository).matches();
+                BUILD_IMAGES.contains(repository) || MICROSOFT_OPENJDK.equals(repository) ||
+                VERSIONED_ADOPTOPENJDK.matcher(repository).matches() || DISTROLESS.matcher(repository).matches() ||
+                UBI_OPENJDK.matcher(repository).matches();
     }
 
     /// Registry-ness cannot be told from the syntax: `mcr.microsoft.com/windows/servercore` names a

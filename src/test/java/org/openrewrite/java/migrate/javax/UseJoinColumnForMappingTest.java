@@ -28,8 +28,8 @@ class UseJoinColumnForMappingTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "javax.persistence-api-2.2")
-            .dependsOn("public class Account {}"))
-          .recipe(new UseJoinColumnForMapping());
+                .dependsOn("public class Account {}"))
+                .recipe(new UseJoinColumnForMapping());
     }
 
     @DocumentExample
@@ -37,46 +37,46 @@ class UseJoinColumnForMappingTest implements RewriteTest {
     void useJoinColumnForManyToOne() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import javax.persistence.Entity;
-              import javax.persistence.Column;
-              import javax.persistence.Id;
-              import javax.persistence.ManyToOne;
+                java(
+                        """
+                                import javax.persistence.Entity;
+                                import javax.persistence.Column;
+                                import javax.persistence.Id;
+                                import javax.persistence.ManyToOne;
 
-              @Entity
-              public class TransactionEntity {
-                  @Id
-                  private int id;
+                                @Entity
+                                public class TransactionEntity {
+                                    @Id
+                                    private int id;
 
-                  private long transactionNumber;
-                  private double amount;
+                                    private long transactionNumber;
+                                    private double amount;
 
-                  @ManyToOne
-                  @Column(name="account")
-                  private Account account;
-              }
-              """,
-            """
-              import javax.persistence.Entity;
-              import javax.persistence.Id;
-              import javax.persistence.JoinColumn;
-              import javax.persistence.ManyToOne;
+                                    @ManyToOne
+                                    @Column(name="account")
+                                    private Account account;
+                                }
+                                """,
+                        """
+                                import javax.persistence.Entity;
+                                import javax.persistence.Id;
+                                import javax.persistence.JoinColumn;
+                                import javax.persistence.ManyToOne;
 
-              @Entity
-              public class TransactionEntity {
-                  @Id
-                  private int id;
+                                @Entity
+                                public class TransactionEntity {
+                                    @Id
+                                    private int id;
 
-                  private long transactionNumber;
-                  private double amount;
+                                    private long transactionNumber;
+                                    private double amount;
 
-                  @ManyToOne
-                  @JoinColumn(name="account")
-                  private Account account;
-              }
-              """
-          )
+                                    @ManyToOne
+                                    @JoinColumn(name="account")
+                                    private Account account;
+                                }
+                                """
+                )
         );
     }
 
@@ -84,49 +84,49 @@ class UseJoinColumnForMappingTest implements RewriteTest {
     void onlyChangeAffectedFieldAnnotation() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import javax.persistence.Entity;
-              import javax.persistence.Column;
-              import javax.persistence.Id;
-              import javax.persistence.ManyToOne;
+                java(
+                        """
+                                import javax.persistence.Entity;
+                                import javax.persistence.Column;
+                                import javax.persistence.Id;
+                                import javax.persistence.ManyToOne;
 
-              @Entity
-              public class TransactionEntity {
-                  @Id
-                  private int id;
+                                @Entity
+                                public class TransactionEntity {
+                                    @Id
+                                    private int id;
 
-                  private long transactionNumber;
-                  private double amount;
+                                    private long transactionNumber;
+                                    private double amount;
 
-                  @ManyToOne
-                  @Column(name="account")
-                  private Account account;
+                                    @ManyToOne
+                                    @Column(name="account")
+                                    private Account account;
 
-                  @Column(name="parent")
-                  private Account parent;
-              }
-              """,
-            """
-              import javax.persistence.*;
+                                    @Column(name="parent")
+                                    private Account parent;
+                                }
+                                """,
+                        """
+                                import javax.persistence.*;
 
-              @Entity
-              public class TransactionEntity {
-                  @Id
-                  private int id;
+                                @Entity
+                                public class TransactionEntity {
+                                    @Id
+                                    private int id;
 
-                  private long transactionNumber;
-                  private double amount;
+                                    private long transactionNumber;
+                                    private double amount;
 
-                  @ManyToOne
-                  @JoinColumn(name="account")
-                  private Account account;
+                                    @ManyToOne
+                                    @JoinColumn(name="account")
+                                    private Account account;
 
-                  @Column(name="parent")
-                  private Account parent;
-              }
-              """
-          )
+                                    @Column(name="parent")
+                                    private Account parent;
+                                }
+                                """
+                )
         );
     }
 
@@ -134,46 +134,46 @@ class UseJoinColumnForMappingTest implements RewriteTest {
     void useJoinColumnForOneToOne() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import javax.persistence.Entity;
-              import javax.persistence.Column;
-              import javax.persistence.Id;
-              import javax.persistence.OneToOne;
+                java(
+                        """
+                                import javax.persistence.Entity;
+                                import javax.persistence.Column;
+                                import javax.persistence.Id;
+                                import javax.persistence.OneToOne;
 
-              @Entity
-              public class TransactionEntity {
-                  @Id
-                  private int id;
+                                @Entity
+                                public class TransactionEntity {
+                                    @Id
+                                    private int id;
 
-                  private long transactionNumber;
-                  private double amount;
+                                    private long transactionNumber;
+                                    private double amount;
 
-                  @OneToOne
-                  @Column(name="account")
-                  private Account account;
-              }
-              """,
-            """
-              import javax.persistence.Entity;
-              import javax.persistence.Id;
-              import javax.persistence.JoinColumn;
-              import javax.persistence.OneToOne;
+                                    @OneToOne
+                                    @Column(name="account")
+                                    private Account account;
+                                }
+                                """,
+                        """
+                                import javax.persistence.Entity;
+                                import javax.persistence.Id;
+                                import javax.persistence.JoinColumn;
+                                import javax.persistence.OneToOne;
 
-              @Entity
-              public class TransactionEntity {
-                  @Id
-                  private int id;
+                                @Entity
+                                public class TransactionEntity {
+                                    @Id
+                                    private int id;
 
-                  private long transactionNumber;
-                  private double amount;
+                                    private long transactionNumber;
+                                    private double amount;
 
-                  @OneToOne
-                  @JoinColumn(name="account")
-                  private Account account;
-              }
-              """
-          )
+                                    @OneToOne
+                                    @JoinColumn(name="account")
+                                    private Account account;
+                                }
+                                """
+                )
         );
     }
 
@@ -181,46 +181,46 @@ class UseJoinColumnForMappingTest implements RewriteTest {
     void useJoinColumnForManyToOneNoAttr() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import javax.persistence.Entity;
-              import javax.persistence.Column;
-              import javax.persistence.Id;
-              import javax.persistence.ManyToOne;
+                java(
+                        """
+                                import javax.persistence.Entity;
+                                import javax.persistence.Column;
+                                import javax.persistence.Id;
+                                import javax.persistence.ManyToOne;
 
-              @Entity
-              public class TransactionEntity {
-                  @Id
-                  private int id;
+                                @Entity
+                                public class TransactionEntity {
+                                    @Id
+                                    private int id;
 
-                  private long transactionNumber;
-                  private double amount;
+                                    private long transactionNumber;
+                                    private double amount;
 
-                  @ManyToOne
-                  @Column
-                  private Account account;
-              }
-              """,
-            """
-              import javax.persistence.Entity;
-              import javax.persistence.Id;
-              import javax.persistence.JoinColumn;
-              import javax.persistence.ManyToOne;
+                                    @ManyToOne
+                                    @Column
+                                    private Account account;
+                                }
+                                """,
+                        """
+                                import javax.persistence.Entity;
+                                import javax.persistence.Id;
+                                import javax.persistence.JoinColumn;
+                                import javax.persistence.ManyToOne;
 
-              @Entity
-              public class TransactionEntity {
-                  @Id
-                  private int id;
+                                @Entity
+                                public class TransactionEntity {
+                                    @Id
+                                    private int id;
 
-                  private long transactionNumber;
-                  private double amount;
+                                    private long transactionNumber;
+                                    private double amount;
 
-                  @ManyToOne
-                  @JoinColumn
-                  private Account account;
-              }
-              """
-          )
+                                    @ManyToOne
+                                    @JoinColumn
+                                    private Account account;
+                                }
+                                """
+                )
         );
     }
 
@@ -228,46 +228,46 @@ class UseJoinColumnForMappingTest implements RewriteTest {
     void useJoinColumnForOneToOneNoAttr() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import javax.persistence.Entity;
-              import javax.persistence.Column;
-              import javax.persistence.Id;
-              import javax.persistence.OneToOne;
+                java(
+                        """
+                                import javax.persistence.Entity;
+                                import javax.persistence.Column;
+                                import javax.persistence.Id;
+                                import javax.persistence.OneToOne;
 
-              @Entity
-              public class TransactionEntity {
-                  @Id
-                  private int id;
+                                @Entity
+                                public class TransactionEntity {
+                                    @Id
+                                    private int id;
 
-                  private long transactionNumber;
-                  private double amount;
+                                    private long transactionNumber;
+                                    private double amount;
 
-                  @OneToOne
-                  @Column
-                  private Account account;
-              }
-              """,
-            """
-              import javax.persistence.Entity;
-              import javax.persistence.Id;
-              import javax.persistence.JoinColumn;
-              import javax.persistence.OneToOne;
+                                    @OneToOne
+                                    @Column
+                                    private Account account;
+                                }
+                                """,
+                        """
+                                import javax.persistence.Entity;
+                                import javax.persistence.Id;
+                                import javax.persistence.JoinColumn;
+                                import javax.persistence.OneToOne;
 
-              @Entity
-              public class TransactionEntity {
-                  @Id
-                  private int id;
+                                @Entity
+                                public class TransactionEntity {
+                                    @Id
+                                    private int id;
 
-                  private long transactionNumber;
-                  private double amount;
+                                    private long transactionNumber;
+                                    private double amount;
 
-                  @OneToOne
-                  @JoinColumn
-                  private Account account;
-              }
-              """
-          )
+                                    @OneToOne
+                                    @JoinColumn
+                                    private Account account;
+                                }
+                                """
+                )
         );
     }
 
@@ -275,26 +275,26 @@ class UseJoinColumnForMappingTest implements RewriteTest {
     void doNotChangeIfNoMapping() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import javax.persistence.Entity;
-              import javax.persistence.Column;
-              import javax.persistence.Id;
-              import javax.persistence.ManyToOne;
+                java(
+                        """
+                                import javax.persistence.Entity;
+                                import javax.persistence.Column;
+                                import javax.persistence.Id;
+                                import javax.persistence.ManyToOne;
 
-              @Entity
-              public class TransactionEntity {
-                  @Id
-                  private int id;
+                                @Entity
+                                public class TransactionEntity {
+                                    @Id
+                                    private int id;
 
-                  private long transactionNumber;
-                  private double amount;
+                                    private long transactionNumber;
+                                    private double amount;
 
-                  @Column(name="account")
-                  private Account account;
-              }
-              """
-          )
+                                    @Column(name="account")
+                                    private Account account;
+                                }
+                                """
+                )
         );
     }
 
@@ -302,26 +302,26 @@ class UseJoinColumnForMappingTest implements RewriteTest {
     void doNotChangeIfNoColumn() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import javax.persistence.Entity;
-              import javax.persistence.Column;
-              import javax.persistence.Id;
-              import javax.persistence.ManyToOne;
+                java(
+                        """
+                                import javax.persistence.Entity;
+                                import javax.persistence.Column;
+                                import javax.persistence.Id;
+                                import javax.persistence.ManyToOne;
 
-              @Entity
-              public class TransactionEntity {
-                  @Id
-                  private int id;
+                                @Entity
+                                public class TransactionEntity {
+                                    @Id
+                                    private int id;
 
-                  private long transactionNumber;
-                  private double amount;
+                                    private long transactionNumber;
+                                    private double amount;
 
-                  @ManyToOne
-                  private Account account;
-              }
-              """
-          )
+                                    @ManyToOne
+                                    private Account account;
+                                }
+                                """
+                )
         );
     }
 
@@ -329,45 +329,45 @@ class UseJoinColumnForMappingTest implements RewriteTest {
     void dropAttributesOnColumnChange() { // and avoid on unaffected @Column
         //language=java
         rewriteRun(
-          java(
-            """
-              import javax.persistence.Entity;
-              import javax.persistence.Column;
-              import javax.persistence.Id;
-              import javax.persistence.ManyToOne;
+                java(
+                        """
+                                import javax.persistence.Entity;
+                                import javax.persistence.Column;
+                                import javax.persistence.Id;
+                                import javax.persistence.ManyToOne;
 
-              @Entity
-              public class TransactionEntity {
-                  @Id
-                  private int id;
+                                @Entity
+                                public class TransactionEntity {
+                                    @Id
+                                    private int id;
 
-                  private long transactionNumber;
-                  @Column(name="amount", length=512, precision=12, scale=2)
-                  private double amount;
+                                    private long transactionNumber;
+                                    @Column(name="amount", length=512, precision=12, scale=2)
+                                    private double amount;
 
-                  @ManyToOne
-                  @Column(name="account", length=512, precision=12, scale=2)
-                  private Account account;
-              }
-              """,
-            """
-              import javax.persistence.*;
+                                    @ManyToOne
+                                    @Column(name="account", length=512, precision=12, scale=2)
+                                    private Account account;
+                                }
+                                """,
+                        """
+                                import javax.persistence.*;
 
-              @Entity
-              public class TransactionEntity {
-                  @Id
-                  private int id;
+                                @Entity
+                                public class TransactionEntity {
+                                    @Id
+                                    private int id;
 
-                  private long transactionNumber;
-                  @Column(name="amount", length=512, precision=12, scale=2)
-                  private double amount;
+                                    private long transactionNumber;
+                                    @Column(name="amount", length=512, precision=12, scale=2)
+                                    private double amount;
 
-                  @ManyToOne
-                  @JoinColumn(name="account")
-                  private Account account;
-              }
-              """
-          )
+                                    @ManyToOne
+                                    @JoinColumn(name="account")
+                                    private Account account;
+                                }
+                                """
+                )
         );
     }
 
@@ -375,50 +375,50 @@ class UseJoinColumnForMappingTest implements RewriteTest {
     void handleInnerClass() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import javax.persistence.Entity;
-              import javax.persistence.Column;
-              import javax.persistence.Id;
-              import javax.persistence.ManyToOne;
+                java(
+                        """
+                                import javax.persistence.Entity;
+                                import javax.persistence.Column;
+                                import javax.persistence.Id;
+                                import javax.persistence.ManyToOne;
 
-              @Entity
-              public class TransactionEntity {
-                  @Id
-                  private int id;
+                                @Entity
+                                public class TransactionEntity {
+                                    @Id
+                                    private int id;
 
-                  private long transactionNumber;
-                  private double amount;
+                                    private long transactionNumber;
+                                    private double amount;
 
-                  class InnerClass{
-                      @ManyToOne
-                      @Column(name="account")
-                      private Account account;
-                  }
-              }
-              """,
-            """
-              import javax.persistence.Entity;
-              import javax.persistence.Id;
-              import javax.persistence.JoinColumn;
-              import javax.persistence.ManyToOne;
+                                    class InnerClass{
+                                        @ManyToOne
+                                        @Column(name="account")
+                                        private Account account;
+                                    }
+                                }
+                                """,
+                        """
+                                import javax.persistence.Entity;
+                                import javax.persistence.Id;
+                                import javax.persistence.JoinColumn;
+                                import javax.persistence.ManyToOne;
 
-              @Entity
-              public class TransactionEntity {
-                  @Id
-                  private int id;
+                                @Entity
+                                public class TransactionEntity {
+                                    @Id
+                                    private int id;
 
-                  private long transactionNumber;
-                  private double amount;
+                                    private long transactionNumber;
+                                    private double amount;
 
-                  class InnerClass{
-                      @ManyToOne
-                      @JoinColumn(name="account")
-                      private Account account;
-                  }
-              }
-              """
-          )
+                                    class InnerClass{
+                                        @ManyToOne
+                                        @JoinColumn(name="account")
+                                        private Account account;
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

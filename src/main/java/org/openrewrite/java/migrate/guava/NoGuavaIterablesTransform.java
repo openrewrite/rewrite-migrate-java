@@ -40,7 +40,7 @@ public class NoGuavaIterablesTransform extends Recipe {
     final String description = "Prefer `Collection.stream().map(Function)` over `Iterables.transform(Collection, Function)`.";
 
     @Getter
-    final Set<String> tags = singleton( "guava" );
+    final Set<String> tags = singleton("guava");
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {

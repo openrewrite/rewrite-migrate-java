@@ -40,7 +40,7 @@ public class OptionalNotPresentToIsEmpty extends Recipe {
     final String description = "Prefer `Optional.isEmpty()` instead of using `!Optional.isPresent()` in Java 11 or higher.";
 
     @Getter
-    final Duration estimatedEffortPerOccurrence = Duration.ofMinutes( 1 );
+    final Duration estimatedEffortPerOccurrence = Duration.ofMinutes(1);
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {

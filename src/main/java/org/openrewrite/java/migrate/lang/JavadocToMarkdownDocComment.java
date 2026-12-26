@@ -73,7 +73,7 @@ public class JavadocToMarkdownDocComment extends Recipe {
                 List<Comment> comments = space.getComments();
                 return space.withComments(ListUtils.map(comments, (i, comment) -> {
                     if (!(comment instanceof Javadoc.DocComment) ||
-                        comment.getMarkers().findFirst(LineComment.class).isPresent()) {
+                            comment.getMarkers().findFirst(LineComment.class).isPresent()) {
                         return comment;
                     }
                     // A `///` comment runs to the end of the line, so code after it moves to the next line;
@@ -777,7 +777,7 @@ public class JavadocToMarkdownDocComment extends Recipe {
                 List<Expression> args = mi.getArguments();
                 for (int i = 0; i < args.size(); i++) {
                     if (i > 0) {
-                        sb.append( ", " );
+                        sb.append(", ");
                     }
                     Expression arg = args.get(i);
                     if (!(arg instanceof J.Empty)) {
@@ -809,7 +809,7 @@ public class JavadocToMarkdownDocComment extends Recipe {
                     sb.append('<');
                     for (int i = 0; i < pt.getTypeParameters().size(); i++) {
                         if (i > 0) {
-                            sb.append( ", " );
+                            sb.append(", ");
                         }
                         sb.append(printJ(pt.getTypeParameters().get(i)));
                     }

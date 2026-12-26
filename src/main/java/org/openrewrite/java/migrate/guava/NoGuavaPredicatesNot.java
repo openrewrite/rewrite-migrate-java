@@ -39,7 +39,7 @@ public class NoGuavaPredicatesNot extends Recipe {
 
     @Getter
     final String description = "Prefer `java.util.function.Predicate.not(Predicate)` over Guava's `Predicates.not(Predicate)` " +
-                               "on Java 11 or higher, and `Predicate.negate()` before Java 11.";
+            "on Java 11 or higher, and `Predicate.negate()` before Java 11.";
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {

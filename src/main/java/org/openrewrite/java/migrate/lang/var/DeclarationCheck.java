@@ -152,7 +152,7 @@ final class DeclarationCheck {
         initializer = initializer.unwrap();
 
         return initializer instanceof J.NewClass &&
-               ((J.NewClass) initializer).getClazz() instanceof J.ParameterizedType;
+                ((J.NewClass) initializer).getClazz() instanceof J.ParameterizedType;
     }
 
     /**
@@ -224,7 +224,7 @@ final class DeclarationCheck {
      * @return true iff the courser is inside an instance or static initializer block
      */
     private static boolean isInsideInitializer(Cursor cursor, int nestedBlockLevel) {
-        if (Cursor.ROOT_VALUE.equals( cursor.getValue() )) {
+        if (Cursor.ROOT_VALUE.equals(cursor.getValue())) {
             return false;
         }
 

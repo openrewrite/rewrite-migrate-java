@@ -35,22 +35,22 @@ class JakartaFacesEcmaScriptTest implements RewriteTest {
     @Test
     void migrateFacesReferences() {
         rewriteRun(
-          text(
-            """
-              var viewState = document.getElementsByName("javax.faces.ViewState")[0];
-              window.jsf.ajax.request(source, event);
-              """,
-            """
-              var viewState = document.getElementsByName("jakarta.faces.ViewState")[0];
-              window.faces.ajax.request(source, event);
-              """,
-            spec -> spec.path("src/main/webapp/resources/app.js")
-          ),
-          properties(
-            "javax.faces.component.UIInput.REQUIRED=Value is required",
-            "jakarta.faces.component.UIInput.REQUIRED=Value is required",
-            spec -> spec.path("src/main/resources/messages.properties")
-          )
+                text(
+                        """
+                                var viewState = document.getElementsByName("javax.faces.ViewState")[0];
+                                window.jsf.ajax.request(source, event);
+                                """,
+                        """
+                                var viewState = document.getElementsByName("jakarta.faces.ViewState")[0];
+                                window.faces.ajax.request(source, event);
+                                """,
+                        spec -> spec.path("src/main/webapp/resources/app.js")
+                ),
+                properties(
+                        "javax.faces.component.UIInput.REQUIRED=Value is required",
+                        "jakarta.faces.component.UIInput.REQUIRED=Value is required",
+                        spec -> spec.path("src/main/resources/messages.properties")
+                )
         );
     }
 
@@ -58,17 +58,17 @@ class JakartaFacesEcmaScriptTest implements RewriteTest {
     @Test
     void retainNonJakartaEePackages() {
         rewriteRun(
-          text(
-            "var amount = 'javax.money.MonetaryAmount';",
-            spec -> spec.path("src/main/webapp/resources/app.js")
-          ),
-          properties(
-            """
-              javax.money.defaults=DEFAULT
-              javax.net.ssl.trustStore=/etc/truststore.jks
-              """,
-            spec -> spec.path("src/main/resources/application.properties")
-          )
+                text(
+                        "var amount = 'javax.money.MonetaryAmount';",
+                        spec -> spec.path("src/main/webapp/resources/app.js")
+                ),
+                properties(
+                        """
+                                javax.money.defaults=DEFAULT
+                                javax.net.ssl.trustStore=/etc/truststore.jks
+                                """,
+                        spec -> spec.path("src/main/resources/application.properties")
+                )
         );
     }
 }

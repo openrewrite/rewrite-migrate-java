@@ -30,113 +30,113 @@ class NoGuavaFilesToStringTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipe(new NoGuavaFilesToString())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"));
+                .recipe(new NoGuavaFilesToString())
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"));
     }
 
     @DocumentExample
     @Test
     void filesToString() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import com.google.common.io.Files;
+                //language=java
+                java(
+                        """
+                                import com.google.common.io.Files;
 
-              import java.io.File;
-              import java.io.IOException;
-              import java.nio.charset.StandardCharsets;
+                                import java.io.File;
+                                import java.io.IOException;
+                                import java.nio.charset.StandardCharsets;
 
-              class A {
-                  String read(File file) throws IOException {
-                      return Files.toString(file, StandardCharsets.UTF_8);
-                  }
-              }
-              """,
-            """
-              import java.io.File;
-              import java.io.IOException;
-              import java.nio.charset.StandardCharsets;
-              import java.nio.file.Files;
+                                class A {
+                                    String read(File file) throws IOException {
+                                        return Files.toString(file, StandardCharsets.UTF_8);
+                                    }
+                                }
+                                """,
+                        """
+                                import java.io.File;
+                                import java.io.IOException;
+                                import java.nio.charset.StandardCharsets;
+                                import java.nio.file.Files;
 
-              class A {
-                  String read(File file) throws IOException {
-                      return new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8);
-                  }
-              }
-              """
-          )
+                                class A {
+                                    String read(File file) throws IOException {
+                                        return new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void charSourceRead() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import com.google.common.io.Files;
+                //language=java
+                java(
+                        """
+                                import com.google.common.io.Files;
 
-              import java.io.File;
-              import java.io.IOException;
-              import java.nio.charset.StandardCharsets;
+                                import java.io.File;
+                                import java.io.IOException;
+                                import java.nio.charset.StandardCharsets;
 
-              class A {
-                  String read(File file) throws IOException {
-                      return Files.asCharSource(file, StandardCharsets.UTF_8).read();
-                  }
-              }
-              """,
-            """
-              import java.io.File;
-              import java.io.IOException;
-              import java.nio.charset.StandardCharsets;
-              import java.nio.file.Files;
+                                class A {
+                                    String read(File file) throws IOException {
+                                        return Files.asCharSource(file, StandardCharsets.UTF_8).read();
+                                    }
+                                }
+                                """,
+                        """
+                                import java.io.File;
+                                import java.io.IOException;
+                                import java.nio.charset.StandardCharsets;
+                                import java.nio.file.Files;
 
-              class A {
-                  String read(File file) throws IOException {
-                      return new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8);
-                  }
-              }
-              """
-          )
+                                class A {
+                                    String read(File file) throws IOException {
+                                        return new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void qualifyWhenGuavaFilesStaysImported() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import com.google.common.io.Files;
+                //language=java
+                java(
+                        """
+                                import com.google.common.io.Files;
 
-              import java.io.File;
-              import java.io.IOException;
-              import java.nio.charset.StandardCharsets;
+                                import java.io.File;
+                                import java.io.IOException;
+                                import java.nio.charset.StandardCharsets;
 
-              class A {
-                  String read(File file) throws IOException {
-                      Files.createParentDirs(file);
-                      return Files.toString(file, StandardCharsets.UTF_8);
-                  }
-              }
-              """,
-            """
-              import com.google.common.io.Files;
+                                class A {
+                                    String read(File file) throws IOException {
+                                        Files.createParentDirs(file);
+                                        return Files.toString(file, StandardCharsets.UTF_8);
+                                    }
+                                }
+                                """,
+                        """
+                                import com.google.common.io.Files;
 
-              import java.io.File;
-              import java.io.IOException;
-              import java.nio.charset.StandardCharsets;
+                                import java.io.File;
+                                import java.io.IOException;
+                                import java.nio.charset.StandardCharsets;
 
-              class A {
-                  String read(File file) throws IOException {
-                      Files.createParentDirs(file);
-                      return new String(java.nio.file.Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8);
-                  }
-              }
-              """
-          )
+                                class A {
+                                    String read(File file) throws IOException {
+                                        Files.createParentDirs(file);
+                                        return new String(java.nio.file.Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8);
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

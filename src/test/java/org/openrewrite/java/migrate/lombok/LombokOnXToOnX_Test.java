@@ -29,8 +29,8 @@ class LombokOnXToOnX_Test implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new LombokOnXToOnX_())
-          .parser(JavaParser.fromJavaVersion().classpath("lombok"))
-          .typeValidationOptions(TypeValidation.all().identifiers(false));
+                .parser(JavaParser.fromJavaVersion().classpath("lombok"))
+                .typeValidationOptions(TypeValidation.all().identifiers(false));
     }
 
     @DocumentExample
@@ -38,22 +38,22 @@ class LombokOnXToOnX_Test implements RewriteTest {
     void migrateGetterOnMethod() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import lombok.Getter;
-              class Example {
-                  @Getter(onMethod=@__({@Deprecated}))
-                  private String field;
-              }
-              """,
-            """
-              import lombok.Getter;
-              class Example {
-                  @Getter(onMethod_={@Deprecated})
-                  private String field;
-              }
-              """
-          )
+                java(
+                        """
+                                import lombok.Getter;
+                                class Example {
+                                    @Getter(onMethod=@__({@Deprecated}))
+                                    private String field;
+                                }
+                                """,
+                        """
+                                import lombok.Getter;
+                                class Example {
+                                    @Getter(onMethod_={@Deprecated})
+                                    private String field;
+                                }
+                                """
+                )
         );
     }
 
@@ -61,22 +61,22 @@ class LombokOnXToOnX_Test implements RewriteTest {
     void migrateSetterOnParam() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import lombok.Setter;
-              class Example {
-                  @Setter(onParam=@__({@SuppressWarnings("unchecked")}))
-                  private long unid;
-              }
-              """,
-            """
-              import lombok.Setter;
-              class Example {
-                  @Setter(onParam_={@SuppressWarnings("unchecked")})
-                  private long unid;
-              }
-              """
-          )
+                java(
+                        """
+                                import lombok.Setter;
+                                class Example {
+                                    @Setter(onParam=@__({@SuppressWarnings("unchecked")}))
+                                    private long unid;
+                                }
+                                """,
+                        """
+                                import lombok.Setter;
+                                class Example {
+                                    @Setter(onParam_={@SuppressWarnings("unchecked")})
+                                    private long unid;
+                                }
+                                """
+                )
         );
     }
 
@@ -84,26 +84,26 @@ class LombokOnXToOnX_Test implements RewriteTest {
     void migrateMultipleAnnotations() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import lombok.Getter;
-              import lombok.Setter;
-              class Example {
-                  @Getter(onMethod=@__({@Deprecated, @SuppressWarnings("all")}))
-                  @Setter(onParam=@__({@SuppressWarnings("unchecked")}))
-                  private long unid;
-              }
-              """,
-            """
-              import lombok.Getter;
-              import lombok.Setter;
-              class Example {
-                  @Getter(onMethod_={@Deprecated, @SuppressWarnings("all")})
-                  @Setter(onParam_={@SuppressWarnings("unchecked")})
-                  private long unid;
-              }
-              """
-          )
+                java(
+                        """
+                                import lombok.Getter;
+                                import lombok.Setter;
+                                class Example {
+                                    @Getter(onMethod=@__({@Deprecated, @SuppressWarnings("all")}))
+                                    @Setter(onParam=@__({@SuppressWarnings("unchecked")}))
+                                    private long unid;
+                                }
+                                """,
+                        """
+                                import lombok.Getter;
+                                import lombok.Setter;
+                                class Example {
+                                    @Getter(onMethod_={@Deprecated, @SuppressWarnings("all")})
+                                    @Setter(onParam_={@SuppressWarnings("unchecked")})
+                                    private long unid;
+                                }
+                                """
+                )
         );
     }
 
@@ -111,22 +111,22 @@ class LombokOnXToOnX_Test implements RewriteTest {
     void migrateConstructorAnnotations() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import lombok.RequiredArgsConstructor;
-              @RequiredArgsConstructor(onConstructor=@__({@Deprecated}))
-              class Example {
-                  private final String field;
-              }
-              """,
-            """
-              import lombok.RequiredArgsConstructor;
-              @RequiredArgsConstructor(onConstructor_={@Deprecated})
-              class Example {
-                  private final String field;
-              }
-              """
-          )
+                java(
+                        """
+                                import lombok.RequiredArgsConstructor;
+                                @RequiredArgsConstructor(onConstructor=@__({@Deprecated}))
+                                class Example {
+                                    private final String field;
+                                }
+                                """,
+                        """
+                                import lombok.RequiredArgsConstructor;
+                                @RequiredArgsConstructor(onConstructor_={@Deprecated})
+                                class Example {
+                                    private final String field;
+                                }
+                                """
+                )
         );
     }
 
@@ -134,15 +134,15 @@ class LombokOnXToOnX_Test implements RewriteTest {
     void doNotChangeIfAlreadyMigrated() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import lombok.Getter;
-              class Example {
-                  @Getter(onMethod_={@Deprecated})
-                  private String field;
-              }
-              """
-          )
+                java(
+                        """
+                                import lombok.Getter;
+                                class Example {
+                                    @Getter(onMethod_={@Deprecated})
+                                    private String field;
+                                }
+                                """
+                )
         );
     }
 
@@ -150,15 +150,15 @@ class LombokOnXToOnX_Test implements RewriteTest {
     void doNotChangeIfNoOnXParameter() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import lombok.Getter;
-              class Example {
-                  @Getter(lazy=true)
-                  private final String field = "value";
-              }
-              """
-          )
+                java(
+                        """
+                                import lombok.Getter;
+                                class Example {
+                                    @Getter(lazy=true)
+                                    private final String field = "value";
+                                }
+                                """
+                )
         );
     }
 
@@ -166,22 +166,22 @@ class LombokOnXToOnX_Test implements RewriteTest {
     void handleEmptyAnnotationList() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import lombok.Getter;
-              class Example {
-                  @Getter(onMethod=@__({}))
-                  private String field;
-              }
-              """,
-            """
-              import lombok.Getter;
-              class Example {
-                  @Getter(onMethod_={})
-                  private String field;
-              }
-              """
-          )
+                java(
+                        """
+                                import lombok.Getter;
+                                class Example {
+                                    @Getter(onMethod=@__({}))
+                                    private String field;
+                                }
+                                """,
+                        """
+                                import lombok.Getter;
+                                class Example {
+                                    @Getter(onMethod_={})
+                                    private String field;
+                                }
+                                """
+                )
         );
     }
 
@@ -190,30 +190,30 @@ class LombokOnXToOnX_Test implements RewriteTest {
     void handleWithAnnotation() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import lombok.With;
-              class Example {
-                  @With(onParam=@__({@SuppressWarnings("unused")}))
-                  private final String field;
+                java(
+                        """
+                                import lombok.With;
+                                class Example {
+                                    @With(onParam=@__({@SuppressWarnings("unused")}))
+                                    private final String field;
 
-                  Example(String field) {
-                      this.field = field;
-                  }
-              }
-              """,
-            """
-              import lombok.With;
-              class Example {
-                  @With(onParam_={@SuppressWarnings("unused")})
-                  private final String field;
+                                    Example(String field) {
+                                        this.field = field;
+                                    }
+                                }
+                                """,
+                        """
+                                import lombok.With;
+                                class Example {
+                                    @With(onParam_={@SuppressWarnings("unused")})
+                                    private final String field;
 
-                  Example(String field) {
-                      this.field = field;
-                  }
-              }
-              """
-          )
+                                    Example(String field) {
+                                        this.field = field;
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

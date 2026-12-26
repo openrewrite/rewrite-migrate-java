@@ -35,122 +35,122 @@ class EnableLombokAnnotationProcessorTest implements RewriteTest {
     @Test
     void doesNotAddLombokWhenNotPresentViaUpgradeToJava25() {
         rewriteRun(
-          spec -> spec.recipeFromResources("org.openrewrite.java.migrate.UpgradeToJava25"),
-          mavenProject("project",
-            pomXml(
-              //language=xml
-              """
-                <project>
-                    <groupId>com.mycompany.app</groupId>
-                    <artifactId>my-app</artifactId>
-                    <version>1</version>
-                    <properties>
-                        <maven.compiler.release>17</maven.compiler.release>
-                    </properties>
-                    <dependencies>
-                        <dependency>
-                            <groupId>com.google.guava</groupId>
-                            <artifactId>guava</artifactId>
-                            <version>33.0.0-jre</version>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """,
-              //language=xml
-              """
-                <project>
-                    <groupId>com.mycompany.app</groupId>
-                    <artifactId>my-app</artifactId>
-                    <version>1</version>
-                    <properties>
-                        <maven.compiler.release>25</maven.compiler.release>
-                    </properties>
-                    <dependencies>
-                        <dependency>
-                            <groupId>com.google.guava</groupId>
-                            <artifactId>guava</artifactId>
-                            <version>33.0.0-jre</version>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """
-            )
-          )
+                spec -> spec.recipeFromResources("org.openrewrite.java.migrate.UpgradeToJava25"),
+                mavenProject("project",
+                        pomXml(
+                                //language=xml
+                                """
+                                        <project>
+                                            <groupId>com.mycompany.app</groupId>
+                                            <artifactId>my-app</artifactId>
+                                            <version>1</version>
+                                            <properties>
+                                                <maven.compiler.release>17</maven.compiler.release>
+                                            </properties>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>com.google.guava</groupId>
+                                                    <artifactId>guava</artifactId>
+                                                    <version>33.0.0-jre</version>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """,
+                                //language=xml
+                                """
+                                        <project>
+                                            <groupId>com.mycompany.app</groupId>
+                                            <artifactId>my-app</artifactId>
+                                            <version>1</version>
+                                            <properties>
+                                                <maven.compiler.release>25</maven.compiler.release>
+                                            </properties>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>com.google.guava</groupId>
+                                                    <artifactId>guava</artifactId>
+                                                    <version>33.0.0-jre</version>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """
+                        )
+                )
         );
     }
 
     @Test
     void doesNotAddLombokToModuleWithoutLombok() {
         rewriteRun(
-          mavenProject("module-with-lombok",
-            pomXml(
-              //language=xml
-              """
-                <project>
-                    <groupId>com.mycompany.app</groupId>
-                    <artifactId>module-with-lombok</artifactId>
-                    <version>1</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>org.projectlombok</groupId>
-                            <artifactId>lombok</artifactId>
-                            <version>1.18.40</version>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """,
-              spec -> spec.after(actual ->
-                assertThat(actual)
-                  .containsPattern("<annotationProcessorPaths>(.|\\n)*<path>(.|\\n)*<groupId>org.projectlombok")
-                  .containsPattern("<annotationProcessorPaths>(.|\\n)*<path>(.|\\n)*<artifactId>lombok")
-                  .actual()
-              )
-            )
-          ),
-          mavenProject("module-without-lombok",
-            pomXml(
-              //language=xml
-              """
-                <project>
-                    <groupId>com.mycompany.app</groupId>
-                    <artifactId>module-without-lombok</artifactId>
-                    <version>1</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>com.google.guava</groupId>
-                            <artifactId>guava</artifactId>
-                            <version>33.0.0-jre</version>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """
-            )
-          )
+                mavenProject("module-with-lombok",
+                        pomXml(
+                                //language=xml
+                                """
+                                        <project>
+                                            <groupId>com.mycompany.app</groupId>
+                                            <artifactId>module-with-lombok</artifactId>
+                                            <version>1</version>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>org.projectlombok</groupId>
+                                                    <artifactId>lombok</artifactId>
+                                                    <version>1.18.40</version>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """,
+                                spec -> spec.after(actual ->
+                                        assertThat(actual)
+                                                .containsPattern("<annotationProcessorPaths>(.|\\n)*<path>(.|\\n)*<groupId>org.projectlombok")
+                                                .containsPattern("<annotationProcessorPaths>(.|\\n)*<path>(.|\\n)*<artifactId>lombok")
+                                                .actual()
+                                )
+                        )
+                ),
+                mavenProject("module-without-lombok",
+                        pomXml(
+                                //language=xml
+                                """
+                                        <project>
+                                            <groupId>com.mycompany.app</groupId>
+                                            <artifactId>module-without-lombok</artifactId>
+                                            <version>1</version>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>com.google.guava</groupId>
+                                                    <artifactId>guava</artifactId>
+                                                    <version>33.0.0-jre</version>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """
+                        )
+                )
         );
     }
 
     @Test
     void doesNotAddLombokWhenNotPresent() {
         rewriteRun(
-          mavenProject("project",
-            pomXml(
-              //language=xml
-              """
-                <project>
-                    <groupId>com.mycompany.app</groupId>
-                    <artifactId>my-app</artifactId>
-                    <version>1</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>com.google.guava</groupId>
-                            <artifactId>guava</artifactId>
-                            <version>33.0.0-jre</version>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """
-            )
-          )
+                mavenProject("project",
+                        pomXml(
+                                //language=xml
+                                """
+                                        <project>
+                                            <groupId>com.mycompany.app</groupId>
+                                            <artifactId>my-app</artifactId>
+                                            <version>1</version>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>com.google.guava</groupId>
+                                                    <artifactId>guava</artifactId>
+                                                    <version>33.0.0-jre</version>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """
+                        )
+                )
         );
     }
 }

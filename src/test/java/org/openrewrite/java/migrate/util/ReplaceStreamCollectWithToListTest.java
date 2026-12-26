@@ -30,135 +30,135 @@ class ReplaceStreamCollectWithToListTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipe(new ReplaceStreamCollectWithToList(false))
-          .allSources(s -> s.markers(javaVersion(17)));
+                .recipe(new ReplaceStreamCollectWithToList(false))
+                .allSources(s -> s.markers(javaVersion(17)));
     }
 
     @DocumentExample
     @Test
     void replacesToUnmodifiableList() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.stream.Collectors;
-              import java.util.stream.Stream;
-              import java.util.List;
+                //language=java
+                java(
+                        """
+                                import java.util.stream.Collectors;
+                                import java.util.stream.Stream;
+                                import java.util.List;
 
-              class Example {
-                  List<String> test(Stream<String> stream) {
-                      return stream.collect(Collectors.toUnmodifiableList());
-                  }
-              }
-              """,
-            """
-              import java.util.stream.Stream;
-              import java.util.List;
+                                class Example {
+                                    List<String> test(Stream<String> stream) {
+                                        return stream.collect(Collectors.toUnmodifiableList());
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.stream.Stream;
+                                import java.util.List;
 
-              class Example {
-                  List<String> test(Stream<String> stream) {
-                      return stream.toList();
-                  }
-              }
-              """
-          )
+                                class Example {
+                                    List<String> test(Stream<String> stream) {
+                                        return stream.toList();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void doesReplaceToListWhenFlagSetToTrue() {
         rewriteRun(
-          recipeSpec -> recipeSpec.recipe(new ReplaceStreamCollectWithToList(true)),
-          //language=java
-          java(
-            """
-              import java.util.stream.Collectors;
-              import java.util.stream.Stream;
-              import java.util.List;
+                recipeSpec -> recipeSpec.recipe(new ReplaceStreamCollectWithToList(true)),
+                //language=java
+                java(
+                        """
+                                import java.util.stream.Collectors;
+                                import java.util.stream.Stream;
+                                import java.util.List;
 
-              class Example {
-                  List<String> test(Stream<String> stream) {
-                      return stream.collect(Collectors.toList());
-                  }
-              }
-              """,
-            """
-              import java.util.stream.Stream;
-              import java.util.List;
+                                class Example {
+                                    List<String> test(Stream<String> stream) {
+                                        return stream.collect(Collectors.toList());
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.stream.Stream;
+                                import java.util.List;
 
-              class Example {
-                  List<String> test(Stream<String> stream) {
-                      return stream.toList();
-                  }
-              }
-              """
-          )
+                                class Example {
+                                    List<String> test(Stream<String> stream) {
+                                        return stream.toList();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void retainWhitespace() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.stream.Collectors;
-              import java.util.stream.Stream;
-              import java.util.List;
+                //language=java
+                java(
+                        """
+                                import java.util.stream.Collectors;
+                                import java.util.stream.Stream;
+                                import java.util.List;
 
-              class Example {
-                  List<String> test(Stream<String> stream) {
-                      return stream
-                          .collect(Collectors.toUnmodifiableList());
-                  }
-              }
-              """,
-            """
-              import java.util.stream.Stream;
-              import java.util.List;
+                                class Example {
+                                    List<String> test(Stream<String> stream) {
+                                        return stream
+                                            .collect(Collectors.toUnmodifiableList());
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.stream.Stream;
+                                import java.util.List;
 
-              class Example {
-                  List<String> test(Stream<String> stream) {
-                      return stream
-                          .toList();
-                  }
-              }
-              """
-          )
+                                class Example {
+                                    List<String> test(Stream<String> stream) {
+                                        return stream
+                                            .toList();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void retainComment() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.stream.Collectors;
-              import java.util.stream.Stream;
-              import java.util.List;
+                //language=java
+                java(
+                        """
+                                import java.util.stream.Collectors;
+                                import java.util.stream.Stream;
+                                import java.util.List;
 
-              class Example {
-                  List<String> test(Stream<String> stream) {
-                      return stream
-                          // Convert to list
-                          .collect(Collectors.toUnmodifiableList());
-                  }
-              }
-              """,
-            """
-              import java.util.stream.Stream;
-              import java.util.List;
+                                class Example {
+                                    List<String> test(Stream<String> stream) {
+                                        return stream
+                                            // Convert to list
+                                            .collect(Collectors.toUnmodifiableList());
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.stream.Stream;
+                                import java.util.List;
 
-              class Example {
-                  List<String> test(Stream<String> stream) {
-                      return stream
-                          // Convert to list
-                          .toList();
-                  }
-              }
-              """
-          )
+                                class Example {
+                                    List<String> test(Stream<String> stream) {
+                                        return stream
+                                            // Convert to list
+                                            .toList();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -166,30 +166,30 @@ class ReplaceStreamCollectWithToListTest implements RewriteTest {
     @Test
     void replacesWhenTypesAreCompatible() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.stream.Collectors;
-              import java.util.stream.Stream;
-              import java.util.List;
+                //language=java
+                java(
+                        """
+                                import java.util.stream.Collectors;
+                                import java.util.stream.Stream;
+                                import java.util.List;
 
-              class Example {
-                  List<Integer> foo() {
-                      return Stream.of(Integer.valueOf(1)).collect(Collectors.toUnmodifiableList());
-                  }
-              }
-              """,
-            """
-              import java.util.stream.Stream;
-              import java.util.List;
+                                class Example {
+                                    List<Integer> foo() {
+                                        return Stream.of(Integer.valueOf(1)).collect(Collectors.toUnmodifiableList());
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.stream.Stream;
+                                import java.util.List;
 
-              class Example {
-                  List<Integer> foo() {
-                      return Stream.of(Integer.valueOf(1)).toList();
-                  }
-              }
-              """
-          )
+                                class Example {
+                                    List<Integer> foo() {
+                                        return Stream.of(Integer.valueOf(1)).toList();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -199,20 +199,20 @@ class ReplaceStreamCollectWithToListTest implements RewriteTest {
         @Test
         void doesNotReplaceToListByDefault() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import java.util.stream.Collectors;
-                  import java.util.stream.Stream;
-                  import java.util.List;
+                    //language=java
+                    java(
+                            """
+                                    import java.util.stream.Collectors;
+                                    import java.util.stream.Stream;
+                                    import java.util.List;
 
-                  class Example {
-                      List<String> test(Stream<String> stream) {
-                          return stream.collect(Collectors.toList());
-                      }
-                  }
-                  """
-              )
+                                    class Example {
+                                        List<String> test(Stream<String> stream) {
+                                            return stream.collect(Collectors.toList());
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -220,20 +220,20 @@ class ReplaceStreamCollectWithToListTest implements RewriteTest {
         @Test
         void doesNotReplaceWhenReturnTypeIsIncompatible() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import java.util.stream.Collectors;
-                  import java.util.stream.Stream;
-                  import java.util.List;
+                    //language=java
+                    java(
+                            """
+                                    import java.util.stream.Collectors;
+                                    import java.util.stream.Stream;
+                                    import java.util.List;
 
-                  class Example {
-                      List<Number> foo() {
-                          return Stream.of(Integer.valueOf(1)).collect(Collectors.toUnmodifiableList());
-                      }
-                  }
-                  """
-              )
+                                    class Example {
+                                        List<Number> foo() {
+                                            return Stream.of(Integer.valueOf(1)).collect(Collectors.toUnmodifiableList());
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -241,20 +241,20 @@ class ReplaceStreamCollectWithToListTest implements RewriteTest {
         @Test
         void doesNotReplaceInVariableAssignmentWithIncompatibleTypes() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import java.util.stream.Collectors;
-                  import java.util.stream.Stream;
-                  import java.util.List;
+                    //language=java
+                    java(
+                            """
+                                    import java.util.stream.Collectors;
+                                    import java.util.stream.Stream;
+                                    import java.util.List;
 
-                  class Example {
-                      void foo() {
-                          List<Number> numbers = Stream.of(Integer.valueOf(1)).collect(Collectors.toUnmodifiableList());
-                      }
-                  }
-                  """
-              )
+                                    class Example {
+                                        void foo() {
+                                            List<Number> numbers = Stream.of(Integer.valueOf(1)).collect(Collectors.toUnmodifiableList());
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -262,21 +262,21 @@ class ReplaceStreamCollectWithToListTest implements RewriteTest {
         @Test
         void doesNotReplaceWithToListWhenConvertToListFlagIsTrue() {
             rewriteRun(
-              recipeSpec -> recipeSpec.recipe(new ReplaceStreamCollectWithToList(true)),
-              //language=java
-              java(
-                """
-                  import java.util.stream.Collectors;
-                  import java.util.stream.Stream;
-                  import java.util.List;
+                    recipeSpec -> recipeSpec.recipe(new ReplaceStreamCollectWithToList(true)),
+                    //language=java
+                    java(
+                            """
+                                    import java.util.stream.Collectors;
+                                    import java.util.stream.Stream;
+                                    import java.util.List;
 
-                  class Example {
-                      List<Number> foo() {
-                          return Stream.of(Integer.valueOf(1)).collect(Collectors.toList());
-                      }
-                  }
-                  """
-              )
+                                    class Example {
+                                        List<Number> foo() {
+                                            return Stream.of(Integer.valueOf(1)).collect(Collectors.toList());
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

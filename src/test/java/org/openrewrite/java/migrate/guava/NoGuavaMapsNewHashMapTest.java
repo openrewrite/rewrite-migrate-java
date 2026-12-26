@@ -32,9 +32,9 @@ class NoGuavaMapsNewHashMapTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipeFromResources("org.openrewrite.java.migrate.guava.NoGuavaMapsNewHashMap")
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"))
-          .parser(GroovyParser.builder().classpathFromResource(new InMemoryExecutionContext(), "guava"));
+                .recipeFromResources("org.openrewrite.java.migrate.guava.NoGuavaMapsNewHashMap")
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"))
+                .parser(GroovyParser.builder().classpathFromResource(new InMemoryExecutionContext(), "guava"));
     }
 
     @DocumentExample
@@ -42,24 +42,24 @@ class NoGuavaMapsNewHashMapTest implements RewriteTest {
     void replaceWithNewHashMap() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.collect.*;
-              import java.util.Map;
+                java(
+                        """
+                                import com.google.common.collect.*;
+                                import java.util.Map;
 
-              class Test {
-                  Map<Integer, Integer> cardinalsWorldSeries = Maps.newHashMap();
-              }
-              """,
-            """
-              import java.util.HashMap;
-              import java.util.Map;
+                                class Test {
+                                    Map<Integer, Integer> cardinalsWorldSeries = Maps.newHashMap();
+                                }
+                                """,
+                        """
+                                import java.util.HashMap;
+                                import java.util.Map;
 
-              class Test {
-                  Map<Integer, Integer> cardinalsWorldSeries = new HashMap<>();
-              }
-              """
-          )
+                                class Test {
+                                    Map<Integer, Integer> cardinalsWorldSeries = new HashMap<>();
+                                }
+                                """
+                )
         );
     }
 
@@ -67,28 +67,28 @@ class NoGuavaMapsNewHashMapTest implements RewriteTest {
     void replaceWithNewHashMapWithMap() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.collect.*;
-              import java.util.Collections;
-              import java.util.Map;
+                java(
+                        """
+                                import com.google.common.collect.*;
+                                import java.util.Collections;
+                                import java.util.Map;
 
-              class Test {
-                  Map<Integer, Integer> m = Collections.emptyMap();
-                  Map<Integer, Integer> cardinalsWorldSeries = Maps.newHashMap(m);
-              }
-              """,
-            """
-              import java.util.Collections;
-              import java.util.HashMap;
-              import java.util.Map;
+                                class Test {
+                                    Map<Integer, Integer> m = Collections.emptyMap();
+                                    Map<Integer, Integer> cardinalsWorldSeries = Maps.newHashMap(m);
+                                }
+                                """,
+                        """
+                                import java.util.Collections;
+                                import java.util.HashMap;
+                                import java.util.Map;
 
-              class Test {
-                  Map<Integer, Integer> m = Collections.emptyMap();
-                  Map<Integer, Integer> cardinalsWorldSeries = new HashMap<>(m);
-              }
-              """
-          )
+                                class Test {
+                                    Map<Integer, Integer> m = Collections.emptyMap();
+                                    Map<Integer, Integer> cardinalsWorldSeries = new HashMap<>(m);
+                                }
+                                """
+                )
         );
     }
 
@@ -96,53 +96,53 @@ class NoGuavaMapsNewHashMapTest implements RewriteTest {
     void replaceWithNewHashMapWithMapInGroovy() {
         //language=groovy
         rewriteRun(
-          groovy(
-            """
-              import com.google.common.collect.Lists
-              import com.google.common.collect.Maps
+                groovy(
+                        """
+                                import com.google.common.collect.Lists
+                                import com.google.common.collect.Maps
 
-              class Test extends Specification {
-                  def 'test get_privilege_set'() {
-                      def registry = Mock(Registry)
+                                class Test extends Specification {
+                                    def 'test get_privilege_set'() {
+                                        def registry = Mock(Registry)
 
-                      when:
-                      def result = ms.get_privilege_set(null, null, null)
+                                        when:
+                                        def result = ms.get_privilege_set(null, null, null)
 
-                      then:
-                      result == new PrincipalPrivilegeSet(null
-                              , null
-                              , Maps.newHashMap(Map.of("users",
-                              Lists.newArrayList(new PrivilegeGrantInfo("ALL", 0, "hadoop", PrincipalType.ROLE, true)))))
-                      registry.timer(_) >> timer
-                      timer.record(_, _) >> {}
-                      registry.createId(_ as String) >> id
-                  }
-              }
-              """,
-            """
-              import com.google.common.collect.Lists
+                                        then:
+                                        result == new PrincipalPrivilegeSet(null
+                                                , null
+                                                , Maps.newHashMap(Map.of("users",
+                                                Lists.newArrayList(new PrivilegeGrantInfo("ALL", 0, "hadoop", PrincipalType.ROLE, true)))))
+                                        registry.timer(_) >> timer
+                                        timer.record(_, _) >> {}
+                                        registry.createId(_ as String) >> id
+                                    }
+                                }
+                                """,
+                        """
+                                import com.google.common.collect.Lists
 
-              import java.util.HashMap
+                                import java.util.HashMap
 
-              class Test extends Specification {
-                  def 'test get_privilege_set'() {
-                      def registry = Mock(Registry)
+                                class Test extends Specification {
+                                    def 'test get_privilege_set'() {
+                                        def registry = Mock(Registry)
 
-                      when:
-                      def result = ms.get_privilege_set(null, null, null)
+                                        when:
+                                        def result = ms.get_privilege_set(null, null, null)
 
-                      then:
-                      result == new PrincipalPrivilegeSet(null
-                              , null
-                              , new HashMap<>(Map.of("users",
-                              Lists.newArrayList(new PrivilegeGrantInfo("ALL", 0, "hadoop", PrincipalType.ROLE, true)))))
-                      registry.timer(_) >> timer
-                      timer.record(_, _) >> {}
-                      registry.createId(_ as String) >> id
-                  }
-              }
-              """
-          )
+                                        then:
+                                        result == new PrincipalPrivilegeSet(null
+                                                , null
+                                                , new HashMap<>(Map.of("users",
+                                                Lists.newArrayList(new PrivilegeGrantInfo("ALL", 0, "hadoop", PrincipalType.ROLE, true)))))
+                                        registry.timer(_) >> timer
+                                        timer.record(_, _) >> {}
+                                        registry.createId(_ as String) >> id
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

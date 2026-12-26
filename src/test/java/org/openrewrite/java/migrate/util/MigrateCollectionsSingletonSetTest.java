@@ -37,25 +37,25 @@ class MigrateCollectionsSingletonSetTest implements RewriteTest {
     void singleTonSet() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                import java.util.*;
+                version(
+                        java(
+                                """
+                                        import java.util.*;
 
-                class Test {
-                    Set<String> set = Collections.singleton("Hello");
-                }
-                """,
-              """
-                import java.util.Set;
+                                        class Test {
+                                            Set<String> set = Collections.singleton("Hello");
+                                        }
+                                        """,
+                                """
+                                        import java.util.Set;
 
-                class Test {
-                    Set<String> set = Set.of("Hello");
-                }
-                """
-            ),
-            9
-          )
+                                        class Test {
+                                            Set<String> set = Set.of("Hello");
+                                        }
+                                        """
+                        ),
+                        9
+                )
         );
     }
 
@@ -64,27 +64,27 @@ class MigrateCollectionsSingletonSetTest implements RewriteTest {
     void singletonSetCustomType() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                import java.util.*;
-                import java.time.LocalDate;
+                version(
+                        java(
+                                """
+                                        import java.util.*;
+                                        import java.time.LocalDate;
 
-                class Test {
-                    Set<LocalDate> set = Collections.singleton(LocalDate.now());
-                }
-                """,
-              """
-                import java.util.Set;
-                import java.time.LocalDate;
+                                        class Test {
+                                            Set<LocalDate> set = Collections.singleton(LocalDate.now());
+                                        }
+                                        """,
+                                """
+                                        import java.util.Set;
+                                        import java.time.LocalDate;
 
-                class Test {
-                    Set<LocalDate> set = Set.of(LocalDate.now());
-                }
-                """
-            ),
-            9
-          )
+                                        class Test {
+                                            Set<LocalDate> set = Set.of(LocalDate.now());
+                                        }
+                                        """
+                        ),
+                        9
+                )
         );
     }
 
@@ -94,27 +94,27 @@ class MigrateCollectionsSingletonSetTest implements RewriteTest {
         // type `java.util.Collections` is never referenced directly.
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                import java.util.Set;
+                version(
+                        java(
+                                """
+                                        import java.util.Set;
 
-                import static java.util.Collections.singleton;
+                                        import static java.util.Collections.singleton;
 
-                class Test {
-                    Set<String> set = singleton("Hello");
-                }
-                """,
-              """
-                import java.util.Set;
+                                        class Test {
+                                            Set<String> set = singleton("Hello");
+                                        }
+                                        """,
+                                """
+                                        import java.util.Set;
 
-                class Test {
-                    Set<String> set = Set.of("Hello");
-                }
-                """
-            ),
-            9
-          )
+                                        class Test {
+                                            Set<String> set = Set.of("Hello");
+                                        }
+                                        """
+                        ),
+                        9
+                )
         );
     }
 
@@ -123,18 +123,18 @@ class MigrateCollectionsSingletonSetTest implements RewriteTest {
     void shouldNotConvertLiteralNull() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                import java.util.*;
+                version(
+                        java(
+                                """
+                                        import java.util.*;
 
-                class Test {
-                    Set<String> set = Collections.singleton(null);
-                }
-                """
-            ),
-            9
-          )
+                                        class Test {
+                                            Set<String> set = Collections.singleton(null);
+                                        }
+                                        """
+                        ),
+                        9
+                )
         );
     }
 }

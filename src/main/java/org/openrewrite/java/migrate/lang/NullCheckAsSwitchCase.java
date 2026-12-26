@@ -46,10 +46,10 @@ public class NullCheckAsSwitchCase extends Recipe {
     String displayName = "Add null check to existing switch cases";
 
     String description = "In later Java 21+, null checks are valid in switch cases. " +
-                "This recipe will only add null checks to existing switch cases if there are no other statements in between them " +
-                "or if the block in the if statement is not impacting the flow of the switch.";
+            "This recipe will only add null checks to existing switch cases if there are no other statements in between them " +
+            "or if the block in the if statement is not impacting the flow of the switch.";
 
-    Duration estimatedEffortPerOccurrence = Duration.ofMinutes( 3 );
+    Duration estimatedEffortPerOccurrence = Duration.ofMinutes(3);
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {

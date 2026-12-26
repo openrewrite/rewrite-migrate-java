@@ -38,7 +38,7 @@ public class NoGuavaPredicatesInstanceOf extends Recipe {
     final String description = "Prefer `A.class::isInstance` over `Predicates.instanceOf(A.class)`.";
 
     @Getter
-    final Set<String> tags = singleton( "guava" );
+    final Set<String> tags = singleton("guava");
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {

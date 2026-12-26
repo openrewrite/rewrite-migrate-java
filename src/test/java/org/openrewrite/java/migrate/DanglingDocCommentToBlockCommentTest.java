@@ -36,162 +36,162 @@ class DanglingDocCommentToBlockCommentTest implements RewriteTest {
     @Test
     void documentingCommentedOutCode() {
         rewriteRun(
-          java(
-            """
-              class A {
-                  /** The field name. */
-                  private String fieldName;
+                java(
+                        """
+                                class A {
+                                    /** The field name. */
+                                    private String fieldName;
 
-                  /** The request. */
-                  // private transient Object request = null;
+                                    /** The request. */
+                                    // private transient Object request = null;
 
-                  /** Instantiates a new A. */
-                  A() {
-                  }
-              }
-              """,
-            """
-              class A {
-                  /** The field name. */
-                  private String fieldName;
+                                    /** Instantiates a new A. */
+                                    A() {
+                                    }
+                                }
+                                """,
+                        """
+                                class A {
+                                    /** The field name. */
+                                    private String fieldName;
 
-                  /* The request. */
-                  // private transient Object request = null;
+                                    /* The request. */
+                                    // private transient Object request = null;
 
-                  /** Instantiates a new A. */
-                  A() {
-                  }
-              }
-              """
-          )
+                                    /** Instantiates a new A. */
+                                    A() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void beforeAnImport() {
         rewriteRun(
-          java(
-            """
-              package a;
+                java(
+                        """
+                                package a;
 
-              /** Before an import. */
-              import java.util.List;
+                                /** Before an import. */
+                                import java.util.List;
 
-              class A {
-                  List<String> l;
-              }
-              """,
-            """
-              package a;
+                                class A {
+                                    List<String> l;
+                                }
+                                """,
+                        """
+                                package a;
 
-              /* Before an import. */
-              import java.util.List;
+                                /* Before an import. */
+                                import java.util.List;
 
-              class A {
-                  List<String> l;
-              }
-              """
-          )
+                                class A {
+                                    List<String> l;
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void afterAnAnnotation() {
         rewriteRun(
-          java(
-            """
-              class A {
-                  @Deprecated
-                  /** Documents nothing. */
-                  void a() {
-                  }
-              }
-              """,
-            """
-              class A {
-                  @Deprecated
-                  /* Documents nothing. */
-                  void a() {
-                  }
-              }
-              """
-          )
+                java(
+                        """
+                                class A {
+                                    @Deprecated
+                                    /** Documents nothing. */
+                                    void a() {
+                                    }
+                                }
+                                """,
+                        """
+                                class A {
+                                    @Deprecated
+                                    /* Documents nothing. */
+                                    void a() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void multiline() {
         rewriteRun(
-          java(
-            """
-              class A {
-                  /**
-                   * Documents nothing.
-                   */
-                  // private String gone;
+                java(
+                        """
+                                class A {
+                                    /**
+                                     * Documents nothing.
+                                     */
+                                    // private String gone;
 
-                  /** Documents the method. */
-                  void a() {
-                  }
-              }
-              """,
-            """
-              class A {
-                  /*
-                   * Documents nothing.
-                   */
-                  // private String gone;
+                                    /** Documents the method. */
+                                    void a() {
+                                    }
+                                }
+                                """,
+                        """
+                                class A {
+                                    /*
+                                     * Documents nothing.
+                                     */
+                                    // private String gone;
 
-                  /** Documents the method. */
-                  void a() {
-                  }
-              }
-              """
-          )
+                                    /** Documents the method. */
+                                    void a() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void banners() {
         rewriteRun(
-          java(
-            """
-              class A {
-                  /******** section ********/
-                  // private String gone;
+                java(
+                        """
+                                class A {
+                                    /******** section ********/
+                                    // private String gone;
 
-                  /***/
-                  // private String empty;
+                                    /***/
+                                    // private String empty;
 
-                  /********
-                   * Documents nothing.
-                   ********/
-                  // private String alsoGone;
+                                    /********
+                                     * Documents nothing.
+                                     ********/
+                                    // private String alsoGone;
 
-                  /** Documents the method. */
-                  void a() {
-                  }
-              }
-              """,
-            """
-              class A {
-                  /* section ********/
-                  // private String gone;
+                                    /** Documents the method. */
+                                    void a() {
+                                    }
+                                }
+                                """,
+                        """
+                                class A {
+                                    /* section ********/
+                                    // private String gone;
 
-                  /**/
-                  // private String empty;
+                                    /**/
+                                    // private String empty;
 
-                  /*
-                   * Documents nothing.
-                   ********/
-                  // private String alsoGone;
+                                    /*
+                                     * Documents nothing.
+                                     ********/
+                                    // private String alsoGone;
 
-                  /** Documents the method. */
-                  void a() {
-                  }
-              }
-              """
-          )
+                                    /** Documents the method. */
+                                    void a() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -201,84 +201,84 @@ class DanglingDocCommentToBlockCommentTest implements RewriteTest {
         @Test
         void leaveAttachedDocumentationAlone() {
             rewriteRun(
-              java(
-                """
-                  /** Documents the class. */
-                  class A {
-                      /** Documents the field. */
-                      private String a;
+                    java(
+                            """
+                                    /** Documents the class. */
+                                    class A {
+                                        /** Documents the field. */
+                                        private String a;
 
-                      /** Documents the method, through an annotation. */
-                      @Deprecated
-                      void a() {
-                      }
-                  }
-                  """
-              )
+                                        /** Documents the method, through an annotation. */
+                                        @Deprecated
+                                        void a() {
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void leaveTheFileHeaderAlone() {
             rewriteRun(
-              java(
-                """
-                  /** Copyright the original author or authors. */
-                  package a;
+                    java(
+                            """
+                                    /** Copyright the original author or authors. */
+                                    package a;
 
-                  class A {
-                  }
-                  """
-              )
+                                    class A {
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void leaveOrdinaryBlockCommentsAlone() {
             rewriteRun(
-              java(
-                """
-                  class A {
-                      /* Not documentation. */
-                      // private String gone;
+                    java(
+                            """
+                                    class A {
+                                        /* Not documentation. */
+                                        // private String gone;
 
-                      void a() {
-                      }
-                  }
-                  """
-              )
+                                        void a() {
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void leaveKotlinAlone() {
             rewriteRun(
-              kotlin(
-                """
-                  import java.util.UUID
+                    kotlin(
+                            """
+                                    import java.util.UUID
 
-                  /*******************************************************************
-                   * KDoc is parsed as a plain comment, so it would otherwise look dangling.
-                   */
-                  val id = UUID.randomUUID()
-                  """
-              )
+                                    /*******************************************************************
+                                     * KDoc is parsed as a plain comment, so it would otherwise look dangling.
+                                     */
+                                    val id = UUID.randomUUID()
+                                    """
+                    )
             );
         }
 
         @Test
         void leaveGroovyAlone() {
             rewriteRun(
-              groovy(
-                """
-                  import java.util.UUID
+                    groovy(
+                            """
+                                    import java.util.UUID
 
-                  /*******************************************************************
-                   * Groovydoc is parsed as a plain comment, so it would otherwise look dangling.
-                   */
-                  def id = UUID.randomUUID()
-                  """
-              )
+                                    /*******************************************************************
+                                     * Groovydoc is parsed as a plain comment, so it would otherwise look dangling.
+                                     */
+                                    def id = UUID.randomUUID()
+                                    """
+                    )
             );
         }
     }

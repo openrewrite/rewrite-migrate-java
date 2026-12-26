@@ -40,7 +40,7 @@ public class SwitchCaseReturnsToSwitchExpression extends Recipe {
     String displayName = "Convert switch cases where every case returns into a returned switch expression";
 
     String description = "Switch statements where each case returns a value can be converted to a switch expression that returns the value directly. " +
-               "This recipe is only applicable for Java 21 and later.";
+            "This recipe is only applicable for Java 21 and later.";
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {

@@ -30,7 +30,7 @@ class UseSetOfTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new UseSetOf())
-          .allSources(s -> s.markers(javaVersion(10)));
+                .allSources(s -> s.markers(javaVersion(10)));
     }
 
     @DocumentExample
@@ -38,26 +38,26 @@ class UseSetOfTest implements RewriteTest {
     void anonymousHashSetWithAdd() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.HashSet;
-              import java.util.Set;
+                java(
+                        """
+                                import java.util.HashSet;
+                                import java.util.Set;
 
-              class Test {
-                  Set<String> s = new HashSet<>() {{
-                      add("a");
-                      add("b");
-                  }};
-              }
-              """,
-            """
-              import java.util.Set;
+                                class Test {
+                                    Set<String> s = new HashSet<>() {{
+                                        add("a");
+                                        add("b");
+                                    }};
+                                }
+                                """,
+                        """
+                                import java.util.Set;
 
-              class Test {
-                  Set<String> s = Set.of("a", "b");
-              }
-              """
-          )
+                                class Test {
+                                    Set<String> s = Set.of("a", "b");
+                                }
+                                """
+                )
         );
     }
 
@@ -65,31 +65,31 @@ class UseSetOfTest implements RewriteTest {
     void anonymousHashSetInMethod() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.HashSet;
-              import java.util.Set;
+                java(
+                        """
+                                import java.util.HashSet;
+                                import java.util.Set;
 
-              class Test {
-                  void foo() {
-                      Set<String> s = new HashSet<>() {{
-                          add("x");
-                          add("y");
-                          add("z");
-                      }};
-                  }
-              }
-              """,
-            """
-              import java.util.Set;
+                                class Test {
+                                    void foo() {
+                                        Set<String> s = new HashSet<>() {{
+                                            add("x");
+                                            add("y");
+                                            add("z");
+                                        }};
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.Set;
 
-              class Test {
-                  void foo() {
-                      Set<String> s = Set.of("x", "y", "z");
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void foo() {
+                                        Set<String> s = Set.of("x", "y", "z");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -97,34 +97,34 @@ class UseSetOfTest implements RewriteTest {
     void anonymousHashSetWithNonStringTypes() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.HashSet;
-              import java.util.Set;
+                java(
+                        """
+                                import java.util.HashSet;
+                                import java.util.Set;
 
-              class Test {
-                  private static final String CONST = "constant";
+                                class Test {
+                                    private static final String CONST = "constant";
 
-                  void foo() {
-                      new HashSet<>() {{
-                          add(CONST);
-                          add("literal");
-                      }};
-                  }
-              }
-              """,
-            """
-              import java.util.Set;
+                                    void foo() {
+                                        new HashSet<>() {{
+                                            add(CONST);
+                                            add("literal");
+                                        }};
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.Set;
 
-              class Test {
-                  private static final String CONST = "constant";
+                                class Test {
+                                    private static final String CONST = "constant";
 
-                  void foo() {
-                      Set.of(CONST, "literal");
-                  }
-              }
-              """
-          )
+                                    void foo() {
+                                        Set.of(CONST, "literal");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -132,25 +132,25 @@ class UseSetOfTest implements RewriteTest {
     void singleElement() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.HashSet;
-              import java.util.Set;
+                java(
+                        """
+                                import java.util.HashSet;
+                                import java.util.Set;
 
-              class Test {
-                  Set<Integer> s = new HashSet<>() {{
-                      add(1);
-                  }};
-              }
-              """,
-            """
-              import java.util.Set;
+                                class Test {
+                                    Set<Integer> s = new HashSet<>() {{
+                                        add(1);
+                                    }};
+                                }
+                                """,
+                        """
+                                import java.util.Set;
 
-              class Test {
-                  Set<Integer> s = Set.of(1);
-              }
-              """
-          )
+                                class Test {
+                                    Set<Integer> s = Set.of(1);
+                                }
+                                """
+                )
         );
     }
 
@@ -158,33 +158,33 @@ class UseSetOfTest implements RewriteTest {
     void transformsWhenUsedAsMethodArgument() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.HashSet;
-              import java.util.Set;
+                java(
+                        """
+                                import java.util.HashSet;
+                                import java.util.Set;
 
-              class Test {
-                  void process(Set<String> set) {}
+                                class Test {
+                                    void process(Set<String> set) {}
 
-                  void foo() {
-                      process(new HashSet<>() {{
-                          add("a");
-                      }});
-                  }
-              }
-              """,
-            """
-              import java.util.Set;
+                                    void foo() {
+                                        process(new HashSet<>() {{
+                                            add("a");
+                                        }});
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.Set;
 
-              class Test {
-                  void process(Set<String> set) {}
+                                class Test {
+                                    void process(Set<String> set) {}
 
-                  void foo() {
-                      process(Set.of("a"));
-                  }
-              }
-              """
-          )
+                                    void foo() {
+                                        process(Set.of("a"));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -192,34 +192,34 @@ class UseSetOfTest implements RewriteTest {
     void prosePreservesCommentsOnAddStatements() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.HashSet;
-              import java.util.Set;
+                java(
+                        """
+                                import java.util.HashSet;
+                                import java.util.Set;
 
-              class Test {
-                  void m() {
-                      Set<String> tags = new HashSet<>();
-                      // primary
-                      tags.add("alpha");
-                      tags.add("beta");
-                  }
-              }
-              """,
-            """
-              import java.util.HashSet;
-              import java.util.Set;
+                                class Test {
+                                    void m() {
+                                        Set<String> tags = new HashSet<>();
+                                        // primary
+                                        tags.add("alpha");
+                                        tags.add("beta");
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.HashSet;
+                                import java.util.Set;
 
-              class Test {
-                  void m() {
-                      Set<String> tags = new HashSet<>(Set.of(
-                              // primary
-                              "alpha",
-                              "beta"));
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void m() {
+                                        Set<String> tags = new HashSet<>(Set.of(
+                                                // primary
+                                                "alpha",
+                                                "beta"));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -227,34 +227,34 @@ class UseSetOfTest implements RewriteTest {
     void proseAddChainCollapsedIntoHashSetConstructor() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.HashSet;
-              import java.util.Set;
+                java(
+                        """
+                                import java.util.HashSet;
+                                import java.util.Set;
 
-              class Test {
-                  void m() {
-                      Set<String> tags = new HashSet<>();
-                      tags.add("alpha");
-                      tags.add("beta");
-                      tags.add("gamma");
-                  }
-              }
-              """,
-            """
-              import java.util.HashSet;
-              import java.util.Set;
+                                class Test {
+                                    void m() {
+                                        Set<String> tags = new HashSet<>();
+                                        tags.add("alpha");
+                                        tags.add("beta");
+                                        tags.add("gamma");
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.HashSet;
+                                import java.util.Set;
 
-              class Test {
-                  void m() {
-                      Set<String> tags = new HashSet<>(Set.of(
-                              "alpha",
-                              "beta",
-                              "gamma"));
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void m() {
+                                        Set<String> tags = new HashSet<>(Set.of(
+                                                "alpha",
+                                                "beta",
+                                                "gamma"));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -265,19 +265,19 @@ class UseSetOfTest implements RewriteTest {
         void doesNotChangeHashSetWithConstructorArgs() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.util.HashSet;
-                  import java.util.Set;
+                    java(
+                            """
+                                    import java.util.HashSet;
+                                    import java.util.Set;
 
-                  class Test {
-                      Set<String> existing = Set.of("x");
-                      Set<String> s = new HashSet<>(existing) {{
-                          add("a");
-                      }};
-                  }
-                  """
-              )
+                                    class Test {
+                                        Set<String> existing = Set.of("x");
+                                        Set<String> s = new HashSet<>(existing) {{
+                                            add("a");
+                                        }};
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -285,20 +285,20 @@ class UseSetOfTest implements RewriteTest {
         void doesNotChangeWhenContainsNonAddStatements() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.util.HashSet;
-                  import java.util.Set;
+                    java(
+                            """
+                                    import java.util.HashSet;
+                                    import java.util.Set;
 
-                  class Test {
-                      Set<String> s = new HashSet<>() {{
-                          add("a");
-                          System.out.println("debug");
-                          add("b");
-                      }};
-                  }
-                  """
-              )
+                                    class Test {
+                                        Set<String> s = new HashSet<>() {{
+                                            add("a");
+                                            System.out.println("debug");
+                                            add("b");
+                                        }};
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -307,20 +307,20 @@ class UseSetOfTest implements RewriteTest {
         void doNotChangeLinkedHashSetBuiltWithAddStatements() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.util.LinkedHashSet;
+                    java(
+                            """
+                                    import java.util.LinkedHashSet;
 
-                  class Test {
-                      void m() {
-                          LinkedHashSet<String> tags = new LinkedHashSet<>();
-                          tags.add("alpha");
-                          tags.add("beta");
-                          tags.add("gamma");
-                      }
-                  }
-                  """
-              )
+                                    class Test {
+                                        void m() {
+                                            LinkedHashSet<String> tags = new LinkedHashSet<>();
+                                            tags.add("alpha");
+                                            tags.add("beta");
+                                            tags.add("gamma");
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -329,20 +329,20 @@ class UseSetOfTest implements RewriteTest {
         void doNotChangeTreeSetBuiltWithAddStatements() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.util.Set;
-                  import java.util.TreeSet;
+                    java(
+                            """
+                                    import java.util.Set;
+                                    import java.util.TreeSet;
 
-                  class Test {
-                      void m() {
-                          Set<String> tags = new TreeSet<>();
-                          tags.add("alpha");
-                          tags.add("beta");
-                      }
-                  }
-                  """
-              )
+                                    class Test {
+                                        void m() {
+                                            Set<String> tags = new TreeSet<>();
+                                            tags.add("alpha");
+                                            tags.add("beta");
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -351,19 +351,19 @@ class UseSetOfTest implements RewriteTest {
         void doNotChangeAnonymousLinkedHashSet() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.util.LinkedHashSet;
-                  import java.util.Set;
+                    java(
+                            """
+                                    import java.util.LinkedHashSet;
+                                    import java.util.Set;
 
-                  class Test {
-                      static final Set<String> ORDERED = new LinkedHashSet<>() {{
-                          add("alpha");
-                          add("beta");
-                      }};
-                  }
-                  """
-              )
+                                    class Test {
+                                        static final Set<String> ORDERED = new LinkedHashSet<>() {{
+                                            add("alpha");
+                                            add("beta");
+                                        }};
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -371,19 +371,19 @@ class UseSetOfTest implements RewriteTest {
         void proseSingleAddBelowThresholdLeftAlone() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.util.HashSet;
-                  import java.util.Set;
+                    java(
+                            """
+                                    import java.util.HashSet;
+                                    import java.util.Set;
 
-                  class Test {
-                      void m() {
-                          Set<String> tags = new HashSet<>();
-                          tags.add("alpha");
-                      }
-                  }
-                  """
-              )
+                                    class Test {
+                                        void m() {
+                                            Set<String> tags = new HashSet<>();
+                                            tags.add("alpha");
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -391,21 +391,21 @@ class UseSetOfTest implements RewriteTest {
         void proseInterveningStatementStopsAccumulation() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.util.HashSet;
-                  import java.util.Set;
+                    java(
+                            """
+                                    import java.util.HashSet;
+                                    import java.util.Set;
 
-                  class Test {
-                      void m() {
-                          Set<String> tags = new HashSet<>();
-                          tags.add("alpha");
-                          System.out.println("debug");
-                          tags.add("beta");
-                      }
-                  }
-                  """
-              )
+                                    class Test {
+                                        void m() {
+                                            Set<String> tags = new HashSet<>();
+                                            tags.add("alpha");
+                                            System.out.println("debug");
+                                            tags.add("beta");
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -413,20 +413,20 @@ class UseSetOfTest implements RewriteTest {
         void proseArgReferencingTargetIsBail() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.util.HashSet;
-                  import java.util.Set;
+                    java(
+                            """
+                                    import java.util.HashSet;
+                                    import java.util.Set;
 
-                  class Test {
-                      void m() {
-                          Set<String> tags = new HashSet<>();
-                          tags.add("first");
-                          tags.add("size:" + tags.size());
-                      }
-                  }
-                  """
-              )
+                                    class Test {
+                                        void m() {
+                                            Set<String> tags = new HashSet<>();
+                                            tags.add("first");
+                                            tags.add("size:" + tags.size());
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -434,20 +434,20 @@ class UseSetOfTest implements RewriteTest {
         void proseNullArgIsBail() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.util.HashSet;
-                  import java.util.Set;
+                    java(
+                            """
+                                    import java.util.HashSet;
+                                    import java.util.Set;
 
-                  class Test {
-                      void m() {
-                          Set<String> tags = new HashSet<>();
-                          tags.add("alpha");
-                          tags.add(null);
-                      }
-                  }
-                  """
-              )
+                                    class Test {
+                                        void m() {
+                                            Set<String> tags = new HashSet<>();
+                                            tags.add("alpha");
+                                            tags.add(null);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -455,20 +455,20 @@ class UseSetOfTest implements RewriteTest {
         void proseRawSetLeftAlone() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.util.HashSet;
-                  import java.util.Set;
+                    java(
+                            """
+                                    import java.util.HashSet;
+                                    import java.util.Set;
 
-                  class Test {
-                      void m() {
-                          Set tags = new HashSet();
-                          tags.add("alpha");
-                          tags.add("beta");
-                      }
-                  }
-                  """
-              )
+                                    class Test {
+                                        void m() {
+                                            Set tags = new HashSet();
+                                            tags.add("alpha");
+                                            tags.add("beta");
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

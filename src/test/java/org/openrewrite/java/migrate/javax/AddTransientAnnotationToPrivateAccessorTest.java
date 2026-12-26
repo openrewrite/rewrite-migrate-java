@@ -29,7 +29,7 @@ class AddTransientAnnotationToPrivateAccessorTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "javax.persistence-api-2.2"))
-          .recipe(new AddTransientAnnotationToPrivateAccessor());
+                .recipe(new AddTransientAnnotationToPrivateAccessor());
     }
 
     @DocumentExample
@@ -37,52 +37,52 @@ class AddTransientAnnotationToPrivateAccessorTest implements RewriteTest {
     void addTransientToMethodReturningIdentifier() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package entities;
+                java(
+                        """
+                                package entities;
 
-              import javax.persistence.Entity;
-              import javax.persistence.Id;
+                                import javax.persistence.Entity;
+                                import javax.persistence.Id;
 
-              @Entity
-              public class PrivateAccessor  {
-                  private int id;
-                  private int nonPersistentField;
+                                @Entity
+                                public class PrivateAccessor  {
+                                    private int id;
+                                    private int nonPersistentField;
 
-                  @Id
-                  public int getId() {
-                      return id;
-                  }
+                                    @Id
+                                    public int getId() {
+                                        return id;
+                                    }
 
-                  private int getNonPersistentField() {
-                      return nonPersistentField;
-                  }
-              }
-              """,
-            """
-              package entities;
+                                    private int getNonPersistentField() {
+                                        return nonPersistentField;
+                                    }
+                                }
+                                """,
+                        """
+                                package entities;
 
-              import javax.persistence.Entity;
-              import javax.persistence.Id;
-              import javax.persistence.Transient;
+                                import javax.persistence.Entity;
+                                import javax.persistence.Id;
+                                import javax.persistence.Transient;
 
-              @Entity
-              public class PrivateAccessor  {
-                  private int id;
-                  private int nonPersistentField;
+                                @Entity
+                                public class PrivateAccessor  {
+                                    private int id;
+                                    private int nonPersistentField;
 
-                  @Id
-                  public int getId() {
-                      return id;
-                  }
+                                    @Id
+                                    public int getId() {
+                                        return id;
+                                    }
 
-                  @Transient
-                  private int getNonPersistentField() {
-                      return nonPersistentField;
-                  }
-              }
-              """
-          )
+                                    @Transient
+                                    private int getNonPersistentField() {
+                                        return nonPersistentField;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -90,52 +90,52 @@ class AddTransientAnnotationToPrivateAccessorTest implements RewriteTest {
     void addTransientToMethodReturningFieldAccess() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package entities;
+                java(
+                        """
+                                package entities;
 
-              import javax.persistence.Entity;
-              import javax.persistence.Id;
+                                import javax.persistence.Entity;
+                                import javax.persistence.Id;
 
-              @Entity
-              public class PrivateAccessor  {
-                  private int id;
-                  private int nonPersistentField;
+                                @Entity
+                                public class PrivateAccessor  {
+                                    private int id;
+                                    private int nonPersistentField;
 
-                  @Id
-                  public int getId() {
-                      return id;
-                  }
+                                    @Id
+                                    public int getId() {
+                                        return id;
+                                    }
 
-                  private int getNonPersistentField() {
-                      return this.nonPersistentField;
-                  }
-              }
-              """,
-            """
-              package entities;
+                                    private int getNonPersistentField() {
+                                        return this.nonPersistentField;
+                                    }
+                                }
+                                """,
+                        """
+                                package entities;
 
-              import javax.persistence.Entity;
-              import javax.persistence.Id;
-              import javax.persistence.Transient;
+                                import javax.persistence.Entity;
+                                import javax.persistence.Id;
+                                import javax.persistence.Transient;
 
-              @Entity
-              public class PrivateAccessor  {
-                  private int id;
-                  private int nonPersistentField;
+                                @Entity
+                                public class PrivateAccessor  {
+                                    private int id;
+                                    private int nonPersistentField;
 
-                  @Id
-                  public int getId() {
-                      return id;
-                  }
+                                    @Id
+                                    public int getId() {
+                                        return id;
+                                    }
 
-                  @Transient
-                  private int getNonPersistentField() {
-                      return this.nonPersistentField;
-                  }
-              }
-              """
-          )
+                                    @Transient
+                                    private int getNonPersistentField() {
+                                        return this.nonPersistentField;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -143,64 +143,64 @@ class AddTransientAnnotationToPrivateAccessorTest implements RewriteTest {
     void catchComplexReturnLogic() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package entities;
+                java(
+                        """
+                                package entities;
 
-              import javax.persistence.Entity;
-              import javax.persistence.Id;
+                                import javax.persistence.Entity;
+                                import javax.persistence.Id;
 
-              @Entity
-              public class PrivateAccessor  {
-                  private int id;
-                  private int field;
+                                @Entity
+                                public class PrivateAccessor  {
+                                    private int id;
+                                    private int field;
 
-                  @Id
-                  public int getId() {
-                    return id;
-                  }
+                                    @Id
+                                    public int getId() {
+                                      return id;
+                                    }
 
-                  private int getField() {
-                    if (id % 3 == 0) {
-                      return field;
-                    } else if (id % 3 == 1) {
-                      return 1;
-                    } else {
-                      return null;
-                    }
-                  }
-              }
-              """,
-            """
-              package entities;
+                                    private int getField() {
+                                      if (id % 3 == 0) {
+                                        return field;
+                                      } else if (id % 3 == 1) {
+                                        return 1;
+                                      } else {
+                                        return null;
+                                      }
+                                    }
+                                }
+                                """,
+                        """
+                                package entities;
 
-              import javax.persistence.Entity;
-              import javax.persistence.Id;
-              import javax.persistence.Transient;
+                                import javax.persistence.Entity;
+                                import javax.persistence.Id;
+                                import javax.persistence.Transient;
 
-              @Entity
-              public class PrivateAccessor  {
-                  private int id;
-                  private int field;
+                                @Entity
+                                public class PrivateAccessor  {
+                                    private int id;
+                                    private int field;
 
-                  @Id
-                  public int getId() {
-                    return id;
-                  }
+                                    @Id
+                                    public int getId() {
+                                      return id;
+                                    }
 
-                  @Transient
-                  private int getField() {
-                    if (id % 3 == 0) {
-                      return field;
-                    } else if (id % 3 == 1) {
-                      return 1;
-                    } else {
-                      return null;
-                    }
-                  }
-              }
-              """
-          )
+                                    @Transient
+                                    private int getField() {
+                                      if (id % 3 == 0) {
+                                        return field;
+                                      } else if (id % 3 == 1) {
+                                        return 1;
+                                      } else {
+                                        return null;
+                                      }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -208,59 +208,59 @@ class AddTransientAnnotationToPrivateAccessorTest implements RewriteTest {
     void changeInInnerClass() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package entities;
+                java(
+                        """
+                                package entities;
 
-              import javax.persistence.Entity;
-              import javax.persistence.Id;
+                                import javax.persistence.Entity;
+                                import javax.persistence.Id;
 
-              @Entity
-              public class PrivateAccessor  {
-                  private int id;
-                  private int nonPersistentField;
+                                @Entity
+                                public class PrivateAccessor  {
+                                    private int id;
+                                    private int nonPersistentField;
 
-                  @Id
-                  public int getId() {
-                      return id;
-                  }
+                                    @Id
+                                    public int getId() {
+                                        return id;
+                                    }
 
-                  class InnerClass {
-                      private int test;
-                      private int getNonPersistentField() {
-                          return test;
-                      }
-                  }
-              }
-              """,
-            """
-              package entities;
+                                    class InnerClass {
+                                        private int test;
+                                        private int getNonPersistentField() {
+                                            return test;
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                package entities;
 
-              import javax.persistence.Entity;
-              import javax.persistence.Id;
-              import javax.persistence.Transient;
+                                import javax.persistence.Entity;
+                                import javax.persistence.Id;
+                                import javax.persistence.Transient;
 
-              @Entity
-              public class PrivateAccessor  {
-                  private int id;
-                  private int nonPersistentField;
+                                @Entity
+                                public class PrivateAccessor  {
+                                    private int id;
+                                    private int nonPersistentField;
 
-                  @Id
-                  public int getId() {
-                      return id;
-                  }
+                                    @Id
+                                    public int getId() {
+                                        return id;
+                                    }
 
-                  class InnerClass {
-                      private int test;
+                                    class InnerClass {
+                                        private int test;
 
-                      @Transient
-                      private int getNonPersistentField() {
-                          return test;
-                      }
-                  }
-              }
-              """
-          )
+                                        @Transient
+                                        private int getNonPersistentField() {
+                                            return test;
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -271,33 +271,33 @@ class AddTransientAnnotationToPrivateAccessorTest implements RewriteTest {
         void doNotChangePublicOrProtectedGetter() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  package entities;
+                    java(
+                            """
+                                    package entities;
 
-                  import javax.persistence.Entity;
-                  import javax.persistence.Id;
+                                    import javax.persistence.Entity;
+                                    import javax.persistence.Id;
 
-                  @Entity
-                  public class PrivateAccessor  {
-                    private int id;
-                    private int field;
-                    private int field2;
+                                    @Entity
+                                    public class PrivateAccessor  {
+                                      private int id;
+                                      private int field;
+                                      private int field2;
 
-                    @Id
-                    public int getId() {
-                      return id;
-                    }
+                                      @Id
+                                      public int getId() {
+                                        return id;
+                                      }
 
-                    public int getField() {
-                      return field; // Public method
-                    }
-                    protected int getField2() {
-                      return field2;
-                    }
-                  }
-                  """
-              )
+                                      public int getField() {
+                                        return field; // Public method
+                                      }
+                                      protected int getField2() {
+                                        return field2;
+                                      }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -305,29 +305,29 @@ class AddTransientAnnotationToPrivateAccessorTest implements RewriteTest {
         void doNotChangeVoidReturnType() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  package entities;
+                    java(
+                            """
+                                    package entities;
 
-                  import javax.persistence.Entity;
-                  import javax.persistence.Id;
+                                    import javax.persistence.Entity;
+                                    import javax.persistence.Id;
 
-                  @Entity
-                  public class PrivateAccessor  {
-                      private int id;
-                      private int field;
+                                    @Entity
+                                    public class PrivateAccessor  {
+                                        private int id;
+                                        private int field;
 
-                      @Id
-                      public int getId() {
-                        return id;
-                      }
+                                        @Id
+                                        public int getId() {
+                                          return id;
+                                        }
 
-                      private void getField() {
-                        // void return type
-                      }
-                  }
-                  """
-              )
+                                        private void getField() {
+                                          // void return type
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -335,31 +335,31 @@ class AddTransientAnnotationToPrivateAccessorTest implements RewriteTest {
         void doNotChangeAlreadyAnnotated() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  package entities;
+                    java(
+                            """
+                                    package entities;
 
-                  import javax.persistence.Entity;
-                  import javax.persistence.Id;
-                  import javax.persistence.Transient;
+                                    import javax.persistence.Entity;
+                                    import javax.persistence.Id;
+                                    import javax.persistence.Transient;
 
-                  @Entity
-                  public class PrivateAccessor  {
-                      private int id;
-                      private int nonPersistentField;
+                                    @Entity
+                                    public class PrivateAccessor  {
+                                        private int id;
+                                        private int nonPersistentField;
 
-                      @Id
-                      public int getId() {
-                          return id;
-                      }
+                                        @Id
+                                        public int getId() {
+                                            return id;
+                                        }
 
-                      @Transient
-                      private int getNonPersistentField() {
-                          return nonPersistentField;
-                      }
-                  }
-                  """
-              )
+                                        @Transient
+                                        private int getNonPersistentField() {
+                                            return nonPersistentField;
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -367,33 +367,33 @@ class AddTransientAnnotationToPrivateAccessorTest implements RewriteTest {
         void doNotChangeHardcodedReturn() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  package entities;
+                    java(
+                            """
+                                    package entities;
 
-                  import javax.persistence.Entity;
-                  import javax.persistence.Id;
+                                    import javax.persistence.Entity;
+                                    import javax.persistence.Id;
 
-                  @Entity
-                  public class PrivateAccessor  {
-                      private int id;
-                      private int field;
+                                    @Entity
+                                    public class PrivateAccessor  {
+                                        private int id;
+                                        private int field;
 
-                      @Id
-                      public int getId() {
-                        return id;
-                      }
+                                        @Id
+                                        public int getId() {
+                                          return id;
+                                        }
 
-                      private int getField() {
-                        return 0;
-                      }
+                                        private int getField() {
+                                          return 0;
+                                        }
 
-                      private String getHello() {
-                        return "Hello";
-                      }
-                  }
-                  """
-              )
+                                        private String getHello() {
+                                          return "Hello";
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -401,30 +401,30 @@ class AddTransientAnnotationToPrivateAccessorTest implements RewriteTest {
         void doNotChangeNonFieldReturn() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  package entities;
+                    java(
+                            """
+                                    package entities;
 
-                  import javax.persistence.Entity;
-                  import javax.persistence.Id;
+                                    import javax.persistence.Entity;
+                                    import javax.persistence.Id;
 
-                  @Entity
-                  public class PrivateAccessor  {
-                      private int id;
-                      private int field;
+                                    @Entity
+                                    public class PrivateAccessor  {
+                                        private int id;
+                                        private int field;
 
-                      @Id
-                      public int getId() {
-                        return id;
-                      }
+                                        @Id
+                                        public int getId() {
+                                          return id;
+                                        }
 
-                      private String getHello() {
-                        String test = "Hello";
-                        return test;
-                      }
-                  }
-                  """
-              )
+                                        private String getHello() {
+                                          String test = "Hello";
+                                          return test;
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -432,35 +432,35 @@ class AddTransientAnnotationToPrivateAccessorTest implements RewriteTest {
         void noFieldAccessInComplexReturnLogic() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  package entities;
+                    java(
+                            """
+                                    package entities;
 
-                  import javax.persistence.Entity;
-                  import javax.persistence.Id;
+                                    import javax.persistence.Entity;
+                                    import javax.persistence.Id;
 
-                  @Entity
-                  public class PrivateAccessor  {
-                      private int id;
-                      private int field;
+                                    @Entity
+                                    public class PrivateAccessor  {
+                                        private int id;
+                                        private int field;
 
-                      @Id
-                      public int getId() {
-                        return id;
-                      }
+                                        @Id
+                                        public int getId() {
+                                          return id;
+                                        }
 
-                      private int getField() {
-                        if (id % 3 == 0) {
-                          return 0;
-                        } else if (id % 3 == 1) {
-                          return 1;
-                        } else {
-                          return null;
-                        }
-                      }
-                  }
-                  """
-              )
+                                        private int getField() {
+                                          if (id % 3 == 0) {
+                                            return 0;
+                                          } else if (id % 3 == 1) {
+                                            return 1;
+                                          } else {
+                                            return null;
+                                          }
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

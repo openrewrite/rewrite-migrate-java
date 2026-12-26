@@ -30,105 +30,105 @@ class NoGuavaImmutableSetCopyOfTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipe(new NoGuavaImmutableSetCopyOf())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"));
+                .recipe(new NoGuavaImmutableSetCopyOf())
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"));
     }
 
     @DocumentExample
     @Test
     void replaceAssignment() {
         rewriteRun(
-          version(
-            //language=java
-            java(
-              """
-                import java.util.HashSet;
-                import java.util.Set;
-                import com.google.common.collect.ImmutableSet;
+                version(
+                        //language=java
+                        java(
+                                """
+                                        import java.util.HashSet;
+                                        import java.util.Set;
+                                        import com.google.common.collect.ImmutableSet;
 
-                class Test {
-                    Set<String> m = ImmutableSet.copyOf(new HashSet<>());
-                }
-                """,
-              """
-                import java.util.HashSet;
-                import java.util.Set;
+                                        class Test {
+                                            Set<String> m = ImmutableSet.copyOf(new HashSet<>());
+                                        }
+                                        """,
+                                """
+                                        import java.util.HashSet;
+                                        import java.util.Set;
 
-                class Test {
-                    Set<String> m = Set.copyOf(new HashSet<>());
-                }
-                """
-            ),
-            10
-          )
+                                        class Test {
+                                            Set<String> m = Set.copyOf(new HashSet<>());
+                                        }
+                                        """
+                        ),
+                        10
+                )
         );
     }
 
     @Test
     void fieldAssignmentToSet() {
         rewriteRun(
-          version(
-            //language=java
-            java(
-              """
-                import java.util.HashSet;
-                import java.util.Set;
-                import com.google.common.collect.ImmutableSet;
+                version(
+                        //language=java
+                        java(
+                                """
+                                        import java.util.HashSet;
+                                        import java.util.Set;
+                                        import com.google.common.collect.ImmutableSet;
 
-                class Test {
-                    Set<String> m;
-                    {
-                        this.m = ImmutableSet.copyOf(new HashSet<>());
-                    }
-                }
-                """,
-              """
-                import java.util.HashSet;
-                import java.util.Set;
+                                        class Test {
+                                            Set<String> m;
+                                            {
+                                                this.m = ImmutableSet.copyOf(new HashSet<>());
+                                            }
+                                        }
+                                        """,
+                                """
+                                        import java.util.HashSet;
+                                        import java.util.Set;
 
-                class Test {
-                    Set<String> m;
-                    {
-                        this.m = Set.copyOf(new HashSet<>());
-                    }
-                }
-                """
-            ),
-            10
-          )
+                                        class Test {
+                                            Set<String> m;
+                                            {
+                                                this.m = Set.copyOf(new HashSet<>());
+                                            }
+                                        }
+                                        """
+                        ),
+                        10
+                )
         );
     }
 
     @Test
     void returnsSet() {
         rewriteRun(
-          version(
-            //language=java
-            java(
-              """
-                import java.util.HashSet;
-                import java.util.Set;
-                import com.google.common.collect.ImmutableSet;
+                version(
+                        //language=java
+                        java(
+                                """
+                                        import java.util.HashSet;
+                                        import java.util.Set;
+                                        import com.google.common.collect.ImmutableSet;
 
-                class Test {
-                    Set<String> set() {
-                        return ImmutableSet.copyOf(new HashSet<>());
-                    }
-                }
-                """,
-              """
-                import java.util.HashSet;
-                import java.util.Set;
+                                        class Test {
+                                            Set<String> set() {
+                                                return ImmutableSet.copyOf(new HashSet<>());
+                                            }
+                                        }
+                                        """,
+                                """
+                                        import java.util.HashSet;
+                                        import java.util.Set;
 
-                class Test {
-                    Set<String> set() {
-                        return Set.copyOf(new HashSet<>());
-                    }
-                }
-                """
-            ),
-            10
-          )
+                                        class Test {
+                                            Set<String> set() {
+                                                return Set.copyOf(new HashSet<>());
+                                            }
+                                        }
+                                        """
+                        ),
+                        10
+                )
         );
     }
 
@@ -136,40 +136,40 @@ class NoGuavaImmutableSetCopyOfTest implements RewriteTest {
     void newClassWithSetArgument() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.Set;
+                java(
+                        """
+                                import java.util.Set;
 
-              public class A {
-                  Set<String> set;
-                  public A(Set<String> set) {
-                      this.set = set;
-                  }
-              }
-              """
-          ),
-          version(
-            //language=java
-            java(
-              """
-                import java.util.HashSet;
-                import com.google.common.collect.ImmutableSet;
+                                public class A {
+                                    Set<String> set;
+                                    public A(Set<String> set) {
+                                        this.set = set;
+                                    }
+                                }
+                                """
+                ),
+                version(
+                        //language=java
+                        java(
+                                """
+                                        import java.util.HashSet;
+                                        import com.google.common.collect.ImmutableSet;
 
-                class Test {
-                    A a = new A(ImmutableSet.copyOf(new HashSet<>()));
-                }
-                """,
-              """
-                import java.util.HashSet;
-                import java.util.Set;
+                                        class Test {
+                                            A a = new A(ImmutableSet.copyOf(new HashSet<>()));
+                                        }
+                                        """,
+                                """
+                                        import java.util.HashSet;
+                                        import java.util.Set;
 
-                class Test {
-                    A a = new A(Set.copyOf(new HashSet<>()));
-                }
-                """
-            ),
-            10
-          )
+                                        class Test {
+                                            A a = new A(Set.copyOf(new HashSet<>()));
+                                        }
+                                        """
+                        ),
+                        10
+                )
         );
     }
 
@@ -177,107 +177,107 @@ class NoGuavaImmutableSetCopyOfTest implements RewriteTest {
     void methodInvocationWithSetArgument() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.Set;
+                java(
+                        """
+                                import java.util.Set;
 
-              public class A {
-                  Set<String> set;
-                  public void method(Set<String> set) {
-                      this.set = set;
-                  }
-              }
-              """
-          ),
-          version(
-            //language=java
-            java(
-              """
-                import java.util.HashSet;
-                import com.google.common.collect.ImmutableSet;
+                                public class A {
+                                    Set<String> set;
+                                    public void method(Set<String> set) {
+                                        this.set = set;
+                                    }
+                                }
+                                """
+                ),
+                version(
+                        //language=java
+                        java(
+                                """
+                                        import java.util.HashSet;
+                                        import com.google.common.collect.ImmutableSet;
 
-                class Test {
-                    void method() {
-                        A a = new A();
-                        a.method(ImmutableSet.copyOf(new HashSet<>()));
-                    }
-                }
-                """,
-              """
-                import java.util.HashSet;
-                import java.util.Set;
+                                        class Test {
+                                            void method() {
+                                                A a = new A();
+                                                a.method(ImmutableSet.copyOf(new HashSet<>()));
+                                            }
+                                        }
+                                        """,
+                                """
+                                        import java.util.HashSet;
+                                        import java.util.Set;
 
-                class Test {
-                    void method() {
-                        A a = new A();
-                        a.method(Set.copyOf(new HashSet<>()));
-                    }
-                }
-                """
-            ),
-            11
-          )
+                                        class Test {
+                                            void method() {
+                                                A a = new A();
+                                                a.method(Set.copyOf(new HashSet<>()));
+                                            }
+                                        }
+                                        """
+                        ),
+                        11
+                )
         );
     }
 
     @Test
     void assignToMoreGeneralType() {
         rewriteRun(
-          version(
-            //language=java
-            java(
-              """
-                import java.util.HashSet;
-                import com.google.common.collect.ImmutableSet;
+                version(
+                        //language=java
+                        java(
+                                """
+                                        import java.util.HashSet;
+                                        import com.google.common.collect.ImmutableSet;
 
-                class A {
-                    Object o = ImmutableSet.copyOf(new HashSet<>());
-                }
-                """,
-              """
-                import java.util.HashSet;
-                import java.util.Set;
+                                        class A {
+                                            Object o = ImmutableSet.copyOf(new HashSet<>());
+                                        }
+                                        """,
+                                """
+                                        import java.util.HashSet;
+                                        import java.util.Set;
 
-                class A {
-                    Object o = Set.copyOf(new HashSet<>());
-                }
-                """
-            ),
-            11
-          )
+                                        class A {
+                                            Object o = Set.copyOf(new HashSet<>());
+                                        }
+                                        """
+                        ),
+                        11
+                )
         );
     }
 
     @Test
     void doChangeAssignFromImmutableSetToSet() {
         rewriteRun(
-          spec -> spec.recipe(new NoGuavaImmutableSetCopyOf(true)),
-          version(
-            //language=java
-            java(
-              """
-                import java.util.HashSet;
-                import com.google.common.collect.ImmutableSet;
+                spec -> spec.recipe(new NoGuavaImmutableSetCopyOf(true)),
+                version(
+                        //language=java
+                        java(
+                                """
+                                        import java.util.HashSet;
+                                        import com.google.common.collect.ImmutableSet;
 
-                class A {
-                    void test() {
-                        ImmutableSet<String> o = ImmutableSet.copyOf(new HashSet<>());
-                    }
-                }
-                """,
-              """
-                import java.util.HashSet;
-                import java.util.Set;
+                                        class A {
+                                            void test() {
+                                                ImmutableSet<String> o = ImmutableSet.copyOf(new HashSet<>());
+                                            }
+                                        }
+                                        """,
+                                """
+                                        import java.util.HashSet;
+                                        import java.util.Set;
 
-                class A {
-                    void test() {
-                        Set<String> o = Set.copyOf(new HashSet<>());
-                    }
-                }
-                """
-            ),
-            11
-          )
+                                        class A {
+                                            void test() {
+                                                Set<String> o = Set.copyOf(new HashSet<>());
+                                            }
+                                        }
+                                        """
+                        ),
+                        11
+                )
         );
     }
 
@@ -287,92 +287,92 @@ class NoGuavaImmutableSetCopyOfTest implements RewriteTest {
         @Test
         void doNotChangeReturnsImmutableSet() {
             rewriteRun(
-              version(
-                //language=java
-                java(
-                  """
-                    import java.util.HashSet;
-                    import com.google.common.collect.ImmutableSet;
+                    version(
+                            //language=java
+                            java(
+                                    """
+                                            import java.util.HashSet;
+                                            import com.google.common.collect.ImmutableSet;
 
-                    class Test {
-                        ImmutableSet<String> getSet() {
-                            return ImmutableSet.copyOf(new HashSet<>());
-                        }
-                    }
-                    """
-                ),
-                10
-              )
+                                            class Test {
+                                                ImmutableSet<String> getSet() {
+                                                    return ImmutableSet.copyOf(new HashSet<>());
+                                                }
+                                            }
+                                            """
+                            ),
+                            10
+                    )
             );
         }
 
         @Test
         void doNotChangeFieldAssignmentToImmutableSet() {
             rewriteRun(
-              version(
-                //language=java
-                java(
-                  """
-                    import java.util.HashSet;
-                    import com.google.common.collect.ImmutableSet;
+                    version(
+                            //language=java
+                            java(
+                                    """
+                                            import java.util.HashSet;
+                                            import com.google.common.collect.ImmutableSet;
 
-                    class Test {
-                        ImmutableSet<String> m;
+                                            class Test {
+                                                ImmutableSet<String> m;
 
-                        {
-                            this.m = ImmutableSet.copyOf(new HashSet<>());
-                        }
-                    }
-                    """
-                ),
-                10
-              )
+                                                {
+                                                    this.m = ImmutableSet.copyOf(new HashSet<>());
+                                                }
+                                            }
+                                            """
+                            ),
+                            10
+                    )
             );
         }
 
         @Test
         void doNotChangeAssignsToImmutableSet() {
             rewriteRun(
-              version(
-                //language=java
-                java(
-                  """
-                    import java.util.HashSet;
-                    import com.google.common.collect.ImmutableSet;
+                    version(
+                            //language=java
+                            java(
+                                    """
+                                            import java.util.HashSet;
+                                            import com.google.common.collect.ImmutableSet;
 
-                    class Test {
-                        ImmutableSet<String> m;
+                                            class Test {
+                                                ImmutableSet<String> m;
 
-                        void init() {
-                            m = ImmutableSet.copyOf(new HashSet<>());
-                        }
-                    }
-                    """
-                ),
-                10
-              )
+                                                void init() {
+                                                    m = ImmutableSet.copyOf(new HashSet<>());
+                                                }
+                                            }
+                                            """
+                            ),
+                            10
+                    )
             );
         }
 
         @Test
         void doNotChangeIterableArgument() {
             rewriteRun(
-              version(
-                //language=java
-                java(
-                  """
-                    import java.util.Set;
-                    import com.google.common.collect.ImmutableSet;
+                    version(
+                            //language=java
+                            java(
+                                    """
+                                            import java.util.Set;
+                                            import com.google.common.collect.ImmutableSet;
 
-                    class Test {
-                        Set<String> copy(Iterable<String> values) {
-                            return ImmutableSet.copyOf(values);
-                        }
-                    }
-                    """
-                ),
-                21
-              )
+                                            class Test {
+                                                Set<String> copy(Iterable<String> values) {
+                                                    return ImmutableSet.copyOf(values);
+                                                }
+                                            }
+                                            """
+                            ),
+                            21
+                    )
             );
         }
     }

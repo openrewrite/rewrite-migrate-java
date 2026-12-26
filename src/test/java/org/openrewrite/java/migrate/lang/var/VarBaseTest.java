@@ -30,14 +30,14 @@ abstract class VarBaseTest implements RewriteTest {
         void recordField() {
             //language=java
             rewriteRun(
-              version(
-                java("""
-                  package com.example.app;
+                    version(
+                            java("""
+                                    package com.example.app;
 
-                  record A(int i, Object o) {
-                  }
-                  """
-                ), 17)
+                                    record A(int i, Object o) {
+                                    }
+                                    """
+                            ), 17)
             );
         }
 
@@ -45,20 +45,20 @@ abstract class VarBaseTest implements RewriteTest {
         void fieldsInInnerClass() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  package com.example.app;
+                    java(
+                            """
+                                    package com.example.app;
 
-                  class A {
-                    void m() {
-                      class Inner {
-                        final String str = "test";
-                        final int i = 0;
-                      }
-                    }
-                  }
-                  """
-              )
+                                    class A {
+                                      void m() {
+                                        class Inner {
+                                          final String str = "test";
+                                          final int i = 0;
+                                        }
+                                      }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -66,17 +66,17 @@ abstract class VarBaseTest implements RewriteTest {
         void assignNull() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  package com.example.app;
+                    java(
+                            """
+                                    package com.example.app;
 
-                  class A {
-                    void m() {
-                      String str = null;
-                    }
-                  }
-                  """
-              )
+                                    class A {
+                                      void m() {
+                                        String str = null;
+                                      }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -84,18 +84,18 @@ abstract class VarBaseTest implements RewriteTest {
         void assignNothing() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  package com.example.app;
+                    java(
+                            """
+                                    package com.example.app;
 
-                  class A {
-                    void m() {
-                        String str;
-                        int i;
-                    }
-                  }
-                  """
-              )
+                                    class A {
+                                      void m() {
+                                          String str;
+                                          int i;
+                                      }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -103,18 +103,18 @@ abstract class VarBaseTest implements RewriteTest {
         void multipleVariables() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  package com.example.app;
+                    java(
+                            """
+                                    package com.example.app;
 
-                  class A {
-                    void m() {
-                      String str1, str2 = "Hello World!";
-                      int i1, i2 = 1;
-                    }
-                  }
-                  """
-              )
+                                    class A {
+                                      void m() {
+                                        String str1, str2 = "Hello World!";
+                                        int i1, i2 = 1;
+                                      }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -122,20 +122,20 @@ abstract class VarBaseTest implements RewriteTest {
         void simpleAssigment() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  package com.example.app;
+                    java(
+                            """
+                                    package com.example.app;
 
-                  class A {
-                    void m() {
-                        String str1;
-                        str1 = "Hello World!";
-                        int i;
-                        i = 1;
-                    }
-                  }
-                  """
-              )
+                                    class A {
+                                      void m() {
+                                          String str1;
+                                          str1 = "Hello World!";
+                                          int i;
+                                          i = 1;
+                                      }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -143,20 +143,20 @@ abstract class VarBaseTest implements RewriteTest {
         void varUsage() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  package com.example.app;
+                    java(
+                            """
+                                    package com.example.app;
 
-                  import java.util.Date;
+                                    import java.util.Date;
 
-                  class A {
-                    void m() {
-                        var str1 = "Hello World!";
-                        var i = 1;
-                    }
-                  }
-                  """
-              )
+                                    class A {
+                                      void m() {
+                                          var str1 = "Hello World!";
+                                          var i = 1;
+                                      }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -164,18 +164,18 @@ abstract class VarBaseTest implements RewriteTest {
         void withTernary() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  package com.example.app;
+                    java(
+                            """
+                                    package com.example.app;
 
-                  class A {
-                    void m() {
-                        String o = true ? "isTrue" : "isFalse";
-                        int i = true ? 1 : 0;
-                    }
-                  }
-                  """
-              )
+                                    class A {
+                                      void m() {
+                                          String o = true ? "isTrue" : "isFalse";
+                                          int i = true ? 1 : 0;
+                                      }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -185,20 +185,20 @@ abstract class VarBaseTest implements RewriteTest {
             void inDefinition() {
                 //language=java
                 rewriteRun(
-                  java(
-                    """
-                      package com.example.app;
+                        java(
+                                """
+                                        package com.example.app;
 
-                      import java.util.List;
-                      import java.util.ArrayList;
+                                        import java.util.List;
+                                        import java.util.ArrayList;
 
-                      class A {
-                        void m() {
-                            List<Object> os = new ArrayList<>();
-                        }
-                      }
-                      """
-                  )
+                                        class A {
+                                          void m() {
+                                              List<Object> os = new ArrayList<>();
+                                          }
+                                        }
+                                        """
+                        )
                 );
             }
 
@@ -206,20 +206,20 @@ abstract class VarBaseTest implements RewriteTest {
             void inInitializer() {
                 //language=java
                 rewriteRun(
-                  java(
-                    """
-                      package com.example.app;
+                        java(
+                                """
+                                        package com.example.app;
 
-                      import java.util.ArrayList;
-                      import java.util.List;
+                                        import java.util.ArrayList;
+                                        import java.util.List;
 
-                      class A {
-                        void m() {
-                            List os = new ArrayList<String>();
-                        }
-                      }
-                      """
-                  )
+                                        class A {
+                                          void m() {
+                                              List os = new ArrayList<String>();
+                                          }
+                                        }
+                                        """
+                        )
                 );
             }
         }

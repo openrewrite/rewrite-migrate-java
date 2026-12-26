@@ -30,8 +30,8 @@ class OptionalNotEmptyToIsPresentTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipe(new OptionalNotEmptyToIsPresent())
-          .parser(JavaParser.fromJavaVersion());
+                .recipe(new OptionalNotEmptyToIsPresent())
+                .parser(JavaParser.fromJavaVersion());
     }
 
     @DocumentExample
@@ -39,29 +39,29 @@ class OptionalNotEmptyToIsPresentTest implements RewriteTest {
     void replaceNotIsEmptyWithIsPresent() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                package com.example.app;
-                import java.util.Optional;
-                class App {
-                    boolean notEmpty(Optional<String> bar){
-                        return !bar.isEmpty();
-                    }
-                }
-                """,
-              """
-                package com.example.app;
-                import java.util.Optional;
-                class App {
-                    boolean notEmpty(Optional<String> bar){
-                        return bar.isPresent();
-                    }
-                }
-                """
-            ),
-            11
-          )
+                version(
+                        java(
+                                """
+                                        package com.example.app;
+                                        import java.util.Optional;
+                                        class App {
+                                            boolean notEmpty(Optional<String> bar){
+                                                return !bar.isEmpty();
+                                            }
+                                        }
+                                        """,
+                                """
+                                        package com.example.app;
+                                        import java.util.Optional;
+                                        class App {
+                                            boolean notEmpty(Optional<String> bar){
+                                                return bar.isPresent();
+                                            }
+                                        }
+                                        """
+                        ),
+                        11
+                )
         );
     }
 
@@ -69,33 +69,33 @@ class OptionalNotEmptyToIsPresentTest implements RewriteTest {
     void ifStatement() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                package com.example.app;
-                import java.util.Optional;
-                class App {
-                    void ifNotEmpty(Optional<String> bar){
-                        if (!bar.isEmpty()) {
-                            System.out.print("not empty");
-                        }
-                    }
-                }
-                """,
-              """
-                package com.example.app;
-                import java.util.Optional;
-                class App {
-                    void ifNotEmpty(Optional<String> bar){
-                        if (bar.isPresent()) {
-                            System.out.print("not empty");
-                        }
-                    }
-                }
-                """
-            ),
-            11
-          )
+                version(
+                        java(
+                                """
+                                        package com.example.app;
+                                        import java.util.Optional;
+                                        class App {
+                                            void ifNotEmpty(Optional<String> bar){
+                                                if (!bar.isEmpty()) {
+                                                    System.out.print("not empty");
+                                                }
+                                            }
+                                        }
+                                        """,
+                                """
+                                        package com.example.app;
+                                        import java.util.Optional;
+                                        class App {
+                                            void ifNotEmpty(Optional<String> bar){
+                                                if (bar.isPresent()) {
+                                                    System.out.print("not empty");
+                                                }
+                                            }
+                                        }
+                                        """
+                        ),
+                        11
+                )
         );
     }
 }

@@ -72,7 +72,7 @@ public class AddLombokMapstructBindingMavenDependencyOnly extends Recipe {
                     JsonNode configuration = plugin.getConfiguration();
                     if (configuration != null &&
                             ("override".equals(configuration.path("combine.self").asText()) ||
-                             "override".equals(configuration.path("annotationProcessorPaths").path("combine.self").asText()))) {
+                                    "override".equals(configuration.path("annotationProcessorPaths").path("combine.self").asText()))) {
                         return true;
                     }
                 }

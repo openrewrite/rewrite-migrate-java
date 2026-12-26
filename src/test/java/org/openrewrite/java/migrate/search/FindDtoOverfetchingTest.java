@@ -27,94 +27,94 @@ class FindDtoOverfetchingTest implements RewriteTest {
     @ParameterizedTest
     @SuppressWarnings("ResultOfMethodCallIgnored")
     @ValueSource(strings = {
-      "java.time.LocalDate", "java.time.*"
+            "java.time.LocalDate", "java.time.*"
     })
     void findDtoOverfetching(String dtoType) {
         rewriteRun(
-          spec -> spec.recipe(new FindDtoOverfetching(dtoType)),
-          //language=java
-          java(
-            """
-              import java.time.LocalDate;
+                spec -> spec.recipe(new FindDtoOverfetching(dtoType)),
+                //language=java
+                java(
+                        """
+                                import java.time.LocalDate;
 
-              class Test {
-                  void test(LocalDate date) {
-                        date.getDayOfMonth();
-                        date.getDayOfYear();
-                  }
+                                class Test {
+                                    void test(LocalDate date) {
+                                          date.getDayOfMonth();
+                                          date.getDayOfYear();
+                                    }
 
-                  void test2(LocalDate date) {
-                        date.getDayOfMonth();
-                  }
-              }
-              """,
-            """
-              import java.time.LocalDate;
+                                    void test2(LocalDate date) {
+                                          date.getDayOfMonth();
+                                    }
+                                }
+                                """,
+                        """
+                                import java.time.LocalDate;
 
-              class Test {
-                  void test(LocalDate date) {
-                        date.getDayOfMonth();
-                        date.getDayOfYear();
-                  }
+                                class Test {
+                                    void test(LocalDate date) {
+                                          date.getDayOfMonth();
+                                          date.getDayOfYear();
+                                    }
 
-                  /*~~(dayOfMonth)~~>*/void test2(LocalDate date) {
-                        date.getDayOfMonth();
-                  }
-              }
-              """
-          )
+                                    /*~~(dayOfMonth)~~>*/void test2(LocalDate date) {
+                                          date.getDayOfMonth();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void mustHaveSelect() {
         rewriteRun(
-          spec -> spec.recipe(new FindDtoOverfetching("animals.Dog")),
-          //language=java
-          java(
-            """
-              package animals;
+                spec -> spec.recipe(new FindDtoOverfetching("animals.Dog")),
+                //language=java
+                java(
+                        """
+                                package animals;
 
-              public class Dog {
-                  String name;
-                  String breed;
+                                public class Dog {
+                                    String name;
+                                    String breed;
 
-                  public String getName() {
-                      return getBreed();
-                  }
+                                    public String getName() {
+                                        return getBreed();
+                                    }
 
-                  public String getBreed() {
-                      return breed;
-                  }
-              }
-              """
-          )
+                                    public String getBreed() {
+                                        return breed;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void mustBeParameter() {
         rewriteRun(
-          spec -> spec.recipe(new FindDtoOverfetching("animals.Dog")),
-          //language=java
-          java(
-            """
-              package animals;
+                spec -> spec.recipe(new FindDtoOverfetching("animals.Dog")),
+                //language=java
+                java(
+                        """
+                                package animals;
 
-              public class Dog {
-                  String name;
-                  String breed;
+                                public class Dog {
+                                    String name;
+                                    String breed;
 
-                  public String getName() {
-                      return new Dog().getBreed();
-                  }
+                                    public String getName() {
+                                        return new Dog().getBreed();
+                                    }
 
-                  public String getBreed() {
-                      return breed;
-                  }
-              }
-              """
-          )
+                                    public String getBreed() {
+                                        return breed;
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

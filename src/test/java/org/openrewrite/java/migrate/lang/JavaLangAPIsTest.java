@@ -34,26 +34,26 @@ class JavaLangAPIsTest implements RewriteTest {
     void characterIsJavaLetterToIsJavaIdentifierStart() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package com.abc;
+                java(
+                        """
+                                package com.abc;
 
-              class A {
-                 public void test() {
-                     boolean result = Character.isJavaLetter('b');
-                 }
-              }
-              """,
-            """
-              package com.abc;
+                                class A {
+                                   public void test() {
+                                       boolean result = Character.isJavaLetter('b');
+                                   }
+                                }
+                                """,
+                        """
+                                package com.abc;
 
-              class A {
-                 public void test() {
-                     boolean result = Character.isJavaIdentifierStart('b');
-                 }
-              }
-              """
-          )
+                                class A {
+                                   public void test() {
+                                       boolean result = Character.isJavaIdentifierStart('b');
+                                   }
+                                }
+                                """
+                )
         );
     }
 
@@ -61,26 +61,26 @@ class JavaLangAPIsTest implements RewriteTest {
     void characterIsJavaLetterOrDigitToIsJavaIdentifierPart() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package com.abc;
+                java(
+                        """
+                                package com.abc;
 
-              class A {
-                 public void test() {
-                     boolean result = Character.isJavaLetterOrDigit('b');
-                 }
-              }
-              """,
-            """
-              package com.abc;
+                                class A {
+                                   public void test() {
+                                       boolean result = Character.isJavaLetterOrDigit('b');
+                                   }
+                                }
+                                """,
+                        """
+                                package com.abc;
 
-              class A {
-                 public void test() {
-                     boolean result = Character.isJavaIdentifierPart('b');
-                 }
-              }
-              """
-          )
+                                class A {
+                                   public void test() {
+                                       boolean result = Character.isJavaIdentifierPart('b');
+                                   }
+                                }
+                                """
+                )
         );
     }
 
@@ -88,26 +88,26 @@ class JavaLangAPIsTest implements RewriteTest {
     void characterIsSpaceToIsWhitespace() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package com.abc;
+                java(
+                        """
+                                package com.abc;
 
-              class A {
-                 public void test() {
-                     boolean result = Character.isSpace('b');
-                 }
-              }
-              """,
-            """
-              package com.abc;
+                                class A {
+                                   public void test() {
+                                       boolean result = Character.isSpace('b');
+                                   }
+                                }
+                                """,
+                        """
+                                package com.abc;
 
-              class A {
-                 public void test() {
-                     boolean result = Character.isWhitespace('b');
-                 }
-              }
-              """
-          )
+                                class A {
+                                   public void test() {
+                                       boolean result = Character.isWhitespace('b');
+                                   }
+                                }
+                                """
+                )
         );
     }
 
@@ -115,30 +115,30 @@ class JavaLangAPIsTest implements RewriteTest {
     void runtimeVersionMajorToFeature() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package com.abc;
+                java(
+                        """
+                                package com.abc;
 
-              import java.lang.Runtime.Version;
-              class A {
-                  public void test() {
-                      Runtime.Version runtimeVersion = Runtime.version();
-                      int version = runtimeVersion.major();
-                  }
-              }
-              """,
-            """
-              package com.abc;
+                                import java.lang.Runtime.Version;
+                                class A {
+                                    public void test() {
+                                        Runtime.Version runtimeVersion = Runtime.version();
+                                        int version = runtimeVersion.major();
+                                    }
+                                }
+                                """,
+                        """
+                                package com.abc;
 
-              import java.lang.Runtime.Version;
-              class A {
-                  public void test() {
-                      Runtime.Version runtimeVersion = Runtime.version();
-                      int version = runtimeVersion.feature();
-                  }
-              }
-              """
-          )
+                                import java.lang.Runtime.Version;
+                                class A {
+                                    public void test() {
+                                        Runtime.Version runtimeVersion = Runtime.version();
+                                        int version = runtimeVersion.feature();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -146,30 +146,30 @@ class JavaLangAPIsTest implements RewriteTest {
     void runtimeVersionMinorToInterim() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package com.abc;
+                java(
+                        """
+                                package com.abc;
 
-              import java.lang.Runtime.Version;
-              class A {
-                  public void test() {
-                      Runtime.Version runtimeVersion = Runtime.version();
-                      int version = runtimeVersion.minor();
-                  }
-              }
-              """,
-            """
-              package com.abc;
+                                import java.lang.Runtime.Version;
+                                class A {
+                                    public void test() {
+                                        Runtime.Version runtimeVersion = Runtime.version();
+                                        int version = runtimeVersion.minor();
+                                    }
+                                }
+                                """,
+                        """
+                                package com.abc;
 
-              import java.lang.Runtime.Version;
-              class A {
-                  public void test() {
-                      Runtime.Version runtimeVersion = Runtime.version();
-                      int version = runtimeVersion.interim();
-                  }
-              }
-              """
-          )
+                                import java.lang.Runtime.Version;
+                                class A {
+                                    public void test() {
+                                        Runtime.Version runtimeVersion = Runtime.version();
+                                        int version = runtimeVersion.interim();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -177,30 +177,30 @@ class JavaLangAPIsTest implements RewriteTest {
     void runtimeVersionSecurityToUpdate() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package com.abc;
+                java(
+                        """
+                                package com.abc;
 
-              import java.lang.Runtime.Version;
-              class A {
-                  public void test() {
-                      Runtime.Version runtimeVersion = Runtime.version();
-                      int version = runtimeVersion.security();
-                  }
-              }
-              """,
-            """
-              package com.abc;
+                                import java.lang.Runtime.Version;
+                                class A {
+                                    public void test() {
+                                        Runtime.Version runtimeVersion = Runtime.version();
+                                        int version = runtimeVersion.security();
+                                    }
+                                }
+                                """,
+                        """
+                                package com.abc;
 
-              import java.lang.Runtime.Version;
-              class A {
-                  public void test() {
-                      Runtime.Version runtimeVersion = Runtime.version();
-                      int version = runtimeVersion.update();
-                  }
-              }
-              """
-          )
+                                import java.lang.Runtime.Version;
+                                class A {
+                                    public void test() {
+                                        Runtime.Version runtimeVersion = Runtime.version();
+                                        int version = runtimeVersion.update();
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

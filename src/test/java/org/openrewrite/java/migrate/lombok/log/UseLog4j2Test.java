@@ -29,32 +29,32 @@ class UseLog4j2Test implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new UseLog4j2(null))
-          .parser(JavaParser.fromJavaVersion()
-            .logCompilationWarningsAndErrors(true)
-            .classpathFromResources(new InMemoryExecutionContext(), "log4j-api"));
+                .parser(JavaParser.fromJavaVersion()
+                        .logCompilationWarningsAndErrors(true)
+                        .classpathFromResources(new InMemoryExecutionContext(), "log4j-api"));
     }
 
     @DocumentExample
     @Test
     void replaceLog4j() {
         rewriteRun(
-          // language=java
-          java(
-            """
-              import org.apache.logging.log4j.Logger;
-              import org.apache.logging.log4j.LogManager;
-              class A {
-                  private static final Logger log = LogManager.getLogger(A.class);
-              }
-              """,
-            """
-              import lombok.extern.log4j.Log4j2;
+                // language=java
+                java(
+                        """
+                                import org.apache.logging.log4j.Logger;
+                                import org.apache.logging.log4j.LogManager;
+                                class A {
+                                    private static final Logger log = LogManager.getLogger(A.class);
+                                }
+                                """,
+                        """
+                                import lombok.extern.log4j.Log4j2;
 
-              @Log4j2
-              class A {
-              }
-              """
-          )
+                                @Log4j2
+                                class A {
+                                }
+                                """
+                )
         );
     }
 }

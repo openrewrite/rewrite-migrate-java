@@ -29,8 +29,8 @@ class NoGuavaPreconditionsCheckNotNullFormatTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipe(new NoGuavaPreconditionsCheckNotNullFormat())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"));
+                .recipe(new NoGuavaPreconditionsCheckNotNullFormat())
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"));
     }
 
     @DocumentExample
@@ -38,34 +38,34 @@ class NoGuavaPreconditionsCheckNotNullFormatTest implements RewriteTest {
     void formatsTheMessageOnlyWhenTheReferenceIsNull() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.base.Preconditions;
+                java(
+                        """
+                                import com.google.common.base.Preconditions;
 
-              import static com.google.common.base.Preconditions.checkNotNull;
+                                import static com.google.common.base.Preconditions.checkNotNull;
 
-              class A {
-                  private final Object value;
+                                class A {
+                                    private final Object value;
 
-                  A(Object value, String key, int id) {
-                      this.value = Preconditions.checkNotNull(value, "no value for %s", key);
-                      checkNotNull(key, "no key in %s at %s", this, id);
-                  }
-              }
-              """,
-            """
-              import static java.util.Objects.requireNonNull;
+                                    A(Object value, String key, int id) {
+                                        this.value = Preconditions.checkNotNull(value, "no value for %s", key);
+                                        checkNotNull(key, "no key in %s at %s", this, id);
+                                    }
+                                }
+                                """,
+                        """
+                                import static java.util.Objects.requireNonNull;
 
-              class A {
-                  private final Object value;
+                                class A {
+                                    private final Object value;
 
-                  A(Object value, String key, int id) {
-                      this.value = requireNonNull(value, () -> String.format("no value for %s", key));
-                      requireNonNull(key, () -> String.format("no key in %s at %s", this, id));
-                  }
-              }
-              """
-          )
+                                    A(Object value, String key, int id) {
+                                        this.value = requireNonNull(value, () -> String.format("no value for %s", key));
+                                        requireNonNull(key, () -> String.format("no key in %s at %s", this, id));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -73,26 +73,26 @@ class NoGuavaPreconditionsCheckNotNullFormatTest implements RewriteTest {
     void convertedOutsideAMethod() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import static com.google.common.base.Preconditions.checkNotNull;
+                java(
+                        """
+                                import static com.google.common.base.Preconditions.checkNotNull;
 
-              class A {
-                  static final String KEY = "user.dir";
-                  static final String HOME = checkNotNull(System.getProperty("user.home"), "missing %s", "user.home");
-                  static final String DIR = checkNotNull(System.getProperty(KEY), "missing %s", KEY);
-              }
-              """,
-            """
-              import static java.util.Objects.requireNonNull;
+                                class A {
+                                    static final String KEY = "user.dir";
+                                    static final String HOME = checkNotNull(System.getProperty("user.home"), "missing %s", "user.home");
+                                    static final String DIR = checkNotNull(System.getProperty(KEY), "missing %s", KEY);
+                                }
+                                """,
+                        """
+                                import static java.util.Objects.requireNonNull;
 
-              class A {
-                  static final String KEY = "user.dir";
-                  static final String HOME = requireNonNull(System.getProperty("user.home"), () -> String.format("missing %s", "user.home"));
-                  static final String DIR = requireNonNull(System.getProperty(KEY), () -> String.format("missing %s", KEY));
-              }
-              """
-          )
+                                class A {
+                                    static final String KEY = "user.dir";
+                                    static final String HOME = requireNonNull(System.getProperty("user.home"), () -> String.format("missing %s", "user.home"));
+                                    static final String DIR = requireNonNull(System.getProperty(KEY), () -> String.format("missing %s", KEY));
+                                }
+                                """
+                )
         );
     }
 
@@ -100,32 +100,32 @@ class NoGuavaPreconditionsCheckNotNullFormatTest implements RewriteTest {
     void convertedWhereOnlyAnotherVariableOfTheNameIsReassigned() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import static com.google.common.base.Preconditions.checkNotNull;
+                java(
+                        """
+                                import static com.google.common.base.Preconditions.checkNotNull;
 
-              class A {
-                  void m(Object value, Object[] values) {
-                      for (int i = 0; i < values.length; i++) {
-                      }
-                      int i = values.length;
-                      checkNotNull(value, "no value at %s", i);
-                  }
-              }
-              """,
-            """
-              import static java.util.Objects.requireNonNull;
+                                class A {
+                                    void m(Object value, Object[] values) {
+                                        for (int i = 0; i < values.length; i++) {
+                                        }
+                                        int i = values.length;
+                                        checkNotNull(value, "no value at %s", i);
+                                    }
+                                }
+                                """,
+                        """
+                                import static java.util.Objects.requireNonNull;
 
-              class A {
-                  void m(Object value, Object[] values) {
-                      for (int i = 0; i < values.length; i++) {
-                      }
-                      int i = values.length;
-                      requireNonNull(value, () -> String.format("no value at %s", i));
-                  }
-              }
-              """
-          )
+                                class A {
+                                    void m(Object value, Object[] values) {
+                                        for (int i = 0; i < values.length; i++) {
+                                        }
+                                        int i = values.length;
+                                        requireNonNull(value, () -> String.format("no value at %s", i));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -133,32 +133,32 @@ class NoGuavaPreconditionsCheckNotNullFormatTest implements RewriteTest {
     void convertedWhereTheMessageReadsAnAssignedField() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import static com.google.common.base.Preconditions.checkNotNull;
+                java(
+                        """
+                                import static com.google.common.base.Preconditions.checkNotNull;
 
-              class A {
-                  private int attempts;
+                                class A {
+                                    private int attempts;
 
-                  void m(Object value) {
-                      attempts++;
-                      checkNotNull(value, "no value after %s attempts", attempts);
-                  }
-              }
-              """,
-            """
-              import static java.util.Objects.requireNonNull;
+                                    void m(Object value) {
+                                        attempts++;
+                                        checkNotNull(value, "no value after %s attempts", attempts);
+                                    }
+                                }
+                                """,
+                        """
+                                import static java.util.Objects.requireNonNull;
 
-              class A {
-                  private int attempts;
+                                class A {
+                                    private int attempts;
 
-                  void m(Object value) {
-                      attempts++;
-                      requireNonNull(value, () -> String.format("no value after %s attempts", attempts));
-                  }
-              }
-              """
-          )
+                                    void m(Object value) {
+                                        attempts++;
+                                        requireNonNull(value, () -> String.format("no value after %s attempts", attempts));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -169,35 +169,35 @@ class NoGuavaPreconditionsCheckNotNullFormatTest implements RewriteTest {
         void leftAloneWhereTheLambdaCannotCaptureAnArgument() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import static com.google.common.base.Preconditions.checkNotNull;
+                    java(
+                            """
+                                    import static com.google.common.base.Preconditions.checkNotNull;
 
-                  class A {
-                      void loop(Object[] values) {
-                          for (int i = 0; i < values.length; i++) {
-                              checkNotNull(values[i], "no value at %s", i);
-                          }
-                      }
+                                    class A {
+                                        void loop(Object[] values) {
+                                            for (int i = 0; i < values.length; i++) {
+                                                checkNotNull(values[i], "no value at %s", i);
+                                            }
+                                        }
 
-                      void reassigned(Object value, String key) {
-                          key = key.trim();
-                          checkNotNull(value, "no value for %s", key);
-                      }
+                                        void reassigned(Object value, String key) {
+                                            key = key.trim();
+                                            checkNotNull(value, "no value for %s", key);
+                                        }
 
-                      void compound(Object value, int count) {
-                          count += 1;
-                          checkNotNull(value, "no value after %s", count);
-                      }
+                                        void compound(Object value, int count) {
+                                            count += 1;
+                                            checkNotNull(value, "no value after %s", count);
+                                        }
 
-                      void parenthesized(Object[] values) {
-                          for (int i = 0; i < values.length; (i)++) {
-                              checkNotNull(values[i], "no value at %s", i);
-                          }
-                      }
-                  }
-                  """
-              )
+                                        void parenthesized(Object[] values) {
+                                            for (int i = 0; i < values.length; (i)++) {
+                                                checkNotNull(values[i], "no value at %s", i);
+                                            }
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -205,18 +205,18 @@ class NoGuavaPreconditionsCheckNotNullFormatTest implements RewriteTest {
         void leftAloneWhereTheMessageAssignsALocal() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import static com.google.common.base.Preconditions.checkNotNull;
+                    java(
+                            """
+                                    import static com.google.common.base.Preconditions.checkNotNull;
 
-                  class A {
-                      void m(Object value) {
-                          int attempts;
-                          checkNotNull(value, "no value after %s attempts", attempts = 3);
-                      }
-                  }
-                  """
-              )
+                                    class A {
+                                        void m(Object value) {
+                                            int attempts;
+                                            checkNotNull(value, "no value after %s attempts", attempts = 3);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -224,22 +224,22 @@ class NoGuavaPreconditionsCheckNotNullFormatTest implements RewriteTest {
         void leftAloneWhereStringFormatWouldFormatDifferently() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import static com.google.common.base.Preconditions.checkNotNull;
+                    java(
+                            """
+                                    import static com.google.common.base.Preconditions.checkNotNull;
 
-                  class A {
-                      static final String TEMPLATE = "no value for %s";
+                                    class A {
+                                        static final String TEMPLATE = "no value for %s";
 
-                      void f(Object value, int id, Object[] ids) {
-                          checkNotNull(value, "%s is 100%% missing", id);
-                          checkNotNull(value, "no value for %s", id, id);
-                          checkNotNull(value, TEMPLATE, id);
-                          checkNotNull(value, "no value for %s", ids);
-                      }
-                  }
-                  """
-              )
+                                        void f(Object value, int id, Object[] ids) {
+                                            checkNotNull(value, "%s is 100%% missing", id);
+                                            checkNotNull(value, "no value for %s", id, id);
+                                            checkNotNull(value, TEMPLATE, id);
+                                            checkNotNull(value, "no value for %s", ids);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

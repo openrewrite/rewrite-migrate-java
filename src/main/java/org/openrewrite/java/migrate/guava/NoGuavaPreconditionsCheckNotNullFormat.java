@@ -67,7 +67,7 @@ public class NoGuavaPreconditionsCheckNotNullFormat extends Recipe {
                 maybeRemoveImport("com.google.common.base.Preconditions.checkNotNull");
                 maybeAddImport("java.util.Objects", "requireNonNull");
                 return JavaTemplate.builder("requireNonNull(#{any()}, () -> String.format(#{any(java.lang.String)}" +
-                                            String.join("", nCopies(message.size() - 1, ", #{any()}")) + "))")
+                        String.join("", nCopies(message.size() - 1, ", #{any()}")) + "))")
                         .staticImports("java.util.Objects.requireNonNull")
                         .build()
                         .apply(getCursor(), mi.getCoordinates().replace(), mi.getArguments().toArray());
@@ -79,7 +79,7 @@ public class NoGuavaPreconditionsCheckNotNullFormat extends Recipe {
              */
             private boolean canDefer(List<Expression> message) {
                 return message.stream().noneMatch(argument -> argument.getType() instanceof JavaType.Array) &&
-                       Scope.lambdaCanCapture(message.stream().map(argument -> Scope.cursorTo(getCursor(), argument)).collect(toList()));
+                        Scope.lambdaCanCapture(message.stream().map(argument -> Scope.cursorTo(getCursor(), argument)).collect(toList()));
             }
         });
     }
@@ -93,6 +93,6 @@ public class NoGuavaPreconditionsCheckNotNullFormat extends Recipe {
         }
         String template = (String) ((J.Literal) message.get(0)).getValue();
         return template.replace("%s", "").indexOf('%') < 0 &&
-               template.split("%s", -1).length - 1 == message.size() - 1;
+                template.split("%s", -1).length - 1 == message.size() - 1;
     }
 }

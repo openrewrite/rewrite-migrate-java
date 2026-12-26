@@ -37,109 +37,109 @@ class StringFormattedTest implements RewriteTest {
     void concatenatedText() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                package com.example.app;
-                class A {
-                    String str = String.format("foo"
-                            + "%s", "a");
-                }
-                """,
-              """
-                package com.example.app;
-                class A {
-                    String str = ("foo"
-                            + "%s").formatted("a");
-                }
-                """
-            ),
-            17
-          )
+                version(
+                        java(
+                                """
+                                        package com.example.app;
+                                        class A {
+                                            String str = String.format("foo"
+                                                    + "%s", "a");
+                                        }
+                                        """,
+                                """
+                                        package com.example.app;
+                                        class A {
+                                            String str = ("foo"
+                                                    + "%s").formatted("a");
+                                        }
+                                        """
+                        ),
+                        17
+                )
         );
     }
 
     @Test
     void migrateStringTypedNullFormat() {
         rewriteRun(
-          version(
-            java(
-              """
-                class StringTypedNullFormat {
-                    String format(Object[] args) {
-                        return String.format((String) null, args);
-                    }
+                version(
+                        java(
+                                """
+                                        class StringTypedNullFormat {
+                                            String format(Object[] args) {
+                                                return String.format((String) null, args);
+                                            }
 
-                    String conditional(boolean choose, Object[] args) {
-                        return String.format(choose ? null : (String) null, args);
-                    }
-                }
-                """,
-              """
-                class StringTypedNullFormat {
-                    String format(Object[] args) {
-                        return ((String) null).formatted(args);
-                    }
+                                            String conditional(boolean choose, Object[] args) {
+                                                return String.format(choose ? null : (String) null, args);
+                                            }
+                                        }
+                                        """,
+                                """
+                                        class StringTypedNullFormat {
+                                            String format(Object[] args) {
+                                                return ((String) null).formatted(args);
+                                            }
 
-                    String conditional(boolean choose, Object[] args) {
-                        return (choose ? null : (String) null).formatted(args);
-                    }
-                }
-                """
-            ),
-            17
-          )
+                                            String conditional(boolean choose, Object[] args) {
+                                                return (choose ? null : (String) null).formatted(args);
+                                            }
+                                        }
+                                        """
+                        ),
+                        17
+                )
         );
     }
 
     @Test
     void retainValueQualifierAlongsideTypeQualifiedCalls() {
         rewriteRun(
-          version(
-            java(
-              """
-                import static java.lang.String.format;
+                version(
+                        java(
+                                """
+                                        import static java.lang.String.format;
 
-                class Qualifiers {
-                    String value;
+                                        class Qualifiers {
+                                            String value;
 
-                    String formatValue() {
-                        return value.format("%s", "value");
-                    }
+                                            String formatValue() {
+                                                return value.format("%s", "value");
+                                            }
 
-                    String formatNamedValue() {
-                        String String = null;
-                        return String.format("%s", "value");
-                    }
+                                            String formatNamedValue() {
+                                                String String = null;
+                                                return String.format("%s", "value");
+                                            }
 
-                    String formatTypes() {
-                        return String.format("%s", "simple") + java.lang.String.format("%s", "qualified") + format("%s", "imported");
-                    }
-                }
-                """,
-              """
-                import static java.lang.String.format;
+                                            String formatTypes() {
+                                                return String.format("%s", "simple") + java.lang.String.format("%s", "qualified") + format("%s", "imported");
+                                            }
+                                        }
+                                        """,
+                                """
+                                        import static java.lang.String.format;
 
-                class Qualifiers {
-                    String value;
+                                        class Qualifiers {
+                                            String value;
 
-                    String formatValue() {
-                        return value.format("%s", "value");
-                    }
+                                            String formatValue() {
+                                                return value.format("%s", "value");
+                                            }
 
-                    String formatNamedValue() {
-                        String String = null;
-                        return String.format("%s", "value");
-                    }
+                                            String formatNamedValue() {
+                                                String String = null;
+                                                return String.format("%s", "value");
+                                            }
 
-                    String formatTypes() {
-                        return "%s".formatted("simple") + "%s".formatted("qualified") + "%s".formatted("imported");
-                    }
-                }
-                """
-            ),
-            17
-          )
+                                            String formatTypes() {
+                                                return "%s".formatted("simple") + "%s".formatted("qualified") + "%s".formatted("imported");
+                                            }
+                                        }
+                                        """
+                        ),
+                        17
+                )
         );
     }
 
@@ -148,29 +148,29 @@ class StringFormattedTest implements RewriteTest {
     void textBlock() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                package com.example.app;
-                class A {
-                    String str = String.format(\"""
-                            foo
-                            %s
-                            \""", "a");
-                }
-                """,
-              """
-                package com.example.app;
-                class A {
-                    String str = \"""
-                            foo
-                            %s
-                            \""".formatted("a");
-                }
-                """
-            ),
-            17
-          )
+                version(
+                        java(
+                                """
+                                        package com.example.app;
+                                        class A {
+                                            String str = String.format(\"""
+                                                    foo
+                                                    %s
+                                                    \""", "a");
+                                        }
+                                        """,
+                                """
+                                        package com.example.app;
+                                        class A {
+                                            String str = \"""
+                                                    foo
+                                                    %s
+                                                    \""".formatted("a");
+                                        }
+                                        """
+                        ),
+                        17
+                )
         );
     }
 
@@ -178,33 +178,33 @@ class StringFormattedTest implements RewriteTest {
     void callingFunction() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                package com.example.app;
+                version(
+                        java(
+                                """
+                                        package com.example.app;
 
-                class A {
-                    String str = String.format(getTemplateString(), "a");
+                                        class A {
+                                            String str = String.format(getTemplateString(), "a");
 
-                    private String getTemplateString() {
-                        return "foo %s";
-                    }
-                }
-                """,
-              """
-                package com.example.app;
+                                            private String getTemplateString() {
+                                                return "foo %s";
+                                            }
+                                        }
+                                        """,
+                                """
+                                        package com.example.app;
 
-                class A {
-                    String str = getTemplateString().formatted("a");
+                                        class A {
+                                            String str = getTemplateString().formatted("a");
 
-                    private String getTemplateString() {
-                        return "foo %s";
-                    }
-                }
-                """
-            ),
-            17
-          )
+                                            private String getTemplateString() {
+                                                return "foo %s";
+                                            }
+                                        }
+                                        """
+                        ),
+                        17
+                )
         );
     }
 
@@ -213,21 +213,21 @@ class StringFormattedTest implements RewriteTest {
     void oneArgument() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                class A {
-                    String str = String.format("foo");
-                }
-                """,
-              """
-                class A {
-                    String str = "foo".formatted();
-                }
-                """
-            ),
-            17
-          )
+                version(
+                        java(
+                                """
+                                        class A {
+                                            String str = String.format("foo");
+                                        }
+                                        """,
+                                """
+                                        class A {
+                                            String str = "foo".formatted();
+                                        }
+                                        """
+                        ),
+                        17
+                )
         );
     }
 
@@ -236,21 +236,21 @@ class StringFormattedTest implements RewriteTest {
     void twoArguments() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                class A {
-                    String str = String.format("foo %s", "a");
-                }
-                """,
-              """
-                class A {
-                    String str = "foo %s".formatted("a");
-                }
-                """
-            ),
-            17
-          )
+                version(
+                        java(
+                                """
+                                        class A {
+                                            String str = String.format("foo %s", "a");
+                                        }
+                                        """,
+                                """
+                                        class A {
+                                            String str = "foo %s".formatted("a");
+                                        }
+                                        """
+                        ),
+                        17
+                )
         );
     }
 
@@ -259,21 +259,21 @@ class StringFormattedTest implements RewriteTest {
     void threeArguments() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                class A {
-                    String str = String.format("foo %s %d", "a", 1);
-                }
-                """,
-              """
-                class A {
-                    String str = "foo %s %d".formatted("a", 1);
-                }
-                """
-            ),
-            17
-          )
+                version(
+                        java(
+                                """
+                                        class A {
+                                            String str = String.format("foo %s %d", "a", 1);
+                                        }
+                                        """,
+                                """
+                                        class A {
+                                            String str = "foo %s %d".formatted("a", 1);
+                                        }
+                                        """
+                        ),
+                        17
+                )
         );
     }
 
@@ -282,20 +282,20 @@ class StringFormattedTest implements RewriteTest {
     void fourArguments() {
         //language=java
         rewriteRun(
-          version(
-            java("""
-                class A {
-                    String str = String.format("foo %s %d %f", "a", 1, 2.0);
-                }
-                """,
-              """
-                class A {
-                    String str = "foo %s %d %f".formatted("a", 1, 2.0);
-                }
-                """
-            ),
-            17
-          )
+                version(
+                        java("""
+                                class A {
+                                    String str = String.format("foo %s %d %f", "a", 1, 2.0);
+                                }
+                                """,
+                                """
+                                        class A {
+                                            String str = "foo %s %d %f".formatted("a", 1, 2.0);
+                                        }
+                                        """
+                        ),
+                        17
+                )
         );
     }
 
@@ -304,21 +304,21 @@ class StringFormattedTest implements RewriteTest {
     void splitFirstArgument() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                class A {
-                    String str = String.format("foo " + "%s", "a");
-                }
-                """,
-              """
-                class A {
-                    String str = ("foo " + "%s").formatted("a");
-                }
-                """
-            ),
-            17
-          )
+                version(
+                        java(
+                                """
+                                        class A {
+                                            String str = String.format("foo " + "%s", "a");
+                                        }
+                                        """,
+                                """
+                                        class A {
+                                            String str = ("foo " + "%s").formatted("a");
+                                        }
+                                        """
+                        ),
+                        17
+                )
         );
     }
 
@@ -327,20 +327,20 @@ class StringFormattedTest implements RewriteTest {
     void splitSecondArgument() {
         //language=java
         rewriteRun(
-          version(
-            java("""
-                class A {
-                    String str = String.format("foo %s", "a" + "b");
-                }
-                """,
-              """
-                class A {
-                    String str = "foo %s".formatted("a" + "b");
-                }
-                """
-            ),
-            17
-          )
+                version(
+                        java("""
+                                class A {
+                                    String str = String.format("foo %s", "a" + "b");
+                                }
+                                """,
+                                """
+                                        class A {
+                                            String str = "foo %s".formatted("a" + "b");
+                                        }
+                                        """
+                        ),
+                        17
+                )
         );
     }
 
@@ -349,26 +349,26 @@ class StringFormattedTest implements RewriteTest {
     void doNotWrapMethodInvocation() {
         //language=java
         rewriteRun(
-          version(
-            java("""
-                class A {
-                    String str = String.format(someMethod(), "a");
-                    String someMethod() {
-                        return "foo %s";
-                    }
-                }
-                """,
-              """
-                class A {
-                    String str = someMethod().formatted("a");
-                    String someMethod() {
-                        return "foo %s";
-                    }
-                }
-                """
-            ),
-            17
-          )
+                version(
+                        java("""
+                                class A {
+                                    String str = String.format(someMethod(), "a");
+                                    String someMethod() {
+                                        return "foo %s";
+                                    }
+                                }
+                                """,
+                                """
+                                        class A {
+                                            String str = someMethod().formatted("a");
+                                            String someMethod() {
+                                                return "foo %s";
+                                            }
+                                        }
+                                        """
+                        ),
+                        17
+                )
         );
     }
 
@@ -377,26 +377,26 @@ class StringFormattedTest implements RewriteTest {
     void doNotWrapLocalVariable() {
         //language=java
         rewriteRun(
-          version(
-            java("""
-                class A {
-                    String someMethod() {
-                        String fmt = "foo %s";
-                        String str = String.format(fmt, "a");
-                    }
-                }
-                """,
-              """
-                class A {
-                    String someMethod() {
-                        String fmt = "foo %s";
-                        String str = fmt.formatted("a");
-                    }
-                }
-                """
-            ),
-            17
-          )
+                version(
+                        java("""
+                                class A {
+                                    String someMethod() {
+                                        String fmt = "foo %s";
+                                        String str = String.format(fmt, "a");
+                                    }
+                                }
+                                """,
+                                """
+                                        class A {
+                                            String someMethod() {
+                                                String fmt = "foo %s";
+                                                String str = fmt.formatted("a");
+                                            }
+                                        }
+                                        """
+                        ),
+                        17
+                )
         );
     }
 
@@ -405,22 +405,22 @@ class StringFormattedTest implements RewriteTest {
     void doNotWrapField() {
         //language=java
         rewriteRun(
-          version(
-            java("""
-                class A {
-                    static final String fmt = "foo %s";
-                    String str = String.format(fmt, "a");
-                }
-                """,
-              """
-                class A {
-                    static final String fmt = "foo %s";
-                    String str = fmt.formatted("a");
-                }
-                """
-            ),
-            17
-          )
+                version(
+                        java("""
+                                class A {
+                                    static final String fmt = "foo %s";
+                                    String str = String.format(fmt, "a");
+                                }
+                                """,
+                                """
+                                        class A {
+                                            static final String fmt = "foo %s";
+                                            String str = fmt.formatted("a");
+                                        }
+                                        """
+                        ),
+                        17
+                )
         );
     }
 
@@ -428,22 +428,22 @@ class StringFormattedTest implements RewriteTest {
     void doNotWrapFieldAccess() {
         //language=java
         rewriteRun(
-          version(
-            java("""
-                class A {
-                    final String fmt = "foo %s";
-                    String str = String.format(this.fmt, "a");
-                }
-                """,
-              """
-                class A {
-                    final String fmt = "foo %s";
-                    String str = this.fmt.formatted("a");
-                }
-                """
-            ),
-            17
-          )
+                version(
+                        java("""
+                                class A {
+                                    final String fmt = "foo %s";
+                                    String str = String.format(this.fmt, "a");
+                                }
+                                """,
+                                """
+                                        class A {
+                                            final String fmt = "foo %s";
+                                            String str = this.fmt.formatted("a");
+                                        }
+                                        """
+                        ),
+                        17
+                )
         );
     }
 
@@ -452,22 +452,22 @@ class StringFormattedTest implements RewriteTest {
     void removeStaticImport() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                import static java.lang.String.format;
-                class A {
-                    String str = format("foo %s", "a");
-                }
-                """,
-              """
-                class A {
-                    String str = "foo %s".formatted("a");
-                }
-                """
-            ),
-            17
-          )
+                version(
+                        java(
+                                """
+                                        import static java.lang.String.format;
+                                        class A {
+                                            String str = format("foo %s", "a");
+                                        }
+                                        """,
+                                """
+                                        class A {
+                                            String str = "foo %s".formatted("a");
+                                        }
+                                        """
+                        ),
+                        17
+                )
         );
     }
 
@@ -476,21 +476,21 @@ class StringFormattedTest implements RewriteTest {
     void doNotChangeLackOfWhitespace() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                class A {
-                    String str = String.format("foo %s %s","a","b");
-                }
-                """,
-              """
-                class A {
-                    String str = "foo %s %s".formatted("a", "b");
-                }
-                """
-            ),
-            17
-          )
+                version(
+                        java(
+                                """
+                                        class A {
+                                            String str = String.format("foo %s %s","a","b");
+                                        }
+                                        """,
+                                """
+                                        class A {
+                                            String str = "foo %s %s".formatted("a", "b");
+                                        }
+                                        """
+                        ),
+                        17
+                )
         );
     }
 
@@ -499,24 +499,24 @@ class StringFormattedTest implements RewriteTest {
     void doNotChangeWhitespaceWithNewlines() {
         //language=java
         rewriteRun(
-          version(
-            java("""
-                class A {
-                    String str = String.format("foo %s %s",
-                        "a",
-                        "b");
-                }
-                """,
-              """
-                class A {
-                    String str = "foo %s %s".formatted(
-                            "a",
-                            "b");
-                }
-                """
-            ),
-            17
-          )
+                version(
+                        java("""
+                                class A {
+                                    String str = String.format("foo %s %s",
+                                        "a",
+                                        "b");
+                                }
+                                """,
+                                """
+                                        class A {
+                                            String str = "foo %s %s".formatted(
+                                                    "a",
+                                                    "b");
+                                        }
+                                        """
+                        ),
+                        17
+                )
         );
     }
 
@@ -525,26 +525,26 @@ class StringFormattedTest implements RewriteTest {
     void doNotChangeWhitespaceWithNewlinesAndComments() {
         //language=java
         rewriteRun(
-          version(
-            java("""
-                class A {
-                    String str = String.format("foo %s %s",
-                        "a",
-                        // B
-                        "b");
-                }
-                """,
-              """
-                class A {
-                    String str = "foo %s %s".formatted(
-                            "a",
-                            // B
-                            "b");
-                }
-                """
-            ),
-            17
-          )
+                version(
+                        java("""
+                                class A {
+                                    String str = String.format("foo %s %s",
+                                        "a",
+                                        // B
+                                        "b");
+                                }
+                                """,
+                                """
+                                        class A {
+                                            String str = "foo %s %s".formatted(
+                                                    "a",
+                                                    // B
+                                                    "b");
+                                        }
+                                        """
+                        ),
+                        17
+                )
         );
     }
 
@@ -553,26 +553,26 @@ class StringFormattedTest implements RewriteTest {
     void doNotRetainTrailingWhitespaceWhenFirstArgumentOnNewLine() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                class A {
-                    String str = String.format(
-                    "foo %s %s",
-                        "a",
-                        "b");
-                }
-                """,
-              """
-                class A {
-                    String str = "foo %s %s".formatted(
-                            "a",
-                            "b");
-                }
-                """
-            ),
-            17
-          )
+                version(
+                        java(
+                                """
+                                        class A {
+                                            String str = String.format(
+                                            "foo %s %s",
+                                                "a",
+                                                "b");
+                                        }
+                                        """,
+                                """
+                                        class A {
+                                            String str = "foo %s %s".formatted(
+                                                    "a",
+                                                    "b");
+                                        }
+                                        """
+                        ),
+                        17
+                )
         );
     }
 
@@ -582,54 +582,54 @@ class StringFormattedTest implements RewriteTest {
         @Test
         void retainNullTypedFormatExpressions() {
             rewriteRun(
-              version(
-                java(
-                  """
-                    class NullFormats {
-                        String literal(Object[] args) {
-                            return String.format(null, args);
-                        }
+                    version(
+                            java(
+                                    """
+                                            class NullFormats {
+                                                String literal(Object[] args) {
+                                                    return String.format(null, args);
+                                                }
 
-                        String parenthesized(Object[] args) {
-                            return String.format((null), args);
-                        }
+                                                String parenthesized(Object[] args) {
+                                                    return String.format((null), args);
+                                                }
 
-                        String conditional(boolean choose, Object[] args) {
-                            return String.format(choose ? null : null, args);
-                        }
-                    }
-                    """
-                ),
-                17
-              )
+                                                String conditional(boolean choose, Object[] args) {
+                                                    return String.format(choose ? null : null, args);
+                                                }
+                                            }
+                                            """
+                            ),
+                            17
+                    )
             );
         }
 
         @Test
         void retainExpressionQualifiedStaticCalls() {
             rewriteRun(
-              version(
-                java(
-                  """
-                    class QualifierEffects {
-                        static int evaluations;
+                    version(
+                            java(
+                                    """
+                                            class QualifierEffects {
+                                                static int evaluations;
 
-                        static String qualifier(boolean fail) {
-                            evaluations++;
-                            if (fail) {
-                                throw new IllegalStateException();
-                            }
-                            return null;
-                        }
+                                                static String qualifier(boolean fail) {
+                                                    evaluations++;
+                                                    if (fail) {
+                                                        throw new IllegalStateException();
+                                                    }
+                                                    return null;
+                                                }
 
-                        String format(boolean fail) {
-                            return qualifier(fail).format("%s", "ok");
-                        }
-                    }
-                    """
-                ),
-                17
-              )
+                                                String format(boolean fail) {
+                                                    return qualifier(fail).format("%s", "ok");
+                                                }
+                                            }
+                                            """
+                            ),
+                            17
+                    )
             );
         }
 
@@ -638,19 +638,19 @@ class StringFormattedTest implements RewriteTest {
         void concatenatedFormatStringNotConvertedIfIndicated() {
             //language=java
             rewriteRun(
-              spec -> spec.recipe(new StringFormatted(false)),
-              version(
-                java(
-                  """
-                    package com.example.app;
-                    class A {
-                        String str = String.format("foo"
-                                + "%s", "a");
-                    }
-                    """
-                ),
-                17
-              )
+                    spec -> spec.recipe(new StringFormatted(false)),
+                    version(
+                            java(
+                                    """
+                                            package com.example.app;
+                                            class A {
+                                                String str = String.format("foo"
+                                                        + "%s", "a");
+                                            }
+                                            """
+                            ),
+                            17
+                    )
             );
         }
 
@@ -659,16 +659,16 @@ class StringFormattedTest implements RewriteTest {
         void doNotMatchLocale() {
             //language=java
             rewriteRun(
-              version(
-                java("""
-                  import java.util.Locale;
-                  class A {
-                      String str = String.format(Locale.US, "foo %s", "a");
-                  }
-                  """
-                ),
-                17
-              )
+                    version(
+                            java("""
+                                    import java.util.Locale;
+                                    class A {
+                                        String str = String.format(Locale.US, "foo %s", "a");
+                                    }
+                                    """
+                            ),
+                            17
+                    )
             );
         }
     }

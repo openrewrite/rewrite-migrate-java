@@ -41,7 +41,7 @@ public class NoGuavaSetsNewHashSet extends Recipe {
     final String description = "Prefer the Java standard library over third-party usage of Guava in simple cases like this.";
 
     @Getter
-    final Set<String> tags = singleton( "guava" );
+    final Set<String> tags = singleton("guava");
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {

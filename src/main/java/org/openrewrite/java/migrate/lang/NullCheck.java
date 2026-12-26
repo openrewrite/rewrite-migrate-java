@@ -70,6 +70,7 @@ public class NullCheck implements Trait<J.If> {
         // Cautious by default
         return true;
     }
+
     private static boolean couldModifyNullCheckedValue(J expression, Expression nullChecked) {
         if (nullChecked instanceof J.FieldAccess && couldModifyNullCheckedValue(expression, ((J.FieldAccess) nullChecked).getTarget())) {
             return true;
@@ -91,6 +92,7 @@ public class NullCheck implements Trait<J.If> {
                 }
                 return id;
             }
+
             @Override
             public J.Assignment visitAssignment(J.Assignment assignment, AtomicBoolean couldModifyValue) {
                 J.Assignment as = super.visitAssignment(assignment, couldModifyValue);
@@ -99,6 +101,7 @@ public class NullCheck implements Trait<J.If> {
                 }
                 return as;
             }
+
             @Override
             public J.FieldAccess visitFieldAccess(J.FieldAccess fieldAccess, AtomicBoolean couldModifyValue) {
                 J.FieldAccess fa = super.visitFieldAccess(fieldAccess, couldModifyValue);
@@ -108,6 +111,7 @@ public class NullCheck implements Trait<J.If> {
                 }
                 return fa;
             }
+
             @Override
             public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, AtomicBoolean couldModifyValue) {
                 J.MethodInvocation mi = super.visitMethodInvocation(method, couldModifyValue);

@@ -51,7 +51,7 @@ public class AddScopedJavaxJaxwsDependencies extends ScanningRecipe<AddScopedJav
 
     String displayName = "Supply a legacy JAX-WS API in its source scope";
     String description = "Keep modern Jakarta APIs intact and supply a javax-compatible API only to source sets that use it, " +
-                         "reusing an existing equivalent coordinate when its current scope is insufficient.";
+            "reusing an existing equivalent coordinate when its current scope is insufficient.";
 
     static class Uses {
         final Map<Path, UUID> builds = new LinkedHashMap<>();
@@ -94,7 +94,7 @@ public class AddScopedJavaxJaxwsDependencies extends ScanningRecipe<AddScopedJav
                     JavaSourceFile cu = (JavaSourceFile) file;
                     String pkg = "ws".equals(api) ? "javax.xml.ws" : "javax.jws";
                     if (cu.getImports().stream().anyMatch(i -> i.getTypeName().equals(pkg) || i.getTypeName().startsWith(pkg + ".")) ||
-                        new UsesType<>(pkg + "..*", false).visit(cu, ctx) != cu) {
+                            new UsesType<>(pkg + "..*", false).visit(cu, ctx) != cu) {
                         uses.sources.put(file.getSourcePath(), new SourceUse(file,
                                 file.getMarkers().findFirst(JavaSourceSet.class).map(JavaSourceSet::getName).orElse(null)));
                     }
@@ -186,7 +186,7 @@ public class AddScopedJavaxJaxwsDependencies extends ScanningRecipe<AddScopedJav
         // legacy Jakarta GAV when that same GAV supplies modern types elsewhere in this project.
         return legacy(candidate) && candidates.stream().noneMatch(other ->
                 candidate.getGroupId().equals(other.getGroupId()) && candidate.getArtifactId().equals(other.getArtifactId()) &&
-                JaxwsNamespace.isModern(other.getGroupId(), other.getArtifactId(), other.getVersion()));
+                        JaxwsNamespace.isModern(other.getGroupId(), other.getArtifactId(), other.getVersion()));
     }
 
     private static List<ResolvedDependency> graph(Collection<ResolvedDependency> roots) {
@@ -205,8 +205,8 @@ public class AddScopedJavaxJaxwsDependencies extends ScanningRecipe<AddScopedJav
 
     private SourceFile supplyMaven(SourceFile file, MavenResolutionResult model, String sourceSet, ExecutionContext ctx) {
         if (available(model.getDependencies().getOrDefault("main".equals(sourceSet) ? Scope.Compile : Scope.Test, emptyList())) ||
-            "main".equals(sourceSet) && model.getDependencies().getOrDefault(Scope.Provided, emptyList()).stream()
-                    .anyMatch(d -> declaredScope(model, d) == Scope.Provided && available(singletonList(d)))) {
+                "main".equals(sourceSet) && model.getDependencies().getOrDefault(Scope.Provided, emptyList()).stream()
+                        .anyMatch(d -> declaredScope(model, d) == Scope.Provided && available(singletonList(d)))) {
             return file;
         }
         List<ResolvedDependency> candidates = new ArrayList<>();
@@ -216,7 +216,7 @@ public class AddScopedJavaxJaxwsDependencies extends ScanningRecipe<AddScopedJav
         ResolvedDependency existing = candidates.stream().filter(d -> usableLegacy(d, candidates))
                 .filter(d -> model.getPom().getRequested().getDependencies().stream().anyMatch(requested ->
                         d.getGroupId().equals(model.getPom().getValue(requested.getGroupId())) &&
-                        d.getArtifactId().equals(model.getPom().getValue(requested.getArtifactId()))))
+                                d.getArtifactId().equals(model.getPom().getValue(requested.getArtifactId()))))
                 .findFirst().orElse(null);
         String scope = "main".equals(sourceSet) ? "compile" : "test";
         if (existing != null) {
@@ -269,12 +269,12 @@ public class AddScopedJavaxJaxwsDependencies extends ScanningRecipe<AddScopedJav
             }
             for (GradleDependencyConfiguration configuration : model.getConfigurations()) {
                 if (!JaxwsNamespace.isApplicationConfiguration(configuration.getName()) ||
-                    configuration.findRequestedDependency(candidate.getGroupId(), candidate.getArtifactId()) == null) {
+                        configuration.findRequestedDependency(candidate.getGroupId(), candidate.getArtifactId()) == null) {
                     continue;
                 }
                 String name = configuration.getName();
                 if (name.equals(target) || name.equals(prefix.isEmpty() ? "compileOnly" : prefix + "CompileOnly") ||
-                    prefix.isEmpty() && ("api".equals(name) || "compile".equals(name))) {
+                        prefix.isEmpty() && ("api".equals(name) || "compile".equals(name))) {
                     return file;
                 }
                 // Moving from test to production covers the original test consumer; moving runtimeOnly

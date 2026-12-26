@@ -49,24 +49,24 @@ class FindJavaVersionTest implements RewriteTest {
         var moduleB = new JavaProject(randomId(), "module-b", null);
         var jv = new JavaVersion(randomId(), "Sam", "Shelter", "17", "8");
         rewriteRun(
-          spec -> spec.dataTable(JavaVersionTable.Row.class, rows ->
-            assertThat(rows).containsExactly(
-              new JavaVersionTable.Row("17", "8")
-            )),
-          //language=java
-          java(
-            """
-              class A {
-              }
-              """,
-            spec -> spec.markers(git, moduleA, jv)),
-          //language=java
-          java(
-            """
-              class B {
-              }
-              """,
-            spec -> spec.markers(git, moduleB, jv))
+                spec -> spec.dataTable(JavaVersionTable.Row.class, rows ->
+                        assertThat(rows).containsExactly(
+                                new JavaVersionTable.Row("17", "8")
+                        )),
+                //language=java
+                java(
+                        """
+                                class A {
+                                }
+                                """,
+                        spec -> spec.markers(git, moduleA, jv)),
+                //language=java
+                java(
+                        """
+                                class B {
+                                }
+                                """,
+                        spec -> spec.markers(git, moduleB, jv))
         );
     }
 
@@ -80,24 +80,24 @@ class FindJavaVersionTest implements RewriteTest {
         var java8 = new JavaVersion(randomId(), "Sam", "Shelter", "8", "8");
         var java17 = new JavaVersion(randomId(), "Sam", "Shelter", "17", "17");
         rewriteRun(
-          spec -> spec.dataTable(JavaVersionTable.Row.class, rows ->
-            assertThat(rows).containsExactly(
-              new JavaVersionTable.Row("8", "8")
-            )),
-          //language=java
-          java(
-            """
-              class Legacy {
-              }
-              """,
-            spec -> spec.markers(git, legacy, java8)),
-          //language=java
-          java(
-            """
-              class Modern {
-              }
-              """,
-            spec -> spec.markers(git, modern, java17))
+                spec -> spec.dataTable(JavaVersionTable.Row.class, rows ->
+                        assertThat(rows).containsExactly(
+                                new JavaVersionTable.Row("8", "8")
+                        )),
+                //language=java
+                java(
+                        """
+                                class Legacy {
+                                }
+                                """,
+                        spec -> spec.markers(git, legacy, java8)),
+                //language=java
+                java(
+                        """
+                                class Modern {
+                                }
+                                """,
+                        spec -> spec.markers(git, modern, java17))
         );
     }
 
@@ -113,33 +113,33 @@ class FindJavaVersionTest implements RewriteTest {
         var project = new JavaProject(randomId(), "service", null);
         var jv = new JavaVersion(randomId(), "Sam", "Shelter", "17", "8");
         rewriteRun(
-          spec -> spec.dataTable(JavaVersionTable.Row.class, rows ->
-            assertThat(rows).containsExactly(
-              new JavaVersionTable.Row("17", "8"),
-              new JavaVersionTable.Row("17", "8"),
-              new JavaVersionTable.Row("17", "8")
-            )),
-          //language=java
-          java(
-            """
-              class A {
-              }
-              """,
-            spec -> spec.markers(gitA, project, jv)),
-          //language=java
-          java(
-            """
-              class B {
-              }
-              """,
-            spec -> spec.markers(gitB, project, jv)),
-          //language=java
-          java(
-            """
-              class C {
-              }
-              """,
-            spec -> spec.markers(gitC, project, jv))
+                spec -> spec.dataTable(JavaVersionTable.Row.class, rows ->
+                        assertThat(rows).containsExactly(
+                                new JavaVersionTable.Row("17", "8"),
+                                new JavaVersionTable.Row("17", "8"),
+                                new JavaVersionTable.Row("17", "8")
+                        )),
+                //language=java
+                java(
+                        """
+                                class A {
+                                }
+                                """,
+                        spec -> spec.markers(gitA, project, jv)),
+                //language=java
+                java(
+                        """
+                                class B {
+                                }
+                                """,
+                        spec -> spec.markers(gitB, project, jv)),
+                //language=java
+                java(
+                        """
+                                class C {
+                                }
+                                """,
+                        spec -> spec.markers(gitC, project, jv))
         );
     }
 
@@ -155,24 +155,24 @@ class FindJavaVersionTest implements RewriteTest {
         var java17 = new JavaVersion(randomId(), "Sam", "Shelter", "17", "17");
         var unparseable = new JavaVersion(randomId(), "Sam", "Shelter", "", "");
         rewriteRun(
-          spec -> spec.dataTable(JavaVersionTable.Row.class, rows ->
-            assertThat(rows).containsExactly(
-              new JavaVersionTable.Row("17", "17")
-            )),
-          //language=java
-          java(
-            """
-              class Known {
-              }
-              """,
-            spec -> spec.markers(git, known, java17)),
-          //language=java
-          java(
-            """
-              class Unknown {
-              }
-              """,
-            spec -> spec.markers(git, unknown, unparseable))
+                spec -> spec.dataTable(JavaVersionTable.Row.class, rows ->
+                        assertThat(rows).containsExactly(
+                                new JavaVersionTable.Row("17", "17")
+                        )),
+                //language=java
+                java(
+                        """
+                                class Known {
+                                }
+                                """,
+                        spec -> spec.markers(git, known, java17)),
+                //language=java
+                java(
+                        """
+                                class Unknown {
+                                }
+                                """,
+                        spec -> spec.markers(git, unknown, unparseable))
         );
     }
 
@@ -184,25 +184,25 @@ class FindJavaVersionTest implements RewriteTest {
         var projectTwo = new JavaProject(randomId(), "module-b", null);
         var jv = new JavaVersion(randomId(), "Sam", "Shelter", "17", "8");
         rewriteRun(
-          spec -> spec.dataTable(JavaVersionTable.Row.class, rows ->
-            assertThat(rows).containsExactly(
-              new JavaVersionTable.Row("17", "8"),
-              new JavaVersionTable.Row("17", "8")
-            )),
-          //language=java
-          java(
-            """
-              class A {
-              }
-              """,
-            spec -> spec.markers(projectOne, jv)),
-          //language=java
-          java(
-            """
-              class B {
-              }
-              """,
-            spec -> spec.markers(projectTwo, jv))
+                spec -> spec.dataTable(JavaVersionTable.Row.class, rows ->
+                        assertThat(rows).containsExactly(
+                                new JavaVersionTable.Row("17", "8"),
+                                new JavaVersionTable.Row("17", "8")
+                        )),
+                //language=java
+                java(
+                        """
+                                class A {
+                                }
+                                """,
+                        spec -> spec.markers(projectOne, jv)),
+                //language=java
+                java(
+                        """
+                                class B {
+                                }
+                                """,
+                        spec -> spec.markers(projectTwo, jv))
         );
     }
 }

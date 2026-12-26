@@ -34,135 +34,135 @@ class MXBeanRuleTest implements RewriteTest {
     @Test
     void classAndNonPublicInterface() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import javax.management.MXBean;
+                //language=java
+                java(
+                        """
+                                import javax.management.MXBean;
 
-              class TestClassAndNonPublicInterface {
-                  class NonPublic implements NonPublicMBean {
-                  }
+                                class TestClassAndNonPublicInterface {
+                                    class NonPublic implements NonPublicMBean {
+                                    }
 
-                  @MXBean
-                  private interface NonPublicMBean {
-                  }
-              }
-              """,
-            """
-              import javax.management.MXBean;
+                                    @MXBean
+                                    private interface NonPublicMBean {
+                                    }
+                                }
+                                """,
+                        """
+                                import javax.management.MXBean;
 
-              class TestClassAndNonPublicInterface {
-                  class NonPublic implements NonPublicMBean {
-                  }
+                                class TestClassAndNonPublicInterface {
+                                    class NonPublic implements NonPublicMBean {
+                                    }
 
-                  @MXBean
-                  public interface NonPublicMBean {
-                  }
-              }
-              """
-          )
+                                    @MXBean
+                                    public interface NonPublicMBean {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void nonPublicInterfaceAnnotationMXBean() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import javax.management.MXBean;
+                //language=java
+                java(
+                        """
+                                import javax.management.MXBean;
 
-              @MXBean
-              interface Foo {
-              }
-              """,
-            """
-              import javax.management.MXBean;
+                                @MXBean
+                                interface Foo {
+                                }
+                                """,
+                        """
+                                import javax.management.MXBean;
 
-              @MXBean
-              public
-              interface Foo {
-              }
-              """
-          )
+                                @MXBean
+                                public
+                                interface Foo {
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void nonPublicInterfaceAnnotationTrueMXBean() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import javax.management.MXBean;
+                //language=java
+                java(
+                        """
+                                import javax.management.MXBean;
 
-              @MXBean(true)
-              interface Foo {
-              }
-              """,
-            """
-              import javax.management.MXBean;
+                                @MXBean(true)
+                                interface Foo {
+                                }
+                                """,
+                        """
+                                import javax.management.MXBean;
 
-              @MXBean(true)
-              public
-              interface Foo {
-              }
-              """
-          )
+                                @MXBean(true)
+                                public
+                                interface Foo {
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void nonPublicInterfaceAnnotationValueTrueMXBean() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              @javax.management.MXBean(value=true)
-              interface Foo {
-              }
-              """,
-            """
-              @javax.management.MXBean(value = true)
-              public
-              interface Foo {
-              }
-              """
-          )
+                //language=java
+                java(
+                        """
+                                @javax.management.MXBean(value=true)
+                                interface Foo {
+                                }
+                                """,
+                        """
+                                @javax.management.MXBean(value = true)
+                                public
+                                interface Foo {
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void mbeanSuffix() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              interface SuffixMBean {
-              }
-              """,
-            """
-              public interface SuffixMBean {
-              }
-              """
-          )
+                //language=java
+                java(
+                        """
+                                interface SuffixMBean {
+                                }
+                                """,
+                        """
+                                public interface SuffixMBean {
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void mxbeanSuffix() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              interface SuffixMXBean {
-              }
-              """,
-            """
-              public interface SuffixMXBean {
-              }
-              """
-          )
+                //language=java
+                java(
+                        """
+                                interface SuffixMXBean {
+                                }
+                                """,
+                        """
+                                public interface SuffixMXBean {
+                                }
+                                """
+                )
         );
     }
 
@@ -171,125 +171,125 @@ class MXBeanRuleTest implements RewriteTest {
         @Test
         void packagePrivateWithNoAnnotation() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  interface Foo {
-                  }
-                  """
-              )
+                    //language=java
+                    java(
+                            """
+                                    interface Foo {
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void annotationWithArgumentFalse() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import javax.management.MXBean;
+                    //language=java
+                    java(
+                            """
+                                    import javax.management.MXBean;
 
-                  @MXBean(false)
-                  interface Foo {
-                  }
-                  """
-              )
+                                    @MXBean(false)
+                                    interface Foo {
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void annotationWithArgumentValueFalse() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import javax.management.MXBean;
+                    //language=java
+                    java(
+                            """
+                                    import javax.management.MXBean;
 
-                  @MXBean(value=false)
-                  interface Foo {
-                  }
-                  """
-              )
+                                    @MXBean(value=false)
+                                    interface Foo {
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void annotationWithArgumentTrueButAlreadyPublic() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import javax.management.MXBean;
+                    //language=java
+                    java(
+                            """
+                                    import javax.management.MXBean;
 
-                  @MXBean(true)
-                  public interface Foo {
-                  }
-                  """
-              )
+                                    @MXBean(true)
+                                    public interface Foo {
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void annotatonWithArgumentValueTrueButAlreadyPublic() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import javax.management.MXBean;
+                    //language=java
+                    java(
+                            """
+                                    import javax.management.MXBean;
 
-                  @MXBean(value=true)
-                  public interface Foo {
-                  }
-                  """
-              )
+                                    @MXBean(value=true)
+                                    public interface Foo {
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void sufficMBeanButAlreadyPublic() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  public interface SuffixMBean {
-                  }
-                  """
-              )
+                    //language=java
+                    java(
+                            """
+                                    public interface SuffixMBean {
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void otherMBeanTypesInFileWithNonPublicInterface() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  public interface FooMBean {
-                  }
+                    //language=java
+                    java(
+                            """
+                                    public interface FooMBean {
+                                    }
 
-                  abstract class AbstractBarMBean implements FooMBean {
-                  }
+                                    abstract class AbstractBarMBean implements FooMBean {
+                                    }
 
-                  class BazMBean extends AbstractBarMBean {
-                  }
+                                    class BazMBean extends AbstractBarMBean {
+                                    }
 
-                  interface Unrelated {
-                  }
-                  """
-              )
+                                    interface Unrelated {
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void suffixMXBeanButAlreadyPublic() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  public interface SuffixMXBean {
-                  }
-                  """
-              )
+                    //language=java
+                    java(
+                            """
+                                    public interface SuffixMXBean {
+                                    }
+                                    """
+                    )
             );
         }
     }

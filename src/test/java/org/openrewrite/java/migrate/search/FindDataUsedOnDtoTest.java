@@ -28,41 +28,41 @@ class FindDataUsedOnDtoTest implements RewriteTest {
     @ParameterizedTest
     @SuppressWarnings("ResultOfMethodCallIgnored")
     @ValueSource(strings = {
-      "java.time.LocalDate", "java.time.*"
+            "java.time.LocalDate", "java.time.*"
     })
     void findDataUsedOnDto(String dtoType) {
         rewriteRun(
-          spec -> spec.recipe(new FindDataUsedOnDto(dtoType))
-            .dataTable(DtoDataUses.Row.class, rows -> {
-                for (DtoDataUses.Row row : rows) {
-                    assertThat(row.getSourcePath()).isEqualTo("Test.java");
-                    assertThat(row.getMethodName()).isEqualTo("test");
-                    assertThat(row.getField()).isIn("dayOfMonth", "dayOfYear");
-                }
-            }),
-          //language=java
-          java(
-            """
-              import java.time.LocalDate;
+                spec -> spec.recipe(new FindDataUsedOnDto(dtoType))
+                        .dataTable(DtoDataUses.Row.class, rows -> {
+                            for (DtoDataUses.Row row : rows) {
+                                assertThat(row.getSourcePath()).isEqualTo("Test.java");
+                                assertThat(row.getMethodName()).isEqualTo("test");
+                                assertThat(row.getField()).isIn("dayOfMonth", "dayOfYear");
+                            }
+                        }),
+                //language=java
+                java(
+                        """
+                                import java.time.LocalDate;
 
-              class Test {
-                  void test(LocalDate date) {
-                        date.getDayOfMonth();
-                        date.getDayOfYear();
-                  }
-              }
-              """,
-            """
-              import java.time.LocalDate;
+                                class Test {
+                                    void test(LocalDate date) {
+                                          date.getDayOfMonth();
+                                          date.getDayOfYear();
+                                    }
+                                }
+                                """,
+                        """
+                                import java.time.LocalDate;
 
-              class Test {
-                  void test(LocalDate date) {
-                        /*~~>*/date.getDayOfMonth();
-                        /*~~>*/date.getDayOfYear();
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void test(LocalDate date) {
+                                          /*~~>*/date.getDayOfMonth();
+                                          /*~~>*/date.getDayOfYear();
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

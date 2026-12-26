@@ -29,32 +29,32 @@ class UseCommonsLogTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new UseCommonsLog(null))
-          .parser(JavaParser.fromJavaVersion()
-            .logCompilationWarningsAndErrors(true)
-            .classpathFromResources(new InMemoryExecutionContext(), "commons-logging"));
+                .parser(JavaParser.fromJavaVersion()
+                        .logCompilationWarningsAndErrors(true)
+                        .classpathFromResources(new InMemoryExecutionContext(), "commons-logging"));
     }
 
     @DocumentExample
     @Test
     void replaceCommonsLog() {
         rewriteRun(
-          // language=java
-          java(
-            """
-              import org.apache.commons.logging.Log;
-              import org.apache.commons.logging.LogFactory;
-              class A {
-                  private static final Log log = LogFactory.getLog(A.class);
-              }
-              """,
-            """
-              import lombok.extern.apachecommons.CommonsLog;
+                // language=java
+                java(
+                        """
+                                import org.apache.commons.logging.Log;
+                                import org.apache.commons.logging.LogFactory;
+                                class A {
+                                    private static final Log log = LogFactory.getLog(A.class);
+                                }
+                                """,
+                        """
+                                import lombok.extern.apachecommons.CommonsLog;
 
-              @CommonsLog
-              class A {
-              }
-              """
-          )
+                                @CommonsLog
+                                class A {
+                                }
+                                """
+                )
         );
     }
 }

@@ -37,31 +37,31 @@ class FindLocaleDateTimeFormatsTest implements RewriteTest {
     @Test
     void findDateFormatGetTimeInstance() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.text.DateFormat;
-              import java.util.Date;
+                //language=java
+                java(
+                        """
+                                import java.text.DateFormat;
+                                import java.util.Date;
 
-              class Test {
-                  void test() {
-                      DateFormat df = DateFormat.getTimeInstance();
-                      String formatted = df.format(new Date());
-                  }
-              }
-              """,
-            """
-              import java.text.DateFormat;
-              import java.util.Date;
+                                class Test {
+                                    void test() {
+                                        DateFormat df = DateFormat.getTimeInstance();
+                                        String formatted = df.format(new Date());
+                                    }
+                                }
+                                """,
+                        """
+                                import java.text.DateFormat;
+                                import java.util.Date;
 
-              class Test {
-                  void test() {
-                      DateFormat df = /*~~(JDK 20+ CLDR: may use NNBSP before AM/PM)~~>*/DateFormat.getTimeInstance();
-                      String formatted = df.format(new Date());
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void test() {
+                                        DateFormat df = /*~~(JDK 20+ CLDR: may use NNBSP before AM/PM)~~>*/DateFormat.getTimeInstance();
+                                        String formatted = df.format(new Date());
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -69,108 +69,108 @@ class FindLocaleDateTimeFormatsTest implements RewriteTest {
     @ValueSource(strings = {"DateFormat.getTimeInstance(DateFormat.SHORT)", "DateFormat.getDateTimeInstance()", "DateFormat.getInstance()"})
     void findDateFormatMethods(String methodCall) {
         rewriteRun(
-          java(
-            """
-              import java.text.DateFormat;
-              import java.util.Date;
+                java(
+                        """
+                                import java.text.DateFormat;
+                                import java.util.Date;
 
-              class Test {
-                  void test() {
-                      DateFormat df = %s;
-                      String formatted = df.format(new Date());
-                  }
-              }
-              """.formatted(methodCall),
-            """
-              import java.text.DateFormat;
-              import java.util.Date;
+                                class Test {
+                                    void test() {
+                                        DateFormat df = %s;
+                                        String formatted = df.format(new Date());
+                                    }
+                                }
+                                """.formatted(methodCall),
+                        """
+                                import java.text.DateFormat;
+                                import java.util.Date;
 
-              class Test {
-                  void test() {
-                      DateFormat df = /*~~(JDK 20+ CLDR: may use NNBSP before AM/PM)~~>*/%s;
-                      String formatted = df.format(new Date());
-                  }
-              }
-              """.formatted(methodCall)
-          )
+                                class Test {
+                                    void test() {
+                                        DateFormat df = /*~~(JDK 20+ CLDR: may use NNBSP before AM/PM)~~>*/%s;
+                                        String formatted = df.format(new Date());
+                                    }
+                                }
+                                """.formatted(methodCall)
+                )
         );
     }
 
     @CsvSource(textBlock = """
-      'DateTimeFormatter.ofLocalizedTime(FormatStyle.MEDIUM)', 'LocalTime.now()'
-      'DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM)', 'LocalDateTime.now()'
-      'DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)', 'LocalDateTime.now()'
-      """)
+            'DateTimeFormatter.ofLocalizedTime(FormatStyle.MEDIUM)', 'LocalTime.now()'
+            'DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM)', 'LocalDateTime.now()'
+            'DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)', 'LocalDateTime.now()'
+            """)
     @ParameterizedTest
     void findDateTimeFormatterMethods(String methodCall, String formatArg) {
         rewriteRun(
-          java(
-            """
-              import java.time.LocalDateTime;
-              import java.time.LocalTime;
-              import java.time.format.DateTimeFormatter;
-              import java.time.format.FormatStyle;
+                java(
+                        """
+                                import java.time.LocalDateTime;
+                                import java.time.LocalTime;
+                                import java.time.format.DateTimeFormatter;
+                                import java.time.format.FormatStyle;
 
-              class Test {
-                  void test() {
-                      DateTimeFormatter dtf = %s;
-                      String formatted = dtf.format(%s);
-                  }
-              }
-              """.formatted(methodCall, formatArg),
-            """
-              import java.time.LocalDateTime;
-              import java.time.LocalTime;
-              import java.time.format.DateTimeFormatter;
-              import java.time.format.FormatStyle;
+                                class Test {
+                                    void test() {
+                                        DateTimeFormatter dtf = %s;
+                                        String formatted = dtf.format(%s);
+                                    }
+                                }
+                                """.formatted(methodCall, formatArg),
+                        """
+                                import java.time.LocalDateTime;
+                                import java.time.LocalTime;
+                                import java.time.format.DateTimeFormatter;
+                                import java.time.format.FormatStyle;
 
-              class Test {
-                  void test() {
-                      DateTimeFormatter dtf = /*~~(JDK 20+ CLDR: may use NNBSP before AM/PM)~~>*/%s;
-                      String formatted = dtf.format(%s);
-                  }
-              }
-              """.formatted(methodCall, formatArg)
-          )
+                                class Test {
+                                    void test() {
+                                        DateTimeFormatter dtf = /*~~(JDK 20+ CLDR: may use NNBSP before AM/PM)~~>*/%s;
+                                        String formatted = dtf.format(%s);
+                                    }
+                                }
+                                """.formatted(methodCall, formatArg)
+                )
         );
     }
 
     @Test
     void findMultipleUsages() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.text.DateFormat;
-              import java.time.LocalTime;
-              import java.time.format.DateTimeFormatter;
-              import java.time.format.FormatStyle;
-              import java.util.Date;
+                //language=java
+                java(
+                        """
+                                import java.text.DateFormat;
+                                import java.time.LocalTime;
+                                import java.time.format.DateTimeFormatter;
+                                import java.time.format.FormatStyle;
+                                import java.util.Date;
 
-              class Test {
-                  void test() {
-                      DateFormat df1 = DateFormat.getTimeInstance();
-                      DateFormat df2 = DateFormat.getDateTimeInstance();
-                      DateTimeFormatter dtf = DateTimeFormatter.ofLocalizedTime(FormatStyle.MEDIUM);
-                  }
-              }
-              """,
-            """
-              import java.text.DateFormat;
-              import java.time.LocalTime;
-              import java.time.format.DateTimeFormatter;
-              import java.time.format.FormatStyle;
-              import java.util.Date;
+                                class Test {
+                                    void test() {
+                                        DateFormat df1 = DateFormat.getTimeInstance();
+                                        DateFormat df2 = DateFormat.getDateTimeInstance();
+                                        DateTimeFormatter dtf = DateTimeFormatter.ofLocalizedTime(FormatStyle.MEDIUM);
+                                    }
+                                }
+                                """,
+                        """
+                                import java.text.DateFormat;
+                                import java.time.LocalTime;
+                                import java.time.format.DateTimeFormatter;
+                                import java.time.format.FormatStyle;
+                                import java.util.Date;
 
-              class Test {
-                  void test() {
-                      DateFormat df1 = /*~~(JDK 20+ CLDR: may use NNBSP before AM/PM)~~>*/DateFormat.getTimeInstance();
-                      DateFormat df2 = /*~~(JDK 20+ CLDR: may use NNBSP before AM/PM)~~>*/DateFormat.getDateTimeInstance();
-                      DateTimeFormatter dtf = /*~~(JDK 20+ CLDR: may use NNBSP before AM/PM)~~>*/DateTimeFormatter.ofLocalizedTime(FormatStyle.MEDIUM);
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void test() {
+                                        DateFormat df1 = /*~~(JDK 20+ CLDR: may use NNBSP before AM/PM)~~>*/DateFormat.getTimeInstance();
+                                        DateFormat df2 = /*~~(JDK 20+ CLDR: may use NNBSP before AM/PM)~~>*/DateFormat.getDateTimeInstance();
+                                        DateTimeFormatter dtf = /*~~(JDK 20+ CLDR: may use NNBSP before AM/PM)~~>*/DateTimeFormatter.ofLocalizedTime(FormatStyle.MEDIUM);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -179,42 +179,42 @@ class FindLocaleDateTimeFormatsTest implements RewriteTest {
         @Test
         void noMatchForExplicitPattern() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import java.time.LocalDateTime;
-                  import java.time.format.DateTimeFormatter;
+                    //language=java
+                    java(
+                            """
+                                    import java.time.LocalDateTime;
+                                    import java.time.format.DateTimeFormatter;
 
-                  class Test {
-                      void test() {
-                          // Explicit patterns are not affected by CLDR changes
-                          DateTimeFormatter dtf = DateTimeFormatter.ofPattern("HH:mm:ss a");
-                          String formatted = dtf.format(LocalDateTime.now());
-                      }
-                  }
-                  """
-              )
+                                    class Test {
+                                        void test() {
+                                            // Explicit patterns are not affected by CLDR changes
+                                            DateTimeFormatter dtf = DateTimeFormatter.ofPattern("HH:mm:ss a");
+                                            String formatted = dtf.format(LocalDateTime.now());
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void noMatchForDateFormatGetDateInstance() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import java.text.DateFormat;
-                  import java.util.Date;
+                    //language=java
+                    java(
+                            """
+                                    import java.text.DateFormat;
+                                    import java.util.Date;
 
-                  class Test {
-                      void test() {
-                          // Date-only formatting doesn't include AM/PM
-                          DateFormat df = DateFormat.getDateInstance();
-                          String formatted = df.format(new Date());
-                      }
-                  }
-                  """
-              )
+                                    class Test {
+                                        void test() {
+                                            // Date-only formatting doesn't include AM/PM
+                                            DateFormat df = DateFormat.getDateInstance();
+                                            String formatted = df.format(new Date());
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

@@ -33,90 +33,90 @@ class ArrayStoreExceptionToTypeNotPresentExceptionTest implements RewriteTest {
     @Test
     void replaceCaughtException() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.lang.annotation.*;
-              import java.util.*;
+                //language=java
+                java(
+                        """
+                                import java.lang.annotation.*;
+                                import java.util.*;
 
-              public class Test {
-                  public void testMethod() {
-                      try {
-                          Object o = "test";
-                          o.getClass().getAnnotation(Override.class);
-                      } catch (ArrayStoreException e) {
-                          System.out.println("Caught Exception");
-                      }
-                      try {
-                          Object.class.getAnnotation(Override.class);
-                      } catch (ArrayStoreException e) {
-                          System.out.println("Caught ArrayStoreException");
-                      }
-                  }
-              }
-              """,
-            """
-              import java.lang.annotation.*;
-              import java.util.*;
+                                public class Test {
+                                    public void testMethod() {
+                                        try {
+                                            Object o = "test";
+                                            o.getClass().getAnnotation(Override.class);
+                                        } catch (ArrayStoreException e) {
+                                            System.out.println("Caught Exception");
+                                        }
+                                        try {
+                                            Object.class.getAnnotation(Override.class);
+                                        } catch (ArrayStoreException e) {
+                                            System.out.println("Caught ArrayStoreException");
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                import java.lang.annotation.*;
+                                import java.util.*;
 
-              public class Test {
-                  public void testMethod() {
-                      try {
-                          Object o = "test";
-                          o.getClass().getAnnotation(Override.class);
-                      } catch (TypeNotPresentException e) {
-                          System.out.println("Caught Exception");
-                      }
-                      try {
-                          Object.class.getAnnotation(Override.class);
-                      } catch (TypeNotPresentException e) {
-                          System.out.println("Caught ArrayStoreException");
-                      }
-                  }
-              }
-              """
-          )
+                                public class Test {
+                                    public void testMethod() {
+                                        try {
+                                            Object o = "test";
+                                            o.getClass().getAnnotation(Override.class);
+                                        } catch (TypeNotPresentException e) {
+                                            System.out.println("Caught Exception");
+                                        }
+                                        try {
+                                            Object.class.getAnnotation(Override.class);
+                                        } catch (TypeNotPresentException e) {
+                                            System.out.println("Caught ArrayStoreException");
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void retainOtherCaughtExceptions() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              public class Test {
-                  public void testMethod() {
-                      try {
-                          Object o = "test";
-                          o.getClass().getAnnotation(Override.class);
-                      } catch (NullPointerException e) {
-                          System.out.println("Caught Exception");
-                      }
-                  }
-              }
-              """
-          )
+                //language=java
+                java(
+                        """
+                                public class Test {
+                                    public void testMethod() {
+                                        try {
+                                            Object o = "test";
+                                            o.getClass().getAnnotation(Override.class);
+                                        } catch (NullPointerException e) {
+                                            System.out.println("Caught Exception");
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void retainArrayStoreExceptionWithoutClassGetAnnotation() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              public class Test {
-                  public void testMethod() {
-                      try {
-                          Object o = "test";
-                      } catch (ArrayStoreException e) {
-                          System.out.println("Caught Exception");
-                      }
-                  }
-              }
-              """
-          )
+                //language=java
+                java(
+                        """
+                                public class Test {
+                                    public void testMethod() {
+                                        try {
+                                            Object o = "test";
+                                        } catch (ArrayStoreException e) {
+                                            System.out.println("Caught Exception");
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

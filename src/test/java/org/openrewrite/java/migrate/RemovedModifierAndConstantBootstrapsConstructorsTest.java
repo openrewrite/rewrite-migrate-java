@@ -33,47 +33,47 @@ class RemovedModifierAndConstantBootstrapsConstructorsTest implements RewriteTes
     @Test
     void moveToStaticTest() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.lang.invoke.ConstantBootstraps;
-              import java.lang.reflect.Modifier;
+                //language=java
+                java(
+                        """
+                                import java.lang.invoke.ConstantBootstraps;
+                                import java.lang.reflect.Modifier;
 
-              class RemovedModifierAndConstantBootstrapsConstructorsApp {
-                   public void testModifier(Modifier modifier) throws Exception {
-                       modifier.classModifiers();
-                       modifier.fieldModifiers();
-                       modifier.isFinal(1);
-                       modifier.isStatic(1);
-                       Modifier.isPublic(0);
-                   }
-                   public void testConstantBootstraps(ConstantBootstraps constantBootstraps) throws Exception {
-                       constantBootstraps.enumConstant(null,null,null);
-                       constantBootstraps.primitiveClass(null,null,null);
-                       ConstantBootstraps.nullConstant(null, null, null);
-                   }
-              }
-              """,
-            """
-              import java.lang.invoke.ConstantBootstraps;
-              import java.lang.reflect.Modifier;
+                                class RemovedModifierAndConstantBootstrapsConstructorsApp {
+                                     public void testModifier(Modifier modifier) throws Exception {
+                                         modifier.classModifiers();
+                                         modifier.fieldModifiers();
+                                         modifier.isFinal(1);
+                                         modifier.isStatic(1);
+                                         Modifier.isPublic(0);
+                                     }
+                                     public void testConstantBootstraps(ConstantBootstraps constantBootstraps) throws Exception {
+                                         constantBootstraps.enumConstant(null,null,null);
+                                         constantBootstraps.primitiveClass(null,null,null);
+                                         ConstantBootstraps.nullConstant(null, null, null);
+                                     }
+                                }
+                                """,
+                        """
+                                import java.lang.invoke.ConstantBootstraps;
+                                import java.lang.reflect.Modifier;
 
-              class RemovedModifierAndConstantBootstrapsConstructorsApp {
-                   public void testModifier(Modifier modifier) throws Exception {
-                       Modifier.classModifiers();
-                       Modifier.fieldModifiers();
-                       Modifier.isFinal(1);
-                       Modifier.isStatic(1);
-                       Modifier.isPublic(0);
-                   }
-                   public void testConstantBootstraps(ConstantBootstraps constantBootstraps) throws Exception {
-                       ConstantBootstraps.enumConstant(null,null,null);
-                       ConstantBootstraps.primitiveClass(null,null,null);
-                       ConstantBootstraps.nullConstant(null, null, null);
-                   }
-              }
-              """
-          )
+                                class RemovedModifierAndConstantBootstrapsConstructorsApp {
+                                     public void testModifier(Modifier modifier) throws Exception {
+                                         Modifier.classModifiers();
+                                         Modifier.fieldModifiers();
+                                         Modifier.isFinal(1);
+                                         Modifier.isStatic(1);
+                                         Modifier.isPublic(0);
+                                     }
+                                     public void testConstantBootstraps(ConstantBootstraps constantBootstraps) throws Exception {
+                                         ConstantBootstraps.enumConstant(null,null,null);
+                                         ConstantBootstraps.primitiveClass(null,null,null);
+                                         ConstantBootstraps.nullConstant(null, null, null);
+                                     }
+                                }
+                                """
+                )
         );
     }
 }

@@ -29,7 +29,7 @@ class RemoveEmbeddableIdTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "javax.persistence-api-2.2"))
-          .recipe(new RemoveEmbeddableId());
+                .recipe(new RemoveEmbeddableId());
     }
 
     @DocumentExample
@@ -37,38 +37,38 @@ class RemoveEmbeddableIdTest implements RewriteTest {
     void removeIdFromEmbeddableObject() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import javax.persistence.EmbeddedId;
-              import javax.persistence.Entity;
+                java(
+                        """
+                                import javax.persistence.EmbeddedId;
+                                import javax.persistence.Entity;
 
-              @Entity
-              public class MainEntity {
-                 @EmbeddedId
-                 private EmbeddableObject eo;
-              }
-              """
-          ),
-          java(
-            """
-              import javax.persistence.Embeddable;
-              import javax.persistence.Id;
+                                @Entity
+                                public class MainEntity {
+                                   @EmbeddedId
+                                   private EmbeddableObject eo;
+                                }
+                                """
+                ),
+                java(
+                        """
+                                import javax.persistence.Embeddable;
+                                import javax.persistence.Id;
 
-              @Embeddable
-              public class EmbeddableObject {
-                  @Id
-                  private int field;
-              }
-              """,
-            """
-              import javax.persistence.Embeddable;
+                                @Embeddable
+                                public class EmbeddableObject {
+                                    @Id
+                                    private int field;
+                                }
+                                """,
+                        """
+                                import javax.persistence.Embeddable;
 
-              @Embeddable
-              public class EmbeddableObject {
-                  private int field;
-              }
-              """
-          )
+                                @Embeddable
+                                public class EmbeddableObject {
+                                    private int field;
+                                }
+                                """
+                )
         );
     }
 
@@ -76,47 +76,47 @@ class RemoveEmbeddableIdTest implements RewriteTest {
     void removeEmbeddableIdFromInnerClass() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import javax.persistence.EmbeddedId;
-              import javax.persistence.Entity;
+                java(
+                        """
+                                import javax.persistence.EmbeddedId;
+                                import javax.persistence.Entity;
 
-              @Entity
-              public class MainEntity {
-                  @EmbeddedId
-                  private OuterClass.EmbeddableObject eo;
-              }
-              """
-          ),
-          java(
-            """
-              import javax.persistence.Embeddable;
-              import javax.persistence.Id;
+                                @Entity
+                                public class MainEntity {
+                                    @EmbeddedId
+                                    private OuterClass.EmbeddableObject eo;
+                                }
+                                """
+                ),
+                java(
+                        """
+                                import javax.persistence.Embeddable;
+                                import javax.persistence.Id;
 
-              public class OuterClass {
-                  @Id
-                  private int test;
-                  @Embeddable
-                  class EmbeddableObject {
-                      @Id
-                      private int field;
-                  }
-              }
-              """,
-            """
-              import javax.persistence.Embeddable;
-              import javax.persistence.Id;
+                                public class OuterClass {
+                                    @Id
+                                    private int test;
+                                    @Embeddable
+                                    class EmbeddableObject {
+                                        @Id
+                                        private int field;
+                                    }
+                                }
+                                """,
+                        """
+                                import javax.persistence.Embeddable;
+                                import javax.persistence.Id;
 
-              public class OuterClass {
-                  @Id
-                  private int test;
-                  @Embeddable
-                  class EmbeddableObject {
-                      private int field;
-                  }
-              }
-              """
-          )
+                                public class OuterClass {
+                                    @Id
+                                    private int test;
+                                    @Embeddable
+                                    class EmbeddableObject {
+                                        private int field;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -124,47 +124,47 @@ class RemoveEmbeddableIdTest implements RewriteTest {
     void removeEmbeddableIdFromClassAndInnerClasses() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import javax.persistence.EmbeddedId;
-              import javax.persistence.Entity;
+                java(
+                        """
+                                import javax.persistence.EmbeddedId;
+                                import javax.persistence.Entity;
 
-              @Entity
-              public class MainEntity {
-                  @EmbeddedId
-                  private OuterClass eo;
-              }
-              """
-          ),
-          java(
-            """
-              import javax.persistence.Embeddable;
-              import javax.persistence.Id;
+                                @Entity
+                                public class MainEntity {
+                                    @EmbeddedId
+                                    private OuterClass eo;
+                                }
+                                """
+                ),
+                java(
+                        """
+                                import javax.persistence.Embeddable;
+                                import javax.persistence.Id;
 
-              @Embeddable
-              public class OuterClass {
-                  @Id
-                  private int test;
+                                @Embeddable
+                                public class OuterClass {
+                                    @Id
+                                    private int test;
 
-                  class NonEmbeddableObject {
-                      @Id
-                      private int field;
-                  }
-              }
-              """,
-            """
-              import javax.persistence.Embeddable;
+                                    class NonEmbeddableObject {
+                                        @Id
+                                        private int field;
+                                    }
+                                }
+                                """,
+                        """
+                                import javax.persistence.Embeddable;
 
-              @Embeddable
-              public class OuterClass {
-                  private int test;
+                                @Embeddable
+                                public class OuterClass {
+                                    private int test;
 
-                  class NonEmbeddableObject {
-                      private int field;
-                  }
-              }
-              """
-          )
+                                    class NonEmbeddableObject {
+                                        private int field;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -175,29 +175,29 @@ class RemoveEmbeddableIdTest implements RewriteTest {
         void noChangeIfNotEmbeddable() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import javax.persistence.EmbeddedId;
-                  import javax.persistence.Entity;
+                    java(
+                            """
+                                    import javax.persistence.EmbeddedId;
+                                    import javax.persistence.Entity;
 
-                  @Entity
-                  public class MainEntity {
-                     @EmbeddedId
-                     private EmbeddableObject eo;
-                  }
-                  """
-              ),
-              java(
-                """
-                  import javax.persistence.Embeddable;
-                  import javax.persistence.Id;
+                                    @Entity
+                                    public class MainEntity {
+                                       @EmbeddedId
+                                       private EmbeddableObject eo;
+                                    }
+                                    """
+                    ),
+                    java(
+                            """
+                                    import javax.persistence.Embeddable;
+                                    import javax.persistence.Id;
 
-                  public class EmbeddableObject {
-                      @Id
-                      private int field;
-                  }
-                  """
-              )
+                                    public class EmbeddableObject {
+                                        @Id
+                                        private int field;
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -205,28 +205,28 @@ class RemoveEmbeddableIdTest implements RewriteTest {
         void noChangeIfNoIdAnnotation() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import javax.persistence.EmbeddedId;
-                  import javax.persistence.Entity;
+                    java(
+                            """
+                                    import javax.persistence.EmbeddedId;
+                                    import javax.persistence.Entity;
 
-                  @Entity
-                  public class MainEntity {
-                     @EmbeddedId
-                     private EmbeddableObject eo;
-                  }
-                  """
-              ),
-              java(
-                """
-                  import javax.persistence.Embeddable;
+                                    @Entity
+                                    public class MainEntity {
+                                       @EmbeddedId
+                                       private EmbeddableObject eo;
+                                    }
+                                    """
+                    ),
+                    java(
+                            """
+                                    import javax.persistence.Embeddable;
 
-                  @Embeddable
-                  public class EmbeddableObject {
-                      private int field;
-                  }
-                  """
-              )
+                                    @Embeddable
+                                    public class EmbeddableObject {
+                                        private int field;
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -234,29 +234,29 @@ class RemoveEmbeddableIdTest implements RewriteTest {
         void noChangeIfNotReferencedByEmbeddedId() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import javax.persistence.EmbeddedId;
-                  import javax.persistence.Entity;
+                    java(
+                            """
+                                    import javax.persistence.EmbeddedId;
+                                    import javax.persistence.Entity;
 
-                  @Entity
-                  public class MainEntity {
-                     private EmbeddableObject eo;
-                  }
-                  """
-              ),
-              java(
-                """
-                  import javax.persistence.Embeddable;
-                  import javax.persistence.Id;
+                                    @Entity
+                                    public class MainEntity {
+                                       private EmbeddableObject eo;
+                                    }
+                                    """
+                    ),
+                    java(
+                            """
+                                    import javax.persistence.Embeddable;
+                                    import javax.persistence.Id;
 
-                  @Embeddable
-                  public class EmbeddableObject {
-                      @Id
-                      private int field;
-                  }
-                  """
-              )
+                                    @Embeddable
+                                    public class EmbeddableObject {
+                                        @Id
+                                        private int field;
+                                    }
+                                    """
+                    )
             );
         }
     }

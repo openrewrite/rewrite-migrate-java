@@ -34,8 +34,8 @@ class UseLombokSetterTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new UseLombokSetter())
-          .parser(JavaParser.fromJavaVersion()
-            .logCompilationWarningsAndErrors(true));
+                .parser(JavaParser.fromJavaVersion()
+                        .logCompilationWarningsAndErrors(true));
     }
 
     int foo;
@@ -44,427 +44,427 @@ class UseLombokSetterTest implements RewriteTest {
     @Test
     void replaceSetter() {
         rewriteRun(// language=java
-          java(
-            """
-              class A {
+                java(
+                        """
+                                class A {
 
-                  int foo = 9;
+                                    int foo = 9;
 
-                  public void setFoo(int foo) {
-                      this.foo = foo;
-                  }
-              }
-              """,
-            """
-              import lombok.Setter;
+                                    public void setFoo(int foo) {
+                                        this.foo = foo;
+                                    }
+                                }
+                                """,
+                        """
+                                import lombok.Setter;
 
-              class A {
+                                class A {
 
-                  @Setter
-                  int foo = 9;
-              }
-              """
-          )
+                                    @Setter
+                                    int foo = 9;
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void replaceSetterWhenArgNameWithUnderscore() {
         rewriteRun(// language=java
-          java(
-            """
-              class A {
+                java(
+                        """
+                                class A {
 
-                  int foo = 9;
+                                    int foo = 9;
 
-                  public void setFoo(int foo_) {
-                      this.foo = foo_;
-                  }
-              }
-              """,
-            """
-              import lombok.Setter;
+                                    public void setFoo(int foo_) {
+                                        this.foo = foo_;
+                                    }
+                                }
+                                """,
+                        """
+                                import lombok.Setter;
 
-              class A {
+                                class A {
 
-                  @Setter
-                  int foo = 9;
-              }
-              """
-          )
+                                    @Setter
+                                    int foo = 9;
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void replaceSetterWhenArgNameWithUnderscoreAndUnqualifiedFieldAccess() {
         rewriteRun(// language=java
-          java(
-            """
-              class A {
+                java(
+                        """
+                                class A {
 
-                  int foo = 9;
+                                    int foo = 9;
 
-                  public void setFoo(int foo_) {
-                      foo = foo_;
-                  }
-              }
-              """,
-            """
-              import lombok.Setter;
+                                    public void setFoo(int foo_) {
+                                        foo = foo_;
+                                    }
+                                }
+                                """,
+                        """
+                                import lombok.Setter;
 
-              class A {
+                                class A {
 
-                  @Setter
-                  int foo = 9;
-              }
-              """
-          )
+                                    @Setter
+                                    int foo = 9;
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void tolerantToNonstandardParameterNames() {
         rewriteRun(// language=java
-          java(
-            """
-              class A {
+                java(
+                        """
+                                class A {
 
-                  int foo = 9;
+                                    int foo = 9;
 
-                  public void setFoo(int fub) {
-                      this.foo = fub;
-                  }
-              }
-              """,
-            """
-              import lombok.Setter;
+                                    public void setFoo(int fub) {
+                                        this.foo = fub;
+                                    }
+                                }
+                                """,
+                        """
+                                import lombok.Setter;
 
-              class A {
+                                class A {
 
-                  @Setter
-                  int foo = 9;
-              }
-              """
-          )
+                                    @Setter
+                                    int foo = 9;
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void replacePackageSetter() {
         rewriteRun(// language=java
-          java(
-            """
-              class A {
+                java(
+                        """
+                                class A {
 
-                  int foo = 9;
+                                    int foo = 9;
 
-                  void setFoo(int foo) {
-                      this.foo = foo;
-                  }
-              }
-              """,
-            """
-              import lombok.AccessLevel;
-              import lombok.Setter;
+                                    void setFoo(int foo) {
+                                        this.foo = foo;
+                                    }
+                                }
+                                """,
+                        """
+                                import lombok.AccessLevel;
+                                import lombok.Setter;
 
-              class A {
+                                class A {
 
-                  @Setter(AccessLevel.PACKAGE)
-                  int foo = 9;
-              }
-              """
-          )
+                                    @Setter(AccessLevel.PACKAGE)
+                                    int foo = 9;
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void replaceProtectedSetter() {
         rewriteRun(// language=java
-          java(
-            """
-              class A {
+                java(
+                        """
+                                class A {
 
-                  int foo = 9;
+                                    int foo = 9;
 
-                  protected void setFoo(int foo) {
-                      this.foo = foo;
-                  }
-              }
-              """,
-            """
-              import lombok.AccessLevel;
-              import lombok.Setter;
+                                    protected void setFoo(int foo) {
+                                        this.foo = foo;
+                                    }
+                                }
+                                """,
+                        """
+                                import lombok.AccessLevel;
+                                import lombok.Setter;
 
-              class A {
+                                class A {
 
-                  @Setter(AccessLevel.PROTECTED)
-                  int foo = 9;
-              }
-              """
-          )
+                                    @Setter(AccessLevel.PROTECTED)
+                                    int foo = 9;
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void replacePrivateSetter() {
         rewriteRun(// language=java
-          java(
-            """
-              class A {
+                java(
+                        """
+                                class A {
 
-                  int foo = 9;
+                                    int foo = 9;
 
-                  private void setFoo(int foo) {
-                      this.foo = foo;
-                  }
-              }
-              """,
-            """
-              import lombok.AccessLevel;
-              import lombok.Setter;
+                                    private void setFoo(int foo) {
+                                        this.foo = foo;
+                                    }
+                                }
+                                """,
+                        """
+                                import lombok.AccessLevel;
+                                import lombok.Setter;
 
-              class A {
+                                class A {
 
-                  @Setter(AccessLevel.PRIVATE)
-                  int foo = 9;
-              }
-              """
-          )
+                                    @Setter(AccessLevel.PRIVATE)
+                                    int foo = 9;
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void replacePrivateSetterAnnotated() {
         rewriteRun(// language=java
-          java(
-            """
-              class A {
+                java(
+                        """
+                                class A {
 
-                  int foo = 9;
+                                    int foo = 9;
 
-                  @Deprecated
-                  private void setFoo(int foo) {
-                      this.foo = foo;
-                  }
-              }
-              """,
-            """
-              import lombok.AccessLevel;
-              import lombok.Setter;
+                                    @Deprecated
+                                    private void setFoo(int foo) {
+                                        this.foo = foo;
+                                    }
+                                }
+                                """,
+                        """
+                                import lombok.AccessLevel;
+                                import lombok.Setter;
 
-              class A {
+                                class A {
 
-                  @Setter(value = AccessLevel.PRIVATE, onMethod_ = {@Deprecated})
-                  int foo = 9;
-              }
-              """
-          )
+                                    @Setter(value = AccessLevel.PRIVATE, onMethod_ = {@Deprecated})
+                                    int foo = 9;
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void replaceJustTheMatchingSetter() {
         rewriteRun(// language=java
-          java(
-            """
-              class A {
+                java(
+                        """
+                                class A {
 
-                  int foo = 9;
+                                    int foo = 9;
 
-                  int ba;
+                                    int ba;
 
-                  public A() {
-                      ba = 1;
-                  }
+                                    public A() {
+                                        ba = 1;
+                                    }
 
-                  public void setFoo(int foo) {
-                      this.foo = foo;
-                  }
+                                    public void setFoo(int foo) {
+                                        this.foo = foo;
+                                    }
 
-                  public void setMoo(int foo) {//method name wrong
-                      this.foo = foo;
-                  }
-              }
-              """,
-            """
-              import lombok.Setter;
+                                    public void setMoo(int foo) {//method name wrong
+                                        this.foo = foo;
+                                    }
+                                }
+                                """,
+                        """
+                                import lombok.Setter;
 
-              class A {
+                                class A {
 
-                  @Setter
-                  int foo = 9;
+                                    @Setter
+                                    int foo = 9;
 
-                  int ba;
+                                    int ba;
 
-                  public A() {
-                      ba = 1;
-                  }
+                                    public A() {
+                                        ba = 1;
+                                    }
 
-                  public void setMoo(int foo) {//method name wrong
-                      this.foo = foo;
-                  }
-              }
-              """
-          )
+                                    public void setMoo(int foo) {//method name wrong
+                                        this.foo = foo;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void replacePrimitiveBoolean() {
         rewriteRun(// language=java
-          java(
-            """
-              class A {
+                java(
+                        """
+                                class A {
 
-                  boolean foo = true;
+                                    boolean foo = true;
 
-                  public void setFoo(boolean foo) {
-                      this.foo =  foo;
-                  }
-              }
-              """,
-            """
-              import lombok.Setter;
+                                    public void setFoo(boolean foo) {
+                                        this.foo =  foo;
+                                    }
+                                }
+                                """,
+                        """
+                                import lombok.Setter;
 
-              class A {
+                                class A {
 
-                  @Setter
-                  boolean foo = true;
-              }
-              """
-          )
+                                    @Setter
+                                    boolean foo = true;
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void replacePrimitiveBooleanSetterWithIsPrefix() {
         rewriteRun(// language=java
-          java(
-            """
-              class A {
+                java(
+                        """
+                                class A {
 
-                  boolean isFoo;
+                                    boolean isFoo;
 
-                  public void setFoo(boolean isFoo) {
-                      this.isFoo = isFoo;
-                  }
-              }
-              """,
-            """
-              import lombok.Setter;
+                                    public void setFoo(boolean isFoo) {
+                                        this.isFoo = isFoo;
+                                    }
+                                }
+                                """,
+                        """
+                                import lombok.Setter;
 
-              class A {
+                                class A {
 
-                  @Setter
-                  boolean isFoo;
-              }
-              """
-          )
+                                    @Setter
+                                    boolean isFoo;
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void replaceBoolean() {
         rewriteRun(// language=java
-          java(
-            """
-              class A {
+                java(
+                        """
+                                class A {
 
-                  Boolean foo = true;
+                                    Boolean foo = true;
 
-                  public void setFoo(Boolean foo) {
-                      this.foo =  foo;
-                  }
-              }
-              """,
-            """
-              import lombok.Setter;
+                                    public void setFoo(Boolean foo) {
+                                        this.foo =  foo;
+                                    }
+                                }
+                                """,
+                        """
+                                import lombok.Setter;
 
-              class A {
+                                class A {
 
-                  @Setter
-                  Boolean foo = true;
-              }
-              """
-          )
+                                    @Setter
+                                    Boolean foo = true;
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void annotateOnlyFields() {
         rewriteRun(// language=java
-          java(
-            """
-              class A {
+                java(
+                        """
+                                class A {
 
-                  int foo = 9;
+                                    int foo = 9;
 
-                  public void setFoo(int foo) {
-                      this.foo = foo;
-                  }
+                                    public void setFoo(int foo) {
+                                        this.foo = foo;
+                                    }
 
-                  public void unrelated1(int foo) {
-                  }
-                  public void unrelated2() {
-                      int foo = 10;
-                  }
-              }
-              """,
-            """
-              import lombok.Setter;
+                                    public void unrelated1(int foo) {
+                                    }
+                                    public void unrelated2() {
+                                        int foo = 10;
+                                    }
+                                }
+                                """,
+                        """
+                                import lombok.Setter;
 
-              class A {
+                                class A {
 
-                  @Setter
-                  int foo = 9;
+                                    @Setter
+                                    int foo = 9;
 
-                  public void unrelated1(int foo) {
-                  }
-                  public void unrelated2() {
-                      int foo = 10;
-                  }
-              }
-              """
-          )
+                                    public void unrelated1(int foo) {
+                                    }
+                                    public void unrelated2() {
+                                        int foo = 10;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void annotateOnlyFields2() {
         rewriteRun(// language=java
-          java(
-            """
-              class A {
+                java(
+                        """
+                                class A {
 
-                  public void setFoo(int foo) {
-                      this.foo = foo;
-                  }
+                                    public void setFoo(int foo) {
+                                        this.foo = foo;
+                                    }
 
-                  public void unrelated1(int foo) {
-                  }
-                  public void unrelated2() {
-                      int foo = 10;
-                  }
+                                    public void unrelated1(int foo) {
+                                    }
+                                    public void unrelated2() {
+                                        int foo = 10;
+                                    }
 
-                  int foo = 9;
-              }
-              """,
-            """
-              import lombok.Setter;
+                                    int foo = 9;
+                                }
+                                """,
+                        """
+                                import lombok.Setter;
 
-              class A {
+                                class A {
 
-                  public void unrelated1(int foo) {
-                  }
-                  public void unrelated2() {
-                      int foo = 10;
-                  }
+                                    public void unrelated1(int foo) {
+                                    }
+                                    public void unrelated2() {
+                                        int foo = 10;
+                                    }
 
-                  @Setter
-                  int foo = 9;
-              }
-              """
-          )
+                                    @Setter
+                                    int foo = 9;
+                                }
+                                """
+                )
         );
     }
 
@@ -472,29 +472,29 @@ class UseLombokSetterTest implements RewriteTest {
     @Test
     void addOnMethodArgIfAnnotated() {
         rewriteRun(// language=java
-          java(
-            """
-              class A {
+                java(
+                        """
+                                class A {
 
-                  int foo = 9;
+                                    int foo = 9;
 
-                  @Deprecated
-                  @SuppressWarnings("deprecation")
-                  public void setFoo(int fub) {
-                      this.foo = fub;
-                  }
-              }
-              """,
-			"""
-              import lombok.Setter;
+                                    @Deprecated
+                                    @SuppressWarnings("deprecation")
+                                    public void setFoo(int fub) {
+                                        this.foo = fub;
+                                    }
+                                }
+                                """,
+                        """
+                                import lombok.Setter;
 
-              class A {
+                                class A {
 
-                  @Setter(onMethod_ = {@Deprecated, @SuppressWarnings("deprecation")})
-                  int foo = 9;
-              }
-              """
-          )
+                                    @Setter(onMethod_ = {@Deprecated, @SuppressWarnings("deprecation")})
+                                    int foo = 9;
+                                }
+                                """
+                )
         );
     }
 
@@ -502,28 +502,28 @@ class UseLombokSetterTest implements RewriteTest {
     @Test
     void replaceSetterIfOverwrite() {
         rewriteRun(// language=java
-          java(
-            """
-              class A {
+                java(
+                        """
+                                class A {
 
-                  int foo = 9;
+                                    int foo = 9;
 
-                  @Override
-                  public void setFoo(int foo) {
-                      this.foo = foo;
-                  }
-              }
-              """,
-            """
-              import lombok.Setter;
+                                    @Override
+                                    public void setFoo(int foo) {
+                                        this.foo = foo;
+                                    }
+                                }
+                                """,
+                        """
+                                import lombok.Setter;
 
-              class A {
+                                class A {
 
-                  @Setter
-                  int foo = 9;
-              }
-              """
-          )
+                                    @Setter
+                                    int foo = 9;
+                                }
+                                """
+                )
         );
     }
 
@@ -533,222 +533,222 @@ class UseLombokSetterTest implements RewriteTest {
         @Test
         void noChangeWhenMethodNameDoesntMatch() {
             rewriteRun(// language=java
-              java(
-                """
-                  class A {
+                    java(
+                            """
+                                    class A {
 
-                      int foo = 9;
+                                        int foo = 9;
 
-                      public A() {
-                      }
+                                        public A() {
+                                        }
 
-                      public void setfoo(int foo) {//method name wrong
-                          this.foo = foo;
-                      }
-                  }
-                  """
-              )
+                                        public void setfoo(int foo) {//method name wrong
+                                            this.foo = foo;
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void noChangeWhenParameterTypeDoesntMatch() {
             rewriteRun(// language=java
-              java(
-                """
-                  class A {
+                    java(
+                            """
+                                    class A {
 
-                      int foo = 9;
+                                        int foo = 9;
 
-                      public A() {
-                      }
+                                        public A() {
+                                        }
 
-                      public void setFoo(long foo) {//parameter type wrong
-                          this.foo = (int) foo;
-                      }
-                  }
-                  """
-              )
+                                        public void setFoo(long foo) {//parameter type wrong
+                                            this.foo = (int) foo;
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void noChangeWhenFieldIsNotAssigned() {
             rewriteRun(// language=java
-              java(
-                """
-                  class A {
+                    java(
+                            """
+                                    class A {
 
-                      int foo = 9;
-                      int ba = 10;
+                                        int foo = 9;
+                                        int ba = 10;
 
-                      public A() {
-                      }
+                                        public A() {
+                                        }
 
-                      public void setFoo(int foo) {
-                          int foo = foo;
-                      }
-                  }
-                  """
-              )
+                                        public void setFoo(int foo) {
+                                            int foo = foo;
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void noChangeWhenDifferentFieldIsAssigned() {
             rewriteRun(// language=java
-              java(
-                """
-                  class A {
+                    java(
+                            """
+                                    class A {
 
-                      int foo = 9;
-                      int ba = 10;
+                                        int foo = 9;
+                                        int ba = 10;
 
-                      public A() {
-                      }
+                                        public A() {
+                                        }
 
-                      public void setFoo(int foo) {
-                          this.ba = foo; //assigns wrong variable
-                      }
-                  }
-                  """
-              )
+                                        public void setFoo(int foo) {
+                                            this.ba = foo; //assigns wrong variable
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void noChangeWhenSideEffects1() {
             rewriteRun(// language=java
-              java(
-                """
-                  class A {
+                    java(
+                            """
+                                    class A {
 
-                      int foo = 9;
-                      int ba = 10;
+                                        int foo = 9;
+                                        int ba = 10;
 
-                      public A() {
-                      }
+                                        public A() {
+                                        }
 
-                      public void setFoo(int foo) {
-                          foo++;//does extra stuff
-                          this.foo = foo;
-                      }
-                  }
-                  """
-              )
+                                        public void setFoo(int foo) {
+                                            foo++;//does extra stuff
+                                            this.foo = foo;
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void noChangeWhenParameterIsTransformed() {
             rewriteRun(// language=java
-              java(
-                """
-                  class A {
+                    java(
+                            """
+                                    class A {
 
-                      String name;
+                                        String name;
 
-                      public void setName(String name) {
-                          this.name = name.trim();
-                      }
-                  }
-                  """
-              )
+                                        public void setName(String name) {
+                                            this.name = name.trim();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void noChangeWhenParameterIsCopied() {
             rewriteRun(// language=java
-              java(
-                """
-                  import java.util.ArrayList;
-                  import java.util.List;
+                    java(
+                            """
+                                    import java.util.ArrayList;
+                                    import java.util.List;
 
-                  class A {
+                                    class A {
 
-                      List<String> items;
+                                        List<String> items;
 
-                      public void setItems(List<String> items) {
-                          this.items = new ArrayList<>(items);
-                      }
-                  }
-                  """
-              )
+                                        public void setItems(List<String> items) {
+                                            this.items = new ArrayList<>(items);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void noChangeWhenConstantIsAssigned() {
             rewriteRun(// language=java
-              java(
-                """
-                  class A {
+                    java(
+                            """
+                                    class A {
 
-                      int foo = 9;
+                                        int foo = 9;
 
-                      public void setFoo(int foo) {
-                          this.foo = 5;
-                      }
-                  }
-                  """
-              )
+                                        public void setFoo(int foo) {
+                                            this.foo = 5;
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void noChangeWhenOtherFieldIsAssigned() {
             rewriteRun(// language=java
-              java(
-                """
-                  class A {
+                    java(
+                            """
+                                    class A {
 
-                      int foo = 9;
-                      int ba = 10;
+                                        int foo = 9;
+                                        int ba = 10;
 
-                      public void setFoo(int foo) {
-                          this.foo = ba;
-                      }
-                  }
-                  """
-              )
+                                        public void setFoo(int foo) {
+                                            this.foo = ba;
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void doesNotReplacePrimitiveBooleanSetterWithWrongLombokName() {
             rewriteRun(// language=java
-              java(
-                """
-                  class A {
+                    java(
+                            """
+                                    class A {
 
-                      boolean isFoo;
+                                        boolean isFoo;
 
-                      public void setIsFoo(boolean isFoo) {
-                          this.isFoo = isFoo;
-                      }
-                  }
-                  """
-              )
+                                        public void setIsFoo(boolean isFoo) {
+                                            this.isFoo = isFoo;
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void noChangeNestedClassSetter() {
             rewriteRun(// language=java
-              java(
-                """
-                  class Outer {
-                      int foo = 9;
+                    java(
+                            """
+                                    class Outer {
+                                        int foo = 9;
 
-                      class Inner {
-                          public void setFoo(int foo) {
-                              Outer.this.foo = foo;
-                          }
-                      }
-                  }
-                  """
-              )
+                                        class Inner {
+                                            public void setFoo(int foo) {
+                                                Outer.this.foo = foo;
+                                            }
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -756,16 +756,16 @@ class UseLombokSetterTest implements RewriteTest {
         @Test
         void noChangeWhenInstanceMethodAccessesStaticField() {
             rewriteRun(// language=java
-              java(
-                """
-                  class A {
-                      static int field;
-                      void setField(int field) {
-                          A.field = field;
-                      }
-                  }
-                  """
-              )
+                    java(
+                            """
+                                    class A {
+                                        static int field;
+                                        void setField(int field) {
+                                            A.field = field;
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -773,16 +773,16 @@ class UseLombokSetterTest implements RewriteTest {
         @Test
         void noChangeWhenInstanceMethodAccessesStaticFieldWithThis() {
             rewriteRun(// language=java
-              java(
-                """
-                  class A {
-                      static int field;
-                      void setField(int field) {
-                          this.field = field;
-                      }
-                  }
-                  """
-              )
+                    java(
+                            """
+                                    class A {
+                                        static int field;
+                                        void setField(int field) {
+                                            this.field = field;
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -790,24 +790,24 @@ class UseLombokSetterTest implements RewriteTest {
         @Test
         void noChangeWhenMethodSetsFieldOfAnotherObject() {
             rewriteRun(// language=java
-              java(
-                """
-                  public class A {
+                    java(
+                            """
+                                    public class A {
 
-                      private class Sample {
-                          public Long number;
-                      }
+                                        private class Sample {
+                                            public Long number;
+                                        }
 
-                      private class Inner {
-                          static Sample sample = null;
+                                        private class Inner {
+                                            static Sample sample = null;
 
-                          private void setNumber(Long value) {
-                              sample.number = value;
-                          }
-                      }
-                  }
-                  """
-              )
+                                            private void setNumber(Long value) {
+                                                sample.number = value;
+                                            }
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

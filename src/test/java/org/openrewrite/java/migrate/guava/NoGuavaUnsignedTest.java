@@ -28,8 +28,8 @@ class NoGuavaUnsignedTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipeFromResources("org.openrewrite.java.migrate.guava.NoGuava")
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"));
+                .recipeFromResources("org.openrewrite.java.migrate.guava.NoGuava")
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"));
     }
 
     @DocumentExample
@@ -37,26 +37,26 @@ class NoGuavaUnsignedTest implements RewriteTest {
     void unsignedInts() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.primitives.UnsignedInts;
+                java(
+                        """
+                                import com.google.common.primitives.UnsignedInts;
 
-              class Test {
-                  int compare = UnsignedInts.compare(1, 2);
-                  int divide = UnsignedInts.divide(6, 3);
-                  int remainder = UnsignedInts.remainder(7, 3);
-                  int parse = UnsignedInts.parseUnsignedInt("42");
-              }
-              """,
-            """
-              class Test {
-                  int compare = Integer.compareUnsigned(1, 2);
-                  int divide = Integer.divideUnsigned(6, 3);
-                  int remainder = Integer.remainderUnsigned(7, 3);
-                  int parse = Integer.parseUnsignedInt("42");
-              }
-              """
-          )
+                                class Test {
+                                    int compare = UnsignedInts.compare(1, 2);
+                                    int divide = UnsignedInts.divide(6, 3);
+                                    int remainder = UnsignedInts.remainder(7, 3);
+                                    int parse = UnsignedInts.parseUnsignedInt("42");
+                                }
+                                """,
+                        """
+                                class Test {
+                                    int compare = Integer.compareUnsigned(1, 2);
+                                    int divide = Integer.divideUnsigned(6, 3);
+                                    int remainder = Integer.remainderUnsigned(7, 3);
+                                    int parse = Integer.parseUnsignedInt("42");
+                                }
+                                """
+                )
         );
     }
 
@@ -64,23 +64,23 @@ class NoGuavaUnsignedTest implements RewriteTest {
     void radixOverloads() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.primitives.UnsignedInts;
-              import com.google.common.primitives.UnsignedLongs;
+                java(
+                        """
+                                import com.google.common.primitives.UnsignedInts;
+                                import com.google.common.primitives.UnsignedLongs;
 
-              class Test {
-                  int i = UnsignedInts.parseUnsignedInt("ff", 16);
-                  long l = UnsignedLongs.parseUnsignedLong("ff", 16);
-              }
-              """,
-            """
-              class Test {
-                  int i = Integer.parseUnsignedInt("ff", 16);
-                  long l = Long.parseUnsignedLong("ff", 16);
-              }
-              """
-          )
+                                class Test {
+                                    int i = UnsignedInts.parseUnsignedInt("ff", 16);
+                                    long l = UnsignedLongs.parseUnsignedLong("ff", 16);
+                                }
+                                """,
+                        """
+                                class Test {
+                                    int i = Integer.parseUnsignedInt("ff", 16);
+                                    long l = Long.parseUnsignedLong("ff", 16);
+                                }
+                                """
+                )
         );
     }
 
@@ -88,26 +88,26 @@ class NoGuavaUnsignedTest implements RewriteTest {
     void unsignedLongs() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.primitives.UnsignedLongs;
+                java(
+                        """
+                                import com.google.common.primitives.UnsignedLongs;
 
-              class Test {
-                  int compare = UnsignedLongs.compare(1L, 2L);
-                  long divide = UnsignedLongs.divide(6L, 3L);
-                  long remainder = UnsignedLongs.remainder(7L, 3L);
-                  long parse = UnsignedLongs.parseUnsignedLong("42");
-              }
-              """,
-            """
-              class Test {
-                  int compare = Long.compareUnsigned(1L, 2L);
-                  long divide = Long.divideUnsigned(6L, 3L);
-                  long remainder = Long.remainderUnsigned(7L, 3L);
-                  long parse = Long.parseUnsignedLong("42");
-              }
-              """
-          )
+                                class Test {
+                                    int compare = UnsignedLongs.compare(1L, 2L);
+                                    long divide = UnsignedLongs.divide(6L, 3L);
+                                    long remainder = UnsignedLongs.remainder(7L, 3L);
+                                    long parse = UnsignedLongs.parseUnsignedLong("42");
+                                }
+                                """,
+                        """
+                                class Test {
+                                    int compare = Long.compareUnsigned(1L, 2L);
+                                    long divide = Long.divideUnsigned(6L, 3L);
+                                    long remainder = Long.remainderUnsigned(7L, 3L);
+                                    long parse = Long.parseUnsignedLong("42");
+                                }
+                                """
+                )
         );
     }
 }

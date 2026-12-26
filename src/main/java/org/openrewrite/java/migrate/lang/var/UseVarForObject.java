@@ -35,7 +35,7 @@ public class UseVarForObject extends Recipe {
 
 
     String description = "Try to apply local variable type inference `var` to variables containing Objects where possible. " +
-               "This recipe will not touch variable declarations with generics or initializers containing ternary operators.";
+            "This recipe will not touch variable declarations with generics or initializers containing ternary operators.";
 
 
     @Override
@@ -67,7 +67,7 @@ public class UseVarForObject extends Recipe {
             }
 
             if (vd.getType() instanceof JavaType.FullyQualified) {
-                maybeRemoveImport( (JavaType.FullyQualified) vd.getType() );
+                maybeRemoveImport((JavaType.FullyQualified) vd.getType());
             }
 
             return DeclarationCheck.transformToVar(vd);

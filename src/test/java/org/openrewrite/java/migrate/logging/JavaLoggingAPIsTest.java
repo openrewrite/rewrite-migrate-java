@@ -29,9 +29,9 @@ class JavaLoggingAPIsTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(Environment.builder()
-          .scanRuntimeClasspath("org.openrewrite.java.migrate.logging")
-          .build()
-          .activateRecipes("org.openrewrite.java.migrate.logging.JavaLoggingAPIs"));
+                .scanRuntimeClasspath("org.openrewrite.java.migrate.logging")
+                .build()
+                .activateRecipes("org.openrewrite.java.migrate.logging.JavaLoggingAPIs"));
     }
 
     @DocumentExample
@@ -39,26 +39,26 @@ class JavaLoggingAPIsTest implements RewriteTest {
     void loggingMXBeanToPlatformLoggingMXBean() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.logging.LoggingMXBean;
+                java(
+                        """
+                                import java.util.logging.LoggingMXBean;
 
-              class Test {
-                  static void method() {
-                      LoggingMXBean loggingBean = null;
-                  }
-              }
-              """,
-            """
-              import java.lang.management.PlatformLoggingMXBean;
+                                class Test {
+                                    static void method() {
+                                        LoggingMXBean loggingBean = null;
+                                    }
+                                }
+                                """,
+                        """
+                                import java.lang.management.PlatformLoggingMXBean;
 
-              class Test {
-                  static void method() {
-                      PlatformLoggingMXBean loggingBean = null;
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    static void method() {
+                                        PlatformLoggingMXBean loggingBean = null;
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

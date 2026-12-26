@@ -39,9 +39,9 @@ class AddJaxwsRuntimeGradleTest implements RewriteTest {
     }
 
     @CsvSource({
-      "implementation,implementation", "implementation,runtimeOnly",
-      "testImplementation,implementation", "testImplementation,runtimeOnly",
-      "testImplementation,testImplementation", "testImplementation,testRuntimeOnly"
+            "implementation,implementation", "implementation,runtimeOnly",
+            "testImplementation,implementation", "testImplementation,runtimeOnly",
+            "testImplementation,testImplementation", "testImplementation,testRuntimeOnly"
     })
     @ParameterizedTest
     void providerAvailableToApi(String apiConfiguration, String providerConfiguration) {
@@ -54,14 +54,14 @@ class AddJaxwsRuntimeGradleTest implements RewriteTest {
     void onlyProviderDoesNotSatisfyMainApi(String providerConfiguration) {
         var declarations = declarations("implementation", providerConfiguration, "org.apache.cxf", "cxf-rt-frontend-jaxws", "3.5.5");
         rewriteRun(buildGradle(script(declarations), spec -> spec.markers(project("app", declarations))
-          .after(after -> metro(after, "compileOnly"))));
+                .after(after -> metro(after, "compileOnly"))));
     }
 
     @Test
     void providedMainProviderStillNeedsTestCoverage() {
         var declarations = declarations("implementation", "compileOnly", "org.apache.cxf", "cxf-rt-frontend-jaxws", "3.5.5");
         rewriteRun(buildGradle(script(declarations), spec -> spec.markers(project("app", declarations))
-          .after(after -> metro(after, "testImplementation"))));
+                .after(after -> metro(after, "testImplementation"))));
     }
 
     @Test
@@ -69,9 +69,9 @@ class AddJaxwsRuntimeGradleTest implements RewriteTest {
         var declarations = new LinkedHashMap<String, List<ResolvedDependency>>();
         declarations.put("implementation", List.of(api()));
         rewriteRun(
-          spec -> spec.cycles(3).expectedCyclesThatMakeChanges(1),
-          buildGradle(script(declarations), spec -> spec.markers(project("app", declarations))
-            .after(after -> metro(after, "compileOnly", "testImplementation")))
+                spec -> spec.cycles(3).expectedCyclesThatMakeChanges(1),
+                buildGradle(script(declarations), spec -> spec.markers(project("app", declarations))
+                        .after(after -> metro(after, "compileOnly", "testImplementation")))
         );
     }
 
@@ -80,7 +80,7 @@ class AddJaxwsRuntimeGradleTest implements RewriteTest {
         var declarations = new LinkedHashMap<String, List<ResolvedDependency>>();
         declarations.put("testImplementation", List.of(api()));
         rewriteRun(buildGradle(script(declarations), spec -> spec.markers(project("app", declarations))
-          .after(after -> metro(after, "testImplementation"))));
+                .after(after -> metro(after, "testImplementation"))));
     }
 
     @Test
@@ -109,7 +109,7 @@ class AddJaxwsRuntimeGradleTest implements RewriteTest {
     void onlyMetroDoesNotSatisfyMainApi() {
         var declarations = declarations("implementation", "testImplementation", "com.sun.xml.ws", "jaxws-rt", "2.3.7");
         rewriteRun(buildGradle(script(declarations), spec -> spec.markers(project("app", declarations))
-          .after(after -> metro(after, "compileOnly", "testImplementation"))));
+                .after(after -> metro(after, "compileOnly", "testImplementation"))));
     }
 
     @CsvSource({"org.apache.cxf,cxf-rt-transports-http,3.5.5", "org.springframework.ws,spring-ws-core,3.1.3", "org.apache.cxf,cxf-rt-frontend-jaxws,4.0.0"})
@@ -117,7 +117,7 @@ class AddJaxwsRuntimeGradleTest implements RewriteTest {
     void incompatibleOrUnrelatedProvider(String group, String artifact, String version) {
         var declarations = declarations("implementation", "implementation", group, artifact, version);
         rewriteRun(buildGradle(script(declarations), spec -> spec.markers(project("app", declarations))
-          .after(after -> metro(after, "compileOnly", "testImplementation"))));
+                .after(after -> metro(after, "compileOnly", "testImplementation"))));
     }
 
     @ParameterizedTest
@@ -132,7 +132,7 @@ class AddJaxwsRuntimeGradleTest implements RewriteTest {
         var declarations = new LinkedHashMap<String, List<ResolvedDependency>>();
         declarations.put("implementation", List.of(api(), provider));
         rewriteRun(buildGradle(script(declarations), spec -> spec.markers(project("app", declarations))
-          .after(after -> metro(after, "compileOnly", "testImplementation"))));
+                .after(after -> metro(after, "compileOnly", "testImplementation"))));
     }
 
     @Test
@@ -149,14 +149,14 @@ class AddJaxwsRuntimeGradleTest implements RewriteTest {
         ResolvedDependency cxf = dependency("org.apache.cxf", "cxf-rt-frontend-jaxws", "3.5.5");
         GradleDependencyConfiguration classpath = configuration("classpath", true, List.of(cxf));
         GradleProject project = project("app", declarations).withBuildscript(new GradleBuildscript(UUID.randomUUID(),
-          List.of(MavenRepository.MAVEN_CENTRAL), Map.of("classpath", classpath)));
+                List.of(MavenRepository.MAVEN_CENTRAL), Map.of("classpath", classpath)));
         String before = """
-          buildscript {
-              repositories { mavenCentral() }
-              dependencies { classpath 'org.apache.cxf:cxf-rt-frontend-jaxws:3.5.5' }
-          }
+                buildscript {
+                    repositories { mavenCentral() }
+                    dependencies { classpath 'org.apache.cxf:cxf-rt-frontend-jaxws:3.5.5' }
+                }
 
-          """ + script(declarations);
+                """ + script(declarations);
         rewriteRun(buildGradle(before, spec -> spec.markers(project).after(after -> {
             assertThat(after.substring(0, after.indexOf("apply plugin"))).doesNotContain("com.sun.xml.ws");
             return metro(after, "compileOnly", "testImplementation");
@@ -169,9 +169,9 @@ class AddJaxwsRuntimeGradleTest implements RewriteTest {
         var missing = new LinkedHashMap<String, List<ResolvedDependency>>();
         missing.put("implementation", List.of(api()));
         rewriteRun(
-          buildGradle(script(provider), spec -> spec.path("provider/build.gradle").markers(project("provider", provider))),
-          buildGradle(script(missing), spec -> spec.path("missing/build.gradle").markers(project("missing", missing))
-            .after(after -> metro(after, "compileOnly", "testImplementation")))
+                buildGradle(script(provider), spec -> spec.path("provider/build.gradle").markers(project("provider", provider))),
+                buildGradle(script(missing), spec -> spec.path("missing/build.gradle").markers(project("missing", missing))
+                        .after(after -> metro(after, "compileOnly", "testImplementation")))
         );
     }
 
@@ -197,19 +197,19 @@ class AddJaxwsRuntimeGradleTest implements RewriteTest {
         parents.put("uncoveredRuntimeClasspath", List.of("sharedApi"));
         GradleProject project = project("app", declarations, parents);
         String before = script(declarations).replace("dependencies {", """
-          configurations {
-              sharedApi { canBeResolved = false; canBeConsumed = false }
-              cxfProvider { canBeResolved = false; canBeConsumed = false }
-              coveredRuntimeClasspath {
-                  canBeResolved = true; canBeConsumed = false; canBeDeclared = false
-                  extendsFrom(%s)
-              }
-              uncoveredRuntimeClasspath {
-                  canBeResolved = true; canBeConsumed = false; canBeDeclared = false
-                  extendsFrom(sharedApi)
-              }
-          }
-          dependencies {""".formatted(String.join(", ", coveredParents)));
+                configurations {
+                    sharedApi { canBeResolved = false; canBeConsumed = false }
+                    cxfProvider { canBeResolved = false; canBeConsumed = false }
+                    coveredRuntimeClasspath {
+                        canBeResolved = true; canBeConsumed = false; canBeDeclared = false
+                        extendsFrom(%s)
+                    }
+                    uncoveredRuntimeClasspath {
+                        canBeResolved = true; canBeConsumed = false; canBeDeclared = false
+                        extendsFrom(sharedApi)
+                    }
+                }
+                dependencies {""".formatted(String.join(", ", coveredParents)));
         if (coveredHasApi && coveredHasProvider) {
             // The only existing declaration bucket is shared with an already-covered runtime.
             rewriteRun(buildGradle(before, spec -> spec.markers(project)));
@@ -234,18 +234,18 @@ class AddJaxwsRuntimeGradleTest implements RewriteTest {
         parents.put("functionalTestCompileClasspath", List.of("functionalTestImplementation"));
         parents.put("functionalTestRuntimeClasspath", List.of("functionalTestImplementation", "functionalTestRuntimeOnly"));
         String before = script(declarations).replace("dependencies {", """
-          sourceSets { integrationTest {}; functionalTest {} }
-          configurations.functionalTestImplementation.extendsFrom(configurations.integrationTestImplementation)
-          dependencies {""");
+                sourceSets { integrationTest {}; functionalTest {} }
+                configurations.functionalTestImplementation.extendsFrom(configurations.integrationTestImplementation)
+                dependencies {""");
         rewriteRun(
-          spec -> spec.cycles(3).expectedCyclesThatMakeChanges(1),
-          buildGradle(before, spec -> spec.markers(project("app", declarations, parents))
-            .after(after -> metro(after, "integrationTestRuntimeOnly")))
+                spec -> spec.cycles(3).expectedCyclesThatMakeChanges(1),
+                buildGradle(before, spec -> spec.markers(project("app", declarations, parents))
+                        .after(after -> metro(after, "integrationTestRuntimeOnly")))
         );
     }
 
     private static Map<String, List<ResolvedDependency>> declarations(String apiConfiguration, String providerConfiguration,
-                                                                     String group, String artifact, String version) {
+                                                                      String group, String artifact, String version) {
         var declarations = new LinkedHashMap<String, List<ResolvedDependency>>();
         declarations.computeIfAbsent(apiConfiguration, ignored -> new ArrayList<>()).add(api());
         declarations.computeIfAbsent(providerConfiguration, ignored -> new ArrayList<>()).add(dependency(group, artifact, version));
@@ -258,18 +258,18 @@ class AddJaxwsRuntimeGradleTest implements RewriteTest {
 
     private static ResolvedDependency dependency(String group, String artifact, String version) {
         List<GroupArtifact> exclusions = "org.apache.cxf".equals(group) && "cxf-rt-frontend-jaxws".equals(artifact) ?
-          List.of(new GroupArtifact("jakarta.xml.ws", "jakarta.xml.ws-api")) : List.of();
+                List.of(new GroupArtifact("jakarta.xml.ws", "jakarta.xml.ws-api")) : List.of();
         return ResolvedDependency.builder()
-          .gav(new ResolvedGroupArtifactVersion(null, group, artifact, version, null))
-          .requested(Dependency.builder().gav(new GroupArtifactVersion(group, artifact, version)).exclusions(exclusions).build())
-          .type("jar").build();
+                .gav(new ResolvedGroupArtifactVersion(null, group, artifact, version, null))
+                .requested(Dependency.builder().gav(new GroupArtifactVersion(group, artifact, version)).exclusions(exclusions).build())
+                .type("jar").build();
     }
 
     private static GradleDependencyConfiguration configuration(String name, boolean resolvable, List<ResolvedDependency> dependencies) {
         return GradleDependencyConfiguration.builder().name(name)
-          .isTransitive(true).isCanBeResolved(resolvable).isCanBeDeclared(!resolvable)
-          .extendsFrom(List.of()).requested(dependencies.stream().map(ResolvedDependency::getRequested).toList())
-          .directResolved(resolvable ? dependencies : List.of()).build();
+                .isTransitive(true).isCanBeResolved(resolvable).isCanBeDeclared(!resolvable)
+                .extendsFrom(List.of()).requested(dependencies.stream().map(ResolvedDependency::getRequested).toList())
+                .directResolved(resolvable ? dependencies : List.of()).build();
     }
 
     private static GradleProject project(String name, Map<String, List<ResolvedDependency>> declarations) {
@@ -300,7 +300,7 @@ class AddJaxwsRuntimeGradleTest implements RewriteTest {
             configurations.get(entry.getKey()).unsafeSetExtendsFrom(entry.getValue().stream().map(configurations::get).toList());
         }
         GradleProject project = GradleProject.builder().name(name).path(":" + name)
-          .mavenRepositories(List.of(MavenRepository.MAVEN_CENTRAL)).nameToConfiguration(configurations).build();
+                .mavenRepositories(List.of(MavenRepository.MAVEN_CENTRAL)).nameToConfiguration(configurations).build();
         // Verify actual reference identity: equal names on disconnected objects do not model Gradle inheritance.
         for (GradleDependencyConfiguration configuration : project.getConfigurations()) {
             assertThat(configuration.isCanBeDeclared()).isNotEqualTo(configuration.isCanBeResolved());
@@ -333,7 +333,7 @@ class AddJaxwsRuntimeGradleTest implements RewriteTest {
             if ("org.apache.cxf".equals(d.getGroupId()) && "cxf-rt-frontend-jaxws".equals(d.getArtifactId())) {
                 // A direct API declaration does not defeat Gradle's newest-version conflict resolution.
                 script.append("('").append(coordinate)
-                  .append("') { exclude group: 'jakarta.xml.ws', module: 'jakarta.xml.ws-api' }\n");
+                        .append("') { exclude group: 'jakarta.xml.ws', module: 'jakarta.xml.ws-api' }\n");
             } else {
                 script.append(" '").append(coordinate).append("'\n");
             }

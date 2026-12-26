@@ -46,7 +46,7 @@ class UpgradeEclipseJavaVersionTest implements RewriteTest {
                 "\t<classpathentry kind='lib' path='" + STANDARD_VM + "JavaSE-21'/>\r\n" +
                 "</classpath>\r\n";
         rewriteRun(xml(before, before.replace("J2SE-1.5/'", "JavaSE-25/'"),
-          spec -> spec.path("project/.classpath").noTrim()));
+                spec -> spec.path("project/.classpath").noTrim()));
     }
 
     @Test
@@ -57,10 +57,10 @@ class UpgradeEclipseJavaVersionTest implements RewriteTest {
                 "org.eclipse.jdt.core.compiler.compliance:26\r\n" +
                 "org.eclipse.jdt.core.compiler.codegen.targetPlatform=1.8";
         rewriteRun(spec -> spec.recipe(new UpgradeEclipseJavaVersion(8)),
-          properties(before, before.replace(" = 1.5  ", " = 1.8  "), spec -> spec.path(PREFS).noTrim()),
-          xml("<classpath><classpathentry kind='con' path='" + STANDARD_VM + "J2SE-1.5'/></classpath>",
-            "<classpath><classpathentry kind='con' path='" + STANDARD_VM + "JavaSE-1.8'/></classpath>",
-            spec -> spec.path("project/.classpath"))
+                properties(before, before.replace(" = 1.5  ", " = 1.8  "), spec -> spec.path(PREFS).noTrim()),
+                xml("<classpath><classpathentry kind='con' path='" + STANDARD_VM + "J2SE-1.5'/></classpath>",
+                        "<classpath><classpathentry kind='con' path='" + STANDARD_VM + "JavaSE-1.8'/></classpath>",
+                        spec -> spec.path("project/.classpath"))
         );
     }
 
@@ -76,13 +76,13 @@ class UpgradeEclipseJavaVersionTest implements RewriteTest {
         String upgraded = manifest.replace("Environment: J2SE-1.5,", "Environment: JavaSE-25,")
                 .replace(" (version=1.5))", " (version=25))");
         rewriteRun(
-          text("org.eclipse.jdt.core.compiler.source=1.5",
-            "org.eclipse.jdt.core.compiler.source=25", spec -> spec.path(PREFS)),
-          text(manifest, upgraded, spec -> spec.path("project/META-INF/MANIFEST.MF").noTrim()),
-          text(manifest, spec -> spec.path("unrelated/META-INF/MANIFEST.MF").noTrim()),
-          text("org.eclipse.jdt.core.compiler.source=26",
-            spec -> spec.path("already-new/.settings/org.eclipse.jdt.core.prefs")),
-          text(manifest, spec -> spec.path("already-new/META-INF/MANIFEST.MF").noTrim())
+                text("org.eclipse.jdt.core.compiler.source=1.5",
+                        "org.eclipse.jdt.core.compiler.source=25", spec -> spec.path(PREFS)),
+                text(manifest, upgraded, spec -> spec.path("project/META-INF/MANIFEST.MF").noTrim()),
+                text(manifest, spec -> spec.path("unrelated/META-INF/MANIFEST.MF").noTrim()),
+                text("org.eclipse.jdt.core.compiler.source=26",
+                        spec -> spec.path("already-new/.settings/org.eclipse.jdt.core.prefs")),
+                text(manifest, spec -> spec.path("already-new/META-INF/MANIFEST.MF").noTrim())
         );
     }
 
@@ -98,10 +98,10 @@ class UpgradeEclipseJavaVersionTest implements RewriteTest {
                 Bundle-RequiredExecutionEnvironment: J2SE-1.5
                 """;
         rewriteRun(
-          text("org.eclipse.jdt.core.compiler.source=1.5", "org.eclipse.jdt.core.compiler.source=25",
-            spec -> spec.path(".settings/org.eclipse.jdt.core.prefs")),
-          text(manifest, manifest.replace("J2SE-\n 1.5", "JavaS\n E-25").replace("17.0.0", "25.0.0"),
-            spec -> spec.path("META-INF/MANIFEST.MF").noTrim())
+                text("org.eclipse.jdt.core.compiler.source=1.5", "org.eclipse.jdt.core.compiler.source=25",
+                        spec -> spec.path(".settings/org.eclipse.jdt.core.prefs")),
+                text(manifest, manifest.replace("J2SE-\n 1.5", "JavaS\n E-25").replace("17.0.0", "25.0.0"),
+                        spec -> spec.path("META-INF/MANIFEST.MF").noTrim())
         );
     }
 
@@ -109,16 +109,16 @@ class UpgradeEclipseJavaVersionTest implements RewriteTest {
     void leavesOtherFilesAndUnknownValuesAlone() {
         var oldSetting = "org.eclipse.jdt.core.compiler.source=1.5";
         rewriteRun(
-          text(oldSetting, spec -> spec.path("project/org.eclipse.jdt.core.prefs")),
-          text(oldSetting, spec -> spec.path("project/.settings/other.prefs")),
-          text(
-               """
-               org.eclipse.jdt.core.compiler.source=${java.version}
-               org.eclipse.jdt.core.compiler.release=enabled
-               """,
-                  spec -> spec.path(PREFS)),
-          xml("<unrelated><classpathentry kind='con' path='" + STANDARD_VM + "J2SE-1.5'/></unrelated>",
-            spec -> spec.path("project/.classpath"))
+                text(oldSetting, spec -> spec.path("project/org.eclipse.jdt.core.prefs")),
+                text(oldSetting, spec -> spec.path("project/.settings/other.prefs")),
+                text(
+                        """
+                                org.eclipse.jdt.core.compiler.source=${java.version}
+                                org.eclipse.jdt.core.compiler.release=enabled
+                                """,
+                        spec -> spec.path(PREFS)),
+                xml("<unrelated><classpathentry kind='con' path='" + STANDARD_VM + "J2SE-1.5'/></unrelated>",
+                        spec -> spec.path("project/.classpath"))
         );
     }
 }

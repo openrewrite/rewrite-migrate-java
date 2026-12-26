@@ -30,9 +30,9 @@ class AddMissingMethodImplementationTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(
-            new AddMissingMethodImplementation("I1", "*..* m1()",
-              "public void m1() { System.out.println(\"m1\"); }"))
-          .allSources(src -> src.markers(javaVersion(21)));
+                new AddMissingMethodImplementation("I1", "*..* m1()",
+                        "public void m1() { System.out.println(\"m1\"); }"))
+                .allSources(src -> src.markers(javaVersion(21)));
     }
 
     @DocumentExample
@@ -40,19 +40,19 @@ class AddMissingMethodImplementationTest implements RewriteTest {
     void happyPath() {
         //language=java
         rewriteRun(
-          java(
-            """
-              interface I1 {}
-              class C2 implements I1 {}
-              """,
-            """
-              interface I1 {}
-              class C2 implements I1 {
-                  public void m1() {
-                      System.out.println("m1");
-                  }}
-              """
-          )
+                java(
+                        """
+                                interface I1 {}
+                                class C2 implements I1 {}
+                                """,
+                        """
+                                interface I1 {}
+                                class C2 implements I1 {
+                                    public void m1() {
+                                        System.out.println("m1");
+                                    }}
+                                """
+                )
         );
     }
 
@@ -60,25 +60,25 @@ class AddMissingMethodImplementationTest implements RewriteTest {
     void anonymousClass() {
         //language=java
         rewriteRun(
-          java(
-            """
-              interface I1 {}
-              class C2 {
-                  I1 i1 = new I1() {
-                  };
-              }
-              """,
-            """
-              interface I1 {}
-              class C2 {
-                  I1 i1 = new I1() {
-                      public void m1() {
-                          System.out.println("m1");
-                      }
-                  };
-              }
-              """
-          )
+                java(
+                        """
+                                interface I1 {}
+                                class C2 {
+                                    I1 i1 = new I1() {
+                                    };
+                                }
+                                """,
+                        """
+                                interface I1 {}
+                                class C2 {
+                                    I1 i1 = new I1() {
+                                        public void m1() {
+                                            System.out.println("m1");
+                                        }
+                                    };
+                                }
+                                """
+                )
         );
     }
 
@@ -90,12 +90,12 @@ class AddMissingMethodImplementationTest implements RewriteTest {
         void skipInterfaces() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  interface I1 {}
-                  interface I2 extends I1 {}
-                  """
-              )
+                    java(
+                            """
+                                    interface I1 {}
+                                    interface I2 extends I1 {}
+                                    """
+                    )
             );
         }
 
@@ -103,12 +103,12 @@ class AddMissingMethodImplementationTest implements RewriteTest {
         void skipAbstractClasses() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  interface I1 {}
-                  abstract class AC2 implements I1 {}
-                  """
-              )
+                    java(
+                            """
+                                    interface I1 {}
+                                    abstract class AC2 implements I1 {}
+                                    """
+                    )
             );
         }
 
@@ -116,16 +116,16 @@ class AddMissingMethodImplementationTest implements RewriteTest {
         void methodExists() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  interface I1 {}
-                  class C2 implements I1 {
-                      public void m1() {
-                          System.out.println("m1");
-                      }
-                  }
-                  """
-              )
+                    java(
+                            """
+                                    interface I1 {}
+                                    class C2 implements I1 {
+                                        public void m1() {
+                                            System.out.println("m1");
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -133,16 +133,16 @@ class AddMissingMethodImplementationTest implements RewriteTest {
         void methodExistsDiffImpl() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  interface I1 {}
-                  class C2 implements I1 {
-                      public void m1() {
-                          System.out.println("m1 diff");
-                      }
-                  }
-                  """
-              )
+                    java(
+                            """
+                                    interface I1 {}
+                                    class C2 implements I1 {
+                                        public void m1() {
+                                            System.out.println("m1 diff");
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -150,16 +150,16 @@ class AddMissingMethodImplementationTest implements RewriteTest {
         void methodExistsDiffSignature() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  interface I1 {}
-                  class C2 implements I1 {
-                      protected void m1() {
-                          System.out.println("m1");
-                      }
-                  }
-                  """
-              )
+                    java(
+                            """
+                                    interface I1 {}
+                                    class C2 implements I1 {
+                                        protected void m1() {
+                                            System.out.println("m1");
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -167,17 +167,17 @@ class AddMissingMethodImplementationTest implements RewriteTest {
         void skipWhenSuperclassAlreadyHasMethod() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  interface I1 {}
-                  class SuperClass implements I1 {
-                      public void m1() {
-                          System.out.println("m1 from super");
-                      }
-                  }
-                  class SubClass extends SuperClass {}
-                  """
-              )
+                    java(
+                            """
+                                    interface I1 {}
+                                    class SuperClass implements I1 {
+                                        public void m1() {
+                                            System.out.println("m1 from super");
+                                        }
+                                    }
+                                    class SubClass extends SuperClass {}
+                                    """
+                    )
             );
         }
 
@@ -186,18 +186,18 @@ class AddMissingMethodImplementationTest implements RewriteTest {
         void skipWhenIndirectSuperclassAlreadyHasMethod() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  interface I1 {}
-                  class GrandSuperClass implements I1 {
-                      public void m1() {
-                          System.out.println("m1 from grandsuper");
-                      }
-                  }
-                  class SuperClass extends GrandSuperClass {}
-                  class SubClass extends SuperClass {}
-                  """
-              )
+                    java(
+                            """
+                                    interface I1 {}
+                                    class GrandSuperClass implements I1 {
+                                        public void m1() {
+                                            System.out.println("m1 from grandsuper");
+                                        }
+                                    }
+                                    class SuperClass extends GrandSuperClass {}
+                                    class SubClass extends SuperClass {}
+                                    """
+                    )
             );
         }
 
@@ -205,17 +205,17 @@ class AddMissingMethodImplementationTest implements RewriteTest {
         void anonymousClassMethodExists() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  interface I1 {}
-                  class C2 {
-                      I1 i1 = new I1() {
-                          public void m1() {
-                          }
-                      };
-                  }
-                  """
-              )
+                    java(
+                            """
+                                    interface I1 {}
+                                    class C2 {
+                                        I1 i1 = new I1() {
+                                            public void m1() {
+                                            }
+                                        };
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -223,19 +223,19 @@ class AddMissingMethodImplementationTest implements RewriteTest {
         void anonymousClassInheritsMethod() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  interface I1 {}
-                  class SuperClass implements I1 {
-                      public void m1() {
-                      }
-                  }
-                  class C2 {
-                      I1 i1 = new SuperClass() {
-                      };
-                  }
-                  """
-              )
+                    java(
+                            """
+                                    interface I1 {}
+                                    class SuperClass implements I1 {
+                                        public void m1() {
+                                        }
+                                    }
+                                    class C2 {
+                                        I1 i1 = new SuperClass() {
+                                        };
+                                    }
+                                    """
+                    )
             );
         }
     }

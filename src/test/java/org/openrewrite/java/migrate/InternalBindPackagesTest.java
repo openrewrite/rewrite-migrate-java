@@ -32,9 +32,9 @@ class InternalBindPackagesTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpath(List.of(resourceJar("sun.internal.newClass.jar"))))
-          .recipeFromResources("org.openrewrite.java.migrate.InternalBindPackages");
+                .parser(JavaParser.fromJavaVersion()
+                        .classpath(List.of(resourceJar("sun.internal.newClass.jar"))))
+                .recipeFromResources("org.openrewrite.java.migrate.InternalBindPackages");
     }
 
     private static Path resourceJar(String name) {
@@ -51,97 +51,97 @@ class InternalBindPackagesTest implements RewriteTest {
     void contextFactoryImportVariants() {
         //language=java
         rewriteRun(
-          java(
-            """
-              class Foo {
-                  void bar() {
-                      com.sun.xml.internal.bind.v2.ContextFactory contextFactory = null;
-                      contextFactory.hashCode();
-                  }
-              }
-              """,
-            """
-              class Foo {
-                  void bar() {
-                      com.sun.xml.bind.v2.ContextFactory contextFactory = null;
-                      contextFactory.hashCode();
-                  }
-              }
-              """
-          ),
-          java(
-            """
-              import com.sun.xml.internal.bind.v2.ContextFactory;
+                java(
+                        """
+                                class Foo {
+                                    void bar() {
+                                        com.sun.xml.internal.bind.v2.ContextFactory contextFactory = null;
+                                        contextFactory.hashCode();
+                                    }
+                                }
+                                """,
+                        """
+                                class Foo {
+                                    void bar() {
+                                        com.sun.xml.bind.v2.ContextFactory contextFactory = null;
+                                        contextFactory.hashCode();
+                                    }
+                                }
+                                """
+                ),
+                java(
+                        """
+                                import com.sun.xml.internal.bind.v2.ContextFactory;
 
-              class Foo2 {
-                void bar() {
-                    ContextFactory factory = null;
-                    factory.hashCode();
-                }
-              }
-              """,
-            """
-              import com.sun.xml.bind.v2.ContextFactory;
+                                class Foo2 {
+                                  void bar() {
+                                      ContextFactory factory = null;
+                                      factory.hashCode();
+                                  }
+                                }
+                                """,
+                        """
+                                import com.sun.xml.bind.v2.ContextFactory;
 
-              class Foo2 {
-                void bar() {
-                    ContextFactory factory = null;
-                    factory.hashCode();
-                }
-              }
-              """
-          ),
-          java(
-            """
-              import com.sun.xml.internal.bind.v2.*;
+                                class Foo2 {
+                                  void bar() {
+                                      ContextFactory factory = null;
+                                      factory.hashCode();
+                                  }
+                                }
+                                """
+                ),
+                java(
+                        """
+                                import com.sun.xml.internal.bind.v2.*;
 
-              class Foo3 {
-                void bar() {
-                    ContextFactory factory = null;
-                    factory.hashCode();
-                }
+                                class Foo3 {
+                                  void bar() {
+                                      ContextFactory factory = null;
+                                      factory.hashCode();
+                                  }
 
-              }
-              """,
-            """
-              import com.sun.xml.bind.v2.*;
+                                }
+                                """,
+                        """
+                                import com.sun.xml.bind.v2.*;
 
-              class Foo3 {
-                void bar() {
-                    ContextFactory factory = null;
-                    factory.hashCode();
-                }
+                                class Foo3 {
+                                  void bar() {
+                                      ContextFactory factory = null;
+                                      factory.hashCode();
+                                  }
 
-              }
-              """
-          )
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void wellKnownNamespace() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              package com.ibm.test;
-              public class TestInternalBindPackages {
-                  public void testInternalBindPackages() {
-                      com.sun.xml.internal.bind.v2.WellKnownNamespace namespace = null;
-                      namespace.hashCode();
-                  }
-              }
-              """,
-            """
-              package com.ibm.test;
-              public class TestInternalBindPackages {
-                  public void testInternalBindPackages() {
-                      com.sun.xml.bind.v2.WellKnownNamespace namespace = null;
-                      namespace.hashCode();
-                  }
-              }
-              """
-          )
+                //language=java
+                java(
+                        """
+                                package com.ibm.test;
+                                public class TestInternalBindPackages {
+                                    public void testInternalBindPackages() {
+                                        com.sun.xml.internal.bind.v2.WellKnownNamespace namespace = null;
+                                        namespace.hashCode();
+                                    }
+                                }
+                                """,
+                        """
+                                package com.ibm.test;
+                                public class TestInternalBindPackages {
+                                    public void testInternalBindPackages() {
+                                        com.sun.xml.bind.v2.WellKnownNamespace namespace = null;
+                                        namespace.hashCode();
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

@@ -35,24 +35,25 @@ class UnmodeledKotlinDslJava25Test implements RewriteTest {
     @Test
     void modeledJavaKotlinDslStillUpgrades() {
         rewriteRun(
-          buildGradleKts(
-            "java { toolchain { languageVersion.set(JavaLanguageVersion.of(17)) } }",
-            "java { toolchain { languageVersion.set(JavaLanguageVersion.of(25)) } }",
-            spec -> spec.markers(new JavaProject(Tree.randomId(), "java-app", null)))
+                buildGradleKts(
+                        "java { toolchain { languageVersion.set(JavaLanguageVersion.of(17)) } }",
+                        "java { toolchain { languageVersion.set(JavaLanguageVersion.of(25)) } }",
+                        spec -> spec.markers(new JavaProject(Tree.randomId(), "java-app", null)))
         );
     }
+
     @Test
     void preserveUnmodeledNestedToolchains() {
         rewriteRun(
-          buildGradleKts(
-            "java { toolchain { languageVersion.set(JavaLanguageVersion.of(8)) } }",
-            spec -> spec.path("integration-test/buildSrc/build.gradle.kts")),
-          buildGradleKts(
-            "java { toolchain { languageVersion.set(JavaLanguageVersion.of(17)) } }",
-            spec -> spec.path("integration-test/buildSrc/src/main/kotlin/java-conventions.gradle.kts")),
-          buildGradleKts(
-            "java { toolchain { languageVersion.set(JavaLanguageVersion.of(24)) } }",
-            spec -> spec.path("build.gradle.kts"))
+                buildGradleKts(
+                        "java { toolchain { languageVersion.set(JavaLanguageVersion.of(8)) } }",
+                        spec -> spec.path("integration-test/buildSrc/build.gradle.kts")),
+                buildGradleKts(
+                        "java { toolchain { languageVersion.set(JavaLanguageVersion.of(17)) } }",
+                        spec -> spec.path("integration-test/buildSrc/src/main/kotlin/java-conventions.gradle.kts")),
+                buildGradleKts(
+                        "java { toolchain { languageVersion.set(JavaLanguageVersion.of(24)) } }",
+                        spec -> spec.path("build.gradle.kts"))
         );
     }
 }

@@ -38,11 +38,11 @@ class UpdateSdkManTest implements RewriteTest {
         try (InputStream candidates = UpdateSdkMan.class.getResourceAsStream("/sdkman-java.csv");
              var reader = new BufferedReader(new InputStreamReader(candidates, StandardCharsets.UTF_8))) {
             return reader.lines()
-              .filter(candidate -> pattern.matcher(candidate).matches())
-              .max(new LatestRelease("-" + distribution))
-              .map(candidate -> candidate.substring(0, candidate.length() - distribution.length() - 1))
-              .orElseThrow(() -> new IllegalStateException(
-                String.format("No %s candidate for Java %s in sdkman-java.csv", distribution, majorVersion)));
+                    .filter(candidate -> pattern.matcher(candidate).matches())
+                    .max(new LatestRelease("-" + distribution))
+                    .map(candidate -> candidate.substring(0, candidate.length() - distribution.length() - 1))
+                    .orElseThrow(() -> new IllegalStateException(
+                            String.format("No %s candidate for Java %s in sdkman-java.csv", distribution, majorVersion)));
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
@@ -53,28 +53,28 @@ class UpdateSdkManTest implements RewriteTest {
     void updateVersionExact() {
         String version = latestPatchVersion("17", "tem");
         rewriteRun(
-          spec -> spec.recipe(new UpdateSdkMan(version, null)),
-          text(
-            """
-              java=11.1.2-tem
-              """,
-            "java=" + version + "-tem\n",
-            spec -> spec.path(".sdkmanrc")
-          )
+                spec -> spec.recipe(new UpdateSdkMan(version, null)),
+                text(
+                        """
+                                java=11.1.2-tem
+                                """,
+                        "java=" + version + "-tem\n",
+                        spec -> spec.path(".sdkmanrc")
+                )
         );
     }
 
     @Test
     void updateVersionUsingMajorOnly() {
         rewriteRun(
-          spec -> spec.recipe(new UpdateSdkMan("17", null)),
-          text(
-            """
-              java=11.0.25-tem
-              """,
-            spec -> spec.path(".sdkmanrc")
-              .after(sdkmanrc -> assertThat(sdkmanrc).containsOnlyOnce("java=").containsPattern("java=17").actual())
-          )
+                spec -> spec.recipe(new UpdateSdkMan("17", null)),
+                text(
+                        """
+                                java=11.0.25-tem
+                                """,
+                        spec -> spec.path(".sdkmanrc")
+                                .after(sdkmanrc -> assertThat(sdkmanrc).containsOnlyOnce("java=").containsPattern("java=17").actual())
+                )
         );
     }
 
@@ -82,28 +82,28 @@ class UpdateSdkManTest implements RewriteTest {
     void updateDistributionOnly() {
         String version = latestPatchVersion("11", "amzn");
         rewriteRun(
-          spec -> spec.recipe(new UpdateSdkMan(null, "amzn")),
-          text(
-            "java=" + version + "-zulu\n",
-            "java=" + version + "-amzn\n",
-            spec -> spec.path(".sdkmanrc")
-          )
+                spec -> spec.recipe(new UpdateSdkMan(null, "amzn")),
+                text(
+                        "java=" + version + "-zulu\n",
+                        "java=" + version + "-amzn\n",
+                        spec -> spec.path(".sdkmanrc")
+                )
         );
     }
 
     @Test
     void updateBoth() {
         rewriteRun(
-          spec -> spec.recipe(new UpdateSdkMan("17", "graalce")),
-          text(
-            """
-              java=11.0.25-amzn
-              """,
-            """
-              java=17.0.9-graalce
-              """,
-            spec -> spec.path(".sdkmanrc")
-          )
+                spec -> spec.recipe(new UpdateSdkMan("17", "graalce")),
+                text(
+                        """
+                                java=11.0.25-amzn
+                                """,
+                        """
+                                java=17.0.9-graalce
+                                """,
+                        spec -> spec.path(".sdkmanrc")
+                )
         );
     }
 
@@ -115,152 +115,152 @@ class UpdateSdkManTest implements RewriteTest {
     @Test
     void nonNumericalVersionPart() {
         rewriteRun(
-          spec -> spec.recipe(new UpdateSdkMan("17", null)),
-          text(
-            """
-              java=11.0.25.fx-zulu
-              """,
-            spec -> spec
-              .after(str -> assertThat(str).startsWith("java=17.0.").containsPattern("[.-]fx").endsWith("-zulu").actual())
-              .path(".sdkmanrc")
-          )
+                spec -> spec.recipe(new UpdateSdkMan("17", null)),
+                text(
+                        """
+                                java=11.0.25.fx-zulu
+                                """,
+                        spec -> spec
+                                .after(str -> assertThat(str).startsWith("java=17.0.").containsPattern("[.-]fx").endsWith("-zulu").actual())
+                                .path(".sdkmanrc")
+                )
         );
     }
 
     @Test
     void javaFxVariantWithBuild() {
         rewriteRun(
-          spec -> spec.recipe(new UpdateSdkMan("17", null)),
-          text(
-            """
-              java=11.0.33.0-fx+10-zulu
-              """,
-            spec -> spec
-              .after(str -> assertThat(str).startsWith("java=17.0.").containsPattern("[.-]fx").endsWith("-zulu").actual())
-              .path(".sdkmanrc")
-          )
+                spec -> spec.recipe(new UpdateSdkMan("17", null)),
+                text(
+                        """
+                                java=11.0.33.0-fx+10-zulu
+                                """,
+                        spec -> spec
+                                .after(str -> assertThat(str).startsWith("java=17.0.").containsPattern("[.-]fx").endsWith("-zulu").actual())
+                                .path(".sdkmanrc")
+                )
         );
     }
 
     @Test
     void zuluNonCrac() {
         rewriteRun(
-          spec -> spec.recipe(new UpdateSdkMan("17", null)),
-          text(
-            """
-              java=11.0.28-zulu
-              """,
-            spec -> spec.path(".sdkmanrc")
-              .after(str -> assertThat(str)
-                .startsWith("java=17.0.")
-                .endsWith("-zulu")
-                .doesNotContain(".crac")
-                .actual())
-          )
+                spec -> spec.recipe(new UpdateSdkMan("17", null)),
+                text(
+                        """
+                                java=11.0.28-zulu
+                                """,
+                        spec -> spec.path(".sdkmanrc")
+                                .after(str -> assertThat(str)
+                                        .startsWith("java=17.0.")
+                                        .endsWith("-zulu")
+                                        .doesNotContain(".crac")
+                                        .actual())
+                )
         );
     }
 
     @Test
     void distributionIsStillMatchedWhenTheCandidateCarriesAVendorBuild() {
         rewriteRun(
-          spec -> spec.recipe(new UpdateSdkMan("17", null)),
-          text(
-            """
-              java=11.0.28+1.1-zulu
-              """,
-            spec -> spec.path(".sdkmanrc")
-              .after(str -> assertThat(str)
-                .startsWith("java=17.0.")
-                .endsWith("-zulu")
-                .actual())
-          )
+                spec -> spec.recipe(new UpdateSdkMan("17", null)),
+                text(
+                        """
+                                java=11.0.28+1.1-zulu
+                                """,
+                        spec -> spec.path(".sdkmanrc")
+                                .after(str -> assertThat(str)
+                                        .startsWith("java=17.0.")
+                                        .endsWith("-zulu")
+                                        .actual())
+                )
         );
     }
 
     @Test
     void upgradeIfNewVersionIsStillSameVersionBasisAndSameDistribution() {
         rewriteRun(
-          spec -> spec.recipe(new UpdateSdkMan("21", null)),
-          text(
-            """
-              java=21.0.6-zulu
-              """,
-            spec -> spec.path(".sdkmanrc")
-              .after(str -> assertThat(str)
-                .startsWith("java=21.0.")
-                .doesNotContain("21.0.6")
-                .endsWith("-zulu")
-                .actual())
-          )
+                spec -> spec.recipe(new UpdateSdkMan("21", null)),
+                text(
+                        """
+                                java=21.0.6-zulu
+                                """,
+                        spec -> spec.path(".sdkmanrc")
+                                .after(str -> assertThat(str)
+                                        .startsWith("java=21.0.")
+                                        .doesNotContain("21.0.6")
+                                        .endsWith("-zulu")
+                                        .actual())
+                )
         );
     }
 
     @Test
     void upgradeIfNewVersionIsStillSameVersionBasisAndDifferentDistribution() {
         rewriteRun(
-          spec -> spec.recipe(new UpdateSdkMan("21", "tem")),
-          text(
-            """
-              java=21.0.10-jbr
-              """,
-            spec -> spec.path(".sdkmanrc")
-              .after(str -> assertThat(str)
-                .startsWith("java=21.0.")
-                .endsWith("-tem")
-                .actual())
-          )
+                spec -> spec.recipe(new UpdateSdkMan("21", "tem")),
+                text(
+                        """
+                                java=21.0.10-jbr
+                                """,
+                        spec -> spec.path(".sdkmanrc")
+                                .after(str -> assertThat(str)
+                                        .startsWith("java=21.0.")
+                                        .endsWith("-tem")
+                                        .actual())
+                )
         );
     }
 
     @Test
     void minorUpgradesWithinSameMajorVersion() {
         rewriteRun(
-          spec -> spec.recipe(new UpdateSdkMan("latest.patch", null)),
-          text(
-            """
-              java=21.0.6-zulu
-              """,
-            spec -> spec.path(".sdkmanrc")
-              .after(str -> assertThat(str)
-                .startsWith("java=21.0.")
-                .doesNotContain("21.0.6")
-                .endsWith("-zulu")
-                .actual())
-          )
+                spec -> spec.recipe(new UpdateSdkMan("latest.patch", null)),
+                text(
+                        """
+                                java=21.0.6-zulu
+                                """,
+                        spec -> spec.path(".sdkmanrc")
+                                .after(str -> assertThat(str)
+                                        .startsWith("java=21.0.")
+                                        .doesNotContain("21.0.6")
+                                        .endsWith("-zulu")
+                                        .actual())
+                )
         );
     }
 
     @Test
     void minorUpgradeWithNewDistribution() {
         rewriteRun(
-          spec -> spec.recipe(new UpdateSdkMan("latest.patch", "amzn")),
-          text(
-            """
-              java=21.0.1-zulu
-              """,
-            spec -> spec.path(".sdkmanrc")
-              .after(str -> assertThat(str)
-                .startsWith("java=21.0.")
-                .endsWith("-amzn")
-                .actual())
-          )
+                spec -> spec.recipe(new UpdateSdkMan("latest.patch", "amzn")),
+                text(
+                        """
+                                java=21.0.1-zulu
+                                """,
+                        spec -> spec.path(".sdkmanrc")
+                                .after(str -> assertThat(str)
+                                        .startsWith("java=21.0.")
+                                        .endsWith("-amzn")
+                                        .actual())
+                )
         );
     }
 
     @Test
     void minorDoesNotCrossMajorVersion() {
         rewriteRun(
-          spec -> spec.recipe(new UpdateSdkMan("latest.patch", null)),
-          text(
-            """
-              java=11.0.25-tem
-              """,
-            spec -> spec.path(".sdkmanrc")
-              .after(str -> assertThat(str)
-                .startsWith("java=11.0.")
-                .endsWith("-tem")
-                .actual())
-          )
+                spec -> spec.recipe(new UpdateSdkMan("latest.patch", null)),
+                text(
+                        """
+                                java=11.0.25-tem
+                                """,
+                        spec -> spec.path(".sdkmanrc")
+                                .after(str -> assertThat(str)
+                                        .startsWith("java=11.0.")
+                                        .endsWith("-tem")
+                                        .actual())
+                )
         );
     }
 
@@ -270,65 +270,65 @@ class UpdateSdkManTest implements RewriteTest {
         @Test
         void nonExistingVersion() {
             rewriteRun(
-              spec -> spec.recipe(new UpdateSdkMan("42", null)),
-              text(
-                """
-                  java=11.1.2-tem
-                  """,
-                spec -> spec.path(".sdkmanrc")
-              )
+                    spec -> spec.recipe(new UpdateSdkMan("42", null)),
+                    text(
+                            """
+                                    java=11.1.2-tem
+                                    """,
+                            spec -> spec.path(".sdkmanrc")
+                    )
             );
         }
 
         @Test
         void nonExistingDist() {
             rewriteRun(
-              spec -> spec.recipe(new UpdateSdkMan(null, "notreal")),
-              text(
-                """
-                  java=11.1.2-tem
-                  """,
-                spec -> spec.path(".sdkmanrc")
-              )
+                    spec -> spec.recipe(new UpdateSdkMan(null, "notreal")),
+                    text(
+                            """
+                                    java=11.1.2-tem
+                                    """,
+                            spec -> spec.path(".sdkmanrc")
+                    )
             );
         }
 
         @Test
         void onlyUpdateSdkManRCFiles() {
             rewriteRun(
-              spec -> spec.recipe(new UpdateSdkMan("17", "tem")),
-              text(
-                """
-                  java=11.1.2-tem
-                  """,
-                spec -> spec.path(".not-sdkmanrc")
-              )
+                    spec -> spec.recipe(new UpdateSdkMan("17", "tem")),
+                    text(
+                            """
+                                    java=11.1.2-tem
+                                    """,
+                            spec -> spec.path(".not-sdkmanrc")
+                    )
             );
         }
 
         @Test
         void doNotDowngradeVersionIfAlreadyHighEnoughSameDistribution() {
             rewriteRun(
-              spec -> spec.recipe(new UpdateSdkMan("17", null)),
-              text(
-                """
-                  java=24-librca
-                  """,
-                spec -> spec.path(".sdkmanrc")
-              )
+                    spec -> spec.recipe(new UpdateSdkMan("17", null)),
+                    text(
+                            """
+                                    java=24-librca
+                                    """,
+                            spec -> spec.path(".sdkmanrc")
+                    )
             );
         }
 
         @Test
         void doNotDowngradeVersionIfAlreadyHighEnoughDifferentDistribution() {
             rewriteRun(
-              spec -> spec.recipe(new UpdateSdkMan("23", "zulu")),
-              text(
-                """
-                  java=24-amzn
-                  """,
-                spec -> spec.path(".sdkmanrc")
-              )
+                    spec -> spec.recipe(new UpdateSdkMan("23", "zulu")),
+                    text(
+                            """
+                                    java=24-amzn
+                                    """,
+                            spec -> spec.path(".sdkmanrc")
+                    )
             );
         }
     }

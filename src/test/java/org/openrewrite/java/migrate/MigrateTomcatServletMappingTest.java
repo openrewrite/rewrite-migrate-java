@@ -27,56 +27,56 @@ class MigrateTomcatServletMappingTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new MigrateTomcatServletMapping())
-          .parser(JavaParser.fromJavaVersion().dependsOn(
-            """
-              package org.apache.catalina;
-              public interface Context {
-                  void addServletMapping(String pattern, String name);
-                  void addServletMapping(String pattern, String name, boolean jspWildCard);
-                  void addServletMappingDecoded(String pattern, String name);
-                  void addServletMappingDecoded(String pattern, String name, boolean jspWildCard);
-              }
-              """,
-            """
-              package org.apache.tomcat.util.buf;
-              public class UDecoder {
-                  public static String URLDecode(String pattern, java.nio.charset.Charset charset) {
-                      return pattern;
-                  }
-              }
-              """));
+                .parser(JavaParser.fromJavaVersion().dependsOn(
+                        """
+                                package org.apache.catalina;
+                                public interface Context {
+                                    void addServletMapping(String pattern, String name);
+                                    void addServletMapping(String pattern, String name, boolean jspWildCard);
+                                    void addServletMappingDecoded(String pattern, String name);
+                                    void addServletMappingDecoded(String pattern, String name, boolean jspWildCard);
+                                }
+                                """,
+                        """
+                                package org.apache.tomcat.util.buf;
+                                public class UDecoder {
+                                    public static String URLDecode(String pattern, java.nio.charset.Charset charset) {
+                                        return pattern;
+                                    }
+                                }
+                                """));
     }
 
     @DocumentExample
     @Test
     void retainsPatternDecodingAndOverloads() {
         rewriteRun(
-          java(
-            """
-              import org.apache.catalina.Context;
-              class WebApp {
-                  void mapping(Context context, String pattern) {
-                      context.addServletMapping("/*", "default");
-                      context.addServletMapping(pattern, "servlet");
-                      context.addServletMapping("/with%20space", "jsp", true);
-                  }
-              }
-              """,
-            """
-              import org.apache.catalina.Context;
-              import org.apache.tomcat.util.buf.UDecoder;
+                java(
+                        """
+                                import org.apache.catalina.Context;
+                                class WebApp {
+                                    void mapping(Context context, String pattern) {
+                                        context.addServletMapping("/*", "default");
+                                        context.addServletMapping(pattern, "servlet");
+                                        context.addServletMapping("/with%20space", "jsp", true);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.apache.catalina.Context;
+                                import org.apache.tomcat.util.buf.UDecoder;
 
-              import java.nio.charset.StandardCharsets;
+                                import java.nio.charset.StandardCharsets;
 
-              class WebApp {
-                  void mapping(Context context, String pattern) {
-                      context.addServletMappingDecoded("/*", "default");
-                      context.addServletMappingDecoded(UDecoder.URLDecode(pattern, StandardCharsets.ISO_8859_1), "servlet");
-                      context.addServletMappingDecoded(UDecoder.URLDecode("/with%20space", StandardCharsets.ISO_8859_1), "jsp", true);
-                  }
-              }
-              """
-          )
+                                class WebApp {
+                                    void mapping(Context context, String pattern) {
+                                        context.addServletMappingDecoded("/*", "default");
+                                        context.addServletMappingDecoded(UDecoder.URLDecode(pattern, StandardCharsets.ISO_8859_1), "servlet");
+                                        context.addServletMappingDecoded(UDecoder.URLDecode("/with%20space", StandardCharsets.ISO_8859_1), "jsp", true);
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

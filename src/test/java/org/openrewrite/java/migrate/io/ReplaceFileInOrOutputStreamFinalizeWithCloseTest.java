@@ -31,8 +31,8 @@ class ReplaceFileInOrOutputStreamFinalizeWithCloseTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipe(new ReplaceFileInOrOutputStreamFinalizeWithClose())
-          .allSources(s -> s.markers(javaVersion(11)));
+                .recipe(new ReplaceFileInOrOutputStreamFinalizeWithClose())
+                .allSources(s -> s.markers(javaVersion(11)));
     }
 
     @DocumentExample
@@ -40,31 +40,31 @@ class ReplaceFileInOrOutputStreamFinalizeWithCloseTest implements RewriteTest {
     void removeFinalizerForFileInputStream() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.io.FileInputStream;
-              import java.io.IOException;
+                java(
+                        """
+                                import java.io.FileInputStream;
+                                import java.io.IOException;
 
-              class FooBar {
-                 public void test() throws IOException {
-                     FileInputStream obj = new FileInputStream("foo");
-                     obj.finalize();
-                 }
-              }
-              """,
-            """
-              import java.io.FileInputStream;
-              import java.io.IOException;
+                                class FooBar {
+                                   public void test() throws IOException {
+                                       FileInputStream obj = new FileInputStream("foo");
+                                       obj.finalize();
+                                   }
+                                }
+                                """,
+                        """
+                                import java.io.FileInputStream;
+                                import java.io.IOException;
 
-              class FooBar {
-                 public void test() throws IOException {
-                     FileInputStream obj = new FileInputStream("foo");
-                     obj.close();
-                 }
-              }
-              """,
-            spec -> spec.afterRecipe(cu -> assertThat(FindMethods.find(cu, "java.io.FileInputStream close()")).hasSize(1))
-          )
+                                class FooBar {
+                                   public void test() throws IOException {
+                                       FileInputStream obj = new FileInputStream("foo");
+                                       obj.close();
+                                   }
+                                }
+                                """,
+                        spec -> spec.afterRecipe(cu -> assertThat(FindMethods.find(cu, "java.io.FileInputStream close()")).hasSize(1))
+                )
         );
     }
 
@@ -72,28 +72,28 @@ class ReplaceFileInOrOutputStreamFinalizeWithCloseTest implements RewriteTest {
     void replaceDirectCall() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.io.FileInputStream;
-              import java.io.IOException;
+                java(
+                        """
+                                import java.io.FileInputStream;
+                                import java.io.IOException;
 
-              class FooBar {
-                 public void test() throws IOException {
-                     new FileInputStream("foo").finalize();
-                 }
-              }
-              """,
-            """
-              import java.io.FileInputStream;
-              import java.io.IOException;
+                                class FooBar {
+                                   public void test() throws IOException {
+                                       new FileInputStream("foo").finalize();
+                                   }
+                                }
+                                """,
+                        """
+                                import java.io.FileInputStream;
+                                import java.io.IOException;
 
-              class FooBar {
-                 public void test() throws IOException {
-                     new FileInputStream("foo").close();
-                 }
-              }
-              """
-          )
+                                class FooBar {
+                                   public void test() throws IOException {
+                                       new FileInputStream("foo").close();
+                                   }
+                                }
+                                """
+                )
         );
     }
 
@@ -101,34 +101,34 @@ class ReplaceFileInOrOutputStreamFinalizeWithCloseTest implements RewriteTest {
     void replaceOnExtends() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.io.FileInputStream;
-              import java.io.IOException;
+                java(
+                        """
+                                import java.io.FileInputStream;
+                                import java.io.IOException;
 
-              class FooBar extends FileInputStream {
-                 FooBar() throws IOException {
-                     super("foo");
-                 }
-                 public void test() throws IOException {
-                     new FooBar().finalize();
-                 }
-              }
-              """,
-            """
-              import java.io.FileInputStream;
-              import java.io.IOException;
+                                class FooBar extends FileInputStream {
+                                   FooBar() throws IOException {
+                                       super("foo");
+                                   }
+                                   public void test() throws IOException {
+                                       new FooBar().finalize();
+                                   }
+                                }
+                                """,
+                        """
+                                import java.io.FileInputStream;
+                                import java.io.IOException;
 
-              class FooBar extends FileInputStream {
-                 FooBar() throws IOException {
-                     super("foo");
-                 }
-                 public void test() throws IOException {
-                     new FooBar().close();
-                 }
-              }
-              """
-          )
+                                class FooBar extends FileInputStream {
+                                   FooBar() throws IOException {
+                                       super("foo");
+                                   }
+                                   public void test() throws IOException {
+                                       new FooBar().close();
+                                   }
+                                }
+                                """
+                )
         );
     }
 
@@ -136,30 +136,30 @@ class ReplaceFileInOrOutputStreamFinalizeWithCloseTest implements RewriteTest {
     void removeFinalizerForFileOutputStream() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.io.FileOutputStream;
-              import java.io.IOException;
+                java(
+                        """
+                                import java.io.FileOutputStream;
+                                import java.io.IOException;
 
-              class FooBar {
-                 public void test() throws IOException {
-                     FileOutputStream obj = new FileOutputStream("foo");
-                     obj.finalize();
-                 }
-              }
-              """,
-            """
-              import java.io.FileOutputStream;
-              import java.io.IOException;
+                                class FooBar {
+                                   public void test() throws IOException {
+                                       FileOutputStream obj = new FileOutputStream("foo");
+                                       obj.finalize();
+                                   }
+                                }
+                                """,
+                        """
+                                import java.io.FileOutputStream;
+                                import java.io.IOException;
 
-              class FooBar {
-                 public void test() throws IOException {
-                     FileOutputStream obj = new FileOutputStream("foo");
-                     obj.close();
-                 }
-              }
-              """
-          )
+                                class FooBar {
+                                   public void test() throws IOException {
+                                       FileOutputStream obj = new FileOutputStream("foo");
+                                       obj.close();
+                                   }
+                                }
+                                """
+                )
         );
     }
 
@@ -170,21 +170,21 @@ class ReplaceFileInOrOutputStreamFinalizeWithCloseTest implements RewriteTest {
         void noChangeOnAnyOtherFinalize() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.io.FileInputStream;
-                  import java.io.IOException;
+                    java(
+                            """
+                                    import java.io.FileInputStream;
+                                    import java.io.IOException;
 
-                  class FooBar extends FileInputStream {
-                     FooBar() throws IOException {
-                         super("foo");
-                     }
-                     public void test() {
-                         new Object().finalize();
-                     }
-                  }
-                  """
-              )
+                                    class FooBar extends FileInputStream {
+                                       FooBar() throws IOException {
+                                           super("foo");
+                                       }
+                                       public void test() {
+                                           new Object().finalize();
+                                       }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -192,22 +192,22 @@ class ReplaceFileInOrOutputStreamFinalizeWithCloseTest implements RewriteTest {
         void noChangeWithCloseForFileInputStream() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.io.FileInputStream;
-                  import java.io.IOException;
+                    java(
+                            """
+                                    import java.io.FileInputStream;
+                                    import java.io.IOException;
 
-                  class FooBar extends FileInputStream {
-                     FooBar() throws IOException {
-                         super("foo");
-                     }
-                     public void test() throws IOException {
-                         FileInputStream obj = new FileInputStream("foo");
-                         obj.close();
-                     }
-                  }
-                  """
-              )
+                                    class FooBar extends FileInputStream {
+                                       FooBar() throws IOException {
+                                           super("foo");
+                                       }
+                                       public void test() throws IOException {
+                                           FileInputStream obj = new FileInputStream("foo");
+                                           obj.close();
+                                       }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -215,19 +215,19 @@ class ReplaceFileInOrOutputStreamFinalizeWithCloseTest implements RewriteTest {
         void noFinalizerUsedForFileInputStream() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.io.FileInputStream;
-                  import java.io.IOException;
+                    java(
+                            """
+                                    import java.io.FileInputStream;
+                                    import java.io.IOException;
 
-                  class FooBar {
-                     public void test() throws IOException {
-                         FileInputStream obj = new FileInputStream("foo");
-                         obj.read();
-                     }
-                  }
-                  """
-              )
+                                    class FooBar {
+                                       public void test() throws IOException {
+                                           FileInputStream obj = new FileInputStream("foo");
+                                           obj.read();
+                                       }
+                                    }
+                                    """
+                    )
             );
         }
     }

@@ -110,7 +110,7 @@ public class UpgradeJavaContainerImage extends Recipe {
 
             private boolean isAliasedImage(Yaml.@Nullable Anchor anchor) {
                 return anchor != null &&
-                       getCursor().<Set<String>>getNearestMessage(ALIASED_IMAGES, emptySet()).contains(anchor.getKey());
+                        getCursor().<Set<String>>getNearestMessage(ALIASED_IMAGES, emptySet()).contains(anchor.getKey());
             }
 
             private Yaml.Block upgraded(Yaml.Block image) {

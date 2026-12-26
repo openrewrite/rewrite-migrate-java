@@ -33,134 +33,134 @@ class IllegalArgumentExceptionToAlreadyConnectedExceptionTest implements Rewrite
     @Test
     void catchException() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.nio.ByteBuffer;
-              import java.net.SocketAddress;
-              import java.nio.channels.DatagramChannel;
+                //language=java
+                java(
+                        """
+                                import java.nio.ByteBuffer;
+                                import java.net.SocketAddress;
+                                import java.nio.channels.DatagramChannel;
 
-              class Test {
-                  void sendDataCatch() {
-                      try {
-                          DatagramChannel channel = DatagramChannel.open();
-                          channel.send(ByteBuffer.allocate(1024), new java.net.InetSocketAddress("localhost", 8080));
-                      } catch (IllegalArgumentException e) {
-                          System.out.println("Caught Exception");
-                      }
-                  }
-              }
-              """,
-            """
-              import java.nio.ByteBuffer;
-              import java.nio.channels.AlreadyConnectedException;
-              import java.net.SocketAddress;
-              import java.nio.channels.DatagramChannel;
+                                class Test {
+                                    void sendDataCatch() {
+                                        try {
+                                            DatagramChannel channel = DatagramChannel.open();
+                                            channel.send(ByteBuffer.allocate(1024), new java.net.InetSocketAddress("localhost", 8080));
+                                        } catch (IllegalArgumentException e) {
+                                            System.out.println("Caught Exception");
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                import java.nio.ByteBuffer;
+                                import java.nio.channels.AlreadyConnectedException;
+                                import java.net.SocketAddress;
+                                import java.nio.channels.DatagramChannel;
 
-              class Test {
-                  void sendDataCatch() {
-                      try {
-                          DatagramChannel channel = DatagramChannel.open();
-                          channel.send(ByteBuffer.allocate(1024), new java.net.InetSocketAddress("localhost", 8080));
-                      } catch (AlreadyConnectedException e) {
-                          System.out.println("Caught Exception");
-                      }
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void sendDataCatch() {
+                                        try {
+                                            DatagramChannel channel = DatagramChannel.open();
+                                            channel.send(ByteBuffer.allocate(1024), new java.net.InetSocketAddress("localhost", 8080));
+                                        } catch (AlreadyConnectedException e) {
+                                            System.out.println("Caught Exception");
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void rethrowException() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.nio.ByteBuffer;
-              import java.net.SocketAddress;
-              import java.nio.channels.DatagramChannel;
+                //language=java
+                java(
+                        """
+                                import java.nio.ByteBuffer;
+                                import java.net.SocketAddress;
+                                import java.nio.channels.DatagramChannel;
 
-              class Test {
-                  void sendDataRethrow() {
-                      try {
-                          DatagramChannel channel = DatagramChannel.open();
-                          channel.send(ByteBuffer.allocate(1024), new java.net.InetSocketAddress("localhost", 8080));
-                      } catch (IllegalArgumentException e) {
-                          throw new IllegalArgumentException("DatagramChannel already connected to a different address");
-                      }
-                  }
-              }
-              """,
-            """
-              import java.nio.ByteBuffer;
-              import java.nio.channels.AlreadyConnectedException;
-              import java.net.SocketAddress;
-              import java.nio.channels.DatagramChannel;
+                                class Test {
+                                    void sendDataRethrow() {
+                                        try {
+                                            DatagramChannel channel = DatagramChannel.open();
+                                            channel.send(ByteBuffer.allocate(1024), new java.net.InetSocketAddress("localhost", 8080));
+                                        } catch (IllegalArgumentException e) {
+                                            throw new IllegalArgumentException("DatagramChannel already connected to a different address");
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                import java.nio.ByteBuffer;
+                                import java.nio.channels.AlreadyConnectedException;
+                                import java.net.SocketAddress;
+                                import java.nio.channels.DatagramChannel;
 
-              class Test {
-                  void sendDataRethrow() {
-                      try {
-                          DatagramChannel channel = DatagramChannel.open();
-                          channel.send(ByteBuffer.allocate(1024), new java.net.InetSocketAddress("localhost", 8080));
-                      } catch (AlreadyConnectedException e) {
-                          throw new AlreadyConnectedException("DatagramChannel already connected to a different address");
-                      }
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void sendDataRethrow() {
+                                        try {
+                                            DatagramChannel channel = DatagramChannel.open();
+                                            channel.send(ByteBuffer.allocate(1024), new java.net.InetSocketAddress("localhost", 8080));
+                                        } catch (AlreadyConnectedException e) {
+                                            throw new AlreadyConnectedException("DatagramChannel already connected to a different address");
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void retainOtherCaughtExceptions() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.io.IOException;
-              import java.nio.ByteBuffer;
-              import java.net.SocketAddress;
-              import java.nio.channels.DatagramChannel;
+                //language=java
+                java(
+                        """
+                                import java.io.IOException;
+                                import java.nio.ByteBuffer;
+                                import java.net.SocketAddress;
+                                import java.nio.channels.DatagramChannel;
 
-              class Test {
-                  void sendData() {
-                      try {
-                          DatagramChannel channel = DatagramChannel.open();
-                          channel.send(ByteBuffer.allocate(1024), new java.net.InetSocketAddress("localhost", 8080));
-                      } catch (IOException e) {
-                          System.out.println("Caught Exception");
-                      }
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void sendData() {
+                                        try {
+                                            DatagramChannel channel = DatagramChannel.open();
+                                            channel.send(ByteBuffer.allocate(1024), new java.net.InetSocketAddress("localhost", 8080));
+                                        } catch (IOException e) {
+                                            System.out.println("Caught Exception");
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void retainIllegalArgumentExceptionWithoutChannelSend() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.nio.ByteBuffer;
-              import java.net.SocketAddress;
-              import java.nio.channels.DatagramChannel;
+                //language=java
+                java(
+                        """
+                                import java.nio.ByteBuffer;
+                                import java.net.SocketAddress;
+                                import java.nio.channels.DatagramChannel;
 
-              public class Test {
-                  public void sendData() {
-                      try {
-                          DatagramChannel channel = DatagramChannel.open();
-                      } catch (IllegalArgumentException e) {
-                          System.out.println("Caught Exception");
-                      }
-                  }
-              }
-              """
-          )
+                                public class Test {
+                                    public void sendData() {
+                                        try {
+                                            DatagramChannel channel = DatagramChannel.open();
+                                        } catch (IllegalArgumentException e) {
+                                            System.out.println("Caught Exception");
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

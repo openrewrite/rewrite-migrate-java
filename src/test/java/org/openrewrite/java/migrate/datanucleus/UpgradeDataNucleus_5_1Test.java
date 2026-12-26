@@ -34,70 +34,70 @@ class UpgradeDataNucleus_5_1Test implements RewriteTest {
     @Test
     void renameTransactionProperties() {
         rewriteRun(
-          properties(
-            """
-            datanucleus.nontransactionalRead=true
-            datanucleus.nontransactionalWrite=false
-            datanucleus.transactionType=JTA
-            datanucleus.transactionIsolation=read-committed
-            """,
-            """
-            datanucleus.transaction.nontx.read=true
-            datanucleus.transaction.nontx.write=false
-            datanucleus.transaction.type=JTA
-            datanucleus.transaction.isolation=read-committed
-            """
-          )
+                properties(
+                        """
+                                datanucleus.nontransactionalRead=true
+                                datanucleus.nontransactionalWrite=false
+                                datanucleus.transactionType=JTA
+                                datanucleus.transactionIsolation=read-committed
+                                """,
+                        """
+                                datanucleus.transaction.nontx.read=true
+                                datanucleus.transaction.nontx.write=false
+                                datanucleus.transaction.type=JTA
+                                datanucleus.transaction.isolation=read-committed
+                                """
+                )
         );
     }
 
     @Test
     void renameJtaAndCacheProperties() {
         rewriteRun(
-          properties(
-            """
-            datanucleus.jtaLocator=autodetect
-            datanucleus.jtaJndiLocation=java:comp/TransactionManager
-            datanucleus.datastoreTransactionFlushLimit=1000
-            datanucleus.cache.level2.timeout=3600000
-            """,
-            """
-            datanucleus.transaction.jta.transactionManagerLocator=autodetect
-            datanucleus.transaction.jta.transactionManagerJNDI=java:comp/TransactionManager
-            datanucleus.flush.auto.objectLimit=1000
-            datanucleus.cache.level2.expireMillis=3600000
-            """
-          )
+                properties(
+                        """
+                                datanucleus.jtaLocator=autodetect
+                                datanucleus.jtaJndiLocation=java:comp/TransactionManager
+                                datanucleus.datastoreTransactionFlushLimit=1000
+                                datanucleus.cache.level2.timeout=3600000
+                                """,
+                        """
+                                datanucleus.transaction.jta.transactionManagerLocator=autodetect
+                                datanucleus.transaction.jta.transactionManagerJNDI=java:comp/TransactionManager
+                                datanucleus.flush.auto.objectLimit=1000
+                                datanucleus.cache.level2.expireMillis=3600000
+                                """
+                )
         );
     }
 
     @Test
     void renameTransactionPropertiesInXml() {
         rewriteRun(
-          xml(
-            """
-            <?xml version="1.0" encoding="UTF-8"?>
-            <persistence>
-              <persistence-unit name="test">
-                <properties>
-                  <property name="datanucleus.transactionType" value="JTA"/>
-                  <property name="datanucleus.jtaLocator" value="autodetect"/>
-                </properties>
-              </persistence-unit>
-            </persistence>
-            """,
-            """
-            <?xml version="1.0" encoding="UTF-8"?>
-            <persistence>
-              <persistence-unit name="test">
-                <properties>
-                  <property name="datanucleus.transaction.type" value="JTA"/>
-                  <property name="datanucleus.transaction.jta.transactionManagerLocator" value="autodetect"/>
-                </properties>
-              </persistence-unit>
-            </persistence>
-            """
-          )
+                xml(
+                        """
+                                <?xml version="1.0" encoding="UTF-8"?>
+                                <persistence>
+                                  <persistence-unit name="test">
+                                    <properties>
+                                      <property name="datanucleus.transactionType" value="JTA"/>
+                                      <property name="datanucleus.jtaLocator" value="autodetect"/>
+                                    </properties>
+                                  </persistence-unit>
+                                </persistence>
+                                """,
+                        """
+                                <?xml version="1.0" encoding="UTF-8"?>
+                                <persistence>
+                                  <persistence-unit name="test">
+                                    <properties>
+                                      <property name="datanucleus.transaction.type" value="JTA"/>
+                                      <property name="datanucleus.transaction.jta.transactionManagerLocator" value="autodetect"/>
+                                    </properties>
+                                  </persistence-unit>
+                                </persistence>
+                                """
+                )
         );
     }
 }

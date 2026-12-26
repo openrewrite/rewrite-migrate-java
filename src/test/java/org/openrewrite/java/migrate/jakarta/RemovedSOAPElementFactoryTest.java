@@ -30,60 +30,60 @@ class RemovedSOAPElementFactoryTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "jakarta.xml.soap-api-2.0.1"))
-          .recipe(Environment.builder()
-            .scanRuntimeClasspath("org.openrewrite.java.migrate.jakarta").build()
-            .activateRecipes("org.openrewrite.java.migrate.jakarta.RemovedSOAPElementFactory"));
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "jakarta.xml.soap-api-2.0.1"))
+                .recipe(Environment.builder()
+                        .scanRuntimeClasspath("org.openrewrite.java.migrate.jakarta").build()
+                        .activateRecipes("org.openrewrite.java.migrate.jakarta.RemovedSOAPElementFactory"));
     }
 
     @DocumentExample
     @Test
     void removeSOAPElementFactory() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              package com.test;
+                //language=java
+                java(
+                        """
+                                package com.test;
 
-              import jakarta.xml.soap.Name;
-              import jakarta.xml.soap.SOAPElementFactory;
-              import jakarta.xml.soap.SOAPEnvelope;
+                                import jakarta.xml.soap.Name;
+                                import jakarta.xml.soap.SOAPElementFactory;
+                                import jakarta.xml.soap.SOAPEnvelope;
 
-              public class Test {
-                  void test(SOAPEnvelope envelope) {
-                      String str1 = "test";
-                      String str2 = "t2";
-                      String str3 = "t3";
-                      Name n = envelope.createName("GetLastTradePrice", "WOMBAT", "http://www.abc.org/trader");
-                      SOAPElementFactory sfe = SOAPElementFactory.newInstance();
-                      sfe.create(str1);
-                      sfe.create(str1, str2, str3);
-                      sfe.create(n);
-                  }
-              }
-              """,
-                """
-              package com.test;
+                                public class Test {
+                                    void test(SOAPEnvelope envelope) {
+                                        String str1 = "test";
+                                        String str2 = "t2";
+                                        String str3 = "t3";
+                                        Name n = envelope.createName("GetLastTradePrice", "WOMBAT", "http://www.abc.org/trader");
+                                        SOAPElementFactory sfe = SOAPElementFactory.newInstance();
+                                        sfe.create(str1);
+                                        sfe.create(str1, str2, str3);
+                                        sfe.create(n);
+                                    }
+                                }
+                                """,
+                        """
+                                package com.test;
 
-              import jakarta.xml.soap.Name;
-              import jakarta.xml.soap.SOAPEnvelope;
-              import jakarta.xml.soap.SOAPFactory;
+                                import jakarta.xml.soap.Name;
+                                import jakarta.xml.soap.SOAPEnvelope;
+                                import jakarta.xml.soap.SOAPFactory;
 
-              public class Test {
-                  void test(SOAPEnvelope envelope) {
-                      String str1 = "test";
-                      String str2 = "t2";
-                      String str3 = "t3";
-                      Name n = envelope.createName("GetLastTradePrice", "WOMBAT", "http://www.abc.org/trader");
-                      SOAPFactory sfe = SOAPFactory.newInstance();
-                      sfe.createElement(str1);
-                      sfe.createElement(str1, str2, str3);
-                      sfe.createElement(n);
-                  }
-              }
-              """
-          ));
+                                public class Test {
+                                    void test(SOAPEnvelope envelope) {
+                                        String str1 = "test";
+                                        String str2 = "t2";
+                                        String str3 = "t3";
+                                        Name n = envelope.createName("GetLastTradePrice", "WOMBAT", "http://www.abc.org/trader");
+                                        SOAPFactory sfe = SOAPFactory.newInstance();
+                                        sfe.createElement(str1);
+                                        sfe.createElement(str1, str2, str3);
+                                        sfe.createElement(n);
+                                    }
+                                }
+                                """
+                ));
     }
 
 

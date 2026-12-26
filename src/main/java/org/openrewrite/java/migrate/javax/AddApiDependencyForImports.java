@@ -86,7 +86,7 @@ public class AddApiDependencyForImports extends ScanningRecipe<AddApiDependencyF
                     for (J.Import anImport : cu.getImports()) {
                         String typeName = anImport.getTypeName();
                         if ((typeName.startsWith(packageName + ".") || typeName.startsWith(javaxPackage + ".")) &&
-                            (!typeName.startsWith("javax.annotation.") || isCommonAnnotation(typeName))) {
+                                (!typeName.startsWith("javax.annotation.") || isCommonAnnotation(typeName))) {
                             acc.sources.add(cu.getSourcePath());
                             break;
                         }
@@ -104,7 +104,7 @@ public class AddApiDependencyForImports extends ScanningRecipe<AddApiDependencyF
     private static boolean isCommonAnnotation(String typeName) {
         String name = typeName.substring("javax.annotation.".length());
         return "*".equals(name) || name.startsWith("security.") || name.startsWith("sql.") ||
-               COMMON_ANNOTATIONS.contains(name.split("[.$]", 2)[0]);
+                COMMON_ANNOTATIONS.contains(name.split("[.$]", 2)[0]);
     }
 
     @Override
@@ -115,7 +115,7 @@ public class AddApiDependencyForImports extends ScanningRecipe<AddApiDependencyF
             for (Path pom : acc.poms) {
                 Path root = pom.getParent();
                 if ((root == null || source.startsWith(root)) &&
-                    (nearest == null || pom.getNameCount() > nearest.getNameCount())) {
+                        (nearest == null || pom.getNameCount() > nearest.getNameCount())) {
                     nearest = pom;
                 }
             }

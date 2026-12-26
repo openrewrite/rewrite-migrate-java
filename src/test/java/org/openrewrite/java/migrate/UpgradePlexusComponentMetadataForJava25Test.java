@@ -49,7 +49,7 @@ class UpgradePlexusComponentMetadataForJava25Test implements RewriteTest {
     void actualVersionlessDeclarationFromExternalMojoParent87() {
         rewriteRun(pomXml(pom(null, "", true), spec -> spec.after(after -> {
             assertThat(after).contains("<artifactId>mojo-parent</artifactId><version>87</version>")
-              .contains("<artifactId>asm</artifactId>").contains("<version>9.8</version>");
+                    .contains("<artifactId>asm</artifactId>").contains("<version>9.8</version>");
             return assertThat(after).doesNotContain("<artifactId>plexus-component-metadata</artifactId><version>").actual();
         })));
     }
@@ -79,7 +79,7 @@ class UpgradePlexusComponentMetadataForJava25Test implements RewriteTest {
     @Test
     void upgradesPropertyReferenceLocally() {
         String before = pom("2.2.0", "${asm.version}", false)
-          .replace("<build>", "<properties><asm.version>9.6</asm.version></properties><build>");
+                .replace("<build>", "<properties><asm.version>9.6</asm.version></properties><build>");
         rewriteRun(pomXml(before, spec -> spec.after(after -> assertThat(after).contains("<asm.version>9.6</asm.version>").contains("<version>9.8</version>").actual())));
     }
 
@@ -103,9 +103,9 @@ class UpgradePlexusComponentMetadataForJava25Test implements RewriteTest {
     @Test
     void preservesProfileManagedFutureVersion() {
         String future = "<profiles><profile><id>future</id><build><pluginManagement><plugins><plugin>" +
-          "<groupId>org.codehaus.plexus</groupId><artifactId>plexus-component-metadata</artifactId><version>3.0.0</version>" +
-          "</plugin></plugins></pluginManagement><plugins><plugin><groupId>org.codehaus.plexus</groupId>" +
-          "<artifactId>plexus-component-metadata</artifactId></plugin></plugins></build></profile></profiles>";
+                "<groupId>org.codehaus.plexus</groupId><artifactId>plexus-component-metadata</artifactId><version>3.0.0</version>" +
+                "</plugin></plugins></pluginManagement><plugins><plugin><groupId>org.codehaus.plexus</groupId>" +
+                "<artifactId>plexus-component-metadata</artifactId></plugin></plugins></build></profile></profiles>";
         String before = pom(null, "", true).replace("</project>", future + "</project>");
         rewriteRun(pomXml(before, spec -> spec.after(after -> {
             assertThat(after).contains("<version>3.0.0</version>").contains("<version>9.8</version>");
@@ -137,7 +137,7 @@ class UpgradePlexusComponentMetadataForJava25Test implements RewriteTest {
 
     private static String parentPom(String pom) {
         return pom.replace("<artifactId>metadata</artifactId>", "<artifactId>parent</artifactId><packaging>pom</packaging>")
-          .replace("<build>", "<build><pluginManagement>").replace("</build>", "</pluginManagement></build>");
+                .replace("<build>", "<build><pluginManagement>").replace("</build>", "</pluginManagement></build>");
     }
 
     private static String childPom(String pom) {
@@ -149,7 +149,7 @@ class UpgradePlexusComponentMetadataForJava25Test implements RewriteTest {
         String version = pluginVersion == null ? "" : "<version>" + pluginVersion + "</version>";
         String dependency = asmVersion.isEmpty() ? "" : "<dependencies><dependency><groupId>org.ow2.asm</groupId><artifactId>asm</artifactId><version>" + asmVersion + "</version></dependency></dependencies>";
         return "<project><modelVersion>4.0.0</modelVersion>" + parent + "<groupId>peer</groupId><artifactId>metadata</artifactId><version>1</version>" +
-          "<build><plugins><plugin><groupId>org.codehaus.plexus</groupId><artifactId>plexus-component-metadata</artifactId>" + version +
-          dependency + "</plugin></plugins></build></project>";
+                "<build><plugins><plugin><groupId>org.codehaus.plexus</groupId><artifactId>plexus-component-metadata</artifactId>" + version +
+                dependency + "</plugin></plugins></build></project>";
     }
 }

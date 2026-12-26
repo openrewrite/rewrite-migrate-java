@@ -40,7 +40,7 @@ public class FindDataUsedOnDto extends Recipe {
     String displayName = "Find data used on DTOs";
 
     String description = "Find data elements used on DTOs. This is useful to provide " +
-               "information where data over-fetching may be a problem.";
+            "information where data over-fetching may be a problem.";
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {

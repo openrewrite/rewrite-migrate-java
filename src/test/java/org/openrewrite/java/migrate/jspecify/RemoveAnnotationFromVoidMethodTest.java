@@ -29,199 +29,199 @@ class RemoveAnnotationFromVoidMethodTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipe(new RemoveAnnotationFromVoidMethod("org.jetbrains.annotations.*ull*"))
-          .parser(JavaParser.fromJavaVersion().classpath("annotations"));
+                .recipe(new RemoveAnnotationFromVoidMethod("org.jetbrains.annotations.*ull*"))
+                .parser(JavaParser.fromJavaVersion().classpath("annotations"));
     }
 
     @DocumentExample
     @Test
     void removeNullableFromVoidMethod() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.jetbrains.annotations.Nullable;
+                //language=java
+                java(
+                        """
+                                import org.jetbrains.annotations.Nullable;
 
-              class Foo {
-                  @Nullable
-                  public void bar() {
-                  }
-              }
-              """,
-            """
-              class Foo {
-                  public void bar() {
-                  }
-              }
-              """
-          )
+                                class Foo {
+                                    @Nullable
+                                    public void bar() {
+                                    }
+                                }
+                                """,
+                        """
+                                class Foo {
+                                    public void bar() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void removeAllMatchingAnnotations() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.jetbrains.annotations.NotNull;
-              import org.jetbrains.annotations.Nullable;
+                //language=java
+                java(
+                        """
+                                import org.jetbrains.annotations.NotNull;
+                                import org.jetbrains.annotations.Nullable;
 
-              class Foo {
-                  @NotNull
-                  @Nullable
-                  public void bar() {
-                  }
-              }
-              """,
-            """
-              class Foo {
-                  public void bar() {
-                  }
-              }
-              """
-          )
+                                class Foo {
+                                    @NotNull
+                                    @Nullable
+                                    public void bar() {
+                                    }
+                                }
+                                """,
+                        """
+                                class Foo {
+                                    public void bar() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void keepOtherAnnotations() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.jetbrains.annotations.Nullable;
+                //language=java
+                java(
+                        """
+                                import org.jetbrains.annotations.Nullable;
 
-              class Foo {
-                  @Nullable
-                  @Deprecated
-                  public void bar() {
-                  }
+                                class Foo {
+                                    @Nullable
+                                    @Deprecated
+                                    public void bar() {
+                                    }
 
-                  @Deprecated
-                  @Nullable
-                  public void baz() {
-                  }
-              }
-              """,
-            """
-              class Foo {
-                  @Deprecated
-                  public void bar() {
-                  }
+                                    @Deprecated
+                                    @Nullable
+                                    public void baz() {
+                                    }
+                                }
+                                """,
+                        """
+                                class Foo {
+                                    @Deprecated
+                                    public void bar() {
+                                    }
 
-                  @Deprecated
-                  public void baz() {
-                  }
-              }
-              """
-          )
+                                    @Deprecated
+                                    public void baz() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void voidMethodWithoutModifiers() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.jetbrains.annotations.Nullable;
+                //language=java
+                java(
+                        """
+                                import org.jetbrains.annotations.Nullable;
 
-              class Foo {
-                  @Nullable
-                  void bar() {
-                  }
+                                class Foo {
+                                    @Nullable
+                                    void bar() {
+                                    }
 
-                  @Nullable
-                  <T> void baz(T t) {
-                  }
-              }
-              """,
-            """
-              class Foo {
-                  void bar() {
-                  }
+                                    @Nullable
+                                    <T> void baz(T t) {
+                                    }
+                                }
+                                """,
+                        """
+                                class Foo {
+                                    void bar() {
+                                    }
 
-                  <T> void baz(T t) {
-                  }
-              }
-              """
-          )
+                                    <T> void baz(T t) {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void removeFullyQualifiedAnnotation() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class Foo {
-                  @org.jetbrains.annotations.Nullable
-                  public void bar() {
-                  }
+                //language=java
+                java(
+                        """
+                                class Foo {
+                                    @org.jetbrains.annotations.Nullable
+                                    public void bar() {
+                                    }
 
-                  public @org.jetbrains.annotations.Nullable void baz() {
-                  }
-              }
-              """,
-            """
-              class Foo {
-                  public void bar() {
-                  }
+                                    public @org.jetbrains.annotations.Nullable void baz() {
+                                    }
+                                }
+                                """,
+                        """
+                                class Foo {
+                                    public void bar() {
+                                    }
 
-                  public void baz() {
-                  }
-              }
-              """
-          )
+                                    public void baz() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void removeAnnotationsFollowingModifiers() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.jetbrains.annotations.Nullable;
+                //language=java
+                java(
+                        """
+                                import org.jetbrains.annotations.Nullable;
 
-              class Foo {
-                  public @Nullable void a() {
-                  }
+                                class Foo {
+                                    public @Nullable void a() {
+                                    }
 
-                  public @Nullable static void b() {
-                  }
+                                    public @Nullable static void b() {
+                                    }
 
-                  public static @Nullable <T> void c(T t) {
-                  }
+                                    public static @Nullable <T> void c(T t) {
+                                    }
 
-                  public @Deprecated @Nullable void d() {
-                  }
+                                    public @Deprecated @Nullable void d() {
+                                    }
 
-                  public @Nullable @Deprecated void e() {
-                  }
-              }
-              """,
-            """
-              class Foo {
-                  public void a() {
-                  }
+                                    public @Nullable @Deprecated void e() {
+                                    }
+                                }
+                                """,
+                        """
+                                class Foo {
+                                    public void a() {
+                                    }
 
-                  public static void b() {
-                  }
+                                    public static void b() {
+                                    }
 
-                  public static <T> void c(T t) {
-                  }
+                                    public static <T> void c(T t) {
+                                    }
 
-                  public @Deprecated void d() {
-                  }
+                                    public @Deprecated void d() {
+                                    }
 
-                  public @Deprecated void e() {
-                  }
-              }
-              """
-          )
+                                    public @Deprecated void e() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -231,55 +231,55 @@ class RemoveAnnotationFromVoidMethodTest implements RewriteTest {
         @Test
         void keepAnnotationOnNonVoidMethod() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import org.jetbrains.annotations.Nullable;
+                    //language=java
+                    java(
+                            """
+                                    import org.jetbrains.annotations.Nullable;
 
-                  class Foo {
-                      @Nullable
-                      public String bar() {
-                          return null;
-                      }
-                  }
-                  """
-              )
+                                    class Foo {
+                                        @Nullable
+                                        public String bar() {
+                                            return null;
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void keepAnnotationOnParameterOfVoidMethod() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import org.jetbrains.annotations.Nullable;
+                    //language=java
+                    java(
+                            """
+                                    import org.jetbrains.annotations.Nullable;
 
-                  class Foo {
-                      public void bar(@Nullable String baz) {
-                      }
-                  }
-                  """
-              )
+                                    class Foo {
+                                        public void bar(@Nullable String baz) {
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void keepAnnotationOnBoxedVoidMethod() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import org.jetbrains.annotations.Nullable;
+                    //language=java
+                    java(
+                            """
+                                    import org.jetbrains.annotations.Nullable;
 
-                  class Foo {
-                      @Nullable
-                      public Void bar() {
-                          return null;
-                      }
-                  }
-                  """
-              )
+                                    class Foo {
+                                        @Nullable
+                                        public Void bar() {
+                                            return null;
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

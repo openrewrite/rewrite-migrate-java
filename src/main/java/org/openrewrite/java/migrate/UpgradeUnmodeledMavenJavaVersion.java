@@ -57,7 +57,7 @@ public class UpgradeUnmodeledMavenJavaVersion extends Recipe {
                 String name = t.getName();
                 boolean javaProperty = properties.matches(getCursor()) &&
                         ("java.version".equals(name) || "maven.compiler.release".equals(name) ||
-                         "maven.compiler.source".equals(name) || "maven.compiler.target".equals(name));
+                                "maven.compiler.source".equals(name) || "maven.compiler.target".equals(name));
                 boolean compilerSetting = compiler.matches(getCursor()) &&
                         ("release".equals(name) || "source".equals(name) || "target".equals(name));
                 if (compilerSetting) {

@@ -31,8 +31,8 @@ class NoGuavaImmutableMapOfTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipe(new NoGuavaImmutableMapOf())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"));
+                .recipe(new NoGuavaImmutableMapOf())
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"));
     }
 
     @DocumentExample
@@ -40,26 +40,26 @@ class NoGuavaImmutableMapOfTest implements RewriteTest {
     void replaceArguments() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                import java.util.Map;
-                import com.google.common.collect.ImmutableMap;
+                version(
+                        java(
+                                """
+                                        import java.util.Map;
+                                        import com.google.common.collect.ImmutableMap;
 
-                class Test {
-                    Map<String, String> m = ImmutableMap.of("A", "B", "C", "D");
-                }
-                """,
-              """
-                import java.util.Map;
+                                        class Test {
+                                            Map<String, String> m = ImmutableMap.of("A", "B", "C", "D");
+                                        }
+                                        """,
+                                """
+                                        import java.util.Map;
 
-                class Test {
-                    Map<String, String> m = Map.of("A", "B", "C", "D");
-                }
-                """
-            ),
-            9
-          )
+                                        class Test {
+                                            Map<String, String> m = Map.of("A", "B", "C", "D");
+                                        }
+                                        """
+                        ),
+                        9
+                )
         );
     }
 
@@ -67,37 +67,37 @@ class NoGuavaImmutableMapOfTest implements RewriteTest {
     void doNotChangeReturnsImmutableMap() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.collect.ImmutableMap;
+                java(
+                        """
+                                import com.google.common.collect.ImmutableMap;
 
-              class Test {
-                  ImmutableMap<String, String> getMap() {
-                      return ImmutableMap.of();
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    ImmutableMap<String, String> getMap() {
+                                        return ImmutableMap.of();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void doNotChangeFieldAssignmentToImmutableMap() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import com.google.common.collect.ImmutableMap;
+                //language=java
+                java(
+                        """
+                                import com.google.common.collect.ImmutableMap;
 
-              class Test {
-                  ImmutableMap<String, String> m;
+                                class Test {
+                                    ImmutableMap<String, String> m;
 
-                  {
-                      this.m = ImmutableMap.of();
-                  }
-              }
-              """
-          )
+                                    {
+                                        this.m = ImmutableMap.of();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -105,19 +105,19 @@ class NoGuavaImmutableMapOfTest implements RewriteTest {
     void doNotChangeAssignsToImmutableMap() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.collect.ImmutableMap;
+                java(
+                        """
+                                import com.google.common.collect.ImmutableMap;
 
-              class Test {
-                  ImmutableMap<String, String> m;
+                                class Test {
+                                    ImmutableMap<String, String> m;
 
-                  void init() {
-                      m = ImmutableMap.of();
-                  }
-              }
-              """
-          )
+                                    void init() {
+                                        m = ImmutableMap.of();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -125,27 +125,27 @@ class NoGuavaImmutableMapOfTest implements RewriteTest {
     void doNotChangeNewClass() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.collect.ImmutableMap;
+                java(
+                        """
+                                import com.google.common.collect.ImmutableMap;
 
-              public class A {
-                  ImmutableMap<String, String> immutableMap;
-                  public A(ImmutableMap<String, String> immutableMap) {
-                      this.immutableMap = immutableMap;
-                  }
-              }
-              """
-          ),
-          java(
-            """
-              import com.google.common.collect.ImmutableMap;
+                                public class A {
+                                    ImmutableMap<String, String> immutableMap;
+                                    public A(ImmutableMap<String, String> immutableMap) {
+                                        this.immutableMap = immutableMap;
+                                    }
+                                }
+                                """
+                ),
+                java(
+                        """
+                                import com.google.common.collect.ImmutableMap;
 
-              class Test {
-                  A a = new A(ImmutableMap.of());
-              }
-              """
-          )
+                                class Test {
+                                    A a = new A(ImmutableMap.of());
+                                }
+                                """
+                )
         );
     }
 
@@ -153,30 +153,30 @@ class NoGuavaImmutableMapOfTest implements RewriteTest {
     void doNotChangeMethodInvocation() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.collect.ImmutableMap;
+                java(
+                        """
+                                import com.google.common.collect.ImmutableMap;
 
-              public class A {
-                  ImmutableMap<String, String> immutableMap;
-                  public void method(ImmutableMap<String, String> immutableMap) {
-                      this.immutableMap = immutableMap;
-                  }
-              }
-              """
-          ),
-          java(
-            """
-              import com.google.common.collect.ImmutableMap;
+                                public class A {
+                                    ImmutableMap<String, String> immutableMap;
+                                    public void method(ImmutableMap<String, String> immutableMap) {
+                                        this.immutableMap = immutableMap;
+                                    }
+                                }
+                                """
+                ),
+                java(
+                        """
+                                import com.google.common.collect.ImmutableMap;
 
-              class Test {
-                  void method() {
-                      A a = new A();
-                      a.method(ImmutableMap.of());
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void method() {
+                                        A a = new A();
+                                        a.method(ImmutableMap.of());
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -184,32 +184,32 @@ class NoGuavaImmutableMapOfTest implements RewriteTest {
     void fieldAssignmentToMap() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                import java.util.Map;
-                import com.google.common.collect.ImmutableMap;
+                version(
+                        java(
+                                """
+                                        import java.util.Map;
+                                        import com.google.common.collect.ImmutableMap;
 
-                class Test {
-                    Map<String, String> m;
-                    {
-                        this.m = ImmutableMap.of();
-                    }
-                }
-                """,
-              """
-                import java.util.Map;
+                                        class Test {
+                                            Map<String, String> m;
+                                            {
+                                                this.m = ImmutableMap.of();
+                                            }
+                                        }
+                                        """,
+                                """
+                                        import java.util.Map;
 
-                class Test {
-                    Map<String, String> m;
-                    {
-                        this.m = Map.of();
-                    }
-                }
-                """
-            ),
-            9
-          )
+                                        class Test {
+                                            Map<String, String> m;
+                                            {
+                                                this.m = Map.of();
+                                            }
+                                        }
+                                        """
+                        ),
+                        9
+                )
         );
     }
 
@@ -217,26 +217,26 @@ class NoGuavaImmutableMapOfTest implements RewriteTest {
     void assignmentToMap() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                import java.util.Map;
-                import com.google.common.collect.ImmutableMap;
+                version(
+                        java(
+                                """
+                                        import java.util.Map;
+                                        import com.google.common.collect.ImmutableMap;
 
-                class Test {
-                    Map<String, String> m = ImmutableMap.of();
-                }
-                """,
-              """
-                import java.util.Map;
+                                        class Test {
+                                            Map<String, String> m = ImmutableMap.of();
+                                        }
+                                        """,
+                                """
+                                        import java.util.Map;
 
-                class Test {
-                    Map<String, String> m = Map.of();
-                }
-                """
-            ),
-            9
-          )
+                                        class Test {
+                                            Map<String, String> m = Map.of();
+                                        }
+                                        """
+                        ),
+                        9
+                )
         );
     }
 
@@ -244,30 +244,30 @@ class NoGuavaImmutableMapOfTest implements RewriteTest {
     void returnsMap() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                import java.util.Map;
-                import com.google.common.collect.ImmutableMap;
+                version(
+                        java(
+                                """
+                                        import java.util.Map;
+                                        import com.google.common.collect.ImmutableMap;
 
-                class Test {
-                    Map<String, String> map() {
-                        return ImmutableMap.of();
-                    }
-                }
-                """,
-              """
-                import java.util.Map;
+                                        class Test {
+                                            Map<String, String> map() {
+                                                return ImmutableMap.of();
+                                            }
+                                        }
+                                        """,
+                                """
+                                        import java.util.Map;
 
-                class Test {
-                    Map<String, String> map() {
-                        return Map.of();
-                    }
-                }
-                """
-            ),
-            9
-          )
+                                        class Test {
+                                            Map<String, String> map() {
+                                                return Map.of();
+                                            }
+                                        }
+                                        """
+                        ),
+                        9
+                )
         );
     }
 
@@ -276,30 +276,30 @@ class NoGuavaImmutableMapOfTest implements RewriteTest {
     void mapOfInts() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                import java.util.Map;
-                import com.google.common.collect.ImmutableMap;
+                version(
+                        java(
+                                """
+                                        import java.util.Map;
+                                        import com.google.common.collect.ImmutableMap;
 
-                class Test {
-                    Map<Integer, Integer> map() {
-                        return ImmutableMap.of(1, 1, 2, 2, 3, 3);
-                    }
-                }
-                """,
-              """
-                import java.util.Map;
+                                        class Test {
+                                            Map<Integer, Integer> map() {
+                                                return ImmutableMap.of(1, 1, 2, 2, 3, 3);
+                                            }
+                                        }
+                                        """,
+                                """
+                                        import java.util.Map;
 
-                class Test {
-                    Map<Integer, Integer> map() {
-                        return Map.of(1, 1, 2, 2, 3, 3);
-                    }
-                }
-                """
-            ),
-            9
-          )
+                                        class Test {
+                                            Map<Integer, Integer> map() {
+                                                return Map.of(1, 1, 2, 2, 3, 3);
+                                            }
+                                        }
+                                        """
+                        ),
+                        9
+                )
         );
     }
 
@@ -307,37 +307,37 @@ class NoGuavaImmutableMapOfTest implements RewriteTest {
     void newClassWithMapArgument() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.Map;
+                java(
+                        """
+                                import java.util.Map;
 
-              public class A {
-                  Map<String, String> map;
-                  public A(Map<String, String> map) {
-                      this.map = map;
-                  }
-              }
-              """
-          ),
-          version(
-            java(
-              """
-                import com.google.common.collect.ImmutableMap;
+                                public class A {
+                                    Map<String, String> map;
+                                    public A(Map<String, String> map) {
+                                        this.map = map;
+                                    }
+                                }
+                                """
+                ),
+                version(
+                        java(
+                                """
+                                        import com.google.common.collect.ImmutableMap;
 
-                class Test {
-                    A a = new A(ImmutableMap.of());
-                }
-                """,
-              """
-                import java.util.Map;
+                                        class Test {
+                                            A a = new A(ImmutableMap.of());
+                                        }
+                                        """,
+                                """
+                                        import java.util.Map;
 
-                class Test {
-                    A a = new A(Map.of());
-                }
-                """
-            ),
-            9
-          )
+                                        class Test {
+                                            A a = new A(Map.of());
+                                        }
+                                        """
+                        ),
+                        9
+                )
         );
     }
 
@@ -345,43 +345,43 @@ class NoGuavaImmutableMapOfTest implements RewriteTest {
     void methodInvocationWithMapArgument() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.Map;
+                java(
+                        """
+                                import java.util.Map;
 
-              public class A {
-                  Map<String, String> map;
-                  public void method(Map<String, String> map) {
-                      this.map = map;
-                  }
-              }
-              """
-          ),
-          version(
-            java(
-              """
-                import com.google.common.collect.ImmutableMap;
+                                public class A {
+                                    Map<String, String> map;
+                                    public void method(Map<String, String> map) {
+                                        this.map = map;
+                                    }
+                                }
+                                """
+                ),
+                version(
+                        java(
+                                """
+                                        import com.google.common.collect.ImmutableMap;
 
-                class Test {
-                    void method() {
-                        A a = new A();
-                        a.method(ImmutableMap.of());
-                    }
-                }
-                """,
-              """
-                import java.util.Map;
+                                        class Test {
+                                            void method() {
+                                                A a = new A();
+                                                a.method(ImmutableMap.of());
+                                            }
+                                        }
+                                        """,
+                                """
+                                        import java.util.Map;
 
-                class Test {
-                    void method() {
-                        A a = new A();
-                        a.method(Map.of());
-                    }
-                }
-                """
-            ),
-            9
-          )
+                                        class Test {
+                                            void method() {
+                                                A a = new A();
+                                                a.method(Map.of());
+                                            }
+                                        }
+                                        """
+                        ),
+                        9
+                )
         );
     }
 
@@ -389,38 +389,38 @@ class NoGuavaImmutableMapOfTest implements RewriteTest {
     void variableIsMap() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                import java.util.HashMap;
-                import java.util.Map;
-                import com.google.common.collect.ImmutableMap;
+                version(
+                        java(
+                                """
+                                        import java.util.HashMap;
+                                        import java.util.Map;
+                                        import com.google.common.collect.ImmutableMap;
 
-                class Test {
-                    Map<Integer, Map<String, String>> map = new HashMap<>();
-                    void setMap(String value) {
-                        for (int i = 0; i < 10; i++) {
-                            map.getOrDefault(i, ImmutableMap.of());
-                        }
-                    }
-                }
-                """,
-              """
-                import java.util.HashMap;
-                import java.util.Map;
+                                        class Test {
+                                            Map<Integer, Map<String, String>> map = new HashMap<>();
+                                            void setMap(String value) {
+                                                for (int i = 0; i < 10; i++) {
+                                                    map.getOrDefault(i, ImmutableMap.of());
+                                                }
+                                            }
+                                        }
+                                        """,
+                                """
+                                        import java.util.HashMap;
+                                        import java.util.Map;
 
-                class Test {
-                    Map<Integer, Map<String, String>> map = new HashMap<>();
-                    void setMap(String value) {
-                        for (int i = 0; i < 10; i++) {
-                            map.getOrDefault(i, Map.of());
-                        }
-                    }
-                }
-                """
-            ),
-            9
-          )
+                                        class Test {
+                                            Map<Integer, Map<String, String>> map = new HashMap<>();
+                                            void setMap(String value) {
+                                                for (int i = 0; i < 10; i++) {
+                                                    map.getOrDefault(i, Map.of());
+                                                }
+                                            }
+                                        }
+                                        """
+                        ),
+                        9
+                )
         );
     }
 
@@ -429,29 +429,29 @@ class NoGuavaImmutableMapOfTest implements RewriteTest {
     void insideAnonymousArrayInitializer() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                import com.google.common.collect.ImmutableMap;
+                version(
+                        java(
+                                """
+                                        import com.google.common.collect.ImmutableMap;
 
-                class A {
-                    Object[] o = new Object[] {
-                            ImmutableMap.of(1, 1, 2, 2, 3, 3)
-                    };
-                }
-                """,
-              """
-                import java.util.Map;
+                                        class A {
+                                            Object[] o = new Object[] {
+                                                    ImmutableMap.of(1, 1, 2, 2, 3, 3)
+                                            };
+                                        }
+                                        """,
+                                """
+                                        import java.util.Map;
 
-                class A {
-                    Object[] o = new Object[] {
-                            Map.of(1, 1, 2, 2, 3, 3)
-                    };
-                }
-                """
-            ),
-            11
-          )
+                                        class A {
+                                            Object[] o = new Object[] {
+                                                    Map.of(1, 1, 2, 2, 3, 3)
+                                            };
+                                        }
+                                        """
+                        ),
+                        11
+                )
         );
     }
 
@@ -460,25 +460,25 @@ class NoGuavaImmutableMapOfTest implements RewriteTest {
     void assignToMoreGeneralType() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                import com.google.common.collect.ImmutableMap;
+                version(
+                        java(
+                                """
+                                        import com.google.common.collect.ImmutableMap;
 
-                class A {
-                    Object o = ImmutableMap.of(1, 1, 2, 2, 3, 3);
-                }
-                """,
-              """
-                import java.util.Map;
+                                        class A {
+                                            Object o = ImmutableMap.of(1, 1, 2, 2, 3, 3);
+                                        }
+                                        """,
+                                """
+                                        import java.util.Map;
 
-                class A {
-                    Object o = Map.of(1, 1, 2, 2, 3, 3);
-                }
-                """
-            ),
-            11
-          )
+                                        class A {
+                                            Object o = Map.of(1, 1, 2, 2, 3, 3);
+                                        }
+                                        """
+                        ),
+                        11
+                )
         );
     }
 
@@ -487,19 +487,19 @@ class NoGuavaImmutableMapOfTest implements RewriteTest {
     void doNotChangeNestedMaps() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                import com.google.common.collect.ImmutableMap;
-                import java.util.Map;
+                version(
+                        java(
+                                """
+                                        import com.google.common.collect.ImmutableMap;
+                                        import java.util.Map;
 
-                class A {
-                    Object o = Map.of(1, ImmutableMap.of(2, 3));
-                }
-                """
-            ),
-            11
-          )
+                                        class A {
+                                            Object o = Map.of(1, ImmutableMap.of(2, 3));
+                                        }
+                                        """
+                        ),
+                        11
+                )
         );
     }
 
@@ -508,19 +508,19 @@ class NoGuavaImmutableMapOfTest implements RewriteTest {
     void doNotChangeAssignToImmutableMap() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                import java.util.Map;
-                import com.google.common.collect.ImmutableMap;
+                version(
+                        java(
+                                """
+                                        import java.util.Map;
+                                        import com.google.common.collect.ImmutableMap;
 
-                class Test {
-                    ImmutableMap<String, String> m = ImmutableMap.of();
-                }
-                """
-            ),
-            9
-          )
+                                        class Test {
+                                            ImmutableMap<String, String> m = ImmutableMap.of();
+                                        }
+                                        """
+                        ),
+                        9
+                )
         );
     }
 
@@ -531,27 +531,27 @@ class NoGuavaImmutableMapOfTest implements RewriteTest {
         void doChangeNestedMaps() {
             //language=java
             rewriteRun(
-              spec -> spec.recipe(new NoGuavaImmutableMapOf(true)),
-              version(
-                java(
-                  """
-                    import com.google.common.collect.ImmutableMap;
-                    import java.util.Map;
+                    spec -> spec.recipe(new NoGuavaImmutableMapOf(true)),
+                    version(
+                            java(
+                                    """
+                                            import com.google.common.collect.ImmutableMap;
+                                            import java.util.Map;
 
-                    class A {
-                        Object o = Map.of(1, ImmutableMap.of(2, 3));
-                    }
-                    """,
-                  """
-                    import java.util.Map;
+                                            class A {
+                                                Object o = Map.of(1, ImmutableMap.of(2, 3));
+                                            }
+                                            """,
+                                    """
+                                            import java.util.Map;
 
-                    class A {
-                        Object o = Map.of(1, Map.of(2, 3));
-                    }
-                    """
-                ),
-                11
-              )
+                                            class A {
+                                                Object o = Map.of(1, Map.of(2, 3));
+                                            }
+                                            """
+                            ),
+                            11
+                    )
             );
         }
 
@@ -559,26 +559,26 @@ class NoGuavaImmutableMapOfTest implements RewriteTest {
         void doChangeNestedMaps2() {
             //language=java
             rewriteRun(
-              spec -> spec.recipe(new NoGuavaImmutableMapOf(true)),
-              version(
-                java(
-                  """
-                    import com.google.common.collect.ImmutableMap;
+                    spec -> spec.recipe(new NoGuavaImmutableMapOf(true)),
+                    version(
+                            java(
+                                    """
+                                            import com.google.common.collect.ImmutableMap;
 
-                    class A {
-                        Object o = ImmutableMap.of(1, ImmutableMap.of(2, 3));
-                    }
-                    """,
-                  """
-                    import java.util.Map;
+                                            class A {
+                                                Object o = ImmutableMap.of(1, ImmutableMap.of(2, 3));
+                                            }
+                                            """,
+                                    """
+                                            import java.util.Map;
 
-                    class A {
-                        Object o = Map.of(1, Map.of(2, 3));
-                    }
-                    """
-                ),
-                11
-              )
+                                            class A {
+                                                Object o = Map.of(1, Map.of(2, 3));
+                                            }
+                                            """
+                            ),
+                            11
+                    )
             );
         }
 
@@ -587,58 +587,58 @@ class NoGuavaImmutableMapOfTest implements RewriteTest {
         void doChangeAssignToImmutableMap() {
             //language=java
             rewriteRun(
-              spec -> spec.recipe(new NoGuavaImmutableMapOf(true)),
-              version(
-                java(
-                  """
-                    import java.util.Map;
-                    import com.google.common.collect.ImmutableMap;
+                    spec -> spec.recipe(new NoGuavaImmutableMapOf(true)),
+                    version(
+                            java(
+                                    """
+                                            import java.util.Map;
+                                            import com.google.common.collect.ImmutableMap;
 
-                    class Test {
-                        ImmutableMap<String, String> m = ImmutableMap.of();
-                    }
-                    """,
-                  """
-                    import java.util.Map;
+                                            class Test {
+                                                ImmutableMap<String, String> m = ImmutableMap.of();
+                                            }
+                                            """,
+                                    """
+                                            import java.util.Map;
 
-                    class Test {
-                        Map<String, String> m = Map.of();
-                    }
-                    """
-                ),
-                9
-              )
+                                            class Test {
+                                                Map<String, String> m = Map.of();
+                                            }
+                                            """
+                            ),
+                            9
+                    )
             );
         }
 
         @Test
         void doChangeNestedAssignReturnType() {
             rewriteRun(
-              spec -> spec.recipe(new NoGuavaImmutableMapOf(true)),
-              version(
-                //language=java
-                java(
-                  """
-                    import com.google.common.collect.ImmutableMap;
+                    spec -> spec.recipe(new NoGuavaImmutableMapOf(true)),
+                    version(
+                            //language=java
+                            java(
+                                    """
+                                            import com.google.common.collect.ImmutableMap;
 
-                    class A {
-                        public void getMap() {
-                            ImmutableMap<String, ImmutableMap<String, String>> s =  ImmutableMap.of("key", ImmutableMap.of("value1", "value2"));
-                        }
-                    }
-                    """,
-                  """
-                    import java.util.Map;
+                                            class A {
+                                                public void getMap() {
+                                                    ImmutableMap<String, ImmutableMap<String, String>> s =  ImmutableMap.of("key", ImmutableMap.of("value1", "value2"));
+                                                }
+                                            }
+                                            """,
+                                    """
+                                            import java.util.Map;
 
-                    class A {
-                        public void getMap() {
-                            Map<String, Map<String, String>> s =  Map.of("key", Map.of("value1", "value2"));
-                        }
-                    }
-                    """
-                ),
-                9
-              )
+                                            class A {
+                                                public void getMap() {
+                                                    Map<String, Map<String, String>> s =  Map.of("key", Map.of("value1", "value2"));
+                                                }
+                                            }
+                                            """
+                            ),
+                            9
+                    )
             );
         }
     }

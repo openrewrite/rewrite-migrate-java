@@ -43,7 +43,7 @@ public class UseMavenCompilerPluginReleaseConfiguration extends Recipe {
     String displayName = "Use Maven compiler plugin release configuration";
 
     String description = "Replaces any explicit `source` or `target` configuration (if present) on the `maven-compiler-plugin` with " +
-                "`release`, and updates the `release` value if needed. Will not downgrade the Java version if the current version is higher.";
+            "`release`, and updates the `release` value if needed. Will not downgrade the Java version if the current version is higher.";
 
     @Override
     public List<Recipe> getRecipeList() {

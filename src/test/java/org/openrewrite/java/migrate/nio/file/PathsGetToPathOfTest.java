@@ -32,28 +32,28 @@ class PathsGetToPathOfTest implements RewriteTest {
     @Test
     void convertPathsGetToPathOf() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.nio.file.Path;
-              import java.nio.file.Paths;
-              import java.net.URI;
-              class A {
-                  Path pathA = Paths.get("path");
-                  Path pathB = Paths.get("path", "subpath");
-                  Path pathC = Paths.get(URI.create("file:///path"));
-              }
-              """,
-            """
-              import java.nio.file.Path;
-              import java.net.URI;
-              class A {
-                  Path pathA = Path.of("path");
-                  Path pathB = Path.of("path", "subpath");
-                  Path pathC = Path.of(URI.create("file:///path"));
-              }
-              """
-          )
+                //language=java
+                java(
+                        """
+                                import java.nio.file.Path;
+                                import java.nio.file.Paths;
+                                import java.net.URI;
+                                class A {
+                                    Path pathA = Paths.get("path");
+                                    Path pathB = Paths.get("path", "subpath");
+                                    Path pathC = Paths.get(URI.create("file:///path"));
+                                }
+                                """,
+                        """
+                                import java.nio.file.Path;
+                                import java.net.URI;
+                                class A {
+                                    Path pathA = Path.of("path");
+                                    Path pathB = Path.of("path", "subpath");
+                                    Path pathC = Path.of(URI.create("file:///path"));
+                                }
+                                """
+                )
         );
     }
 }

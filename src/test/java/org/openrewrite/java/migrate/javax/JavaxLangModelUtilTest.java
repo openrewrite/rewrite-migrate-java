@@ -29,9 +29,9 @@ class JavaxLangModelUtilTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(Environment.builder()
-          .scanRuntimeClasspath("org.openrewrite.java.migrate.javax")
-          .build()
-          .activateRecipes("org.openrewrite.java.migrate.javax.JavaxLangModelUtil"));
+                .scanRuntimeClasspath("org.openrewrite.java.migrate.javax")
+                .build()
+                .activateRecipes("org.openrewrite.java.migrate.javax.JavaxLangModelUtil"));
     }
 
     @DocumentExample
@@ -39,18 +39,18 @@ class JavaxLangModelUtilTest implements RewriteTest {
     void abstractAnnotationValueVisitor6() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import javax.lang.model.util.AbstractAnnotationValueVisitor6;
+                java(
+                        """
+                                import javax.lang.model.util.AbstractAnnotationValueVisitor6;
 
-              abstract class Test extends AbstractAnnotationValueVisitor6 {}
-              """,
-            """
-              import javax.lang.model.util.AbstractAnnotationValueVisitor9;
+                                abstract class Test extends AbstractAnnotationValueVisitor6 {}
+                                """,
+                        """
+                                import javax.lang.model.util.AbstractAnnotationValueVisitor9;
 
-              abstract class Test extends AbstractAnnotationValueVisitor9 {}
-              """
-          )
+                                abstract class Test extends AbstractAnnotationValueVisitor9 {}
+                                """
+                )
         );
     }
 
@@ -58,18 +58,18 @@ class JavaxLangModelUtilTest implements RewriteTest {
     void abstractElementVisitor6() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import javax.lang.model.util.AbstractElementVisitor6;
+                java(
+                        """
+                                import javax.lang.model.util.AbstractElementVisitor6;
 
-              abstract class Test extends AbstractElementVisitor6 {}
-              """,
-            """
-              import javax.lang.model.util.AbstractElementVisitor9;
+                                abstract class Test extends AbstractElementVisitor6 {}
+                                """,
+                        """
+                                import javax.lang.model.util.AbstractElementVisitor9;
 
-              abstract class Test extends AbstractElementVisitor9 {}
-              """
-          )
+                                abstract class Test extends AbstractElementVisitor9 {}
+                                """
+                )
         );
     }
 
@@ -77,18 +77,18 @@ class JavaxLangModelUtilTest implements RewriteTest {
     void abstractTypeVisitor6() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import javax.lang.model.util.AbstractTypeVisitor6;
+                java(
+                        """
+                                import javax.lang.model.util.AbstractTypeVisitor6;
 
-              abstract class Test extends AbstractTypeVisitor6 {}
-              """,
-            """
-              import javax.lang.model.util.AbstractTypeVisitor9;
+                                abstract class Test extends AbstractTypeVisitor6 {}
+                                """,
+                        """
+                                import javax.lang.model.util.AbstractTypeVisitor9;
 
-              abstract class Test extends AbstractTypeVisitor9 {}
-              """
-          )
+                                abstract class Test extends AbstractTypeVisitor9 {}
+                                """
+                )
         );
     }
 
@@ -96,18 +96,18 @@ class JavaxLangModelUtilTest implements RewriteTest {
     void elementKindVisitor6() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import javax.lang.model.util.ElementKindVisitor6;
+                java(
+                        """
+                                import javax.lang.model.util.ElementKindVisitor6;
 
-              public class Test extends ElementKindVisitor6 {}
-              """,
-            """
-              import javax.lang.model.util.ElementKindVisitor9;
+                                public class Test extends ElementKindVisitor6 {}
+                                """,
+                        """
+                                import javax.lang.model.util.ElementKindVisitor9;
 
-              public class Test extends ElementKindVisitor9 {}
-              """
-          )
+                                public class Test extends ElementKindVisitor9 {}
+                                """
+                )
         );
     }
 
@@ -115,18 +115,18 @@ class JavaxLangModelUtilTest implements RewriteTest {
     void elementScanner6() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import javax.lang.model.util.ElementScanner6;
+                java(
+                        """
+                                import javax.lang.model.util.ElementScanner6;
 
-              public class Test extends ElementScanner6 {}
-              """,
-            """
-              import javax.lang.model.util.ElementScanner9;
+                                public class Test extends ElementScanner6 {}
+                                """,
+                        """
+                                import javax.lang.model.util.ElementScanner9;
 
-              public class Test extends ElementScanner9 {}
-              """
-          )
+                                public class Test extends ElementScanner9 {}
+                                """
+                )
         );
     }
 
@@ -134,18 +134,18 @@ class JavaxLangModelUtilTest implements RewriteTest {
     void simpleAnnotationValueVisitor6() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import javax.lang.model.util.SimpleAnnotationValueVisitor6;
+                java(
+                        """
+                                import javax.lang.model.util.SimpleAnnotationValueVisitor6;
 
-              public class Test extends SimpleAnnotationValueVisitor6 {}
-              """,
-            """
-              import javax.lang.model.util.SimpleAnnotationValueVisitor9;
+                                public class Test extends SimpleAnnotationValueVisitor6 {}
+                                """,
+                        """
+                                import javax.lang.model.util.SimpleAnnotationValueVisitor9;
 
-              public class Test extends SimpleAnnotationValueVisitor9 {}
-              """
-          )
+                                public class Test extends SimpleAnnotationValueVisitor9 {}
+                                """
+                )
         );
     }
 
@@ -153,18 +153,18 @@ class JavaxLangModelUtilTest implements RewriteTest {
     void simpleElementVisitor6() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import javax.lang.model.util.SimpleElementVisitor6;
+                java(
+                        """
+                                import javax.lang.model.util.SimpleElementVisitor6;
 
-              public class Test extends SimpleElementVisitor6 {}
-              """,
-            """
-              import javax.lang.model.util.SimpleElementVisitor9;
+                                public class Test extends SimpleElementVisitor6 {}
+                                """,
+                        """
+                                import javax.lang.model.util.SimpleElementVisitor9;
 
-              public class Test extends SimpleElementVisitor9 {}
-              """
-          )
+                                public class Test extends SimpleElementVisitor9 {}
+                                """
+                )
         );
     }
 
@@ -172,18 +172,18 @@ class JavaxLangModelUtilTest implements RewriteTest {
     void simpleTypeVisitor6() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import javax.lang.model.util.SimpleTypeVisitor6;
+                java(
+                        """
+                                import javax.lang.model.util.SimpleTypeVisitor6;
 
-              public class Test extends SimpleTypeVisitor6 {}
-              """,
-            """
-              import javax.lang.model.util.SimpleTypeVisitor9;
+                                public class Test extends SimpleTypeVisitor6 {}
+                                """,
+                        """
+                                import javax.lang.model.util.SimpleTypeVisitor9;
 
-              public class Test extends SimpleTypeVisitor9 {}
-              """
-          )
+                                public class Test extends SimpleTypeVisitor9 {}
+                                """
+                )
         );
     }
 
@@ -191,18 +191,18 @@ class JavaxLangModelUtilTest implements RewriteTest {
     void typeKindVisitor6() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import javax.lang.model.util.TypeKindVisitor6;
+                java(
+                        """
+                                import javax.lang.model.util.TypeKindVisitor6;
 
-              public class Test extends TypeKindVisitor6 {}
-              """,
-            """
-              import javax.lang.model.util.TypeKindVisitor9;
+                                public class Test extends TypeKindVisitor6 {}
+                                """,
+                        """
+                                import javax.lang.model.util.TypeKindVisitor9;
 
-              public class Test extends TypeKindVisitor9 {}
-              """
-          )
+                                public class Test extends TypeKindVisitor9 {}
+                                """
+                )
         );
     }
 

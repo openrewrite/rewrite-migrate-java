@@ -364,8 +364,8 @@ public class MigrateGraalVMResourceConfig extends Recipe {
 
             // Check for special character classes
             if (pattern.contains("\\d") || pattern.contains("\\D") ||
-                pattern.contains("\\w") || pattern.contains("\\W") ||
-                pattern.contains("\\s") || pattern.contains("\\S")) {
+                    pattern.contains("\\w") || pattern.contains("\\W") ||
+                    pattern.contains("\\s") || pattern.contains("\\S")) {
                 return "Pattern contains special character class that cannot be converted to glob: " + pattern;
             }
 
@@ -376,7 +376,7 @@ public class MigrateGraalVMResourceConfig extends Recipe {
 
             // Check for lookahead/lookbehind
             if (pattern.contains("(?=") || pattern.contains("(?!") ||
-                pattern.contains("(?<=") || pattern.contains("(?<!")) {
+                    pattern.contains("(?<=") || pattern.contains("(?<!")) {
                 return "Pattern contains lookahead/lookbehind that cannot be converted to glob: " + pattern;
             }
 

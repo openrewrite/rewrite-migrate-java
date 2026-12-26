@@ -29,79 +29,79 @@ class JettyUpgradeEE11Test implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipeFromResources("org.openrewrite.java.migrate.jakarta.JettyUpgradeEE11")
-          .parser(JavaParser.fromJavaVersion().dependsOn(
-            """
-              package org.eclipse.jetty.ee10.websocket.jakarta.common.decoders;
+                .parser(JavaParser.fromJavaVersion().dependsOn(
+                        """
+                                package org.eclipse.jetty.ee10.websocket.jakarta.common.decoders;
 
-              public class BooleanDecoder {
-              }
-              """,
-            """
-              package org.eclipse.jetty.ee10.servlet;
+                                public class BooleanDecoder {
+                                }
+                                """,
+                        """
+                                package org.eclipse.jetty.ee10.servlet;
 
-              public class ServletContextHandler {
-              }
-              """));
+                                public class ServletContextHandler {
+                                }
+                                """));
     }
 
     @DocumentExample
     @Test
     void changeDependencies() {
         rewriteRun(
-          //language=xml
-          pomXml(
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>com.example</groupId>
-                  <artifactId>demo</artifactId>
-                  <version>1.0</version>
-                  <dependencies>
-                      <dependency>
-                          <groupId>org.eclipse.jetty.ee10</groupId>
-                          <artifactId>jetty-ee10-servlet</artifactId>
-                          <version>12.0.16</version>
-                      </dependency>
-                      <dependency>
-                          <groupId>org.eclipse.jetty.ee10.websocket</groupId>
-                          <artifactId>jetty-ee10-websocket-jakarta-server</artifactId>
-                          <version>12.0.16</version>
-                      </dependency>
-                  </dependencies>
-              </project>
-              """,
-            spec -> spec.after(actual ->
-              assertThat(actual)
-                .doesNotContain("ee10")
-                .containsPattern("<groupId>org.eclipse.jetty.ee11</groupId>\\s*<artifactId>jetty-ee11-servlet</artifactId>\\s*<version>12\\.1\\.\\d+</version>")
-                .containsPattern("<groupId>org.eclipse.jetty.ee11.websocket</groupId>\\s*<artifactId>jetty-ee11-websocket-jakarta-server</artifactId>\\s*<version>12\\.1\\.\\d+</version>")
-                .actual())
-          )
+                //language=xml
+                pomXml(
+                        """
+                                <project>
+                                    <modelVersion>4.0.0</modelVersion>
+                                    <groupId>com.example</groupId>
+                                    <artifactId>demo</artifactId>
+                                    <version>1.0</version>
+                                    <dependencies>
+                                        <dependency>
+                                            <groupId>org.eclipse.jetty.ee10</groupId>
+                                            <artifactId>jetty-ee10-servlet</artifactId>
+                                            <version>12.0.16</version>
+                                        </dependency>
+                                        <dependency>
+                                            <groupId>org.eclipse.jetty.ee10.websocket</groupId>
+                                            <artifactId>jetty-ee10-websocket-jakarta-server</artifactId>
+                                            <version>12.0.16</version>
+                                        </dependency>
+                                    </dependencies>
+                                </project>
+                                """,
+                        spec -> spec.after(actual ->
+                                assertThat(actual)
+                                        .doesNotContain("ee10")
+                                        .containsPattern("<groupId>org.eclipse.jetty.ee11</groupId>\\s*<artifactId>jetty-ee11-servlet</artifactId>\\s*<version>12\\.1\\.\\d+</version>")
+                                        .containsPattern("<groupId>org.eclipse.jetty.ee11.websocket</groupId>\\s*<artifactId>jetty-ee11-websocket-jakarta-server</artifactId>\\s*<version>12\\.1\\.\\d+</version>")
+                                        .actual())
+                )
         );
     }
 
     @Test
     void changePackages() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.eclipse.jetty.ee10.servlet.ServletContextHandler;
-              import org.eclipse.jetty.ee10.websocket.jakarta.common.decoders.BooleanDecoder;
+                //language=java
+                java(
+                        """
+                                import org.eclipse.jetty.ee10.servlet.ServletContextHandler;
+                                import org.eclipse.jetty.ee10.websocket.jakarta.common.decoders.BooleanDecoder;
 
-              class AppRuntimeHints {
-                  Class<?>[] types = {BooleanDecoder.class, ServletContextHandler.class};
-              }
-              """,
-            """
-              import org.eclipse.jetty.ee11.servlet.ServletContextHandler;
-              import org.eclipse.jetty.ee11.websocket.jakarta.common.decoders.BooleanDecoder;
+                                class AppRuntimeHints {
+                                    Class<?>[] types = {BooleanDecoder.class, ServletContextHandler.class};
+                                }
+                                """,
+                        """
+                                import org.eclipse.jetty.ee11.servlet.ServletContextHandler;
+                                import org.eclipse.jetty.ee11.websocket.jakarta.common.decoders.BooleanDecoder;
 
-              class AppRuntimeHints {
-                  Class<?>[] types = {BooleanDecoder.class, ServletContextHandler.class};
-              }
-              """
-          )
+                                class AppRuntimeHints {
+                                    Class<?>[] types = {BooleanDecoder.class, ServletContextHandler.class};
+                                }
+                                """
+                )
         );
     }
 }

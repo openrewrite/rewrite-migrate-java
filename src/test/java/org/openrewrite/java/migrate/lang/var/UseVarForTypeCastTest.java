@@ -30,152 +30,152 @@ class UseVarForTypeCastTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new UseVarForTypeCast())
-          .allSources(s -> s.markers(javaVersion(10)));
+                .allSources(s -> s.markers(javaVersion(10)));
     }
 
     @DocumentExample
     @Test
     void simpleCast() {
         rewriteRun(
-          java(
-            """
-              class A {
-                  void m(Object obj) {
-                      String s = (String) obj;
-                  }
-              }
-              """,
-            """
-              class A {
-                  void m(Object obj) {
-                      var s = (String) obj;
-                  }
-              }
-              """
-          )
+                java(
+                        """
+                                class A {
+                                    void m(Object obj) {
+                                        String s = (String) obj;
+                                    }
+                                }
+                                """,
+                        """
+                                class A {
+                                    void m(Object obj) {
+                                        var s = (String) obj;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void castWithFinalModifier() {
         rewriteRun(
-          java(
-            """
-              class A {
-                  void m(Object obj) {
-                      final String s = (String) obj;
-                  }
-              }
-              """,
-            """
-              class A {
-                  void m(Object obj) {
-                      final var s = (String) obj;
-                  }
-              }
-              """
-          )
+                java(
+                        """
+                                class A {
+                                    void m(Object obj) {
+                                        final String s = (String) obj;
+                                    }
+                                }
+                                """,
+                        """
+                                class A {
+                                    void m(Object obj) {
+                                        final var s = (String) obj;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void castToFullyQualifiedType() {
         rewriteRun(
-          java(
-            """
-              import java.util.List;
+                java(
+                        """
+                                import java.util.List;
 
-              class A {
-                  void m(Object obj) {
-                      List list = (List) obj;
-                  }
-              }
-              """,
-            """
-              import java.util.List;
+                                class A {
+                                    void m(Object obj) {
+                                        List list = (List) obj;
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.List;
 
-              class A {
-                  void m(Object obj) {
-                      var list = (List) obj;
-                  }
-              }
-              """
-          )
+                                class A {
+                                    void m(Object obj) {
+                                        var list = (List) obj;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void primitiveCast() {
         rewriteRun(
-          java(
-            """
-              class A {
-                  void m(double d) {
-                      int i = (int) d;
-                  }
-              }
-              """,
-            """
-              class A {
-                  void m(double d) {
-                      var i = (int) d;
-                  }
-              }
-              """
-          )
+                java(
+                        """
+                                class A {
+                                    void m(double d) {
+                                        int i = (int) d;
+                                    }
+                                }
+                                """,
+                        """
+                                class A {
+                                    void m(double d) {
+                                        var i = (int) d;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void nullInitializerWithCast() {
         rewriteRun(
-          java(
-            """
-              class A {
-                  void m() {
-                      String s = (String) null;
-                  }
-              }
-              """,
-            """
-              class A {
-                  void m() {
-                      var s = (String) null;
-                  }
-              }
-              """
-          )
+                java(
+                        """
+                                class A {
+                                    void m() {
+                                        String s = (String) null;
+                                    }
+                                }
+                                """,
+                        """
+                                class A {
+                                    void m() {
+                                        var s = (String) null;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void keepVariableTypeOwnerSoReadsStillMatchDeclaration() {
         rewriteRun(
-          spec -> spec.recipes(new UseVarForTypeCast(), new RemoveUnusedLocalVariables(null, null, null)),
-          java(
-            """
-              class A {
-                  int m(Object obj) {
-                      if (!(obj instanceof CharSequence)) {
-                          return 0;
-                      }
-                      CharSequence cs = (CharSequence) obj;
-                      return cs.length();
-                  }
-              }
-              """,
-            """
-              class A {
-                  int m(Object obj) {
-                      if (!(obj instanceof CharSequence)) {
-                          return 0;
-                      }
-                      var cs = (CharSequence) obj;
-                      return cs.length();
-                  }
-              }
-              """
-          )
+                spec -> spec.recipes(new UseVarForTypeCast(), new RemoveUnusedLocalVariables(null, null, null)),
+                java(
+                        """
+                                class A {
+                                    int m(Object obj) {
+                                        if (!(obj instanceof CharSequence)) {
+                                            return 0;
+                                        }
+                                        CharSequence cs = (CharSequence) obj;
+                                        return cs.length();
+                                    }
+                                }
+                                """,
+                        """
+                                class A {
+                                    int m(Object obj) {
+                                        if (!(obj instanceof CharSequence)) {
+                                            return 0;
+                                        }
+                                        var cs = (CharSequence) obj;
+                                        return cs.length();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -184,120 +184,120 @@ class UseVarForTypeCastTest implements RewriteTest {
         @Test
         void fieldDeclaration() {
             rewriteRun(
-              java(
-                """
-                  class A {
-                      static Object obj = new Object();
-                      String s = (String) obj;
-                  }
-                  """
-              )
+                    java(
+                            """
+                                    class A {
+                                        static Object obj = new Object();
+                                        String s = (String) obj;
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void castTypeDiffersFromDeclaredType() {
             rewriteRun(
-              java(
-                """
-                  class A {
-                      void m(Object obj) {
-                          Object o = (String) obj;
-                      }
-                  }
-                  """
-              )
+                    java(
+                            """
+                                    class A {
+                                        void m(Object obj) {
+                                            Object o = (String) obj;
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void alreadyUsesVar() {
             rewriteRun(
-              java(
-                """
-                  class A {
-                      void m(Object obj) {
-                          var s = (String) obj;
-                      }
-                  }
-                  """
-              )
+                    java(
+                            """
+                                    class A {
+                                        void m(Object obj) {
+                                            var s = (String) obj;
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void notACast() {
             rewriteRun(
-              java(
-                """
-                  class A {
-                      void m() {
-                          String s = "hello";
-                      }
-                  }
-                  """
-              )
+                    java(
+                            """
+                                    class A {
+                                        void m() {
+                                            String s = "hello";
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void noInitializer() {
             rewriteRun(
-              java(
-                """
-                  class A {
-                      void m() {
-                          String s;
-                      }
-                  }
-                  """
-              )
+                    java(
+                            """
+                                    class A {
+                                        void m() {
+                                            String s;
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void nullInitializer() {
             rewriteRun(
-              java(
-                """
-                  class A {
-                      void m() {
-                          String s = null;
-                      }
-                  }
-                  """
-              )
+                    java(
+                            """
+                                    class A {
+                                        void m() {
+                                            String s = null;
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void multipleVariables() {
             rewriteRun(
-              java(
-                """
-                  class A {
-                      void m(Object obj1, Object obj2) {
-                          String s1, s2 = (String) obj2;
-                      }
-                  }
-                  """
-              )
+                    java(
+                            """
+                                    class A {
+                                        void m(Object obj1, Object obj2) {
+                                            String s1, s2 = (String) obj2;
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void java9NotSupported() {
             rewriteRun(
-              spec -> spec.allSources(s -> s.markers(javaVersion(9))),
-              java(
-                """
-                  class A {
-                      void m(Object obj) {
-                          String s = (String) obj;
-                      }
-                  }
-                  """
-              )
+                    spec -> spec.allSources(s -> s.markers(javaVersion(9))),
+                    java(
+                            """
+                                    class A {
+                                        void m(Object obj) {
+                                            String s = (String) obj;
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

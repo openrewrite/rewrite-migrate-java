@@ -39,15 +39,15 @@ public class UpdateMavenProjectPropertyJavaVersion extends Recipe {
     String displayName = "Update Maven Java project properties";
 
     String description = "The Java version is determined by several project properties, including:\n\n" +
-                " * `java.version`\n" +
-                " * `jdk.version`\n" +
-                " * `javaVersion`\n" +
-                " * `jdkVersion`\n" +
-                " * `maven.compiler.source`\n" +
-                " * `maven.compiler.target`\n" +
-                " * `maven.compiler.release`\n" +
-                " * `release.version`\n\n" +
-                "If none of these properties are in use and the maven compiler plugin is not otherwise configured, adds the `maven.compiler.release` property.";
+            " * `java.version`\n" +
+            " * `jdk.version`\n" +
+            " * `javaVersion`\n" +
+            " * `jdkVersion`\n" +
+            " * `maven.compiler.source`\n" +
+            " * `maven.compiler.target`\n" +
+            " * `maven.compiler.release`\n" +
+            " * `release.version`\n\n" +
+            "If none of these properties are in use and the maven compiler plugin is not otherwise configured, adds the `maven.compiler.release` property.";
 
     @Override
     public List<Recipe> getRecipeList() {

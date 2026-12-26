@@ -37,44 +37,44 @@ class FindObsoleteJvmOptionsTest implements RewriteTest {
     @Test
     void reportsStatusReplacementAndEditability() {
         rewriteRun(
-          spec -> spec.dataTable(ObsoleteJvmOptionsReport.Row.class, rows -> {
-              assertThat(rows).extracting(ObsoleteJvmOptionsReport.Row::getFlag, ObsoleteJvmOptionsReport.Row::getStatus, ObsoleteJvmOptionsReport.Row::getEditable)
-                .containsExactlyInAnyOrder(
-                  tuple("-XX:MaxPermSize=256m", "fatal", "yes"),
-                  tuple("-XX:+UseConcMarkSweepGC", "fatal", "yes"),
-                  tuple("-XX:+PrintGCDateStamps", "fatal", "no: needs a migration, not a removal"),
-                  tuple("-XX:PermSize=${perm}", "fatal", "no: dynamic value"));
-              assertThat(rows).filteredOn(r -> r.getFlag().startsWith("-XX:MaxPermSize")).singleElement()
-                .extracting(ObsoleteJvmOptionsReport.Row::getReplacement).isEqualTo("-XX:MaxMetaspaceSize");
-          }),
-          properties(
-            "org.gradle.jvmargs=-XX:MaxPermSize=256m -XX:+UseConcMarkSweepGC -XX:+PrintGCDateStamps -XX:PermSize=${perm} -XX:+UseBiasedLocking",
-            "~~>org.gradle.jvmargs=-XX:MaxPermSize=256m -XX:+UseConcMarkSweepGC -XX:+PrintGCDateStamps -XX:PermSize=${perm} -XX:+UseBiasedLocking"
-          )
+                spec -> spec.dataTable(ObsoleteJvmOptionsReport.Row.class, rows -> {
+                    assertThat(rows).extracting(ObsoleteJvmOptionsReport.Row::getFlag, ObsoleteJvmOptionsReport.Row::getStatus, ObsoleteJvmOptionsReport.Row::getEditable)
+                            .containsExactlyInAnyOrder(
+                                    tuple("-XX:MaxPermSize=256m", "fatal", "yes"),
+                                    tuple("-XX:+UseConcMarkSweepGC", "fatal", "yes"),
+                                    tuple("-XX:+PrintGCDateStamps", "fatal", "no: needs a migration, not a removal"),
+                                    tuple("-XX:PermSize=${perm}", "fatal", "no: dynamic value"));
+                    assertThat(rows).filteredOn(r -> r.getFlag().startsWith("-XX:MaxPermSize")).singleElement()
+                            .extracting(ObsoleteJvmOptionsReport.Row::getReplacement).isEqualTo("-XX:MaxMetaspaceSize");
+                }),
+                properties(
+                        "org.gradle.jvmargs=-XX:MaxPermSize=256m -XX:+UseConcMarkSweepGC -XX:+PrintGCDateStamps -XX:PermSize=${perm} -XX:+UseBiasedLocking",
+                        "~~>org.gradle.jvmargs=-XX:MaxPermSize=256m -XX:+UseConcMarkSweepGC -XX:+PrintGCDateStamps -XX:PermSize=${perm} -XX:+UseBiasedLocking"
+                )
         );
     }
 
     @Test
     void marksDockerEnv() {
         rewriteRun(
-          docker(
-            """
-              FROM eclipse-temurin:17
-              ENV JAVA_OPTS="-XX:MaxPermSize=256m"
-              """,
-            """
-              FROM eclipse-temurin:17
-              ENV JAVA_OPTS=~~>"-XX:MaxPermSize=256m"
-              """
-          )
+                docker(
+                        """
+                                FROM eclipse-temurin:17
+                                ENV JAVA_OPTS="-XX:MaxPermSize=256m"
+                                """,
+                        """
+                                FROM eclipse-temurin:17
+                                ENV JAVA_OPTS=~~>"-XX:MaxPermSize=256m"
+                                """
+                )
         );
     }
 
     @Test
     void nothingToReportBelowTheObsoleteVersion() {
         rewriteRun(
-          spec -> spec.recipe(new FindObsoleteJvmOptions(11)),
-          properties("org.gradle.jvmargs=-XX:+UseBiasedLocking -XX:+UseConcMarkSweepGC")
+                spec -> spec.recipe(new FindObsoleteJvmOptions(11)),
+                properties("org.gradle.jvmargs=-XX:+UseBiasedLocking -XX:+UseConcMarkSweepGC")
         );
     }
 }

@@ -27,47 +27,47 @@ class WeldToJakartaTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(Environment.builder().scanRuntimeClasspath("org.openrewrite.java.migrate")
-          .build().activateRecipes("org.openrewrite.java.migrate.jakarta.JavaxMigrationToJakarta"));
+                .build().activateRecipes("org.openrewrite.java.migrate.jakarta.JavaxMigrationToJakarta"));
     }
 
     @CsvSource({"weld-core,1.1.5.Final", "weld-core,2.4.8.Final", "weld-core-impl,3.1.9.Final"})
     @ParameterizedTest
     void migrateJavaxWeldImplementation(String artifact, String version) {
         rewriteRun(
-          pomXml(
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>com.example</groupId>
-                  <artifactId>app</artifactId>
-                  <version>1</version>
-                  <dependencies>
-                      <dependency>
-                          <groupId>org.jboss.weld</groupId>
-                          <artifactId>%s</artifactId>
-                          <version>%s</version>
-                          <scope>test</scope>
-                      </dependency>
-                  </dependencies>
-              </project>
-              """.formatted(artifact, version),
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>com.example</groupId>
-                  <artifactId>app</artifactId>
-                  <version>1</version>
-                  <dependencies>
-                      <dependency>
-                          <groupId>org.jboss.weld</groupId>
-                          <artifactId>weld-core-impl</artifactId>
-                          <version>4.0.3.Final</version>
-                          <scope>test</scope>
-                      </dependency>
-                  </dependencies>
-              </project>
-              """
-          )
+                pomXml(
+                        """
+                                <project>
+                                    <modelVersion>4.0.0</modelVersion>
+                                    <groupId>com.example</groupId>
+                                    <artifactId>app</artifactId>
+                                    <version>1</version>
+                                    <dependencies>
+                                        <dependency>
+                                            <groupId>org.jboss.weld</groupId>
+                                            <artifactId>%s</artifactId>
+                                            <version>%s</version>
+                                            <scope>test</scope>
+                                        </dependency>
+                                    </dependencies>
+                                </project>
+                                """.formatted(artifact, version),
+                        """
+                                <project>
+                                    <modelVersion>4.0.0</modelVersion>
+                                    <groupId>com.example</groupId>
+                                    <artifactId>app</artifactId>
+                                    <version>1</version>
+                                    <dependencies>
+                                        <dependency>
+                                            <groupId>org.jboss.weld</groupId>
+                                            <artifactId>weld-core-impl</artifactId>
+                                            <version>4.0.3.Final</version>
+                                            <scope>test</scope>
+                                        </dependency>
+                                    </dependencies>
+                                </project>
+                                """
+                )
         );
     }
 }

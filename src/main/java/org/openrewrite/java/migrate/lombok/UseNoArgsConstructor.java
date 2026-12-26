@@ -44,9 +44,9 @@ public class UseNoArgsConstructor extends Recipe {
         return new JavaIsoVisitor<ExecutionContext>() {
             @Override
             public J.@Nullable MethodDeclaration visitMethodDeclaration(J.MethodDeclaration method, ExecutionContext ctx) {
-				if (method.isConstructor() &&
-						!method.getMarkers().findFirst(CompactConstructor.class).isPresent() &&
-						method.getParameters().get(0) instanceof J.Empty &&
+                if (method.isConstructor() &&
+                        !method.getMarkers().findFirst(CompactConstructor.class).isPresent() &&
+                        method.getParameters().get(0) instanceof J.Empty &&
                         method.getBody() != null && method.getBody().getStatements().isEmpty()) {
                     J.ClassDeclaration enclosing = getCursor().firstEnclosing(J.ClassDeclaration.class);
                     AccessLevel accessLevel = LombokUtils.getAccessLevel(method);

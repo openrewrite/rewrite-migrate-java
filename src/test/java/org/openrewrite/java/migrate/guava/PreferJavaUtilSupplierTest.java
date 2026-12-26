@@ -27,26 +27,26 @@ class PreferJavaUtilSupplierTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipeFromResources("org.openrewrite.java.migrate.guava.PreferJavaUtilSupplier")
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"));
+                .recipeFromResources("org.openrewrite.java.migrate.guava.PreferJavaUtilSupplier")
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"));
     }
 
     @Test
     void doNotChangeSupplierPassedToGuava() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import com.google.common.base.Supplier;
-              import com.google.common.base.Suppliers;
+                //language=java
+                java(
+                        """
+                                import com.google.common.base.Supplier;
+                                import com.google.common.base.Suppliers;
 
-              class A {
-                  Supplier<String> memoize(Supplier<String> supplier) {
-                      return Suppliers.memoize(supplier);
-                  }
-              }
-              """
-          )
+                                class A {
+                                    Supplier<String> memoize(Supplier<String> supplier) {
+                                        return Suppliers.memoize(supplier);
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

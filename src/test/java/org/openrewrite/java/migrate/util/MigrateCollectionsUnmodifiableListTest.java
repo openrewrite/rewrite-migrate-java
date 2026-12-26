@@ -39,25 +39,25 @@ class MigrateCollectionsUnmodifiableListTest implements RewriteTest {
     void unmodifiableEmptyList() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                import java.util.*;
+                version(
+                        java(
+                                """
+                                        import java.util.*;
 
-                class Test {
-                    List<Integer> l = Collections.unmodifiableList(Arrays.asList());
-                }
-                """,
-              """
-                import java.util.List;
+                                        class Test {
+                                            List<Integer> l = Collections.unmodifiableList(Arrays.asList());
+                                        }
+                                        """,
+                                """
+                                        import java.util.List;
 
-                class Test {
-                    List<Integer> l = List.of();
-                }
-                """
-            ),
-            9
-          )
+                                        class Test {
+                                            List<Integer> l = List.of();
+                                        }
+                                        """
+                        ),
+                        9
+                )
         );
     }
 
@@ -66,28 +66,28 @@ class MigrateCollectionsUnmodifiableListTest implements RewriteTest {
     void unmodifiableList() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                import java.util.*;
+                version(
+                        java(
+                                """
+                                        import java.util.*;
 
-                class Test {
-                    List<Integer> l = Collections.unmodifiableList(Arrays.asList(1, 2, 3));
-                }
-                """,
-              """
-                import java.util.List;
+                                        class Test {
+                                            List<Integer> l = Collections.unmodifiableList(Arrays.asList(1, 2, 3));
+                                        }
+                                        """,
+                                """
+                                        import java.util.List;
 
-                class Test {
-                    List<Integer> l = List.of(1, 2, 3);
-                }
-                """,
-              spec -> spec.afterRecipe(cu -> assertThat(FindMethods.find(cu, "java.util.List of(..)"))
-                .singleElement()
-                .satisfies(listOf -> assertThat(((J.MethodInvocation) listOf).getMethodType().getParameterTypes()).hasSize(3)))
-            ),
-            9
-          )
+                                        class Test {
+                                            List<Integer> l = List.of(1, 2, 3);
+                                        }
+                                        """,
+                                spec -> spec.afterRecipe(cu -> assertThat(FindMethods.find(cu, "java.util.List of(..)"))
+                                        .singleElement()
+                                        .satisfies(listOf -> assertThat(((J.MethodInvocation) listOf).getMethodType().getParameterTypes()).hasSize(3)))
+                        ),
+                        9
+                )
         );
     }
 
@@ -96,27 +96,27 @@ class MigrateCollectionsUnmodifiableListTest implements RewriteTest {
     void unmodifiableListTyped() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                import java.util.*;
-                import java.time.LocalDate;
+                version(
+                        java(
+                                """
+                                        import java.util.*;
+                                        import java.time.LocalDate;
 
-                class Test {
-                    List<LocalDate> s = Collections.unmodifiableList(Arrays.asList(LocalDate.of(2010,1,1),LocalDate.now()));
-                }
-                """,
-              """
-                import java.util.List;
-                import java.time.LocalDate;
+                                        class Test {
+                                            List<LocalDate> s = Collections.unmodifiableList(Arrays.asList(LocalDate.of(2010,1,1),LocalDate.now()));
+                                        }
+                                        """,
+                                """
+                                        import java.util.List;
+                                        import java.time.LocalDate;
 
-                class Test {
-                    List<LocalDate> s = List.of(LocalDate.of(2010,1,1),LocalDate.now());
-                }
-                """
-            ),
-            9
-          )
+                                        class Test {
+                                            List<LocalDate> s = List.of(LocalDate.of(2010,1,1),LocalDate.now());
+                                        }
+                                        """
+                        ),
+                        9
+                )
         );
     }
 
@@ -125,31 +125,31 @@ class MigrateCollectionsUnmodifiableListTest implements RewriteTest {
     void preserveComments() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                import java.util.*;
+                version(
+                        java(
+                                """
+                                        import java.util.*;
 
-                class Test {
-                    List<String> bar = Collections.unmodifiableList(Arrays.asList(
-                        "1", // this is one
-                        "2" // this is two
-                    ));
-                }
-                """,
-              """
-                import java.util.List;
+                                        class Test {
+                                            List<String> bar = Collections.unmodifiableList(Arrays.asList(
+                                                "1", // this is one
+                                                "2" // this is two
+                                            ));
+                                        }
+                                        """,
+                                """
+                                        import java.util.List;
 
-                class Test {
-                    List<String> bar = List.of(
-                        "1", // this is one
-                        "2" // this is two
-                    );
-                }
-                """
-            ),
-            9
-          )
+                                        class Test {
+                                            List<String> bar = List.of(
+                                                "1", // this is one
+                                                "2" // this is two
+                                            );
+                                        }
+                                        """
+                        ),
+                        9
+                )
         );
     }
 }

@@ -40,125 +40,125 @@ class UseTextBlocksTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new UseTextBlocks())
-          .allSources(s -> s.markers(javaVersion(17)));
+                .allSources(s -> s.markers(javaVersion(17)));
     }
 
     @DocumentExample
     @Test
     void regular() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class Test {
-                  String query = "SELECT * FROM\\n" +
-                          "my_table\\n" +
-                          "WHERE something = 1;";
-              }
-              """,
-            """
-              class Test {
-                  String query = \"""
-                          SELECT * FROM
-                          my_table
-                          WHERE something = 1;\\
-                          \""";
-              }
-              """
-          )
+                //language=java
+                java(
+                        """
+                                class Test {
+                                    String query = "SELECT * FROM\\n" +
+                                            "my_table\\n" +
+                                            "WHERE something = 1;";
+                                }
+                                """,
+                        """
+                                class Test {
+                                    String query = \"""
+                                            SELECT * FROM
+                                            my_table
+                                            WHERE something = 1;\\
+                                            \""";
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void preservesLocalTabsAndLeavesBlankLinesEmptyWithoutStyle() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class Dialog {
-              \tString message =
-              \t\t"First\\n\\n" +
-              \t\t"Second\\n";
-              }
-              """,
-            """
-              class Dialog {
-              \tString message =
-              \t\t\"""
-              \t\tFirst
+                //language=java
+                java(
+                        """
+                                class Dialog {
+                                \tString message =
+                                \t\t"First\\n\\n" +
+                                \t\t"Second\\n";
+                                }
+                                """,
+                        """
+                                class Dialog {
+                                \tString message =
+                                \t\t\"""
+                                \t\tFirst
 
-              \t\tSecond
-              \t\t\""";
-              }
-              """
-          )
+                                \t\tSecond
+                                \t\t\""";
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void newlineAtBeginningOfLines() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class A {
-                  void welcome() {
-                      log("\\n========================================================="
-                          + "\\n                                                         "
-                          + "\\n          Welcome to Spring Integration!                 "
-                          + "\\n                                                         "
-                          + "\\n    For more information please visit:                   "
-                          + "\\n    https://www.springsource.org/spring-integration      "
-                          + "\\n                                                         "
-                          + "\\n=========================================================");
-                  }
-                  void log(String s) {}
-              }
-              """,
-            """
-              class A {
-                  void welcome() {
-                      log(\"""
+                //language=java
+                java(
+                        """
+                                class A {
+                                    void welcome() {
+                                        log("\\n========================================================="
+                                            + "\\n                                                         "
+                                            + "\\n          Welcome to Spring Integration!                 "
+                                            + "\\n                                                         "
+                                            + "\\n    For more information please visit:                   "
+                                            + "\\n    https://www.springsource.org/spring-integration      "
+                                            + "\\n                                                         "
+                                            + "\\n=========================================================");
+                                    }
+                                    void log(String s) {}
+                                }
+                                """,
+                        """
+                                class A {
+                                    void welcome() {
+                                        log(\"""
 
-                          =========================================================
-                                                                                  \\s
-                                    Welcome to Spring Integration!                \\s
-                                                                                  \\s
-                              For more information please visit:                  \\s
-                              https://www.springsource.org/spring-integration     \\s
-                                                                                  \\s
-                          =========================================================\\
-                          \""");
-                  }
-                  void log(String s) {}
-              }
-              """
-          )
+                                            =========================================================
+                                                                                                    \\s
+                                                      Welcome to Spring Integration!                \\s
+                                                                                                    \\s
+                                                For more information please visit:                  \\s
+                                                https://www.springsource.org/spring-integration     \\s
+                                                                                                    \\s
+                                            =========================================================\\
+                                            \""");
+                                    }
+                                    void log(String s) {}
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void preserveTrailingWhiteSpaces() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class Test {
-                      String query = "SELECT * FROM    \\n" +
-                          "my_table    \\n" +
-                          "WHERE something = 1; ";
-              }
-              """,
-            """
-              class Test {
-                      String query = \"""
-                          SELECT * FROM   \\s
-                          my_table   \\s
-                          WHERE something = 1;\\s\\
-                          \""";
-              }
-              """
-          )
+                //language=java
+                java(
+                        """
+                                class Test {
+                                        String query = "SELECT * FROM    \\n" +
+                                            "my_table    \\n" +
+                                            "WHERE something = 1; ";
+                                }
+                                """,
+                        """
+                                class Test {
+                                        String query = \"""
+                                            SELECT * FROM   \\s
+                                            my_table   \\s
+                                            WHERE something = 1;\\s\\
+                                            \""";
+                                }
+                                """
+                )
         );
     }
 
@@ -166,326 +166,326 @@ class UseTextBlocksTest implements RewriteTest {
     @Test
     void preserveTrailingSpaceOnLastLine() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class Test {
-                String message =
-                    "Connection failed:\\n"
-                        + " connect timed out\\n"
-                        + "Transfer id: ";
-              }
-              """,
-            """
-              class Test {
-                String message =
-                    \"""
-                    Connection failed:
-                     connect timed out
-                    Transfer id:\\s\\
-                    \""";
-              }
-              """
-          )
+                //language=java
+                java(
+                        """
+                                class Test {
+                                  String message =
+                                      "Connection failed:\\n"
+                                          + " connect timed out\\n"
+                                          + "Transfer id: ";
+                                }
+                                """,
+                        """
+                                class Test {
+                                  String message =
+                                      \"""
+                                      Connection failed:
+                                       connect timed out
+                                      Transfer id:\\s\\
+                                      \""";
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void preserveTrailingWhiteSpaces2() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class Test {
-                  String color = "red   \\n" +
-                                 "green \\n" +
-                                 "blue  \\n";
-              }
-              """,
-            """
-              class Test {
-                  String color = \"""
-                                 red  \\s
-                                 green\\s
-                                 blue \\s
-                                 ""\";
-              }
-              """
-          )
+                //language=java
+                java(
+                        """
+                                class Test {
+                                    String color = "red   \\n" +
+                                                   "green \\n" +
+                                                   "blue  \\n";
+                                }
+                                """,
+                        """
+                                class Test {
+                                    String color = \"""
+                                                   red  \\s
+                                                   green\\s
+                                                   blue \\s
+                                                   ""\";
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void worksOnNewerJavaVersions() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class Test {
-                  String color = "red\\n" +
-                                 "green\\n" +
-                                 "blue\\n";
-              }
-              """,
-            """
-              class Test {
-                  String color = \"""
-                                 red
-                                 green
-                                 blue
-                                 ""\";
-              }
-              """,
-              spec -> spec.markers(javaVersion(21))
-          )
+                //language=java
+                java(
+                        """
+                                class Test {
+                                    String color = "red\\n" +
+                                                   "green\\n" +
+                                                   "blue\\n";
+                                }
+                                """,
+                        """
+                                class Test {
+                                    String color = \"""
+                                                   red
+                                                   green
+                                                   blue
+                                                   ""\";
+                                }
+                                """,
+                        spec -> spec.markers(javaVersion(21))
+                )
         );
     }
 
     @Test
     void indentsAlignment() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class Test {
-                  String query = "SELECT * FROM\\n" +
-                      "my_table\\n" +
-                          "WHERE something = 1;\\n";
-              }
-              """,
-            """
-              class Test {
-                  String query = \"""
-                      SELECT * FROM
-                      my_table
-                      WHERE something = 1;
-                      \""";
-              }
-              """
-          )
+                //language=java
+                java(
+                        """
+                                class Test {
+                                    String query = "SELECT * FROM\\n" +
+                                        "my_table\\n" +
+                                            "WHERE something = 1;\\n";
+                                }
+                                """,
+                        """
+                                class Test {
+                                    String query = \"""
+                                        SELECT * FROM
+                                        my_table
+                                        WHERE something = 1;
+                                        \""";
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void multipleLinesWithAdditionBinaryAtLineFront() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class Test {
-                  String query = "SELECT * FROM\\n"
-                          + "my_table\\n"
-                          + "WHERE something = 1;\\n";
-              }
-              """,
-            """
-              class Test {
-                  String query = \"""
-                          SELECT * FROM
-                          my_table
-                          WHERE something = 1;
-                          \""";
-              }
-              """
-          )
+                //language=java
+                java(
+                        """
+                                class Test {
+                                    String query = "SELECT * FROM\\n"
+                                            + "my_table\\n"
+                                            + "WHERE something = 1;\\n";
+                                }
+                                """,
+                        """
+                                class Test {
+                                    String query = \"""
+                                            SELECT * FROM
+                                            my_table
+                                            WHERE something = 1;
+                                            \""";
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void preferChangeIfNoNewLineInContent() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class Test {
-                  String query = "SELECT * FROM " +
-                          "my_table" +
-                          " WHERE something = 1;";
-              }
-              """,
-            """
-              class Test {
-                  String query = \"""
-                          SELECT * FROM \\
-                          my_table\\
-                           WHERE something = 1;\\
-                          \""";
-              }
-              """
-          )
+                //language=java
+                java(
+                        """
+                                class Test {
+                                    String query = "SELECT * FROM " +
+                                            "my_table" +
+                                            " WHERE something = 1;";
+                                }
+                                """,
+                        """
+                                class Test {
+                                    String query = \"""
+                                            SELECT * FROM \\
+                                            my_table\\
+                                             WHERE something = 1;\\
+                                            \""";
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void emptyStringOnFirstLine() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class Test {
-                  String query = "" +
-                          "SELECT * FROM\\n" +
-                          "my_table\\n" +
-                          "WHERE something = 1;";
-              }
-              """,
-            """
-              class Test {
-                  String query = \"""
-                          SELECT * FROM
-                          my_table
-                          WHERE something = 1;\\
-                          \""";
-              }
-              """
-          )
+                //language=java
+                java(
+                        """
+                                class Test {
+                                    String query = "" +
+                                            "SELECT * FROM\\n" +
+                                            "my_table\\n" +
+                                            "WHERE something = 1;";
+                                }
+                                """,
+                        """
+                                class Test {
+                                    String query = \"""
+                                            SELECT * FROM
+                                            my_table
+                                            WHERE something = 1;\\
+                                            \""";
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void startsOnNextLine() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class Test {
-                  String query =
-                          "SELECT * FROM\\n" +
-                          "my_table\\n" +
-                          "WHERE something = 1;\\n";
-              }
-              """,
-            """
-              class Test {
-                  String query =
-                          \"""
-                          SELECT * FROM
-                          my_table
-                          WHERE something = 1;
-                          \""";
-              }
-              """
-          )
+                //language=java
+                java(
+                        """
+                                class Test {
+                                    String query =
+                                            "SELECT * FROM\\n" +
+                                            "my_table\\n" +
+                                            "WHERE something = 1;\\n";
+                                }
+                                """,
+                        """
+                                class Test {
+                                    String query =
+                                            \"""
+                                            SELECT * FROM
+                                            my_table
+                                            WHERE something = 1;
+                                            \""";
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void indentations() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class Test {
-                  String query = "SELECT * FROM\\n" +
-                          "my_table\\n" +
-                      "WHERE something = 1;\\n";
-              }
-              """,
-            """
-              class Test {
-                  String query = \"""
-                      SELECT * FROM
-                      my_table
-                      WHERE something = 1;
-                      \""";
-              }
-              """
-          )
+                //language=java
+                java(
+                        """
+                                class Test {
+                                    String query = "SELECT * FROM\\n" +
+                                            "my_table\\n" +
+                                        "WHERE something = 1;\\n";
+                                }
+                                """,
+                        """
+                                class Test {
+                                    String query = \"""
+                                        SELECT * FROM
+                                        my_table
+                                        WHERE something = 1;
+                                        \""";
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void indentationsWithTabsOnly() {
         rewriteRun(
-          tabsAndIndents(style -> style.withUseTabCharacter(true), 4),
-          //language=java
-          java(
-            """
-              class Test {
-              	String query = "SELECT * FROM\\n" +
-              			"my_table\\n" +
-              			"WHERE something = 1;\\n";
-              }
-              """,
-            """
-              class Test {
-              	String query = \"""
-              			SELECT * FROM
-              			my_table
-              			WHERE something = 1;
-              			\""";
-              }
-              """
-          )
+                tabsAndIndents(style -> style.withUseTabCharacter(true), 4),
+                //language=java
+                java(
+                        """
+                                class Test {
+                                	String query = "SELECT * FROM\\n" +
+                                			"my_table\\n" +
+                                			"WHERE something = 1;\\n";
+                                }
+                                """,
+                        """
+                                class Test {
+                                	String query = \"""
+                                			SELECT * FROM
+                                			my_table
+                                			WHERE something = 1;
+                                			\""";
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void preservesLocalTabsWithExplicitSpacesStyle() {
         rewriteRun(
-          tabsAndIndents(style -> style.withUseTabCharacter(false), 4),
-          //language=java
-          java(
-            """
-              class Test {
-              \tString query = "SELECT * FROM\\n" +
-              \t\t\t"my_table\\n" +
-              \t\t\t"WHERE something = 1;\\n";
-              }
-              """,
-            """
-              class Test {
-              \tString query = \"""
-              \t\t\tSELECT * FROM
-              \t\t\tmy_table
-              \t\t\tWHERE something = 1;
-              \t\t\t\""";
-              }
-              """
-          )
+                tabsAndIndents(style -> style.withUseTabCharacter(false), 4),
+                //language=java
+                java(
+                        """
+                                class Test {
+                                \tString query = "SELECT * FROM\\n" +
+                                \t\t\t"my_table\\n" +
+                                \t\t\t"WHERE something = 1;\\n";
+                                }
+                                """,
+                        """
+                                class Test {
+                                \tString query = \"""
+                                \t\t\tSELECT * FROM
+                                \t\t\tmy_table
+                                \t\t\tWHERE something = 1;
+                                \t\t\t\""";
+                                }
+                                """
+                )
         );
     }
 
     private static Consumer<RecipeSpec> tabsAndIndents(UnaryOperator<TabsAndIndentsStyle> with, int tabSize) {
         return spec -> spec.parser(JavaParser.fromJavaVersion().styles(List.of(
-          new NamedStyles(
-            randomId(), "TabsOnlyFile", "TabsOnlyFile", "tabSize is x", Set.of(),
-            List.of(with.apply(buildTabsAndIndents(tabSize)))
-          )
+                new NamedStyles(
+                        randomId(), "TabsOnlyFile", "TabsOnlyFile", "tabSize is x", Set.of(),
+                        List.of(with.apply(buildTabsAndIndents(tabSize)))
+                )
         )));
     }
 
     private static TabsAndIndentsStyle buildTabsAndIndents(int tabSize) {
         return new TabsAndIndentsStyle(true,
-          tabSize,
-          tabSize,
-          tabSize * 2,
-          false);
+                tabSize,
+                tabSize,
+                tabSize * 2,
+                false);
     }
 
     @Test
     void indentationsWithTabsAndWhitespacesCombined() {
         rewriteRun(
-          tabsAndIndents(style -> style.withUseTabCharacter(true), 8),
-          //language=java
-          java(
-            """
-              class Test {
-              	String query = "SELECT * FROM\\n" +
-              			    "my_table\\n" +
-              			    "WHERE something = 1;\\n";
-              }
-              """,
-            """
-              class Test {
-              	String query = \"""
-              			    SELECT * FROM
-              			    my_table
-              			    WHERE something = 1;
-              			    \""";
-              }
-              """
-          )
+                tabsAndIndents(style -> style.withUseTabCharacter(true), 8),
+                //language=java
+                java(
+                        """
+                                class Test {
+                                	String query = "SELECT * FROM\\n" +
+                                			    "my_table\\n" +
+                                			    "WHERE something = 1;\\n";
+                                }
+                                """,
+                        """
+                                class Test {
+                                	String query = \"""
+                                			    SELECT * FROM
+                                			    my_table
+                                			    WHERE something = 1;
+                                			    \""";
+                                }
+                                """
+                )
         );
     }
 
@@ -493,23 +493,23 @@ class UseTextBlocksTest implements RewriteTest {
     @Test
     void keepTabEscapeToAvoidIncidentalWhitespaceStripping() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class Main {
-                  String s =
-                      ""
-                          + "\\tb";
-              }
-              """,
-            """
-              class Main {
-                  String s =
-                      \"""
-                      \\tb\""";
-              }
-              """
-          )
+                //language=java
+                java(
+                        """
+                                class Main {
+                                    String s =
+                                        ""
+                                            + "\\tb";
+                                }
+                                """,
+                        """
+                                class Main {
+                                    String s =
+                                        \"""
+                                        \\tb\""";
+                                }
+                                """
+                )
         );
     }
 
@@ -517,23 +517,23 @@ class UseTextBlocksTest implements RewriteTest {
     @Test
     void keepFormFeedEscapeToAvoidIncidentalWhitespaceStripping() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class Main {
-                  String s =
-                      ""
-                          + "\\fb";
-              }
-              """,
-            """
-              class Main {
-                  String s =
-                      \"""
-                      \\fb\""";
-              }
-              """
-          )
+                //language=java
+                java(
+                        """
+                                class Main {
+                                    String s =
+                                        ""
+                                            + "\\fb";
+                                }
+                                """,
+                        """
+                                class Main {
+                                    String s =
+                                        \"""
+                                        \\fb\""";
+                                }
+                                """
+                )
         );
     }
 
@@ -541,75 +541,75 @@ class UseTextBlocksTest implements RewriteTest {
     @Test
     void newlinesAlignment() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class A {
-                  void method() {
-                      print(String.format("CREATE KEYSPACE IF NOT EXISTS %s\\n"
-                                          + "WITH REPLICATION = { 'class' : 'SimpleStrategy', 'replication_factor' : 1 };", keyspace()));
-                  }
-                  String keyspace() {
-                      return "key";
-                  }
-                  void print(String str) {
-                      System.out.println(str);
-                  }
+                //language=java
+                java(
+                        """
+                                class A {
+                                    void method() {
+                                        print(String.format("CREATE KEYSPACE IF NOT EXISTS %s\\n"
+                                                            + "WITH REPLICATION = { 'class' : 'SimpleStrategy', 'replication_factor' : 1 };", keyspace()));
+                                    }
+                                    String keyspace() {
+                                        return "key";
+                                    }
+                                    void print(String str) {
+                                        System.out.println(str);
+                                    }
 
-                  public static void main(String[] args) {
-                      new A().method();
-                  }
-              }
-              """,
-            """
-              class A {
-                  void method() {
-                      print(String.format(\"""
-                                          CREATE KEYSPACE IF NOT EXISTS %s
-                                          WITH REPLICATION = { 'class' : 'SimpleStrategy', 'replication_factor' : 1 };\\
-                                          \""", keyspace()));
-                  }
-                  String keyspace() {
-                      return "key";
-                  }
-                  void print(String str) {
-                      System.out.println(str);
-                  }
+                                    public static void main(String[] args) {
+                                        new A().method();
+                                    }
+                                }
+                                """,
+                        """
+                                class A {
+                                    void method() {
+                                        print(String.format(\"""
+                                                            CREATE KEYSPACE IF NOT EXISTS %s
+                                                            WITH REPLICATION = { 'class' : 'SimpleStrategy', 'replication_factor' : 1 };\\
+                                                            \""", keyspace()));
+                                    }
+                                    String keyspace() {
+                                        return "key";
+                                    }
+                                    void print(String str) {
+                                        System.out.println(str);
+                                    }
 
-                  public static void main(String[] args) {
-                      new A().method();
-                  }
-              }
-              """
-          )
+                                    public static void main(String[] args) {
+                                        new A().method();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void consecutiveNewLines() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class Test {
-                  String s1 = "line1\\n\\n" +
-                              "line3\\n\\n\\n" +
-                              "line6\\n";
-              }
-              """,
-            """
-              class Test {
-                  String s1 = \"""
-                              line1
+                //language=java
+                java(
+                        """
+                                class Test {
+                                    String s1 = "line1\\n\\n" +
+                                                "line3\\n\\n\\n" +
+                                                "line6\\n";
+                                }
+                                """,
+                        """
+                                class Test {
+                                    String s1 = \"""
+                                                line1
 
-                              line3
+                                                line3
 
 
-                              line6
-                              \""";
-              }
-              """
-          )
+                                                line6
+                                                \""";
+                                }
+                                """
+                )
         );
     }
 
@@ -619,35 +619,35 @@ class UseTextBlocksTest implements RewriteTest {
     @Test
     void singleEscapedQuote() {
         rewriteRun(
-          //language=java
-          java(
-            // Before:
-            // String json = "{" +
-            //               "\"key\": \"value\"" +
-            //               "}";
-            """
-              class Test {
-                  String json = "{" +
-                                "\\"key\\": \\"value\\"" +
-                                "}";
-              }
-              """,
-            // After:
-            // String json = """
-            //               {\
-            //               "key": "value"\
-            //               }\
-            //               """;
-            """
-              class Test {
-                  String json = ""\"
-                                {\\
-                                "key": "value"\\
-                                }\\
-                                ""\";
-              }
-              """
-          )
+                //language=java
+                java(
+                        // Before:
+                        // String json = "{" +
+                        //               "\"key\": \"value\"" +
+                        //               "}";
+                        """
+                                class Test {
+                                    String json = "{" +
+                                                  "\\"key\\": \\"value\\"" +
+                                                  "}";
+                                }
+                                """,
+                        // After:
+                        // String json = """
+                        //               {\
+                        //               "key": "value"\
+                        //               }\
+                        //               """;
+                        """
+                                class Test {
+                                    String json = ""\"
+                                                  {\\
+                                                  "key": "value"\\
+                                                  }\\
+                                                  ""\";
+                                }
+                                """
+                )
         );
     }
 
@@ -658,35 +658,35 @@ class UseTextBlocksTest implements RewriteTest {
     @Test
     void doubleEscapedQuote() {
         rewriteRun(
-          //language=java
-          java(
-            // Before:
-            // String stringifiedJson = "{" +
-            //                          "\\\"key\\\": \\\"value\\\"" +
-            //                          "}";
-            """
-              class Test {
-                  String stringifiedJson = "{" +
-                                           "\\\\\\"key\\\\\\": \\\\\\"value\\\\\\"" +
-                                           "}";
-              }
-              """,
-            // After:
-            // String stringifiedJson = """
-            //                          {\
-            //                          \\"key\\": \\"value\\"\
-            //                          }\
-            //                          """;
-            """
-              class Test {
-                  String stringifiedJson = ""\"
-                                           {\\
-                                           \\\\"key\\\\": \\\\"value\\\\"\\
-                                           }\\
-                                           ""\";
-              }
-              """
-          )
+                //language=java
+                java(
+                        // Before:
+                        // String stringifiedJson = "{" +
+                        //                          "\\\"key\\\": \\\"value\\\"" +
+                        //                          "}";
+                        """
+                                class Test {
+                                    String stringifiedJson = "{" +
+                                                             "\\\\\\"key\\\\\\": \\\\\\"value\\\\\\"" +
+                                                             "}";
+                                }
+                                """,
+                        // After:
+                        // String stringifiedJson = """
+                        //                          {\
+                        //                          \\"key\\": \\"value\\"\
+                        //                          }\
+                        //                          """;
+                        """
+                                class Test {
+                                    String stringifiedJson = ""\"
+                                                             {\\
+                                                             \\\\"key\\\\": \\\\"value\\\\"\\
+                                                             }\\
+                                                             ""\";
+                                }
+                                """
+                )
         );
     }
 
@@ -696,61 +696,61 @@ class UseTextBlocksTest implements RewriteTest {
     @Test
     void tripleQuotes() {
         rewriteRun(
-          //language=java
-          java(
-            // Before:
-            // String myFaceInASCII = "\"\"\"\"\"\"\"\"\n" +
-            //                        "| o  o |\n" +
-            //                        "|  ==  |\n" +
-            //                        "\\------/\n";
-            """
-              class Test {
-                  String myFaceInASCII = "\\"\\"\\"\\"\\"\\"\\"\\"\\n" +
-                                         "| o  o |\\n" +
-                                         "|  ==  |\\n" +
-                                         "\\\\------/\\n";
-              }
-              """,
-            // After:
-            // String myFaceInASCII = """
-            //                        ""\"""\"""
-            //                        | o  o |
-            //                        |  ==  |
-            //                        \\------/
-            //                        """;
-            """
-              class Test {
-                  String myFaceInASCII = ""\"
-                                         ""\\""\"\\""\"
-                                         | o  o |
-                                         |  ==  |
-                                         \\\\------/
-                                         ""\";
-              }
-              """
-          )
+                //language=java
+                java(
+                        // Before:
+                        // String myFaceInASCII = "\"\"\"\"\"\"\"\"\n" +
+                        //                        "| o  o |\n" +
+                        //                        "|  ==  |\n" +
+                        //                        "\\------/\n";
+                        """
+                                class Test {
+                                    String myFaceInASCII = "\\"\\"\\"\\"\\"\\"\\"\\"\\n" +
+                                                           "| o  o |\\n" +
+                                                           "|  ==  |\\n" +
+                                                           "\\\\------/\\n";
+                                }
+                                """,
+                        // After:
+                        // String myFaceInASCII = """
+                        //                        ""\"""\"""
+                        //                        | o  o |
+                        //                        |  ==  |
+                        //                        \\------/
+                        //                        """;
+                        """
+                                class Test {
+                                    String myFaceInASCII = ""\"
+                                                           ""\\""\"\\""\"
+                                                           | o  o |
+                                                           |  ==  |
+                                                           \\\\------/
+                                                           ""\";
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void eightQuotes() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class Test {
-                  String eightQuotes = "\\"\\"\\"\\"\\"\\"\\"\\"" +
-                                 "after 8 quotes";
-              }
-              """,
-            """
-              class Test {
-                  String eightQuotes = ""\"
-                                 ""\\""\"\\""\"\\
-                                 after 8 quotes""\";
-              }
-              """
-          )
+                //language=java
+                java(
+                        """
+                                class Test {
+                                    String eightQuotes = "\\"\\"\\"\\"\\"\\"\\"\\"" +
+                                                   "after 8 quotes";
+                                }
+                                """,
+                        """
+                                class Test {
+                                    String eightQuotes = ""\"
+                                                   ""\\""\"\\""\"\\
+                                                   after 8 quotes""\";
+                                }
+                                """
+                )
         );
     }
 
@@ -770,31 +770,31 @@ class UseTextBlocksTest implements RewriteTest {
     @Test
     void endingQuote() {
         rewriteRun(
-          //language=java
-          java(
-            // Before:
-            // String myPlay = "Alice: \"Hi Bob!\"\n" +
-            //                 "Bob: \"Don't use plaintext Alice!\"";
-            """
-              class Test {
-                  String myPlay = "Alice: \\"Hi Bob!\\"\\n" +
-                                  "Bob: \\"Don't use plaintext Alice!\\"";
-              }
-              """,
-            // After:
-            // String myPlay = """
-            //                 Alice: "Hi Bob!"
-            //                 Bob: "Don't use plaintext Alice!"\
-            //                 """;
-            """
-              class Test {
-                  String myPlay = ""\"
-                                  Alice: "Hi Bob!"
-                                  Bob: "Don't use plaintext Alice!"\\
-                                  ""\";
-              }
-              """
-          )
+                //language=java
+                java(
+                        // Before:
+                        // String myPlay = "Alice: \"Hi Bob!\"\n" +
+                        //                 "Bob: \"Don't use plaintext Alice!\"";
+                        """
+                                class Test {
+                                    String myPlay = "Alice: \\"Hi Bob!\\"\\n" +
+                                                    "Bob: \\"Don't use plaintext Alice!\\"";
+                                }
+                                """,
+                        // After:
+                        // String myPlay = """
+                        //                 Alice: "Hi Bob!"
+                        //                 Bob: "Don't use plaintext Alice!"\
+                        //                 """;
+                        """
+                                class Test {
+                                    String myPlay = ""\"
+                                                    Alice: "Hi Bob!"
+                                                    Bob: "Don't use plaintext Alice!"\\
+                                                    ""\";
+                                }
+                                """
+                )
         );
     }
 
@@ -802,33 +802,33 @@ class UseTextBlocksTest implements RewriteTest {
     @Test
     void noLineContinuationWhenContentHasNewlines() {
         rewriteRun(
-          spec -> spec.recipe(new UseTextBlocks(true, true)),
-          //language=java
-          java(
-            """
-              class Test {
-                  String query = "select count(1) cls_count\\n" +
-                                 "from my_table\\n" +
-                                 "where a.id = b.id\\n" +
-                                 "and a.ts > b.ts\\n" +
-                                 "and a.id = :tag_id \\n" +
-                                 "and a.stat_cd = 'ACTV'" +
-                                 " and a.del_fl = 'N'" +
-                                 " and a.rgn = :region";
-              }
-              """,
-            """
-              class Test {
-                  String query = \"""
-                                 select count(1) cls_count
-                                 from my_table
-                                 where a.id = b.id
-                                 and a.ts > b.ts
-                                 and a.id = :tag_id\\s
-                                 and a.stat_cd = 'ACTV' and a.del_fl = 'N' and a.rgn = :region\""";
-              }
-              """
-          )
+                spec -> spec.recipe(new UseTextBlocks(true, true)),
+                //language=java
+                java(
+                        """
+                                class Test {
+                                    String query = "select count(1) cls_count\\n" +
+                                                   "from my_table\\n" +
+                                                   "where a.id = b.id\\n" +
+                                                   "and a.ts > b.ts\\n" +
+                                                   "and a.id = :tag_id \\n" +
+                                                   "and a.stat_cd = 'ACTV'" +
+                                                   " and a.del_fl = 'N'" +
+                                                   " and a.rgn = :region";
+                                }
+                                """,
+                        """
+                                class Test {
+                                    String query = \"""
+                                                   select count(1) cls_count
+                                                   from my_table
+                                                   where a.id = b.id
+                                                   and a.ts > b.ts
+                                                   and a.id = :tag_id\\s
+                                                   and a.stat_cd = 'ACTV' and a.del_fl = 'N' and a.rgn = :region\""";
+                                }
+                                """
+                )
         );
     }
 
@@ -836,30 +836,30 @@ class UseTextBlocksTest implements RewriteTest {
     @Test
     void noLineContinuationInMixedConcatenation() {
         rewriteRun(
-          spec -> spec.recipe(new UseTextBlocks(true, true)),
-          //language=java
-          java(
-            """
-              class Test {
-                  String query = "select b.id, b.val\\n" +
-                                 "from my_table b, other_table c\\n" +
-                                 "where c.no = :no\\n" +
-                                 "and b.vrsn = c.vrsn" +
-                                 " and b.rgn = :region" +
-                                 " and b.del_fl = 'N'" +
-                                 " and c.rgn = :region";
-              }
-              """,
-            """
-              class Test {
-                  String query = \"""
-                                 select b.id, b.val
-                                 from my_table b, other_table c
-                                 where c.no = :no
-                                 and b.vrsn = c.vrsn and b.rgn = :region and b.del_fl = 'N' and c.rgn = :region\""";
-              }
-              """
-          )
+                spec -> spec.recipe(new UseTextBlocks(true, true)),
+                //language=java
+                java(
+                        """
+                                class Test {
+                                    String query = "select b.id, b.val\\n" +
+                                                   "from my_table b, other_table c\\n" +
+                                                   "where c.no = :no\\n" +
+                                                   "and b.vrsn = c.vrsn" +
+                                                   " and b.rgn = :region" +
+                                                   " and b.del_fl = 'N'" +
+                                                   " and c.rgn = :region";
+                                }
+                                """,
+                        """
+                                class Test {
+                                    String query = \"""
+                                                   select b.id, b.val
+                                                   from my_table b, other_table c
+                                                   where c.no = :no
+                                                   and b.vrsn = c.vrsn and b.rgn = :region and b.del_fl = 'N' and c.rgn = :region\""";
+                                }
+                                """
+                )
         );
     }
 
@@ -867,27 +867,27 @@ class UseTextBlocksTest implements RewriteTest {
     @Test
     void noLineContinuationInMiddleOfMixedConcatenation() {
         rewriteRun(
-          spec -> spec.recipe(new UseTextBlocks(true, true)),
-          //language=java
-          java(
-            """
-              class Test {
-                  String query = "select b.id\\n" +
-                                 "from my_table" +
-                                 " inner join other_table\\n" +
-                                 "where b.id = :id\\n";
-              }
-              """,
-            """
-              class Test {
-                  String query = \"""
-                                 select b.id
-                                 from my_table inner join other_table
-                                 where b.id = :id
-                                 \""";
-              }
-              """
-          )
+                spec -> spec.recipe(new UseTextBlocks(true, true)),
+                //language=java
+                java(
+                        """
+                                class Test {
+                                    String query = "select b.id\\n" +
+                                                   "from my_table" +
+                                                   " inner join other_table\\n" +
+                                                   "where b.id = :id\\n";
+                                }
+                                """,
+                        """
+                                class Test {
+                                    String query = \"""
+                                                   select b.id
+                                                   from my_table inner join other_table
+                                                   where b.id = :id
+                                                   \""";
+                                }
+                                """
+                )
         );
     }
 
@@ -895,44 +895,44 @@ class UseTextBlocksTest implements RewriteTest {
     @Test
     void textBlockTrailingEscape() {
         rewriteRun(
-          java(
-            """
-             package com.helloworld;
+                java(
+                        """
+                                 package com.helloworld;
 
-             public class Main {
-                 String foo =
-                     "hello\\n"
-                         + "world";
-            }""",
-            """
-             package com.helloworld;
+                                 public class Main {
+                                     String foo =
+                                         "hello\\n"
+                                             + "world";
+                                }""",
+                        """
+                                 package com.helloworld;
 
-             public class Main {
-                 String foo =
-                     \"""
-                     hello
-                     world\""";
-            }""",
-            src -> src.markers(javaVersion(17))));
+                                 public class Main {
+                                     String foo =
+                                         \"""
+                                         hello
+                                         world\""";
+                                }""",
+                        src -> src.markers(javaVersion(17))));
     }
 
     @Test
     void whitespaceThatCannotBeEscapedWithinALine() {
         rewriteRun(
-          java(
-            """
-             class Test {
-                 String s = "foo\\u3000bar\\n" +
-                         "baz\\n";
-             }""",
-            """
-             class Test {
-                 String s = \"""
-                         foo\u3000bar
-                         baz
-                         \""";
-             }""",
-            src -> src.markers(javaVersion(17))));
+                java(
+                        """
+                                class Test {
+                                    String s = "foo\\u3000bar\\n" +
+                                            "baz\\n";
+                                }""",
+                        """
+                                class Test {
+                                    String s = \"""
+                                            foo\u3000bar
+                                            baz
+                                            \""";
+                                }""",
+                        src -> src.markers(javaVersion(17))));
     }
 
     @Nested
@@ -941,239 +941,239 @@ class UseTextBlocksTest implements RewriteTest {
         @Test
         void keepsEncodedDataInOrdinarySource() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  class Table {
-                      String withControls = "\\1\\37\\12" +
-                              "\\1\\10";
-                      String withNoncharacter = "a\\uFFFF\\12" +
-                              "b";
-                      String withOnlyOctalNewlines = "\\12" +
-                              "\\012";
-                      String withUnpairedHighSurrogate = "one\\n" +
-                              "\\uD800\\ntwo\\n";
-                      String withUnpairedLowSurrogate = "one\\n" +
-                              "\\uDFFF\\ntwo\\n";
-                      String withBidiEmbedding = "one\\n" +
-                              "\\u202E\\ntwo\\n";
-                      String withBidiIsolate = "one\\n" +
-                              "\\u2066\\ntwo\\n";
-                      String withZeroWidthSpace = "one\\n" +
-                              "\\u200B\\ntwo\\n";
-                      String withLineSeparator = "one\\n" +
-                              "\\u2028\\ntwo\\n";
-                      String withParagraphSeparator = "one\\n" +
-                              "\\u2029\\ntwo\\n";
-                      String withPrivateUse = "one\\n" +
-                              "\\uE000\\ntwo\\n";
-                      String withUnassigned = "one\\n" +
-                              "\\u0378\\ntwo\\n";
-                      String withBinaryTail = "one\\n" +
-                              "two\\n" +
-                              "\\1";
-                  }
-                  """
-              )
+                    //language=java
+                    java(
+                            """
+                                    class Table {
+                                        String withControls = "\\1\\37\\12" +
+                                                "\\1\\10";
+                                        String withNoncharacter = "a\\uFFFF\\12" +
+                                                "b";
+                                        String withOnlyOctalNewlines = "\\12" +
+                                                "\\012";
+                                        String withUnpairedHighSurrogate = "one\\n" +
+                                                "\\uD800\\ntwo\\n";
+                                        String withUnpairedLowSurrogate = "one\\n" +
+                                                "\\uDFFF\\ntwo\\n";
+                                        String withBidiEmbedding = "one\\n" +
+                                                "\\u202E\\ntwo\\n";
+                                        String withBidiIsolate = "one\\n" +
+                                                "\\u2066\\ntwo\\n";
+                                        String withZeroWidthSpace = "one\\n" +
+                                                "\\u200B\\ntwo\\n";
+                                        String withLineSeparator = "one\\n" +
+                                                "\\u2028\\ntwo\\n";
+                                        String withParagraphSeparator = "one\\n" +
+                                                "\\u2029\\ntwo\\n";
+                                        String withPrivateUse = "one\\n" +
+                                                "\\uE000\\ntwo\\n";
+                                        String withUnassigned = "one\\n" +
+                                                "\\u0378\\ntwo\\n";
+                                        String withBinaryTail = "one\\n" +
+                                                "two\\n" +
+                                                "\\1";
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void skipsGeneratedSourceDirectory() {
             rewriteRun(
-              //language=java
-              java(
-                  """
-                  class Table {
-                      String message = "first\\n" +
-                              "second";
-                  }
-                  """,
-                      spec -> spec.path("module/src-gen/example/Table.java")),
-              java(
-                  """
-                  class XtendTable {
-                      String message = "first\\n" +
-                              "second";
-                  }
-                  """,
-                      spec -> spec.path("module/xtend-gen/example/XtendTable.java"))
+                    //language=java
+                    java(
+                            """
+                                    class Table {
+                                        String message = "first\\n" +
+                                                "second";
+                                    }
+                                    """,
+                            spec -> spec.path("module/src-gen/example/Table.java")),
+                    java(
+                            """
+                                    class XtendTable {
+                                        String message = "first\\n" +
+                                                "second";
+                                    }
+                                    """,
+                            spec -> spec.path("module/xtend-gen/example/XtendTable.java"))
             );
         }
 
         @Test
         void skipsAntlrHeaders() {
             rewriteRun(
-              //language=java
-              java(
-                  """
-                  // $ANTLR 3.5 Example.g 2020-01-01
-                  class OldParser {
-                      String message = "first\\n" +
-                              "second";
-                  }
-                  """
-              ),
-              //language=java
-              java(
-                  """
-                  // Generated from Example.g4 by ANTLR 4.13.2
-                  package example;
+                    //language=java
+                    java(
+                            """
+                                    // $ANTLR 3.5 Example.g 2020-01-01
+                                    class OldParser {
+                                        String message = "first\\n" +
+                                                "second";
+                                    }
+                                    """
+                    ),
+                    //language=java
+                    java(
+                            """
+                                    // Generated from Example.g4 by ANTLR 4.13.2
+                                    package example;
 
-                  class NewParser {
-                      String message = "first\\n" +
-                              "second";
-                  }
-                  """
-              )
+                                    class NewParser {
+                                        String message = "first\\n" +
+                                                "second";
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void skipsEntireFileContainingGeneratedDeclarations() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import javax.annotation.processing.Generated;
+                    //language=java
+                    java(
+                            """
+                                    import javax.annotation.processing.Generated;
 
-                  class Mixed {
-                      @Generated("example")
-                      String generated() {
-                          return "first\\n" +
-                                  "second";
-                      }
+                                    class Mixed {
+                                        @Generated("example")
+                                        String generated() {
+                                            return "first\\n" +
+                                                    "second";
+                                        }
 
-                      String handwritten() {
-                          return "first\\n" +
-                                  "second";
-                      }
-                  }
-                  """
-              )
+                                        String handwritten() {
+                                            return "first\\n" +
+                                                    "second";
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void noChangeForStringBlocks() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  class Test {
-                      String query = \"""
-                             SELECT * FROM
-                             my_table
-                             \""" +
-                             "WHERE something = 1;";
-                  }
-                  """
-              )
+                    //language=java
+                    java(
+                            """
+                                    class Test {
+                                        String query = \"""
+                                               SELECT * FROM
+                                               my_table
+                                               \""" +
+                                               "WHERE something = 1;";
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void doNotDropLineComments() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  class Test {
-                      String query = "SELECT * FROM\\n" + // table query
-                              "my_table\\n" +
-                              "WHERE something = 1;";
-                  }
-                  """
-              )
+                    //language=java
+                    java(
+                            """
+                                    class Test {
+                                        String query = "SELECT * FROM\\n" + // table query
+                                                "my_table\\n" +
+                                                "WHERE something = 1;";
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void doNotDropBlockComments() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  class Test {
-                      String query = "SELECT * FROM\\n" + /* table name */ "my_table\\n" +
-                              "WHERE something = 1;";
-                  }
-                  """
-              )
+                    //language=java
+                    java(
+                            """
+                                    class Test {
+                                        String query = "SELECT * FROM\\n" + /* table name */ "my_table\\n" +
+                                                "WHERE something = 1;";
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void preferNoChangeIfCarriageReturnInContent() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  class Test {
-                      String text = "Deliberate\\r\\n" +
-                              "carriage return";
-                  }
-                  """
-              )
+                    //language=java
+                    java(
+                            """
+                                    class Test {
+                                        String text = "Deliberate\\r\\n" +
+                                                "carriage return";
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void preferNoChangeIfNoNewLineInContent() {
             rewriteRun(
-              spec -> spec.recipe(new UseTextBlocks(false)),
-              //language=java
-              java(
-                """
-                  class Test {
-                      String query = "SELECT * FROM " +
-                              "my_table " +
-                              "WHERE something = 1;";
-                  }
-                  """
-              )
+                    spec -> spec.recipe(new UseTextBlocks(false)),
+                    //language=java
+                    java(
+                            """
+                                    class Test {
+                                        String query = "SELECT * FROM " +
+                                                "my_table " +
+                                                "WHERE something = 1;";
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void noChangeIfNoNewLineInConcatenation() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  class Test {
-                      String query = "SELECT * FROM \\n" + "my_table \\n" + "WHERE something = 1;";
-                  }
-                  """
-              )
+                    //language=java
+                    java(
+                            """
+                                    class Test {
+                                        String query = "SELECT * FROM \\n" + "my_table \\n" + "WHERE something = 1;";
+                                    }
+                                    """
+                    )
             );
         }
 
         @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/260")
         @Test
-            //@Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/261")
+        //@Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/261")
         void doNotPartiallyReplaceWithTextBlocks() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  public class Test {
-                      public void method() {
-                          int variable = 1;
-                          String stringWithVariableInIt =
-                              "This " +
-                              "is  " +
-                              "text " +
-                              "BEFORE the variable " +
-                              variable +
-                              "This " +
-                              "is  " +
-                              "text " +
-                              "AFTER the variable. ";
-                      }
-                  }
-                  """
-              )
+                    //language=java
+                    java(
+                            """
+                                    public class Test {
+                                        public void method() {
+                                            int variable = 1;
+                                            String stringWithVariableInIt =
+                                                "This " +
+                                                "is  " +
+                                                "text " +
+                                                "BEFORE the variable " +
+                                                variable +
+                                                "This " +
+                                                "is  " +
+                                                "text " +
+                                                "AFTER the variable. ";
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -1181,25 +1181,25 @@ class UseTextBlocksTest implements RewriteTest {
         @Test
         void doNotPartiallyReplaceWithTextBlocksWithIntLiteral() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  public class Test {
-                      public void method() {
-                          String stringWithVariableInIt =
-                              "This " +
-                              "is  " +
-                              "text " +
-                              "BEFORE the variable " +
-                              1 +
-                              "This " +
-                              "is  " +
-                              "text " +
-                              "AFTER the variable. ";
-                      }
-                  }
-                  """
-              )
+                    //language=java
+                    java(
+                            """
+                                    public class Test {
+                                        public void method() {
+                                            String stringWithVariableInIt =
+                                                "This " +
+                                                "is  " +
+                                                "text " +
+                                                "BEFORE the variable " +
+                                                1 +
+                                                "This " +
+                                                "is  " +
+                                                "text " +
+                                                "AFTER the variable. ";
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -1207,13 +1207,13 @@ class UseTextBlocksTest implements RewriteTest {
         @Test
         void shouldNotUpdateKotlinCode() {
             rewriteRun(
-              kotlin(
-                """
-                  const val MULTI_LINE_MESSAGE =
-                     \s"This is a multi-line message and should not be updated. " +
-                             \s"This is the second sentence of such message."
-                  """
-              )
+                    kotlin(
+                            """
+                                    const val MULTI_LINE_MESSAGE =
+                                       \s"This is a multi-line message and should not be updated. " +
+                                               \s"This is the second sentence of such message."
+                                    """
+                    )
             );
         }
 
@@ -1224,32 +1224,32 @@ class UseTextBlocksTest implements RewriteTest {
             // supplementary characters encoded as surrogate pairs. Until that is fixed upstream, the recipe
             // must bail out rather than emit a broken text block that drops or re-escapes content.
             rewriteRun(
-              java(
-                """
-                 class Test {
-                   String json =
-                       "{\\n"
-                           + "  \\"euro\\": 1,\\n"
-                           + "  \\"ligature\\": 2,\\n"
-                           + "  \\"\\ud834\\udd20\\": 3\\n"
-                           + "}";
-                 }""",
-                src -> src.markers(javaVersion(17))));
+                    java(
+                            """
+                                    class Test {
+                                      String json =
+                                          "{\\n"
+                                              + "  \\"euro\\": 1,\\n"
+                                              + "  \\"ligature\\": 2,\\n"
+                                              + "  \\"\\ud834\\udd20\\": 3\\n"
+                                              + "}";
+                                    }""",
+                            src -> src.markers(javaVersion(17))));
         }
 
         @Test
         void doNotStripTrailingWhitespaceThatCannotBeEscaped() {
             // A text block strips the U+3000 at the end of the line, so the string would lose it
             rewriteRun(
-              java(
-                """
-                 class Test {
-                     String s = "class A {\\n" +
-                             "\\t\\tfoo\\n" +
-                             "\\t\\tbar\\u3000\\n" +
-                             "}\\n";
-                 }""",
-                src -> src.markers(javaVersion(17))));
+                    java(
+                            """
+                                    class Test {
+                                        String s = "class A {\\n" +
+                                                "\\t\\tfoo\\n" +
+                                                "\\t\\tbar\\u3000\\n" +
+                                                "}\\n";
+                                    }""",
+                            src -> src.markers(javaVersion(17))));
         }
     }
 }

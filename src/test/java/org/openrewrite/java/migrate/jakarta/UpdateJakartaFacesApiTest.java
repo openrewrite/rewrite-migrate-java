@@ -37,89 +37,89 @@ class UpdateJakartaFacesApiTest {
         @Test
         void migrateSunFacesJsfApi() {
             rewriteRun(
-              //language=xml
-              pomXml(
-                """
-                  <project>
-                      <groupId>com.example</groupId>
-                      <artifactId>jsf-app</artifactId>
-                      <version>1.0.0</version>
-                      <dependencies>
-                          <dependency>
-                              <groupId>com.sun.faces</groupId>
-                              <artifactId>jsf-api</artifactId>
-                              <version>2.2.20</version>
-                          </dependency>
-                      </dependencies>
-                  </project>
-                  """,
-                spec -> spec.after(pom -> assertThat(pom)
-                  .contains("<groupId>jakarta.faces</groupId>")
-                  .contains("<artifactId>jakarta.faces-api</artifactId>")
-                  .containsPattern("<version>3\\.0\\.\\d+</version>")
-                  .doesNotContain("<groupId>com.sun.faces</groupId>")
-                  .doesNotContain("<artifactId>jsf-api</artifactId>")
-                  .actual())
-              )
+                    //language=xml
+                    pomXml(
+                            """
+                                    <project>
+                                        <groupId>com.example</groupId>
+                                        <artifactId>jsf-app</artifactId>
+                                        <version>1.0.0</version>
+                                        <dependencies>
+                                            <dependency>
+                                                <groupId>com.sun.faces</groupId>
+                                                <artifactId>jsf-api</artifactId>
+                                                <version>2.2.20</version>
+                                            </dependency>
+                                        </dependencies>
+                                    </project>
+                                    """,
+                            spec -> spec.after(pom -> assertThat(pom)
+                                    .contains("<groupId>jakarta.faces</groupId>")
+                                    .contains("<artifactId>jakarta.faces-api</artifactId>")
+                                    .containsPattern("<version>3\\.0\\.\\d+</version>")
+                                    .doesNotContain("<groupId>com.sun.faces</groupId>")
+                                    .doesNotContain("<artifactId>jsf-api</artifactId>")
+                                    .actual())
+                    )
             );
         }
 
         @Test
         void migrateSunFacesJsfImpl() {
             rewriteRun(
-              //language=xml
-              pomXml(
-                """
-                  <project>
-                      <groupId>com.example</groupId>
-                      <artifactId>jsf-app</artifactId>
-                      <version>1.0.0</version>
-                      <dependencies>
-                          <dependency>
-                              <groupId>com.sun.faces</groupId>
-                              <artifactId>jsf-impl</artifactId>
-                              <version>2.2.20</version>
-                          </dependency>
-                      </dependencies>
-                  </project>
-                  """,
-                spec -> spec.after(pom -> assertThat(pom)
-                  .contains("<groupId>org.glassfish</groupId>")
-                  .contains("<artifactId>jakarta.faces</artifactId>")
-                  .containsPattern("<version>3\\.0\\.\\d+</version>")
-                  .doesNotContain("<groupId>com.sun.faces</groupId>")
-                  .doesNotContain("<artifactId>jsf-impl</artifactId>")
-                  .actual())
-              )
+                    //language=xml
+                    pomXml(
+                            """
+                                    <project>
+                                        <groupId>com.example</groupId>
+                                        <artifactId>jsf-app</artifactId>
+                                        <version>1.0.0</version>
+                                        <dependencies>
+                                            <dependency>
+                                                <groupId>com.sun.faces</groupId>
+                                                <artifactId>jsf-impl</artifactId>
+                                                <version>2.2.20</version>
+                                            </dependency>
+                                        </dependencies>
+                                    </project>
+                                    """,
+                            spec -> spec.after(pom -> assertThat(pom)
+                                    .contains("<groupId>org.glassfish</groupId>")
+                                    .contains("<artifactId>jakarta.faces</artifactId>")
+                                    .containsPattern("<version>3\\.0\\.\\d+</version>")
+                                    .doesNotContain("<groupId>com.sun.faces</groupId>")
+                                    .doesNotContain("<artifactId>jsf-impl</artifactId>")
+                                    .actual())
+                    )
             );
         }
 
         @Test
         void migrateGlassfishJavaxFaces() {
             rewriteRun(
-              //language=xml
-              pomXml(
-                """
-                  <project>
-                      <groupId>com.example</groupId>
-                      <artifactId>jsf-app</artifactId>
-                      <version>1.0.0</version>
-                      <dependencies>
-                          <dependency>
-                              <groupId>org.glassfish</groupId>
-                              <artifactId>javax.faces</artifactId>
-                              <version>2.3.9</version>
-                          </dependency>
-                      </dependencies>
-                  </project>
-                  """,
-                spec -> spec.after(pom -> assertThat(pom)
-                  .contains("<groupId>org.glassfish</groupId>")
-                  .contains("<artifactId>jakarta.faces</artifactId>")
-                  .containsPattern("<version>3\\.0\\.\\d+</version>")
-                  .doesNotContain("<artifactId>javax.faces</artifactId>")
-                  .actual())
-              )
+                    //language=xml
+                    pomXml(
+                            """
+                                    <project>
+                                        <groupId>com.example</groupId>
+                                        <artifactId>jsf-app</artifactId>
+                                        <version>1.0.0</version>
+                                        <dependencies>
+                                            <dependency>
+                                                <groupId>org.glassfish</groupId>
+                                                <artifactId>javax.faces</artifactId>
+                                                <version>2.3.9</version>
+                                            </dependency>
+                                        </dependencies>
+                                    </project>
+                                    """,
+                            spec -> spec.after(pom -> assertThat(pom)
+                                    .contains("<groupId>org.glassfish</groupId>")
+                                    .contains("<artifactId>jakarta.faces</artifactId>")
+                                    .containsPattern("<version>3\\.0\\.\\d+</version>")
+                                    .doesNotContain("<artifactId>javax.faces</artifactId>")
+                                    .actual())
+                    )
             );
         }
     }
@@ -134,29 +134,29 @@ class UpdateJakartaFacesApiTest {
         @Test
         void upgradeGlassfishJakartaFaces() {
             rewriteRun(
-              //language=xml
-              pomXml(
-                """
-                  <project>
-                      <groupId>com.example</groupId>
-                      <artifactId>jsf-app</artifactId>
-                      <version>1.0.0</version>
-                      <dependencies>
-                          <dependency>
-                              <groupId>org.glassfish</groupId>
-                              <artifactId>jakarta.faces</artifactId>
-                              <version>3.0.3</version>
-                          </dependency>
-                      </dependencies>
-                  </project>
-                  """,
-                spec -> spec.after(pom -> assertThat(pom)
-                  .contains("<groupId>org.glassfish</groupId>")
-                  .contains("<artifactId>jakarta.faces</artifactId>")
-                  .containsPattern("<version>4\\.0\\.\\d+</version>")
-                  .doesNotContain("<version>3.0.3</version>")
-                  .actual())
-              )
+                    //language=xml
+                    pomXml(
+                            """
+                                    <project>
+                                        <groupId>com.example</groupId>
+                                        <artifactId>jsf-app</artifactId>
+                                        <version>1.0.0</version>
+                                        <dependencies>
+                                            <dependency>
+                                                <groupId>org.glassfish</groupId>
+                                                <artifactId>jakarta.faces</artifactId>
+                                                <version>3.0.3</version>
+                                            </dependency>
+                                        </dependencies>
+                                    </project>
+                                    """,
+                            spec -> spec.after(pom -> assertThat(pom)
+                                    .contains("<groupId>org.glassfish</groupId>")
+                                    .contains("<artifactId>jakarta.faces</artifactId>")
+                                    .containsPattern("<version>4\\.0\\.\\d+</version>")
+                                    .doesNotContain("<version>3.0.3</version>")
+                                    .actual())
+                    )
             );
         }
     }

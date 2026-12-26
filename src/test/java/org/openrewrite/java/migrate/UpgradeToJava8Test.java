@@ -30,89 +30,89 @@ class UpgradeToJava8Test implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(Environment.builder()
-            .scanRuntimeClasspath("org.openrewrite.java.migrate")
-            .build()
-            .activateRecipes("org.openrewrite.java.migrate.UpgradeToJava8"))
-          .allSources(src -> src.markers(javaVersion(8)));
+                .scanRuntimeClasspath("org.openrewrite.java.migrate")
+                .build()
+                .activateRecipes("org.openrewrite.java.migrate.UpgradeToJava8"))
+                .allSources(src -> src.markers(javaVersion(8)));
     }
 
     @DocumentExample
     @Test
     void upgradeFromJava7ToJava8() {
         rewriteRun(
-          version(
-            mavenProject("project",
-              //language=xml
-              pomXml(
-                """
-                  <project>
-                    <modelVersion>4.0.0</modelVersion>
+                version(
+                        mavenProject("project",
+                                //language=xml
+                                pomXml(
+                                        """
+                                                <project>
+                                                  <modelVersion>4.0.0</modelVersion>
 
-                    <groupId>com.mycompany.app</groupId>
-                    <artifactId>my-app</artifactId>
-                    <version>1</version>
+                                                  <groupId>com.mycompany.app</groupId>
+                                                  <artifactId>my-app</artifactId>
+                                                  <version>1</version>
 
-                    <dependencies>
-                      <dependency>
-                        <groupId>org.bouncycastle</groupId>
-                        <artifactId>bcprov-jdk15on</artifactId>
-                        <version>1.70</version>
-                      </dependency>
-                      <dependency>
-                        <groupId>org.bouncycastle</groupId>
-                        <artifactId>bcpkix-jdk15on</artifactId>
-                        <version>1.70</version>
-                      </dependency>
-                    </dependencies>
-                  </project>
-                  """,
-                spec -> spec.after(str -> assertThat(str)
-                  .doesNotContainPattern("\\h*<groupId>org\\.bouncycastle<\\/groupId>\\s+<artifactId>bcprov-jdk15on<\\/artifactId>\\s+<version>.*<\\/version>")
-                  .doesNotContainPattern("\\h*<groupId>org\\.bouncycastle<\\/groupId>\\s+<artifactId>bcpkix-jdk15on<\\/artifactId>\\s+<version>.*<\\/version>")
-                  .containsPattern("\\h*<groupId>org\\.bouncycastle<\\/groupId>\\s+<artifactId>bcprov-jdk18on<\\/artifactId>\\s+<version>.*<\\/version>")
-                  .containsPattern("\\h*<groupId>org\\.bouncycastle<\\/groupId>\\s+<artifactId>bcpkix-jdk18on<\\/artifactId>\\s+<version>.*<\\/version>")
-                  .actual())
-              ),
-              //language=java
-              srcMainJava(
-                java(
-                  """
-                    package com.abc;
+                                                  <dependencies>
+                                                    <dependency>
+                                                      <groupId>org.bouncycastle</groupId>
+                                                      <artifactId>bcprov-jdk15on</artifactId>
+                                                      <version>1.70</version>
+                                                    </dependency>
+                                                    <dependency>
+                                                      <groupId>org.bouncycastle</groupId>
+                                                      <artifactId>bcpkix-jdk15on</artifactId>
+                                                      <version>1.70</version>
+                                                    </dependency>
+                                                  </dependencies>
+                                                </project>
+                                                """,
+                                        spec -> spec.after(str -> assertThat(str)
+                                                .doesNotContainPattern("\\h*<groupId>org\\.bouncycastle<\\/groupId>\\s+<artifactId>bcprov-jdk15on<\\/artifactId>\\s+<version>.*<\\/version>")
+                                                .doesNotContainPattern("\\h*<groupId>org\\.bouncycastle<\\/groupId>\\s+<artifactId>bcpkix-jdk15on<\\/artifactId>\\s+<version>.*<\\/version>")
+                                                .containsPattern("\\h*<groupId>org\\.bouncycastle<\\/groupId>\\s+<artifactId>bcprov-jdk18on<\\/artifactId>\\s+<version>.*<\\/version>")
+                                                .containsPattern("\\h*<groupId>org\\.bouncycastle<\\/groupId>\\s+<artifactId>bcpkix-jdk18on<\\/artifactId>\\s+<version>.*<\\/version>")
+                                                .actual())
+                                ),
+                                //language=java
+                                srcMainJava(
+                                        java(
+                                                """
+                                                        package com.abc;
 
-                    interface SomeMBean {
-                        String test();
-                    }
-                    """,
-                  """
-                    package com.abc;
+                                                        interface SomeMBean {
+                                                            String test();
+                                                        }
+                                                        """,
+                                                """
+                                                        package com.abc;
 
-                    public interface SomeMBean {
-                        String test();
-                    }
-                    """
-                )
-              ),
-              //language=java
-              srcMainJava(
-                java(
-                  """
-                    package com.abc;
+                                                        public interface SomeMBean {
+                                                            String test();
+                                                        }
+                                                        """
+                                        )
+                                ),
+                                //language=java
+                                srcMainJava(
+                                        java(
+                                                """
+                                                        package com.abc;
 
-                    interface SomeMXBean {
-                        String test();
-                    }
-                    """,
-                  """
-                    package com.abc;
+                                                        interface SomeMXBean {
+                                                            String test();
+                                                        }
+                                                        """,
+                                                """
+                                                        package com.abc;
 
-                    public interface SomeMXBean {
-                        String test();
-                    }
-                    """
-                )
-              )
-            ),
-            8)
+                                                        public interface SomeMXBean {
+                                                            String test();
+                                                        }
+                                                        """
+                                        )
+                                )
+                        ),
+                        8)
         );
     }
 }

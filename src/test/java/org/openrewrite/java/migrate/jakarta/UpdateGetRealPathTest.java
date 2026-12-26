@@ -28,102 +28,102 @@ class UpdateGetRealPathTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(),
-              "jakarta.servlet-api-5.0.0"))
-          .recipe(new UpdateGetRealPath());
+                .classpathFromResources(new InMemoryExecutionContext(),
+                        "jakarta.servlet-api-5.0.0"))
+                .recipe(new UpdateGetRealPath());
     }
 
     @DocumentExample
     @Test
     void servletReplacements() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import jakarta.servlet.http.HttpServletRequest;
-              import jakarta.servlet.http.HttpServletRequestWrapper;
-              class Foo {
-                  void bar(HttpServletRequest request, HttpServletRequestWrapper wrapper) throws Exception {
-                      request.getRealPath("");
-                      wrapper.getRealPath("");
-                  }
-              }
-              """,
-            """
-              import jakarta.servlet.http.HttpServletRequest;
-              import jakarta.servlet.http.HttpServletRequestWrapper;
-              class Foo {
-                  void bar(HttpServletRequest request, HttpServletRequestWrapper wrapper) throws Exception {
-                      request.getServletContext().getRealPath("");
-                      wrapper.getServletContext().getRealPath("");
-                  }
-              }
-              """
-          )
+                //language=java
+                java(
+                        """
+                                import jakarta.servlet.http.HttpServletRequest;
+                                import jakarta.servlet.http.HttpServletRequestWrapper;
+                                class Foo {
+                                    void bar(HttpServletRequest request, HttpServletRequestWrapper wrapper) throws Exception {
+                                        request.getRealPath("");
+                                        wrapper.getRealPath("");
+                                    }
+                                }
+                                """,
+                        """
+                                import jakarta.servlet.http.HttpServletRequest;
+                                import jakarta.servlet.http.HttpServletRequestWrapper;
+                                class Foo {
+                                    void bar(HttpServletRequest request, HttpServletRequestWrapper wrapper) throws Exception {
+                                        request.getServletContext().getRealPath("");
+                                        wrapper.getServletContext().getRealPath("");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void nestedInArgumentsAndSelect() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import jakarta.servlet.ServletRequest;
-              import java.nio.file.Paths;
-              class Foo {
-                  void bar(ServletRequest request) {
-                      Paths.get(request.getRealPath("/"));
-                      request.getRealPath("/").length();
-                      System.out.println(request.getRealPath(request.getRealPath("/")));
-                  }
-              }
-              """,
-            """
-              import jakarta.servlet.ServletRequest;
-              import java.nio.file.Paths;
-              class Foo {
-                  void bar(ServletRequest request) {
-                      Paths.get(request.getServletContext().getRealPath("/"));
-                      request.getServletContext().getRealPath("/").length();
-                      System.out.println(request.getServletContext().getRealPath(request.getServletContext().getRealPath("/")));
-                  }
-              }
-              """
-          )
+                //language=java
+                java(
+                        """
+                                import jakarta.servlet.ServletRequest;
+                                import java.nio.file.Paths;
+                                class Foo {
+                                    void bar(ServletRequest request) {
+                                        Paths.get(request.getRealPath("/"));
+                                        request.getRealPath("/").length();
+                                        System.out.println(request.getRealPath(request.getRealPath("/")));
+                                    }
+                                }
+                                """,
+                        """
+                                import jakarta.servlet.ServletRequest;
+                                import java.nio.file.Paths;
+                                class Foo {
+                                    void bar(ServletRequest request) {
+                                        Paths.get(request.getServletContext().getRealPath("/"));
+                                        request.getServletContext().getRealPath("/").length();
+                                        System.out.println(request.getServletContext().getRealPath(request.getServletContext().getRealPath("/")));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void unqualifiedInsideWrapperSubclass() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import jakarta.servlet.http.HttpServletRequest;
-              import jakarta.servlet.http.HttpServletRequestWrapper;
-              class MyWrapper extends HttpServletRequestWrapper {
-                  MyWrapper(HttpServletRequest request) {
-                      super(request);
-                  }
-                  String root() {
-                      return getRealPath("/");
-                  }
-              }
-              """,
-            """
-              import jakarta.servlet.http.HttpServletRequest;
-              import jakarta.servlet.http.HttpServletRequestWrapper;
-              class MyWrapper extends HttpServletRequestWrapper {
-                  MyWrapper(HttpServletRequest request) {
-                      super(request);
-                  }
-                  String root() {
-                      return getServletContext().getRealPath("/");
-                  }
-              }
-              """
-          )
+                //language=java
+                java(
+                        """
+                                import jakarta.servlet.http.HttpServletRequest;
+                                import jakarta.servlet.http.HttpServletRequestWrapper;
+                                class MyWrapper extends HttpServletRequestWrapper {
+                                    MyWrapper(HttpServletRequest request) {
+                                        super(request);
+                                    }
+                                    String root() {
+                                        return getRealPath("/");
+                                    }
+                                }
+                                """,
+                        """
+                                import jakarta.servlet.http.HttpServletRequest;
+                                import jakarta.servlet.http.HttpServletRequestWrapper;
+                                class MyWrapper extends HttpServletRequestWrapper {
+                                    MyWrapper(HttpServletRequest request) {
+                                        super(request);
+                                    }
+                                    String root() {
+                                        return getServletContext().getRealPath("/");
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

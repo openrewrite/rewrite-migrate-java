@@ -221,7 +221,7 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
             Cursor parentCursor = getCursor().getParentTreeCursor();
             Object parent = parentCursor.getValue();
             boolean inList = parent instanceof J.MethodInvocation ||
-                             parent instanceof J.NewArray || parent instanceof G.ListLiteral;
+                    parent instanceof J.NewArray || parent instanceof G.ListLiteral;
             Supplier<String> scope = () -> inList ? ((J) parent).printTrimmed(parentCursor.getParentTreeCursor()) : value;
             boolean[] found = new boolean[1];
             String edited = options.edit(value, scope, getCursor().firstEnclosingOrThrow(JavaSourceFile.class), setting, ctx, found);
@@ -337,7 +337,7 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
             }
             String name = field.getName();
             if (("jvmArgs".equals(name) || "allJvmArgs".equals(name)) && TypeUtils.isAssignableTo(JAVA_FORK_OPTIONS, field.getOwner()) ||
-                "applicationDefaultJvmArgs".equals(name) && TypeUtils.isAssignableTo(JAVA_APPLICATION, field.getOwner())) {
+                    "applicationDefaultJvmArgs".equals(name) && TypeUtils.isAssignableTo(JAVA_APPLICATION, field.getOwner())) {
                 return name;
             }
             return null;
@@ -415,7 +415,7 @@ public class JvmOptionsVisitor extends TreeVisitor<Tree, ExecutionContext> {
                 return isBlank(edited) ? null : e.withBlock(scalar.withValue(edited));
             }));
             if (first != null && result != s && !result.getEntries().isEmpty() &&
-                !result.getEntries().get(0).getId().equals(first.getId())) {
+                    !result.getEntries().get(0).getId().equals(first.getId())) {
                 return result.withEntries(ListUtils.mapFirst(result.getEntries(), e -> e.withPrefix(first.getPrefix()).withBlock(e.getBlock().withPrefix(first.getBlock().getPrefix()))));
             }
             return result;

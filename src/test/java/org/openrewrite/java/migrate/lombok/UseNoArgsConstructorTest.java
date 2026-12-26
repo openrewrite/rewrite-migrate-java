@@ -33,123 +33,123 @@ class UseNoArgsConstructorTest implements RewriteTest {
     @Test
     void replaceEmptyPublicConstructor() {
         rewriteRun(// language=java
-          java(
-            """
-              class A {
-                  public A() {}
-              }
-              """,
-            """
-              import lombok.NoArgsConstructor;
+                java(
+                        """
+                                class A {
+                                    public A() {}
+                                }
+                                """,
+                        """
+                                import lombok.NoArgsConstructor;
 
-              @NoArgsConstructor
-              class A {
-              }
-              """
-          )
+                                @NoArgsConstructor
+                                class A {
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void keepNonEmptyPublicConstructor() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class A {
+                //language=java
+                java(
+                        """
+                                class A {
 
-                  int foo;
+                                    int foo;
 
-                  public A() {
-                      foo = 7;
-                  }
-              }
-              """
-          )
+                                    public A() {
+                                        foo = 7;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
-	@Test
-	void keepCompactConstructor() {
-		rewriteRun(
-		  //language=java
-		  java(
-			"""
-			  public record Foo(String id) {
-			      public Foo {
-			  		if (id == null || id.isBlank()) {
-			  			throw new IllegalArgumentException("ID cannot be null or blank");
-			  		}
-			  	}
-			  }
-			  """
-		  )
-		);
-	}
+    @Test
+    void keepCompactConstructor() {
+        rewriteRun(
+                //language=java
+                java(
+                        """
+                                public record Foo(String id) {
+                                    public Foo {
+                                		if (id == null || id.isBlank()) {
+                                			throw new IllegalArgumentException("ID cannot be null or blank");
+                                		}
+                                	}
+                                }
+                                """
+                )
+        );
+    }
 
     @Test
     void replaceEmptyProtectedConstructor() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class A {
-                  protected A() {}
-              }
-              """,
-            """
-              import lombok.AccessLevel;
-              import lombok.NoArgsConstructor;
+                //language=java
+                java(
+                        """
+                                class A {
+                                    protected A() {}
+                                }
+                                """,
+                        """
+                                import lombok.AccessLevel;
+                                import lombok.NoArgsConstructor;
 
-              @NoArgsConstructor(access = AccessLevel.PROTECTED)
-              class A {
-              }
-              """
-          )
+                                @NoArgsConstructor(access = AccessLevel.PROTECTED)
+                                class A {
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void replaceEmptyPrivateConstructor() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class A {
-                  private A() {}
-              }
-              """,
-            """
-              import lombok.AccessLevel;
-              import lombok.NoArgsConstructor;
+                //language=java
+                java(
+                        """
+                                class A {
+                                    private A() {}
+                                }
+                                """,
+                        """
+                                import lombok.AccessLevel;
+                                import lombok.NoArgsConstructor;
 
-              @NoArgsConstructor(access = AccessLevel.PRIVATE)
-              class A {
-              }
-              """
-          )
+                                @NoArgsConstructor(access = AccessLevel.PRIVATE)
+                                class A {
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void replaceEmptyPackageConstructor() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class A {
-                  A() {}
-              }
-              """,
-            """
-              import lombok.AccessLevel;
-              import lombok.NoArgsConstructor;
+                //language=java
+                java(
+                        """
+                                class A {
+                                    A() {}
+                                }
+                                """,
+                        """
+                                import lombok.AccessLevel;
+                                import lombok.NoArgsConstructor;
 
-              @NoArgsConstructor(access = AccessLevel.PACKAGE)
-              class A {
-              }
-              """
-          )
+                                @NoArgsConstructor(access = AccessLevel.PACKAGE)
+                                class A {
+                                }
+                                """
+                )
         );
     }
 

@@ -62,8 +62,8 @@ public class FindLocaleDateTimeFormats extends Recipe {
     String displayName = "Find locale-sensitive date/time formatting";
 
     String description = "Finds usages of locale-based date/time formatting APIs that may be affected by " +
-                         "JDK 20+ CLDR locale data changes, where the space before AM/PM was changed " +
-                         "from a regular space to a narrow no-break space (NNBSP).";
+            "JDK 20+ CLDR locale data changes, where the space before AM/PM was changed " +
+            "from a regular space to a narrow no-break space (NNBSP).";
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {

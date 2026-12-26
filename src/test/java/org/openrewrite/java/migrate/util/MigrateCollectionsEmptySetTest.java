@@ -29,7 +29,7 @@ class MigrateCollectionsEmptySetTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new MigrateCollectionsEmptySet())
-          .allSources(s -> s.markers(javaVersion(9)));
+                .allSources(s -> s.markers(javaVersion(9)));
     }
 
     @DocumentExample
@@ -37,23 +37,23 @@ class MigrateCollectionsEmptySetTest implements RewriteTest {
     @Test
     void emptyList() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.*;
+                //language=java
+                java(
+                        """
+                                import java.util.*;
 
-              class Test {
-                  Set<String> set = Collections.emptySet();
-              }
-              """,
-            """
-              import java.util.Set;
+                                class Test {
+                                    Set<String> set = Collections.emptySet();
+                                }
+                                """,
+                        """
+                                import java.util.Set;
 
-              class Test {
-                  Set<String> set = Set.of();
-              }
-              """
-          )
+                                class Test {
+                                    Set<String> set = Set.of();
+                                }
+                                """
+                )
         );
     }
 
@@ -61,84 +61,84 @@ class MigrateCollectionsEmptySetTest implements RewriteTest {
     @Test
     void emptyListStaticImport() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.*;
-              import static java.util.Collections.emptySet;
+                //language=java
+                java(
+                        """
+                                import java.util.*;
+                                import static java.util.Collections.emptySet;
 
-              class Test {
-                  Set<String> set = emptySet();
-              }
-              """,
-            """
-              import java.util.Set;
+                                class Test {
+                                    Set<String> set = emptySet();
+                                }
+                                """,
+                        """
+                                import java.util.Set;
 
-              class Test {
-                  Set<String> set = Set.of();
-              }
-              """
-          )
+                                class Test {
+                                    Set<String> set = Set.of();
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void emptySetInTernaryInParentheses() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.*;
+                //language=java
+                java(
+                        """
+                                import java.util.*;
 
-              class Test {
-                  Set<String> get(Set<String> input) {
-                      return (input != null ? input : Collections.emptySet());
-                  }
-              }
-              """,
-            """
-              import java.util.Set;
+                                class Test {
+                                    Set<String> get(Set<String> input) {
+                                        return (input != null ? input : Collections.emptySet());
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.Set;
 
-              class Test {
-                  Set<String> get(Set<String> input) {
-                      return (input != null ? input : Set.of());
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    Set<String> get(Set<String> input) {
+                                        return (input != null ? input : Set.of());
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void emptySetInSwitchExpression() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.*;
+                //language=java
+                java(
+                        """
+                                import java.util.*;
 
-              class Test {
-                  Set<String> get(int i) {
-                      return switch (i) {
-                          case 0 -> Collections.emptySet();
-                          default -> null;
-                      };
-                  }
-              }
-              """,
-            """
-              import java.util.Set;
+                                class Test {
+                                    Set<String> get(int i) {
+                                        return switch (i) {
+                                            case 0 -> Collections.emptySet();
+                                            default -> null;
+                                        };
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.Set;
 
-              class Test {
-                  Set<String> get(int i) {
-                      return switch (i) {
-                          case 0 -> Set.of();
-                          default -> null;
-                      };
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    Set<String> get(int i) {
+                                        return switch (i) {
+                                            case 0 -> Set.of();
+                                            default -> null;
+                                        };
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

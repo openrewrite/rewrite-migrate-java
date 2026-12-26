@@ -37,7 +37,7 @@ public class PreferJavaStringJoin extends Recipe {
     final String description = "Replaces supported calls to `com.google.common.base.Joiner#join()` with `java.lang.String#join()`.";
 
     @Getter
-    final Set<String> tags = singleton( "guava" );
+    final Set<String> tags = singleton("guava");
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {

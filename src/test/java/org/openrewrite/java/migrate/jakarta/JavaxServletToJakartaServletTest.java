@@ -30,224 +30,224 @@ class JavaxServletToJakartaServletTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "javax.servlet-api-4.0.1"))
-          .recipeFromResource(
-            "/META-INF/rewrite/jakarta-ee-9.yml",
-            "org.openrewrite.java.migrate.jakarta.JavaxServletToJakartaServlet");
+                .classpathFromResources(new InMemoryExecutionContext(), "javax.servlet-api-4.0.1"))
+                .recipeFromResource(
+                        "/META-INF/rewrite/jakarta-ee-9.yml",
+                        "org.openrewrite.java.migrate.jakarta.JavaxServletToJakartaServlet");
     }
 
     @DocumentExample
     @Test
     void switchesJavaxServletApiDependencyToJakartaServletApiDependency() {
         rewriteRun(
-          mavenProject(
-            "Sample",
-            //language=xml
-            pomXml(
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>com.example</groupId>
-                    <artifactId>demo</artifactId>
-                    <version>0.0.1-SNAPSHOT</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>javax.servlet</groupId>
-                            <artifactId>javax.servlet-api</artifactId>
-                            <version>4.0.1</version>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """,
-              spec -> spec.after(pom -> assertThat(pom)
-                .contains("<groupId>jakarta.servlet</groupId>")
-                .contains("<artifactId>jakarta.servlet-api</artifactId>")
-                .containsPattern("<version>5.0.\\d+</version>")
-                .doesNotContain("<groupId>javax.servlet</groupId>")
-                .doesNotContain("<artifactId>javax.servlet-api</artifactId>")
-                .actual())
-            )
-          ),
-          srcMainJava(
-            //language=java
-            java(
-              """
-                import javax.servlet.Filter;
-                public class TestApplication {
-                }
-                """,
-              """
-                import jakarta.servlet.Filter;
-                public class TestApplication {
-                }
-                """
-            )
-          )
+                mavenProject(
+                        "Sample",
+                        //language=xml
+                        pomXml(
+                                """
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>demo</artifactId>
+                                            <version>0.0.1-SNAPSHOT</version>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>javax.servlet</groupId>
+                                                    <artifactId>javax.servlet-api</artifactId>
+                                                    <version>4.0.1</version>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """,
+                                spec -> spec.after(pom -> assertThat(pom)
+                                        .contains("<groupId>jakarta.servlet</groupId>")
+                                        .contains("<artifactId>jakarta.servlet-api</artifactId>")
+                                        .containsPattern("<version>5.0.\\d+</version>")
+                                        .doesNotContain("<groupId>javax.servlet</groupId>")
+                                        .doesNotContain("<artifactId>javax.servlet-api</artifactId>")
+                                        .actual())
+                        )
+                ),
+                srcMainJava(
+                        //language=java
+                        java(
+                                """
+                                        import javax.servlet.Filter;
+                                        public class TestApplication {
+                                        }
+                                        """,
+                                """
+                                        import jakarta.servlet.Filter;
+                                        public class TestApplication {
+                                        }
+                                        """
+                        )
+                )
         );
     }
 
     @Test
     void addsJakartaServletApiDependencyIfJavaxServletApiOnlyExistsInTransitive() {
         rewriteRun(
-          mavenProject(
-            "Sample",
-            srcMainJava(
-              //language=java
-              java(
-                """
-                  import javax.servlet.Filter;
-                  public class TestApplication {
-                  }
-                  """,
-                """
-                  import jakarta.servlet.Filter;
-                  public class TestApplication {
-                  }
-                  """
-              )
-            ),
-            //language=xml
-            pomXml(
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>com.example</groupId>
-                    <artifactId>demo</artifactId>
-                    <version>0.0.1-SNAPSHOT</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>org.springframework.boot</groupId>
-                            <artifactId>spring-boot</artifactId>
-                            <version>2.1.9.RELEASE</version>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """,
-              spec -> spec.after(pom -> assertThat(pom)
-                .contains("<groupId>jakarta.servlet</groupId>")
-                .contains("<artifactId>jakarta.servlet-api</artifactId>")
-                .containsPattern("<version>5.0.\\d+</version>")
-                .actual())
-            )
-          )
+                mavenProject(
+                        "Sample",
+                        srcMainJava(
+                                //language=java
+                                java(
+                                        """
+                                                import javax.servlet.Filter;
+                                                public class TestApplication {
+                                                }
+                                                """,
+                                        """
+                                                import jakarta.servlet.Filter;
+                                                public class TestApplication {
+                                                }
+                                                """
+                                )
+                        ),
+                        //language=xml
+                        pomXml(
+                                """
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>demo</artifactId>
+                                            <version>0.0.1-SNAPSHOT</version>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>org.springframework.boot</groupId>
+                                                    <artifactId>spring-boot</artifactId>
+                                                    <version>2.1.9.RELEASE</version>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """,
+                                spec -> spec.after(pom -> assertThat(pom)
+                                        .contains("<groupId>jakarta.servlet</groupId>")
+                                        .contains("<artifactId>jakarta.servlet-api</artifactId>")
+                                        .containsPattern("<version>5.0.\\d+</version>")
+                                        .actual())
+                        )
+                )
         );
     }
 
     @Test
     void addsJakartaServletApiDependencyWhenOnlyUsingServletHttpCookie() {
         rewriteRun(
-          mavenProject(
-            "Sample",
-            srcMainJava(
-              //language=java
-              java(
-                """
-                  import javax.servlet.http.Cookie;
-                  public class TestApplication {
-                      Cookie sessionCookie(String value) {
-                          return new Cookie("SESSION", value);
-                      }
-                  }
-                  """,
-                """
-                  import jakarta.servlet.http.Cookie;
-                  public class TestApplication {
-                      Cookie sessionCookie(String value) {
-                          return new Cookie("SESSION", value);
-                      }
-                  }
-                  """
-              )
-            ),
-            //language=xml
-            pomXml(
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>com.example</groupId>
-                    <artifactId>demo</artifactId>
-                    <version>0.0.1-SNAPSHOT</version>
-                </project>
-                """,
-              spec -> spec.after(pom -> assertThat(pom)
-                .contains("<groupId>jakarta.servlet</groupId>")
-                .contains("<artifactId>jakarta.servlet-api</artifactId>")
-                .containsPattern("<version>5.0.\\d+</version>")
-                .actual())
-            )
-          )
+                mavenProject(
+                        "Sample",
+                        srcMainJava(
+                                //language=java
+                                java(
+                                        """
+                                                import javax.servlet.http.Cookie;
+                                                public class TestApplication {
+                                                    Cookie sessionCookie(String value) {
+                                                        return new Cookie("SESSION", value);
+                                                    }
+                                                }
+                                                """,
+                                        """
+                                                import jakarta.servlet.http.Cookie;
+                                                public class TestApplication {
+                                                    Cookie sessionCookie(String value) {
+                                                        return new Cookie("SESSION", value);
+                                                    }
+                                                }
+                                                """
+                                )
+                        ),
+                        //language=xml
+                        pomXml(
+                                """
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>demo</artifactId>
+                                            <version>0.0.1-SNAPSHOT</version>
+                                        </project>
+                                        """,
+                                spec -> spec.after(pom -> assertThat(pom)
+                                        .contains("<groupId>jakarta.servlet</groupId>")
+                                        .contains("<artifactId>jakarta.servlet-api</artifactId>")
+                                        .containsPattern("<version>5.0.\\d+</version>")
+                                        .actual())
+                        )
+                )
         );
     }
 
     @Test
     void upgradesJakartaServletApiDependencyIfAlreadyExistingAtLowerVersion() {
         rewriteRun(
-          mavenProject(
-            "Sample",
-            //language=xml
-            pomXml(
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>com.example</groupId>
-                    <artifactId>demo</artifactId>
-                    <version>0.0.1-SNAPSHOT</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>jakarta.servlet</groupId>
-                            <artifactId>jakarta.servlet-api</artifactId>
-                            <version>4.0.4</version>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """,
-              spec -> spec.after(pom -> assertThat(pom)
-                .containsPattern("<version>5.0.\\d+</version>")
-                .actual())
-            )
-          )
+                mavenProject(
+                        "Sample",
+                        //language=xml
+                        pomXml(
+                                """
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>demo</artifactId>
+                                            <version>0.0.1-SNAPSHOT</version>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>jakarta.servlet</groupId>
+                                                    <artifactId>jakarta.servlet-api</artifactId>
+                                                    <version>4.0.4</version>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """,
+                                spec -> spec.after(pom -> assertThat(pom)
+                                        .containsPattern("<version>5.0.\\d+</version>")
+                                        .actual())
+                        )
+                )
         );
     }
 
     @Test
     void ignoresJakartaServletApiDependencyIfAlreadyExisting() {
         rewriteRun(
-          mavenProject(
-            "Sample",
-            srcMainJava(
-              //language=java
-              java(
-                """
-                  import javax.servlet.Filter;
-                  public class TestApplication {
-                  }
-                  """,
-                """
-                  import jakarta.servlet.Filter;
-                  public class TestApplication {
-                  }
-                  """
-              )
-            ),
-            //language=xml
-            pomXml(
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>com.example</groupId>
-                    <artifactId>demo</artifactId>
-                    <version>0.0.1-SNAPSHOT</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>jakarta.servlet</groupId>
-                            <artifactId>jakarta.servlet-api</artifactId>
-                            <version>5.0.0</version>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """
-            )
-          )
+                mavenProject(
+                        "Sample",
+                        srcMainJava(
+                                //language=java
+                                java(
+                                        """
+                                                import javax.servlet.Filter;
+                                                public class TestApplication {
+                                                }
+                                                """,
+                                        """
+                                                import jakarta.servlet.Filter;
+                                                public class TestApplication {
+                                                }
+                                                """
+                                )
+                        ),
+                        //language=xml
+                        pomXml(
+                                """
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>demo</artifactId>
+                                            <version>0.0.1-SNAPSHOT</version>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>jakarta.servlet</groupId>
+                                                    <artifactId>jakarta.servlet-api</artifactId>
+                                                    <version>5.0.0</version>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """
+                        )
+                )
         );
     }
 }

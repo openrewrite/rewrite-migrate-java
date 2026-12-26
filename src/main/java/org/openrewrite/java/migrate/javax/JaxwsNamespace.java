@@ -45,7 +45,8 @@ public class JaxwsNamespace extends Recipe {
     boolean modern;
 
     @Option(displayName = "Missing legacy API", description = "When set, also require the corresponding javax API to be absent from the main compilation classpath.", example = "ws", required = false, valid = {"ws", "jws"})
-    @Nullable String missingLegacyApi;
+    @Nullable
+    String missingLegacyApi;
 
     public JaxwsNamespace(boolean modern) {
         this(modern, null);
@@ -85,8 +86,8 @@ public class JaxwsNamespace extends Recipe {
                 m.getDependencies().values().stream().anyMatch(dependencies ->
                         ResolvedDependencyGraph.anyMatch(dependencies, d ->
                                 predicate.test(d.getGroupId(), d.getArtifactId(), d.getVersion()))) ||
-                includeManaged && m.getPom().getDependencyManagement().stream().anyMatch(d ->
-                        predicate.test(d.getGroupId(), d.getArtifactId(), d.getVersion()))).orElse(false) ||
+                        includeManaged && m.getPom().getDependencyManagement().stream().anyMatch(d ->
+                                predicate.test(d.getGroupId(), d.getArtifactId(), d.getVersion()))).orElse(false) ||
                 tree.getMarkers().findFirst(GradleProject.class).map(g ->
                         g.getConfigurations().stream().filter(c -> isApplicationConfiguration(c.getName())).anyMatch(c ->
                                 ResolvedDependencyGraph.anyMatch(c.getDirectResolved(), d ->
@@ -95,22 +96,22 @@ public class JaxwsNamespace extends Recipe {
 
     static boolean isApplicationConfiguration(String name) {
         return !"classpath".equals(name) && !name.endsWith("AnnotationProcessor") &&
-               !"annotationProcessor".equals(name);
+                !"annotationProcessor".equals(name);
     }
 
     private static boolean mainCompileHasLegacy(Tree tree, String api, ExecutionContext ctx) {
         return tree.getMarkers().findFirst(MavenResolutionResult.class).map(mrr -> MavenExecutionContextView.view(ctx).getResolutionResult(mrr)).map(m ->
                 ResolvedDependencyGraph.anyMatch(m.getDependencies().getOrDefault(Scope.Compile, emptyList()),
                         d -> isLegacy(api, d.getGroupId(), d.getArtifactId(), d.getVersion())) ||
-                m.getDependencies().getOrDefault(Scope.Provided, emptyList()).stream().anyMatch(d ->
-                        declaredScope(m, d) == Scope.Provided &&
-                        ResolvedDependencyGraph.anyMatch(singletonList(d), child ->
-                                isLegacy(api, child.getGroupId(), child.getArtifactId(), child.getVersion())))).orElse(false) ||
-               tree.getMarkers().findFirst(GradleProject.class).map(g ->
-                       g.getConfigurations().stream().filter(c -> "compileClasspath".equals(c.getName()) ||
-                               "compileOnly".equals(c.getName()) || "implementation".equals(c.getName()) || "api".equals(c.getName()))
-                               .anyMatch(c -> ResolvedDependencyGraph.anyMatch(c.getDirectResolved(), d ->
-                                       isLegacy(api, d.getGroupId(), d.getArtifactId(), d.getVersion())))).orElse(false);
+                        m.getDependencies().getOrDefault(Scope.Provided, emptyList()).stream().anyMatch(d ->
+                                declaredScope(m, d) == Scope.Provided &&
+                                        ResolvedDependencyGraph.anyMatch(singletonList(d), child ->
+                                                isLegacy(api, child.getGroupId(), child.getArtifactId(), child.getVersion())))).orElse(false) ||
+                tree.getMarkers().findFirst(GradleProject.class).map(g ->
+                        g.getConfigurations().stream().filter(c -> "compileClasspath".equals(c.getName()) ||
+                                "compileOnly".equals(c.getName()) || "implementation".equals(c.getName()) || "api".equals(c.getName()))
+                                .anyMatch(c -> ResolvedDependencyGraph.anyMatch(c.getDirectResolved(), d ->
+                                        isLegacy(api, d.getGroupId(), d.getArtifactId(), d.getVersion())))).orElse(false);
     }
 
     private static Scope declaredScope(MavenResolutionResult model, ResolvedDependency dependency) {
@@ -122,17 +123,17 @@ public class JaxwsNamespace extends Recipe {
     static boolean isLegacy(String api, String group, String artifact, @Nullable String version) {
         if ("ws".equals(api)) {
             return "javax.xml.ws".equals(group) && "jaxws-api".equals(artifact) ||
-                   "jakarta.xml.ws".equals(group) && "jakarta.xml.ws-api".equals(artifact) &&
-                   version != null && LEGACY.isValid(null, version);
+                    "jakarta.xml.ws".equals(group) && "jakarta.xml.ws-api".equals(artifact) &&
+                            version != null && LEGACY.isValid(null, version);
         }
         return "jws".equals(api) && ("javax.jws".equals(group) && "javax.jws-api".equals(artifact) ||
                 "jakarta.jws".equals(group) && "jakarta.jws-api".equals(artifact) &&
-                version != null && LEGACY.isValid(null, version));
+                        version != null && LEGACY.isValid(null, version));
     }
 
     static boolean isModern(String group, String artifact, @Nullable String version) {
         return (("jakarta.xml.ws".equals(group) && "jakarta.xml.ws-api".equals(artifact)) ||
                 ("jakarta.jws".equals(group) && "jakarta.jws-api".equals(artifact))) &&
-               version != null && MODERN.isValid(null, version);
+                version != null && MODERN.isValid(null, version);
     }
 }

@@ -31,167 +31,167 @@ class MoveAnnotationToArrayTypeTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipe(new MoveAnnotationToArrayType("javax.annotation.*ull*"))
-          .parser(JavaParser.fromJavaVersion().classpath("jsr305", "jspecify"));
+                .recipe(new MoveAnnotationToArrayType("javax.annotation.*ull*"))
+                .parser(JavaParser.fromJavaVersion().classpath("jsr305", "jspecify"));
     }
 
     @DocumentExample
     @Test
     void moveNullableToArrayReturnType() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import javax.annotation.Nullable;
+                //language=java
+                java(
+                        """
+                                import javax.annotation.Nullable;
 
-              class Foo {
-                  @Nullable
-                  public byte[] bar() {
-                      return null;
-                  }
-              }
-              """,
-            """
-              import javax.annotation.Nullable;
+                                class Foo {
+                                    @Nullable
+                                    public byte[] bar() {
+                                        return null;
+                                    }
+                                }
+                                """,
+                        """
+                                import javax.annotation.Nullable;
 
-              class Foo {
-                  public byte @Nullable[] bar() {
-                      return null;
-                  }
-              }
-              """
-          )
+                                class Foo {
+                                    public byte @Nullable[] bar() {
+                                        return null;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void moveNullableToArrayParameter() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import javax.annotation.Nullable;
+                //language=java
+                java(
+                        """
+                                import javax.annotation.Nullable;
 
-              class Foo {
-                  public void baz(@Nullable byte[] a) {
-                  }
-              }
-              """,
-            """
-              import javax.annotation.Nullable;
+                                class Foo {
+                                    public void baz(@Nullable byte[] a) {
+                                    }
+                                }
+                                """,
+                        """
+                                import javax.annotation.Nullable;
 
-              class Foo {
-                  public void baz(byte @Nullable[] a) {
-                  }
-              }
-              """
-          )
+                                class Foo {
+                                    public void baz(byte @Nullable[] a) {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void moveNullableToArrayField() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import javax.annotation.Nullable;
+                //language=java
+                java(
+                        """
+                                import javax.annotation.Nullable;
 
-              class Foo {
-                  @Nullable
-                  public byte[] data;
-              }
-              """,
-            """
-              import javax.annotation.Nullable;
+                                class Foo {
+                                    @Nullable
+                                    public byte[] data;
+                                }
+                                """,
+                        """
+                                import javax.annotation.Nullable;
 
-              class Foo {
-                  public byte @Nullable[] data;
-              }
-              """
-          )
+                                class Foo {
+                                    public byte @Nullable[] data;
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void moveNullableToObjectArrayReturnType() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import javax.annotation.Nullable;
+                //language=java
+                java(
+                        """
+                                import javax.annotation.Nullable;
 
-              class Foo {
-                  @Nullable
-                  public String[] bar() {
-                      return null;
-                  }
-              }
-              """,
-            """
-              import javax.annotation.Nullable;
+                                class Foo {
+                                    @Nullable
+                                    public String[] bar() {
+                                        return null;
+                                    }
+                                }
+                                """,
+                        """
+                                import javax.annotation.Nullable;
 
-              class Foo {
-                  public String @Nullable[] bar() {
-                      return null;
-                  }
-              }
-              """
-          )
+                                class Foo {
+                                    public String @Nullable[] bar() {
+                                        return null;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void multiDimensionalArray() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import javax.annotation.Nullable;
+                //language=java
+                java(
+                        """
+                                import javax.annotation.Nullable;
 
-              class Foo {
-                  @Nullable
-                  public String[][] bar() {
-                      return null;
-                  }
-              }
-              """,
-            """
-              import javax.annotation.Nullable;
+                                class Foo {
+                                    @Nullable
+                                    public String[][] bar() {
+                                        return null;
+                                    }
+                                }
+                                """,
+                        """
+                                import javax.annotation.Nullable;
 
-              class Foo {
-                  public String @Nullable[][] bar() {
-                      return null;
-                  }
-              }
-              """
-          )
+                                class Foo {
+                                    public String @Nullable[][] bar() {
+                                        return null;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void moveNullableToNestedClassArrayField() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import javax.annotation.Nullable;
-              import java.util.Map;
+                //language=java
+                java(
+                        """
+                                import javax.annotation.Nullable;
+                                import java.util.Map;
 
-              class Foo {
-                  @Nullable
-                  public Map.Entry<String, String>[] entries;
-              }
-              """,
-            """
-              import javax.annotation.Nullable;
-              import java.util.Map;
+                                class Foo {
+                                    @Nullable
+                                    public Map.Entry<String, String>[] entries;
+                                }
+                                """,
+                        """
+                                import javax.annotation.Nullable;
+                                import java.util.Map;
 
-              class Foo {
-                  public Map.Entry<String, String> @Nullable[] entries;
-              }
-              """
-          )
+                                class Foo {
+                                    public Map.Entry<String, String> @Nullable[] entries;
+                                }
+                                """
+                )
         );
     }
 
@@ -201,55 +201,55 @@ class MoveAnnotationToArrayTypeTest implements RewriteTest {
         @Test
         void noChangeForNonArrayReturnType() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import javax.annotation.Nullable;
+                    //language=java
+                    java(
+                            """
+                                    import javax.annotation.Nullable;
 
-                  class Foo {
-                      @Nullable
-                      public String bar() {
-                          return null;
-                      }
-                  }
-                  """
-              )
+                                    class Foo {
+                                        @Nullable
+                                        public String bar() {
+                                            return null;
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void noChangeForNonArrayParameter() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import javax.annotation.Nullable;
+                    //language=java
+                    java(
+                            """
+                                    import javax.annotation.Nullable;
 
-                  class Foo {
-                      public void baz(@Nullable String a) {
-                      }
-                  }
-                  """
-              )
+                                    class Foo {
+                                        public void baz(@Nullable String a) {
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void noChangeForPreExistingJSpecifyAnnotation() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import org.jspecify.annotations.Nullable;
+                    //language=java
+                    java(
+                            """
+                                    import org.jspecify.annotations.Nullable;
 
-                  class Foo {
-                      @Nullable
-                      public String[] bar() {
-                          return null;
-                      }
-                  }
-                  """
-              )
+                                    class Foo {
+                                        @Nullable
+                                        public String[] bar() {
+                                            return null;
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

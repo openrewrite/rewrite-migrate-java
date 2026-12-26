@@ -32,17 +32,17 @@ public class UpgradeIanalGroovyForJava25 extends Recipe {
     private static final String VERSION = "1.0-alpha-1";
     private static final String DEPENDENCIES =
             "<dependencies>" +
-            "<dependency>" +
-            "<groupId>org.codehaus.groovy.maven</groupId>" +
-            "<artifactId>gmaven-mojo</artifactId>" +
-            "<version>1.0-rc-3</version>" +
-            "<exclusions><exclusion>" +
-            "<groupId>org.codehaus.groovy</groupId>" +
-            "<artifactId>groovy-all-minimal</artifactId>" +
-            "</exclusion></exclusions>" +
-            "</dependency>" +
-            groovyDependency("groovy") + groovyDependency("groovy-ant") +
-            "</dependencies>";
+                    "<dependency>" +
+                    "<groupId>org.codehaus.groovy.maven</groupId>" +
+                    "<artifactId>gmaven-mojo</artifactId>" +
+                    "<version>1.0-rc-3</version>" +
+                    "<exclusions><exclusion>" +
+                    "<groupId>org.codehaus.groovy</groupId>" +
+                    "<artifactId>groovy-all-minimal</artifactId>" +
+                    "</exclusion></exclusions>" +
+                    "</dependency>" +
+                    groovyDependency("groovy") + groovyDependency("groovy-ant") +
+                    "</dependencies>";
 
     @Getter
     final String displayName = "Upgrade the ianal Maven plugin's Groovy runtime for Java 25";
@@ -69,7 +69,7 @@ public class UpgradeIanalGroovyForJava25 extends Recipe {
                 ResolvedPom pom = getResolutionResult().getPom();
                 Optional<Plugin> active = pom.getPlugins().stream().filter(p -> isIanal(p, pom)).findFirst();
                 if (!active.isPresent() || !active.get().getDependencies().isEmpty() ||
-                    active.get().getExecutions().stream().noneMatch(e -> e.getGoals() != null && e.getGoals().contains("verify-legal-files"))) {
+                        active.get().getExecutions().stream().noneMatch(e -> e.getGoals() != null && e.getGoals().contains("verify-legal-files"))) {
                     return d;
                 }
                 Optional<Plugin> managed = pom.getPluginManagement().stream().filter(p -> isIanal(p, pom)).findFirst();
@@ -78,10 +78,10 @@ public class UpgradeIanalGroovyForJava25 extends Recipe {
                     version = managed.get().getVersion();
                 }
                 if (version == null || !VERSION.equals(pom.getValue(version)) ||
-                    managed.filter(p -> !p.getDependencies().isEmpty()).isPresent() ||
-                    pom.getRequested().getProfiles().stream().anyMatch(profile ->
-                            profile.getPlugins().stream().anyMatch(p -> isIanal(p, pom)) ||
-                            profile.getPluginManagement().stream().anyMatch(p -> isIanal(p, pom)))) {
+                        managed.filter(p -> !p.getDependencies().isEmpty()).isPresent() ||
+                        pom.getRequested().getProfiles().stream().anyMatch(profile ->
+                                profile.getPlugins().stream().anyMatch(p -> isIanal(p, pom)) ||
+                                        profile.getPluginManagement().stream().anyMatch(p -> isIanal(p, pom)))) {
                     return d;
                 }
 
@@ -90,7 +90,7 @@ public class UpgradeIanalGroovyForJava25 extends Recipe {
                 Optional<Xml.Tag> plugins = build.flatMap(b -> b.getChild("plugins"));
                 Optional<Xml.Tag> local = plugins.flatMap(ps -> ps.getChildren("plugin").stream()
                         .filter(p -> GROUP.equals(pom.getValue(p.getChildValue("groupId").orElse(""))) &&
-                                     ARTIFACT.equals(pom.getValue(p.getChildValue("artifactId").orElse(""))))
+                                ARTIFACT.equals(pom.getValue(p.getChildValue("artifactId").orElse(""))))
                         .findFirst());
 
                 if (local.isPresent()) {

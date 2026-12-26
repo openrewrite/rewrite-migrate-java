@@ -134,8 +134,8 @@ public class AddSpringBootAnnotationProcessorPaths extends ScanningRecipe<AddSpr
                 // Only complete a list that an earlier step created in this run: adding a path to a list that
                 // was already there, or creating a new list, would change which processors run.
                 if (acc.hadProcessorPaths.contains(sourcePath) ||
-                    acc.processors.stream().noneMatch(processor -> processor.targets.contains(sourcePath)) ||
-                    FindTags.find(document, "//annotationProcessorPaths").isEmpty()) {
+                        acc.processors.stream().noneMatch(processor -> processor.targets.contains(sourcePath)) ||
+                        FindTags.find(document, "//annotationProcessorPaths").isEmpty()) {
                     return tree;
                 }
                 Tree t = tree;
@@ -154,8 +154,8 @@ public class AddSpringBootAnnotationProcessorPaths extends ScanningRecipe<AddSpr
     private static boolean hasProcessorPaths(ResolvedPom pom) {
         for (Plugin plugin : ListUtils.concatAll(pom.getPlugins(), pom.getPluginManagement())) {
             if ("maven-compiler-plugin".equals(plugin.getArtifactId()) &&
-                plugin.getConfiguration() != null &&
-                plugin.getConfiguration().has("annotationProcessorPaths")) {
+                    plugin.getConfiguration() != null &&
+                    plugin.getConfiguration().has("annotationProcessorPaths")) {
                 return true;
             }
         }

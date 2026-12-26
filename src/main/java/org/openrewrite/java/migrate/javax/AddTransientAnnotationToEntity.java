@@ -41,9 +41,9 @@ public class AddTransientAnnotationToEntity extends ScanningRecipe<AddTransientA
     String displayName = "Add `@Transient` to unannotated entity attributes";
 
     String description = "In OpenJPA, attributes that are themselves entity classes are not persisted by default. EclipseLink has " +
-               "a different default behavior and tries to persist these attributes to the database. To keep the OpenJPA " +
-               "behavior of ignoring unannotated entity attributes, add the `javax.persistence.Transient` annotation to " +
-               "these attributes in EclipseLink.";
+            "a different default behavior and tries to persist these attributes to the database. To keep the OpenJPA " +
+            "behavior of ignoring unannotated entity attributes, add the `javax.persistence.Transient` annotation to " +
+            "these attributes in EclipseLink.";
 
     static class EntityAccumulator {
         private final Set<JavaType> entityClasses = new HashSet<>();
@@ -51,9 +51,11 @@ public class AddTransientAnnotationToEntity extends ScanningRecipe<AddTransientA
         public void addEntity(JavaType type) {
             entityClasses.add(type);
         }
+
         public boolean isEntity(JavaType type) {
             return entityClasses.contains(type);
         }
+
         public boolean isUsedIn(JavaSourceFile sourceFile) {
             return sourceFile.getTypesInUse().getTypesInUse().stream().anyMatch(entityClasses::contains);
         }

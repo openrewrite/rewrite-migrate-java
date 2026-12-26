@@ -109,7 +109,7 @@ public class LogVisitor extends JavaIsoVisitor<ExecutionContext> {
             List<Scope.Binding> renamed = getCursor().dropParentUntil(JavaSourceFile.class::isInstance)
                     .computeMessageIfAbsent(RENAMED_TO_LOG, k -> new ArrayList<>());
             if (binding == null || !binding.canRenameTo("log") ||
-                renamed.stream().anyMatch(other -> shadows(binding, other) || shadows(other, binding))) {
+                    renamed.stream().anyMatch(other -> shadows(binding, other) || shadows(other, binding))) {
                 return multiVariable;
             }
             renamed.add(binding);
@@ -127,8 +127,8 @@ public class LogVisitor extends JavaIsoVisitor<ExecutionContext> {
     private static boolean shadows(Scope.Binding inner, Scope.Binding outer) {
         UUID outerClass = outer.getScope().getTree().getId();
         return inner.getScope().getCursor().getPathAsStream()
-                       .anyMatch(tree -> tree instanceof J && ((J) tree).getId().equals(outerClass)) &&
-               outer.references(inner.getScope().getCursor()).findAny().isPresent();
+                .anyMatch(tree -> tree instanceof J && ((J) tree).getId().equals(outerClass)) &&
+                outer.references(inner.getScope().getCursor()).findAny().isPresent();
     }
 
     protected boolean isFactoryParameter(Expression argument, JavaType.FullyQualified classType) {

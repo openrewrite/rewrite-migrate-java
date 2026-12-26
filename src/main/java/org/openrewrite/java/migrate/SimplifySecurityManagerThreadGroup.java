@@ -44,12 +44,12 @@ public class SimplifySecurityManagerThreadGroup extends Recipe {
                 List<Statement> statements = new ArrayList<>(b.getStatements());
                 for (int i = 0; i + 1 < statements.size(); i++) {
                     if (!(statements.get(i) instanceof J.VariableDeclarations) ||
-                        !(statements.get(i + 1) instanceof J.Assignment)) {
+                            !(statements.get(i + 1) instanceof J.Assignment)) {
                         continue;
                     }
                     J.VariableDeclarations declaration = (J.VariableDeclarations) statements.get(i);
                     if (declaration.getVariables().size() != 1 || !declaration.getComments().isEmpty() ||
-                        !TypeUtils.isOfClassType(declaration.getType(), "java.lang.SecurityManager")) {
+                            !TypeUtils.isOfClassType(declaration.getType(), "java.lang.SecurityManager")) {
                         continue;
                     }
                     J.VariableDeclarations.NamedVariable variable = declaration.getVariables().get(0);
@@ -67,8 +67,8 @@ public class SimplifySecurityManagerThreadGroup extends Recipe {
                     }
                     J.Binary binary = (J.Binary) condition;
                     if (binary.getOperator() != J.Binary.Type.NotEqual ||
-                        !sameVariable(binary.getLeft(), variable) || !J.Literal.isLiteralValue(binary.getRight(), null) ||
-                        !(ternary.getTruePart() instanceof J.MethodInvocation)) {
+                            !sameVariable(binary.getLeft(), variable) || !J.Literal.isLiteralValue(binary.getRight(), null) ||
+                            !(ternary.getTruePart() instanceof J.MethodInvocation)) {
                         continue;
                     }
                     J.MethodInvocation method = (J.MethodInvocation) ternary.getTruePart();

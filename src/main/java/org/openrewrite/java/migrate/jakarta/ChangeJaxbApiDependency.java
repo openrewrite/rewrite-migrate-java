@@ -38,8 +38,8 @@ public class ChangeJaxbApiDependency extends ScanningRecipe<ChangeJaxbApiDepende
 
     String displayName = "Migrate the JAXB API dependency unless Recorder, Jackson or `jjwt` still needs it";
     String description = "Migrate JAXB API coordinates while preserving the legacy API needed alongside Jakarta JAXB " +
-                         "by external Arquillian Recorder 1.x binaries, by Jackson's JAXB annotations module or by " +
-                         "`jjwt` 0.9 and earlier. Recorder modules migrated in the same reactor are excluded.";
+            "by external Arquillian Recorder 1.x binaries, by Jackson's JAXB annotations module or by " +
+            "`jjwt` 0.9 and earlier. Recorder modules migrated in the same reactor are excluded.";
 
     static class Accumulator {
         final Set<String> projects = new HashSet<>();
@@ -81,8 +81,8 @@ public class ChangeJaxbApiDependency extends ScanningRecipe<ChangeJaxbApiDepende
                 stopAfterPreVisit();
                 MavenResolutionResult model = tree.getMarkers().findFirst(MavenResolutionResult.class).map(mrr -> MavenExecutionContextView.view(ctx).getResolutionResult(mrr)).orElse(null);
                 if (model != null && RetainJaxbApiForArquillianRecorder.hasJakartaApi(model) &&
-                    model.getDependencies().values().stream().flatMap(Collection::stream)
-                            .anyMatch(d -> RetainJaxbApiForArquillianRecorder.externalRecorder(d, acc.projects))) {
+                        model.getDependencies().values().stream().flatMap(Collection::stream)
+                                .anyMatch(d -> RetainJaxbApiForArquillianRecorder.externalRecorder(d, acc.projects))) {
                     return tree;
                 }
                 if (retainedForJackson(tree, ctx) || retainedForJjwt(tree, ctx)) {
@@ -104,12 +104,12 @@ public class ChangeJaxbApiDependency extends ScanningRecipe<ChangeJaxbApiDepende
         MavenResolutionResult maven = tree.getMarkers().findFirst(MavenResolutionResult.class).map(mrr -> MavenExecutionContextView.view(ctx).getResolutionResult(mrr)).orElse(null);
         if (maven != null) {
             return RetainJaxbApiForArquillianRecorder.hasJakartaApi(maven) &&
-                   !maven.findDependencies("com.fasterxml.jackson.module", "jackson-module-jaxb-annotations", null).isEmpty();
+                    !maven.findDependencies("com.fasterxml.jackson.module", "jackson-module-jaxb-annotations", null).isEmpty();
         }
         GradleProject gradle = tree.getMarkers().findFirst(GradleProject.class).orElse(null);
         if (gradle != null) {
             return gradle.getConfigurations().stream().anyMatch(c -> c.findRequestedDependency("jakarta.xml.bind", "jakarta.xml.bind-api") != null) &&
-                   gradle.getConfigurations().stream().anyMatch(c -> c.findResolvedDependency("com.fasterxml.jackson.module", "jackson-module-jaxb-annotations") != null);
+                    gradle.getConfigurations().stream().anyMatch(c -> c.findResolvedDependency("com.fasterxml.jackson.module", "jackson-module-jaxb-annotations") != null);
         }
         return false;
     }

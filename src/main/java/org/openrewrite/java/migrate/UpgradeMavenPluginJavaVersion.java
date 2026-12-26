@@ -176,9 +176,9 @@ public class UpgradeMavenPluginJavaVersion extends Recipe {
 
     private static boolean isJavaVersionRequirement(Cursor cursor) {
         return ENFORCER_VERSION.matches(cursor) ||
-               TOOLCHAINS_VERSION.matches(cursor) ||
-               SELECT_JDK_TOOLCHAIN_VERSION.matches(cursor) ||
-               JDK_TOOLCHAIN_VERSION.matches(cursor);
+                TOOLCHAINS_VERSION.matches(cursor) ||
+                SELECT_JDK_TOOLCHAIN_VERSION.matches(cursor) ||
+                JDK_TOOLCHAIN_VERSION.matches(cursor);
     }
 
     /// Whether this is the `jdkToolchain` of a configuration that still names an older Java version as its

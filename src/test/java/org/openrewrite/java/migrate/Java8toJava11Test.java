@@ -32,147 +32,147 @@ class Java8toJava11Test implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(Environment.builder()
-          .scanRuntimeClasspath("org.openrewrite.java.migrate")
-          .build()
-          .activateRecipes("org.openrewrite.java.migrate.UpgradePluginsForJava11"));
+                .scanRuntimeClasspath("org.openrewrite.java.migrate")
+                .build()
+                .activateRecipes("org.openrewrite.java.migrate.UpgradePluginsForJava11"));
     }
 
     @DocumentExample
     @Test
     void needToJaxb2MavenPlugin() {
         rewriteRun(
-          version(
-            mavenProject("project",
-              //language=xml
-              pomXml(
-                """
-                  <project>
-                    <groupId>com.mycompany.app</groupId>
-                    <artifactId>my-app</artifactId>
-                    <version>1</version>
-                    <build>
-                      <plugins>
-                        <plugin>
-                          <groupId>org.codehaus.mojo</groupId>
-                          <artifactId>jaxb2-maven-plugin</artifactId>
-                          <version>2.3.1</version>
-                        </plugin>
-                      </plugins>
-                    </build>
-                  </project>
-                  """,
-                after -> after.after(pomXml -> pomXml)
-                  .afterRecipe(doc -> assertThat(doc.getMarkers().findFirst(MavenResolutionResult.class))
-                    .hasValueSatisfying(mrr -> mrr.getPom().getPlugins().getFirst().getVersion().startsWith("2.5.")))
-              )
-            ),
-            8)
+                version(
+                        mavenProject("project",
+                                //language=xml
+                                pomXml(
+                                        """
+                                                <project>
+                                                  <groupId>com.mycompany.app</groupId>
+                                                  <artifactId>my-app</artifactId>
+                                                  <version>1</version>
+                                                  <build>
+                                                    <plugins>
+                                                      <plugin>
+                                                        <groupId>org.codehaus.mojo</groupId>
+                                                        <artifactId>jaxb2-maven-plugin</artifactId>
+                                                        <version>2.3.1</version>
+                                                      </plugin>
+                                                    </plugins>
+                                                  </build>
+                                                </project>
+                                                """,
+                                        after -> after.after(pomXml -> pomXml)
+                                                .afterRecipe(doc -> assertThat(doc.getMarkers().findFirst(MavenResolutionResult.class))
+                                                        .hasValueSatisfying(mrr -> mrr.getPom().getPlugins().getFirst().getVersion().startsWith("2.5.")))
+                                )
+                        ),
+                        8)
         );
     }
 
     @Test
     void compilerPluginVersionAddedWhenMissing() {
         rewriteRun(
-          version(
-            mavenProject("project",
-              //language=xml
-              pomXml(
-                """
-                  <project>
-                    <groupId>com.mycompany.app</groupId>
-                    <artifactId>my-app</artifactId>
-                    <version>1</version>
-                    <build>
-                      <plugins>
-                        <plugin>
-                          <groupId>org.apache.maven.plugins</groupId>
-                          <artifactId>maven-compiler-plugin</artifactId>
-                          <configuration>
-                            <source>1.5</source>
-                            <target>1.5</target>
-                          </configuration>
-                        </plugin>
-                      </plugins>
-                    </build>
-                  </project>
-                  """,
-                spec -> spec.after(pomXml -> assertThat( pomXml ).contains( "<version>3." ).actual())
-              )
-            ),
-            8)
+                version(
+                        mavenProject("project",
+                                //language=xml
+                                pomXml(
+                                        """
+                                                <project>
+                                                  <groupId>com.mycompany.app</groupId>
+                                                  <artifactId>my-app</artifactId>
+                                                  <version>1</version>
+                                                  <build>
+                                                    <plugins>
+                                                      <plugin>
+                                                        <groupId>org.apache.maven.plugins</groupId>
+                                                        <artifactId>maven-compiler-plugin</artifactId>
+                                                        <configuration>
+                                                          <source>1.5</source>
+                                                          <target>1.5</target>
+                                                        </configuration>
+                                                      </plugin>
+                                                    </plugins>
+                                                  </build>
+                                                </project>
+                                                """,
+                                        spec -> spec.after(pomXml -> assertThat(pomXml).contains("<version>3.").actual())
+                                )
+                        ),
+                        8)
         );
     }
 
     @Test
     void compilerPluginVersionAddedAndReleaseSetForFullMigration() {
         rewriteRun(
-          spec -> spec.recipe(Environment.builder()
-            .scanRuntimeClasspath("org.openrewrite.java.migrate")
-            .build()
-            .activateRecipes("org.openrewrite.java.migrate.Java8toJava11")),
-          version(
-            mavenProject("project",
-              //language=xml
-              pomXml(
-                """
-                  <project>
-                    <groupId>com.mycompany.app</groupId>
-                    <artifactId>my-app</artifactId>
-                    <version>1</version>
-                    <build>
-                      <plugins>
-                        <plugin>
-                          <groupId>org.apache.maven.plugins</groupId>
-                          <artifactId>maven-compiler-plugin</artifactId>
-                          <configuration>
-                            <source>1.5</source>
-                            <target>1.5</target>
-                          </configuration>
-                        </plugin>
-                      </plugins>
-                    </build>
-                  </project>
-                  """,
-                spec -> spec.after(pomXml -> assertThat( pomXml )
-                            .contains( "<release>11</release>" )
-                            .contains( "<version>3." )
-                            .doesNotContain( "<source>" )
-                            .doesNotContain( "<target>" ).actual())
-              )
-            ),
-            8)
+                spec -> spec.recipe(Environment.builder()
+                        .scanRuntimeClasspath("org.openrewrite.java.migrate")
+                        .build()
+                        .activateRecipes("org.openrewrite.java.migrate.Java8toJava11")),
+                version(
+                        mavenProject("project",
+                                //language=xml
+                                pomXml(
+                                        """
+                                                <project>
+                                                  <groupId>com.mycompany.app</groupId>
+                                                  <artifactId>my-app</artifactId>
+                                                  <version>1</version>
+                                                  <build>
+                                                    <plugins>
+                                                      <plugin>
+                                                        <groupId>org.apache.maven.plugins</groupId>
+                                                        <artifactId>maven-compiler-plugin</artifactId>
+                                                        <configuration>
+                                                          <source>1.5</source>
+                                                          <target>1.5</target>
+                                                        </configuration>
+                                                      </plugin>
+                                                    </plugins>
+                                                  </build>
+                                                </project>
+                                                """,
+                                        spec -> spec.after(pomXml -> assertThat(pomXml)
+                                                .contains("<release>11</release>")
+                                                .contains("<version>3.")
+                                                .doesNotContain("<source>")
+                                                .doesNotContain("<target>").actual())
+                                )
+                        ),
+                        8)
         );
     }
 
     @Test
     void noChangeOnCorrectJaxb2MavenPluginVersion() {
         rewriteRun(
-          version(
-            mavenProject("project",
-              //language=xml
-              pomXml(
-                """
-                  <project>
-                    <groupId>com.mycompany.app</groupId>
-                    <artifactId>my-app</artifactId>
-                    <version>1</version>
-                    <properties>
-                      <maven.compiler.release>11</maven.compiler.release>
-                    </properties>
-                    <build>
-                      <plugins>
-                        <plugin>
-                          <groupId>org.codehaus.mojo</groupId>
-                          <artifactId>jaxb2-maven-plugin</artifactId>
-                          <version>2.5.0</version>
-                        </plugin>
-                      </plugins>
-                    </build>
-                  </project>
-                  """
-              )
-            ),
-            11)
+                version(
+                        mavenProject("project",
+                                //language=xml
+                                pomXml(
+                                        """
+                                                <project>
+                                                  <groupId>com.mycompany.app</groupId>
+                                                  <artifactId>my-app</artifactId>
+                                                  <version>1</version>
+                                                  <properties>
+                                                    <maven.compiler.release>11</maven.compiler.release>
+                                                  </properties>
+                                                  <build>
+                                                    <plugins>
+                                                      <plugin>
+                                                        <groupId>org.codehaus.mojo</groupId>
+                                                        <artifactId>jaxb2-maven-plugin</artifactId>
+                                                        <version>2.5.0</version>
+                                                      </plugin>
+                                                    </plugins>
+                                                  </build>
+                                                </project>
+                                                """
+                                )
+                        ),
+                        11)
         );
     }
 }

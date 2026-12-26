@@ -28,8 +28,8 @@ class PreferJavaStringJoinTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipe(new PreferJavaStringJoin())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"));
+                .recipe(new PreferJavaStringJoin())
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"));
     }
 
     @DocumentExample
@@ -37,20 +37,20 @@ class PreferJavaStringJoinTest implements RewriteTest {
     void joinStrings() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.base.Joiner;
+                java(
+                        """
+                                import com.google.common.base.Joiner;
 
-              class Test {
-                  String s = Joiner.on(", ").join("a", "b");
-              }
-              """,
-            """
-              class Test {
-                  String s = String.join(", ", "a", "b");
-              }
-              """
-          )
+                                class Test {
+                                    String s = Joiner.on(", ").join("a", "b");
+                                }
+                                """,
+                        """
+                                class Test {
+                                    String s = String.join(", ", "a", "b");
+                                }
+                                """
+                )
         );
     }
 
@@ -58,20 +58,20 @@ class PreferJavaStringJoinTest implements RewriteTest {
     void joinStringArray() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.base.Joiner;
+                java(
+                        """
+                                import com.google.common.base.Joiner;
 
-              class Test {
-                  String s = Joiner.on(", ").join(new String[] {"a"});
-              }
-              """,
-            """
-              class Test {
-                  String s = String.join(", ", new String[] {"a"});
-              }
-              """
-          )
+                                class Test {
+                                    String s = Joiner.on(", ").join(new String[] {"a"});
+                                }
+                                """,
+                        """
+                                class Test {
+                                    String s = String.join(", ", new String[] {"a"});
+                                }
+                                """
+                )
         );
     }
 
@@ -79,23 +79,23 @@ class PreferJavaStringJoinTest implements RewriteTest {
     void joinIterables() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.base.Joiner;
-              import java.util.Set;
+                java(
+                        """
+                                import com.google.common.base.Joiner;
+                                import java.util.Set;
 
-              class Test {
-                  String s = Joiner.on(", ").join(Set.of("a"));
-              }
-              """,
-            """
-              import java.util.Set;
+                                class Test {
+                                    String s = Joiner.on(", ").join(Set.of("a"));
+                                }
+                                """,
+                        """
+                                import java.util.Set;
 
-              class Test {
-                  String s = String.join(", ", Set.of("a"));
-              }
-              """
-          )
+                                class Test {
+                                    String s = String.join(", ", Set.of("a"));
+                                }
+                                """
+                )
         );
     }
 
@@ -103,20 +103,20 @@ class PreferJavaStringJoinTest implements RewriteTest {
     void joinMixedCharSequences() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.base.Joiner;
+                java(
+                        """
+                                import com.google.common.base.Joiner;
 
-              class Test {
-                  String s = Joiner.on(", ").join("a", new StringBuilder("b"));
-              }
-              """,
-            """
-              class Test {
-                  String s = String.join(", ", "a", new StringBuilder("b"));
-              }
-              """
-          )
+                                class Test {
+                                    String s = Joiner.on(", ").join("a", new StringBuilder("b"));
+                                }
+                                """,
+                        """
+                                class Test {
+                                    String s = String.join(", ", "a", new StringBuilder("b"));
+                                }
+                                """
+                )
         );
     }
 
@@ -124,23 +124,23 @@ class PreferJavaStringJoinTest implements RewriteTest {
     void joinEmptyIterables() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.base.Joiner;
-              import java.util.HashSet;
+                java(
+                        """
+                                import com.google.common.base.Joiner;
+                                import java.util.HashSet;
 
-              class Test {
-                  String s = Joiner.on(", ").join(new HashSet<String>());
-              }
-              """,
-            """
-              import java.util.HashSet;
+                                class Test {
+                                    String s = Joiner.on(", ").join(new HashSet<String>());
+                                }
+                                """,
+                        """
+                                import java.util.HashSet;
 
-              class Test {
-                  String s = String.join(", ", new HashSet<String>());
-              }
-              """
-          )
+                                class Test {
+                                    String s = String.join(", ", new HashSet<String>());
+                                }
+                                """
+                )
         );
     }
 
@@ -148,21 +148,21 @@ class PreferJavaStringJoinTest implements RewriteTest {
     void joinMethodOnSeparateLine() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.base.Joiner;
+                java(
+                        """
+                                import com.google.common.base.Joiner;
 
-              class Test {
-                  String s = Joiner.on(", ")
-                                   .join("a", "b");
-              }
-              """,
-            """
-              class Test {
-                  String s = String.join(", ", "a", "b");
-              }
-              """
-          )
+                                class Test {
+                                    String s = Joiner.on(", ")
+                                                     .join("a", "b");
+                                }
+                                """,
+                        """
+                                class Test {
+                                    String s = String.join(", ", "a", "b");
+                                }
+                                """
+                )
         );
     }
 
@@ -170,20 +170,20 @@ class PreferJavaStringJoinTest implements RewriteTest {
     void dontEditJoinersNotSupportedByString() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.base.Joiner;
-              import java.util.Set;
+                java(
+                        """
+                                import com.google.common.base.Joiner;
+                                import java.util.Set;
 
-              class Test {
-                  String s1 = Joiner.on(", ").join("a", 1);
-                  String s2 = Joiner.on(", ").skipNulls().join("a", "b");
-                  String s3 = Joiner.on(", ").useForNull("null").join("a", "b");
-                  String s4 = Joiner.on(", ").join(Set.of("a").iterator());
-                  //String s5 = Joiner.on(',').join("a");
-              }
-              """
-          )
+                                class Test {
+                                    String s1 = Joiner.on(", ").join("a", 1);
+                                    String s2 = Joiner.on(", ").skipNulls().join("a", "b");
+                                    String s3 = Joiner.on(", ").useForNull("null").join("a", "b");
+                                    String s4 = Joiner.on(", ").join(Set.of("a").iterator());
+                                    //String s5 = Joiner.on(',').join("a");
+                                }
+                                """
+                )
         );
     }
 
@@ -191,16 +191,16 @@ class PreferJavaStringJoinTest implements RewriteTest {
     void dontEditJoinerInstanceCaller() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.base.Joiner;
+                java(
+                        """
+                                import com.google.common.base.Joiner;
 
-              class Test {
-                  Joiner j = Joiner.on(", ");
-                  String s1 = j.join("a", "b");
-              }
-              """
-          )
+                                class Test {
+                                    Joiner j = Joiner.on(", ");
+                                    String s1 = j.join("a", "b");
+                                }
+                                """
+                )
         );
     }
 

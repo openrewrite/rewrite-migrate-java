@@ -32,20 +32,20 @@ class OmniFacesNamespaceMigrationTest implements RewriteTest {
     @Test
     void migrateNamespaces() {
         rewriteRun(
-          //language=xml
-          xml(
-            """
-              <ui:composition xmlns:ui="jakarta.faces.facelets" xmlns:o="http://omnifaces.org/ui" xmlns:of="http://omnifaces.org/functions">
-                  <o:form/>
-              </ui:composition>
-              """,
-            """
-              <ui:composition xmlns:ui="jakarta.faces.facelets" xmlns:o="omnifaces" xmlns:of="omnifaces">
-                  <o:form/>
-              </ui:composition>
-              """,
-            spec -> spec.path("src/main/webapp/index.xhtml")
-          )
+                //language=xml
+                xml(
+                        """
+                                <ui:composition xmlns:ui="jakarta.faces.facelets" xmlns:o="http://omnifaces.org/ui" xmlns:of="http://omnifaces.org/functions">
+                                    <o:form/>
+                                </ui:composition>
+                                """,
+                        """
+                                <ui:composition xmlns:ui="jakarta.faces.facelets" xmlns:o="omnifaces" xmlns:of="omnifaces">
+                                    <o:form/>
+                                </ui:composition>
+                                """,
+                        spec -> spec.path("src/main/webapp/index.xhtml")
+                )
         );
     }
 }

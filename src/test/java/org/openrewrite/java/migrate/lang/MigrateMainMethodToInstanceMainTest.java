@@ -31,7 +31,7 @@ class MigrateMainMethodToInstanceMainTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new MigrateMainMethodToInstanceMain())
-          .allSources(s -> s.markers(javaVersion(25)));
+                .allSources(s -> s.markers(javaVersion(25)));
     }
 
     @DocumentExample
@@ -39,22 +39,22 @@ class MigrateMainMethodToInstanceMainTest implements RewriteTest {
     void migrateMainMethodWithUnusedArgs() {
         //language=java
         rewriteRun(
-          java(
-            """
-              class Application {
-                  public static void main(String[] args) {
-                      System.out.println("Hello, World!");
-                  }
-              }
-              """,
-            """
-              class Application {
-                  void main() {
-                      System.out.println("Hello, World!");
-                  }
-              }
-              """
-          )
+                java(
+                        """
+                                class Application {
+                                    public static void main(String[] args) {
+                                        System.out.println("Hello, World!");
+                                    }
+                                }
+                                """,
+                        """
+                                class Application {
+                                    void main() {
+                                        System.out.println("Hello, World!");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -62,26 +62,26 @@ class MigrateMainMethodToInstanceMainTest implements RewriteTest {
     void retainArgsWhenUsed() {
         //language=java
         rewriteRun(
-          java(
-            """
-              class Application {
-                  public static void main(String[] args) {
-                      if (args.length > 0) {
-                          System.out.println("Args provided: " + args[0]);
-                      }
-                  }
-              }
-              """,
-            """
-              class Application {
-                  void main(String[] args) {
-                      if (args.length > 0) {
-                          System.out.println("Args provided: " + args[0]);
-                      }
-                  }
-              }
-              """
-          )
+                java(
+                        """
+                                class Application {
+                                    public static void main(String[] args) {
+                                        if (args.length > 0) {
+                                            System.out.println("Args provided: " + args[0]);
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                class Application {
+                                    void main(String[] args) {
+                                        if (args.length > 0) {
+                                            System.out.println("Args provided: " + args[0]);
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -89,22 +89,22 @@ class MigrateMainMethodToInstanceMainTest implements RewriteTest {
     void retainArgsWhenOnlyAssigned() {
         //language=java
         rewriteRun(
-          java(
-            """
-              class Application {
-                  public static void main(String[] args) {
-                      args = new String[0];
-                  }
-              }
-              """,
-            """
-              class Application {
-                  void main(String[] args) {
-                      args = new String[0];
-                  }
-              }
-              """
-          )
+                java(
+                        """
+                                class Application {
+                                    public static void main(String[] args) {
+                                        args = new String[0];
+                                    }
+                                }
+                                """,
+                        """
+                                class Application {
+                                    void main(String[] args) {
+                                        args = new String[0];
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -112,30 +112,30 @@ class MigrateMainMethodToInstanceMainTest implements RewriteTest {
     void retainArgsWhenUsedInMethodCall() {
         //language=java
         rewriteRun(
-          java(
-            """
-              class Application {
-                  public static void main(String[] args) {
-                      processArgs(args);
-                  }
+                java(
+                        """
+                                class Application {
+                                    public static void main(String[] args) {
+                                        processArgs(args);
+                                    }
 
-                  private static void processArgs(String[] args) {
-                      // Process arguments
-                  }
-              }
-              """,
-            """
-              class Application {
-                  void main(String[] args) {
-                      processArgs(args);
-                  }
+                                    private static void processArgs(String[] args) {
+                                        // Process arguments
+                                    }
+                                }
+                                """,
+                        """
+                                class Application {
+                                    void main(String[] args) {
+                                        processArgs(args);
+                                    }
 
-                  private static void processArgs(String[] args) {
-                      // Process arguments
-                  }
-              }
-              """
-          )
+                                    private static void processArgs(String[] args) {
+                                        // Process arguments
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -143,20 +143,20 @@ class MigrateMainMethodToInstanceMainTest implements RewriteTest {
     void migrateMainMethodWithEmptyBody() {
         //language=java
         rewriteRun(
-          java(
-            """
-              class Application {
-                  public static void main(String[] args) {
-                  }
-              }
-              """,
-            """
-              class Application {
-                  void main() {
-                  }
-              }
-              """
-          )
+                java(
+                        """
+                                class Application {
+                                    public static void main(String[] args) {
+                                    }
+                                }
+                                """,
+                        """
+                                class Application {
+                                    void main() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -164,32 +164,32 @@ class MigrateMainMethodToInstanceMainTest implements RewriteTest {
     void migrateMainWithComplexUnusedArgs() {
         //language=java
         rewriteRun(
-          java(
-            """
-              class Application {
-                  public static void main(String[] arguments) {
-                      System.out.println("Starting application...");
-                      new Application().run();
-                  }
+                java(
+                        """
+                                class Application {
+                                    public static void main(String[] arguments) {
+                                        System.out.println("Starting application...");
+                                        new Application().run();
+                                    }
 
-                  void run() {
-                      System.out.println("Running...");
-                  }
-              }
-              """,
-            """
-              class Application {
-                  void main() {
-                      System.out.println("Starting application...");
-                      new Application().run();
-                  }
+                                    void run() {
+                                        System.out.println("Running...");
+                                    }
+                                }
+                                """,
+                        """
+                                class Application {
+                                    void main() {
+                                        System.out.println("Starting application...");
+                                        new Application().run();
+                                    }
 
-                  void run() {
-                      System.out.println("Running...");
-                  }
-              }
-              """
-          )
+                                    void run() {
+                                        System.out.println("Running...");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -197,24 +197,24 @@ class MigrateMainMethodToInstanceMainTest implements RewriteTest {
     void migrateMainWithAnnotations() {
         //language=java
         rewriteRun(
-          java(
-            """
-              class Application {
-                  @SuppressWarnings("unused")
-                  public static void main(String[] args) {
-                      System.out.println("Hello!");
-                  }
-              }
-              """,
-            """
-              class Application {
-                  @SuppressWarnings("unused")
-                  void main() {
-                      System.out.println("Hello!");
-                  }
-              }
-              """
-          )
+                java(
+                        """
+                                class Application {
+                                    @SuppressWarnings("unused")
+                                    public static void main(String[] args) {
+                                        System.out.println("Hello!");
+                                    }
+                                }
+                                """,
+                        """
+                                class Application {
+                                    @SuppressWarnings("unused")
+                                    void main() {
+                                        System.out.println("Hello!");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -222,24 +222,24 @@ class MigrateMainMethodToInstanceMainTest implements RewriteTest {
     void migrateMainWithPublicNoArgConstructor() {
         //language=java
         rewriteRun(
-          java(
-            """
-              class Application {
-                  public Application() {}
-                  public static void main(String[] args) {
-                      System.out.println("Hello, World!");
-                  }
-              }
-              """,
-            """
-              class Application {
-                  public Application() {}
-                  void main() {
-                      System.out.println("Hello, World!");
-                  }
-              }
-              """
-          )
+                java(
+                        """
+                                class Application {
+                                    public Application() {}
+                                    public static void main(String[] args) {
+                                        System.out.println("Hello, World!");
+                                    }
+                                }
+                                """,
+                        """
+                                class Application {
+                                    public Application() {}
+                                    void main() {
+                                        System.out.println("Hello, World!");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -250,15 +250,15 @@ class MigrateMainMethodToInstanceMainTest implements RewriteTest {
         void doNotMigrateNonMainMethod() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  class Application {
-                      public static void notMain(String[] args) {
-                          System.out.println("Not a main method");
-                      }
-                  }
-                  """
-              )
+                    java(
+                            """
+                                    class Application {
+                                        public static void notMain(String[] args) {
+                                            System.out.println("Not a main method");
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -266,15 +266,15 @@ class MigrateMainMethodToInstanceMainTest implements RewriteTest {
         void doNotMigrateMainWithDifferentSignature() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  class Application {
-                      public static int main(String[] args) {
-                          return 0;
-                      }
-                  }
-                  """
-              )
+                    java(
+                            """
+                                    class Application {
+                                        public static int main(String[] args) {
+                                            return 0;
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -282,15 +282,15 @@ class MigrateMainMethodToInstanceMainTest implements RewriteTest {
         void doNotMigratePrivateMain() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  class Application {
-                      private static void main(String[] args) {
-                          System.out.println("Private main");
-                      }
-                  }
-                  """
-              )
+                    java(
+                            """
+                                    class Application {
+                                        private static void main(String[] args) {
+                                            System.out.println("Private main");
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -298,15 +298,15 @@ class MigrateMainMethodToInstanceMainTest implements RewriteTest {
         void doNotMigrateInstanceMain() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  class Application {
-                      public void main(String[] args) {
-                          System.out.println("Already instance main");
-                      }
-                  }
-                  """
-              )
+                    java(
+                            """
+                                    class Application {
+                                        public void main(String[] args) {
+                                            System.out.println("Already instance main");
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -314,15 +314,15 @@ class MigrateMainMethodToInstanceMainTest implements RewriteTest {
         void doNotMigrateMainWithMultipleParameters() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  class Application {
-                      public static void main(String first, String[] args) {
-                          System.out.println("Invalid main method");
-                      }
-                  }
-                  """
-              )
+                    java(
+                            """
+                                    class Application {
+                                        public static void main(String first, String[] args) {
+                                            System.out.println("Invalid main method");
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -330,15 +330,15 @@ class MigrateMainMethodToInstanceMainTest implements RewriteTest {
         void doNotMigrateMainWithNoParameters() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  class Application {
-                      public static void main() {
-                          System.out.println("No parameters");
-                      }
-                  }
-                  """
-              )
+                    java(
+                            """
+                                    class Application {
+                                        public static void main() {
+                                            System.out.println("No parameters");
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -346,29 +346,29 @@ class MigrateMainMethodToInstanceMainTest implements RewriteTest {
         void doNotMigrateMainUsedAsMethodReference() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  interface MainMethod {
-                      void run(String[] args);
-                  }
-                  """
-              ),
-              java(
-                """
-                  class Application {
-                      public static void main(String[] args) {
-                          System.out.println("Hello from main");
-                      }
-                  }
+                    java(
+                            """
+                                    interface MainMethod {
+                                        void run(String[] args);
+                                    }
+                                    """
+                    ),
+                    java(
+                            """
+                                    class Application {
+                                        public static void main(String[] args) {
+                                            System.out.println("Hello from main");
+                                        }
+                                    }
 
-                  class Runner {
-                      void executeMain() {
-                          MainMethod foo = Application::main;
-                          foo.run(null);
-                      }
-                  }
-                  """
-              )
+                                    class Runner {
+                                        void executeMain() {
+                                            MainMethod foo = Application::main;
+                                            foo.run(null);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -376,22 +376,22 @@ class MigrateMainMethodToInstanceMainTest implements RewriteTest {
         void doNotMigrateMainInvokedAsStaticFromAnotherFile() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  class Main {
-                      public static void main(String[] args) {}
-                  }
-                  """
-              ),
-              java(
-                """
-                  class MainTest {
-                      void test() {
-                          Main.main(new String[] {});
-                      }
-                  }
-                  """
-              )
+                    java(
+                            """
+                                    class Main {
+                                        public static void main(String[] args) {}
+                                    }
+                                    """
+                    ),
+                    java(
+                            """
+                                    class MainTest {
+                                        void test() {
+                                            Main.main(new String[] {});
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -399,21 +399,21 @@ class MigrateMainMethodToInstanceMainTest implements RewriteTest {
         void doNotMigrateMainInvokedAsStaticFromSameFile() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  class Application {
-                      public static void main(String[] args) {
-                          System.out.println("Hello!");
-                      }
-                  }
+                    java(
+                            """
+                                    class Application {
+                                        public static void main(String[] args) {
+                                            System.out.println("Hello!");
+                                        }
+                                    }
 
-                  class Runner {
-                      void executeMain() {
-                          Application.main(new String[] {});
-                      }
-                  }
-                  """
-              )
+                                    class Runner {
+                                        void executeMain() {
+                                            Application.main(new String[] {});
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -421,19 +421,19 @@ class MigrateMainMethodToInstanceMainTest implements RewriteTest {
         void doNotMigrateMainWithNonDefaultConstructor() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  class Application {
-                      public static void main(String[] args) {
-                          System.out.println("Hello!");
-                      }
+                    java(
+                            """
+                                    class Application {
+                                        public static void main(String[] args) {
+                                            System.out.println("Hello!");
+                                        }
 
-                      public Application(String config) {
-                          // Non-default constructor
-                      }
-                  }
-                  """
-              )
+                                        public Application(String config) {
+                                            // Non-default constructor
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -441,33 +441,33 @@ class MigrateMainMethodToInstanceMainTest implements RewriteTest {
         void doNotMigrateMainInSpringBootApplication() {
             //language=java
             rewriteRun(
-              spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(
-                """
-                  package org.springframework.boot.autoconfigure;
-                  public @interface SpringBootApplication {}
-                  """,
-                """
-                  package org.springframework.boot;
-                  public class SpringApplication {
-                      public static void run(Class<?> primarySource, String... args) {}
-                  }
-                  """
-              )),
-              java(
-                """
-                  package com.example.demo;
+                    spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(
+                            """
+                                    package org.springframework.boot.autoconfigure;
+                                    public @interface SpringBootApplication {}
+                                    """,
+                            """
+                                    package org.springframework.boot;
+                                    public class SpringApplication {
+                                        public static void run(Class<?> primarySource, String... args) {}
+                                    }
+                                    """
+                    )),
+                    java(
+                            """
+                                    package com.example.demo;
 
-                  import org.springframework.boot.SpringApplication;
-                  import org.springframework.boot.autoconfigure.SpringBootApplication;
+                                    import org.springframework.boot.SpringApplication;
+                                    import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-                  @SpringBootApplication
-                  class DemoApplication {
-                      public static void main(String[] args) {
-                          SpringApplication.run(DemoApplication.class, args);
-                      }
-                  }
-                  """
-              )
+                                    @SpringBootApplication
+                                    class DemoApplication {
+                                        public static void main(String[] args) {
+                                            SpringApplication.run(DemoApplication.class, args);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -475,16 +475,16 @@ class MigrateMainMethodToInstanceMainTest implements RewriteTest {
         void doNotMigrateMainWithPrivateNoArgConstructor() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  class Foo {
-                      private Foo() {}
-                      public static void main(String[] args) {
-                          System.out.println("Hello, World!");
-                      }
-                  }
-                  """
-              )
+                    java(
+                            """
+                                    class Foo {
+                                        private Foo() {}
+                                        public static void main(String[] args) {
+                                            System.out.println("Hello, World!");
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

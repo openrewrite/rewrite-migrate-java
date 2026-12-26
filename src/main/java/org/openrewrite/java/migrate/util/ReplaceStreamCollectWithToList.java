@@ -44,7 +44,7 @@ public class ReplaceStreamCollectWithToList extends Recipe {
 
     @Option(displayName = "Convert mutable `Collectors.toList()` to immutable",
             description = "Also replace `Stream.collect(Collectors.toList())` with `Stream.toList()`. " +
-                          "*BEWARE*: Attempts to modify the returned list, result in an `UnsupportedOperationException`!",
+                    "*BEWARE*: Attempts to modify the returned list, result in an `UnsupportedOperationException`!",
             required = false)
     @Nullable
     Boolean convertToList;
@@ -52,9 +52,9 @@ public class ReplaceStreamCollectWithToList extends Recipe {
     String displayName = "Replace `Stream.collect(Collectors.toUnmodifiableList())` with `Stream.toList()`";
 
     String description = "Replace `Stream.collect(Collectors.toUnmodifiableList())` with Java 16+ `Stream.toList()`. " +
-               "Also replaces `Stream.collect(Collectors.toList())` if `convertToList` is set to `true`.";
+            "Also replaces `Stream.collect(Collectors.toList())` if `convertToList` is set to `true`.";
 
-    Duration estimatedEffortPerOccurrence = Duration.ofMinutes( 1 );
+    Duration estimatedEffortPerOccurrence = Duration.ofMinutes(1);
 
     Set<String> tags = singleton("RSPEC-S6204");
 

@@ -29,103 +29,103 @@ class UpgradeIanalGroovyForJava25Test implements RewriteTest {
     }
 
     private static final String CAMEL_COMPONENT = """
-      <project>
-        <modelVersion>4.0.0</modelVersion>
-        <parent>
-          <groupId>org.apache.camel</groupId>
-          <artifactId>components</artifactId>
-          <version>2.15.5</version>
-          <relativePath/>
-        </parent>
-        <artifactId>component</artifactId>
-      </project>
-      """;
+            <project>
+              <modelVersion>4.0.0</modelVersion>
+              <parent>
+                <groupId>org.apache.camel</groupId>
+                <artifactId>components</artifactId>
+                <version>2.15.5</version>
+                <relativePath/>
+              </parent>
+              <artifactId>component</artifactId>
+            </project>
+            """;
 
     @Test
     void overrideInheritedPluginDependenciesWithoutChangingExecution() {
         rewriteRun(
-          pomXml(CAMEL_COMPONENT, CAMEL_COMPONENT.replace("</project>", """
-          \s\s<build>
-              <plugins>
-                <plugin>
-                  <groupId>org.codehaus.mojo</groupId>
-                  <artifactId>ianal-maven-plugin</artifactId>
-                  <version>1.0-alpha-1</version>
-                  <dependencies>
-                    <dependency>
-                      <groupId>org.codehaus.groovy.maven</groupId>
-                      <artifactId>gmaven-mojo</artifactId>
-                      <version>1.0-rc-3</version>
-                      <exclusions>
-                        <exclusion>
-                          <groupId>org.codehaus.groovy</groupId>
-                          <artifactId>groovy-all-minimal</artifactId>
-                        </exclusion>
-                      </exclusions>
-                    </dependency>
-                    <dependency>
-                      <groupId>org.codehaus.groovy</groupId>
-                      <artifactId>groovy</artifactId>
-                      <version>3.0.25</version>
-                    </dependency>
-                    <dependency>
-                      <groupId>org.codehaus.groovy</groupId>
-                      <artifactId>groovy-ant</artifactId>
-                      <version>3.0.25</version>
-                    </dependency>
-                  </dependencies>
-                </plugin>
-              </plugins>
-            </build>
-          </project>"""))
+                pomXml(CAMEL_COMPONENT, CAMEL_COMPONENT.replace("</project>", """
+                        \s\s<build>
+                            <plugins>
+                              <plugin>
+                                <groupId>org.codehaus.mojo</groupId>
+                                <artifactId>ianal-maven-plugin</artifactId>
+                                <version>1.0-alpha-1</version>
+                                <dependencies>
+                                  <dependency>
+                                    <groupId>org.codehaus.groovy.maven</groupId>
+                                    <artifactId>gmaven-mojo</artifactId>
+                                    <version>1.0-rc-3</version>
+                                    <exclusions>
+                                      <exclusion>
+                                        <groupId>org.codehaus.groovy</groupId>
+                                        <artifactId>groovy-all-minimal</artifactId>
+                                      </exclusion>
+                                    </exclusions>
+                                  </dependency>
+                                  <dependency>
+                                    <groupId>org.codehaus.groovy</groupId>
+                                    <artifactId>groovy</artifactId>
+                                    <version>3.0.25</version>
+                                  </dependency>
+                                  <dependency>
+                                    <groupId>org.codehaus.groovy</groupId>
+                                    <artifactId>groovy-ant</artifactId>
+                                    <version>3.0.25</version>
+                                  </dependency>
+                                </dependencies>
+                              </plugin>
+                            </plugins>
+                          </build>
+                        </project>"""))
         );
     }
 
     @Test
     void leavesExecutionWithoutGoalsAlone() {
         rewriteRun(
-          pomXml(
-            """
-              <project>
-                <modelVersion>4.0.0</modelVersion>
-                <groupId>example</groupId>
-                <artifactId>no-goals</artifactId>
-                <version>1</version>
-                <build>
-                  <plugins>
-                    <plugin>
-                      <groupId>org.codehaus.mojo</groupId>
-                      <artifactId>ianal-maven-plugin</artifactId>
-                      <version>1.0-alpha-1</version>
-                      <executions>
-                        <execution>
-                          <id>no-goals</id>
-                          <phase>verify</phase>
-                        </execution>
-                      </executions>
-                    </plugin>
-                  </plugins>
-                </build>
-              </project>
-              """
-          )
+                pomXml(
+                        """
+                                <project>
+                                  <modelVersion>4.0.0</modelVersion>
+                                  <groupId>example</groupId>
+                                  <artifactId>no-goals</artifactId>
+                                  <version>1</version>
+                                  <build>
+                                    <plugins>
+                                      <plugin>
+                                        <groupId>org.codehaus.mojo</groupId>
+                                        <artifactId>ianal-maven-plugin</artifactId>
+                                        <version>1.0-alpha-1</version>
+                                        <executions>
+                                          <execution>
+                                            <id>no-goals</id>
+                                            <phase>verify</phase>
+                                          </execution>
+                                        </executions>
+                                      </plugin>
+                                    </plugins>
+                                  </build>
+                                </project>
+                                """
+                )
         );
     }
 
     @Test
     void leaveCustomPluginDependenciesAlone() {
         rewriteRun(
-          pomXml(CAMEL_COMPONENT.replace("</project>", """
-          \s\s<build><plugins><plugin>
-              <groupId>org.codehaus.mojo</groupId>
-              <artifactId>ianal-maven-plugin</artifactId>
-              <dependencies><dependency>
-                <groupId>org.codehaus.groovy</groupId>
-                <artifactId>groovy</artifactId>
-                <version>3.0.26</version>
-              </dependency></dependencies>
-            </plugin></plugins></build>
-          </project>"""))
+                pomXml(CAMEL_COMPONENT.replace("</project>", """
+                        \s\s<build><plugins><plugin>
+                            <groupId>org.codehaus.mojo</groupId>
+                            <artifactId>ianal-maven-plugin</artifactId>
+                            <dependencies><dependency>
+                              <groupId>org.codehaus.groovy</groupId>
+                              <artifactId>groovy</artifactId>
+                              <version>3.0.26</version>
+                            </dependency></dependencies>
+                          </plugin></plugins></build>
+                        </project>"""))
         );
     }
 }

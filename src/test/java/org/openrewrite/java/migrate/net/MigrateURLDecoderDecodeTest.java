@@ -28,7 +28,7 @@ class MigrateURLDecoderDecodeTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new MigrateURLDecoderDecode())
-          .allSources(s -> s.markers(javaVersion(10)));
+                .allSources(s -> s.markers(javaVersion(10)));
     }
 
     @DocumentExample
@@ -36,31 +36,31 @@ class MigrateURLDecoderDecodeTest implements RewriteTest {
     void urlDecoderDecode() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package org.openrewrite.example;
+                java(
+                        """
+                                package org.openrewrite.example;
 
-              import java.net.URLDecoder;
+                                import java.net.URLDecoder;
 
-              class Test {
-                  public static void method(String url) {
-                      String message = URLDecoder.decode(url);
-                  }
-              }
-              """,
-            """
-              package org.openrewrite.example;
+                                class Test {
+                                    public static void method(String url) {
+                                        String message = URLDecoder.decode(url);
+                                    }
+                                }
+                                """,
+                        """
+                                package org.openrewrite.example;
 
-              import java.net.URLDecoder;
-              import java.nio.charset.StandardCharsets;
+                                import java.net.URLDecoder;
+                                import java.nio.charset.StandardCharsets;
 
-              class Test {
-                  public static void method(String url) {
-                      String message = URLDecoder.decode(url, StandardCharsets.UTF_8);
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    public static void method(String url) {
+                                        String message = URLDecoder.decode(url, StandardCharsets.UTF_8);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -68,23 +68,23 @@ class MigrateURLDecoderDecodeTest implements RewriteTest {
     void fieldInitializer() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.net.URLDecoder;
+                java(
+                        """
+                                import java.net.URLDecoder;
 
-              class Test {
-                  private final String message = URLDecoder.decode("a b");
-              }
-              """,
-            """
-              import java.net.URLDecoder;
-              import java.nio.charset.StandardCharsets;
+                                class Test {
+                                    private final String message = URLDecoder.decode("a b");
+                                }
+                                """,
+                        """
+                                import java.net.URLDecoder;
+                                import java.nio.charset.StandardCharsets;
 
-              class Test {
-                  private final String message = URLDecoder.decode("a b", StandardCharsets.UTF_8);
-              }
-              """
-          )
+                                class Test {
+                                    private final String message = URLDecoder.decode("a b", StandardCharsets.UTF_8);
+                                }
+                                """
+                )
         );
     }
 }

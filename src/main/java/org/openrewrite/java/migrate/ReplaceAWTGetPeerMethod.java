@@ -58,8 +58,8 @@ public class ReplaceAWTGetPeerMethod extends Recipe {
     String displayName = "Replace AWT `getPeer()` method";
 
     String description = "This recipe replaces the use of `getPeer()` method in `java.awt.*` classes. " +
-                "`component.getPeer() != null` is replaced with `component.isDisplayable()` and " +
-                "`component.getPeer() instanceof LightweightPeer` is replaced with `component.isLightweight()`.";
+            "`component.getPeer() != null` is replaced with `component.isDisplayable()` and " +
+            "`component.getPeer() instanceof LightweightPeer` is replaced with `component.isLightweight()`.";
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {

@@ -159,7 +159,7 @@ public final class ObsoleteJvmOptions {
             int start = o.getStart();
             int end = o.getEnd();
             if (start > 0 && end < sb.length() && isQuote(sb.charAt(start - 1)) && sb.charAt(end) == sb.charAt(start - 1) &&
-                (start > 1 || end + 1 < sb.length())) {
+                    (start > 1 || end + 1 < sb.length())) {
                 start--;
                 end++;
             }

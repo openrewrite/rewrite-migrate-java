@@ -54,8 +54,8 @@ public class RemovedUIComponentConstant extends Recipe {
                 J j = super.visitTypeCast(typeCast, ctx);
                 // the method returns a UIComponent, which the attribute lookup had to be cast to
                 if (j instanceof J.TypeCast && ((J.TypeCast) j).getExpression() != typeCast.getExpression() &&
-                    GET_CURRENT.matches(((J.TypeCast) j).getExpression()) &&
-                    TypeUtils.isOfClassType(((J.TypeCast) j).getType(), UI_COMPONENT)) {
+                        GET_CURRENT.matches(((J.TypeCast) j).getExpression()) &&
+                        TypeUtils.isOfClassType(((J.TypeCast) j).getType(), UI_COMPONENT)) {
                     return ((J.TypeCast) j).getExpression().withPrefix(j.getPrefix());
                 }
                 return j;
@@ -82,8 +82,8 @@ public class RemovedUIComponentConstant extends Recipe {
                         .javaParser(JavaParser.fromJavaVersion().dependsOn(
                                 "package jakarta.faces.context; public abstract class FacesContext {}",
                                 "package jakarta.faces.component; public abstract class UIComponent {" +
-                                " public static UIComponent getCurrentComponent(jakarta.faces.context.FacesContext context) { return null; }" +
-                                " public static UIComponent getCurrentCompositeComponent(jakarta.faces.context.FacesContext context) { return null; } }"))
+                                        " public static UIComponent getCurrentComponent(jakarta.faces.context.FacesContext context) { return null; }" +
+                                        " public static UIComponent getCurrentCompositeComponent(jakarta.faces.context.FacesContext context) { return null; } }"))
                         .build()
                         .apply(updateCursor(m), m.getCoordinates().replace(), attributes.getSelect());
             }

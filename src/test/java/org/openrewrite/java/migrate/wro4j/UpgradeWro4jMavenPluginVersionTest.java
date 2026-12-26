@@ -28,79 +28,79 @@ class UpgradeWro4jMavenPluginVersionTest implements RewriteTest {
     @Test
     void v1OnJava11() {
         rewriteRun(
-          spec -> spec.recipeFromResources("org.openrewrite.java.migrate.UpgradePluginsForJava11"),
-          // as taken from Spring PetClinic 1.5.x
-          //language=xml
-          pomXml(
-            """
-              <project>
-                <groupId>com.mycompany.app</groupId>
-                <artifactId>my-app</artifactId>
-                <version>1</version>
-                <properties>
-                  <wro4j.version>1.8.0</wro4j.version>
-                </properties>
-                <build>
-                  <plugins>
-                    <plugin>
-                      <groupId>ro.isdc.wro4j</groupId>
-                      <artifactId>wro4j-maven-plugin</artifactId>
-                      <version>${wro4j.version}</version>
-                    </plugin>
-                  </plugins>
-                </build>
-              </project>
-              """,
-            """
-              <project>
-                <groupId>com.mycompany.app</groupId>
-                <artifactId>my-app</artifactId>
-                <version>1</version>
-                <properties>
-                  <wro4j.version>1.10.1</wro4j.version>
-                </properties>
-                <build>
-                  <plugins>
-                    <plugin>
-                      <groupId>ro.isdc.wro4j</groupId>
-                      <artifactId>wro4j-maven-plugin</artifactId>
-                      <version>${wro4j.version}</version>
-                    </plugin>
-                  </plugins>
-                </build>
-              </project>
-              """
-          )
+                spec -> spec.recipeFromResources("org.openrewrite.java.migrate.UpgradePluginsForJava11"),
+                // as taken from Spring PetClinic 1.5.x
+                //language=xml
+                pomXml(
+                        """
+                                <project>
+                                  <groupId>com.mycompany.app</groupId>
+                                  <artifactId>my-app</artifactId>
+                                  <version>1</version>
+                                  <properties>
+                                    <wro4j.version>1.8.0</wro4j.version>
+                                  </properties>
+                                  <build>
+                                    <plugins>
+                                      <plugin>
+                                        <groupId>ro.isdc.wro4j</groupId>
+                                        <artifactId>wro4j-maven-plugin</artifactId>
+                                        <version>${wro4j.version}</version>
+                                      </plugin>
+                                    </plugins>
+                                  </build>
+                                </project>
+                                """,
+                        """
+                                <project>
+                                  <groupId>com.mycompany.app</groupId>
+                                  <artifactId>my-app</artifactId>
+                                  <version>1</version>
+                                  <properties>
+                                    <wro4j.version>1.10.1</wro4j.version>
+                                  </properties>
+                                  <build>
+                                    <plugins>
+                                      <plugin>
+                                        <groupId>ro.isdc.wro4j</groupId>
+                                        <artifactId>wro4j-maven-plugin</artifactId>
+                                        <version>${wro4j.version}</version>
+                                      </plugin>
+                                    </plugins>
+                                  </build>
+                                </project>
+                                """
+                )
         );
     }
 
     @Test
     void v2OnJava17() {
         rewriteRun(
-          spec -> spec.recipeFromResources("org.openrewrite.java.migrate.UpgradePluginsForJava17"),
-          pomXml(
-            //language=xml
-            """
-              <project>
-                <groupId>com.mycompany.app</groupId>
-                <artifactId>my-app</artifactId>
-                <version>1</version>
-                <properties>
-                  <wro4j.version>1.8.0</wro4j.version>
-                </properties>
-                <build>
-                  <plugins>
-                    <plugin>
-                      <groupId>ro.isdc.wro4j</groupId>
-                      <artifactId>wro4j-maven-plugin</artifactId>
-                      <version>${wro4j.version}</version>
-                    </plugin>
-                  </plugins>
-                </build>
-              </project>
-              """,
-            spec -> spec.after(actual -> assertThat( actual ).contains( "<wro4j.version>2" ).actual())
-          )
+                spec -> spec.recipeFromResources("org.openrewrite.java.migrate.UpgradePluginsForJava17"),
+                pomXml(
+                        //language=xml
+                        """
+                                <project>
+                                  <groupId>com.mycompany.app</groupId>
+                                  <artifactId>my-app</artifactId>
+                                  <version>1</version>
+                                  <properties>
+                                    <wro4j.version>1.8.0</wro4j.version>
+                                  </properties>
+                                  <build>
+                                    <plugins>
+                                      <plugin>
+                                        <groupId>ro.isdc.wro4j</groupId>
+                                        <artifactId>wro4j-maven-plugin</artifactId>
+                                        <version>${wro4j.version}</version>
+                                      </plugin>
+                                    </plugins>
+                                  </build>
+                                </project>
+                                """,
+                        spec -> spec.after(actual -> assertThat(actual).contains("<wro4j.version>2").actual())
+                )
         );
     }
 }

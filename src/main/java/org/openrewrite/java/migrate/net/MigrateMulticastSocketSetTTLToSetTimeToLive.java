@@ -39,7 +39,7 @@ public class MigrateMulticastSocketSetTTLToSetTimeToLive extends Recipe {
     final String description = "Use `java.net.MulticastSocket#setTimeToLive(int)` instead of the deprecated `java.net.MulticastSocket#setTTL(byte)` in Java 1.2 or higher.";
 
     @Getter
-    final Set<String> tags = singleton( "deprecated" );
+    final Set<String> tags = singleton("deprecated");
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
@@ -49,7 +49,7 @@ public class MigrateMulticastSocketSetTTLToSetTimeToLive extends Recipe {
                 J.MethodInvocation m = method;
                 if (MATCHER.matches(m)) {
                     m = m.withName(m.getName().withSimpleName("setTimeToLive"));
-                    m = JavaTemplate.apply( "Byte.toUnsignedInt(#{any(byte)})", updateCursor( m ), m.getCoordinates().replaceArguments(), m.getArguments().get( 0 ) );
+                    m = JavaTemplate.apply("Byte.toUnsignedInt(#{any(byte)})", updateCursor(m), m.getCoordinates().replaceArguments(), m.getArguments().get(0));
                 }
                 return super.visitMethodInvocation(m, ctx);
             }

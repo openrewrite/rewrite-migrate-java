@@ -35,30 +35,30 @@ class MigrateLoggerGlobalToGetGlobalTest implements RewriteTest {
     void globalToGetGlobal() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package org.openrewrite.example;
+                java(
+                        """
+                                package org.openrewrite.example;
 
-              import java.util.logging.Logger;
+                                import java.util.logging.Logger;
 
-              public class Test {
-                  public static void method() {
-                      Logger logger = Logger.global;
-                  }
-              }
-              """,
-            """
-              package org.openrewrite.example;
+                                public class Test {
+                                    public static void method() {
+                                        Logger logger = Logger.global;
+                                    }
+                                }
+                                """,
+                        """
+                                package org.openrewrite.example;
 
-              import java.util.logging.Logger;
+                                import java.util.logging.Logger;
 
-              public class Test {
-                  public static void method() {
-                      Logger logger = Logger.getGlobal();
-                  }
-              }
-              """
-          )
+                                public class Test {
+                                    public static void method() {
+                                        Logger logger = Logger.getGlobal();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -66,20 +66,20 @@ class MigrateLoggerGlobalToGetGlobalTest implements RewriteTest {
     void fullyQualifiedGlobalToGetGlobal() {
         //language=java
         rewriteRun(
-          java(
-            """
-              class Test {
-                  java.util.logging.Logger logger = java.util.logging.Logger.global;
-              }
-              """,
-            """
-              import java.util.logging.Logger;
+                java(
+                        """
+                                class Test {
+                                    java.util.logging.Logger logger = java.util.logging.Logger.global;
+                                }
+                                """,
+                        """
+                                import java.util.logging.Logger;
 
-              class Test {
-                  Logger logger = Logger.getGlobal();
-              }
-              """
-          )
+                                class Test {
+                                    Logger logger = Logger.getGlobal();
+                                }
+                                """
+                )
         );
     }
 
@@ -87,24 +87,24 @@ class MigrateLoggerGlobalToGetGlobalTest implements RewriteTest {
     void staticallyImportedGlobalToGetGlobal() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.logging.Logger;
+                java(
+                        """
+                                import java.util.logging.Logger;
 
-              import static java.util.logging.Logger.global;
+                                import static java.util.logging.Logger.global;
 
-              class Test {
-                  Logger logger = global;
-              }
-              """,
-            """
-              import java.util.logging.Logger;
+                                class Test {
+                                    Logger logger = global;
+                                }
+                                """,
+                        """
+                                import java.util.logging.Logger;
 
-              class Test {
-                  Logger logger = Logger.getGlobal();
-              }
-              """
-          )
+                                class Test {
+                                    Logger logger = Logger.getGlobal();
+                                }
+                                """
+                )
         );
     }
 }

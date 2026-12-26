@@ -120,7 +120,7 @@ public class GuavaObjectsEqualToJavaUtilObjectsEquals extends Recipe {
                                 return m;
                             }
                             return m.withReference(m.getReference().withSimpleName("equals"))
-                              .withMethodType(type.withName("equals"));
+                                    .withMethodType(type.withName("equals"));
                         }
                     }, source, ctx);
                 } else {
@@ -184,8 +184,8 @@ public class GuavaObjectsEqualToJavaUtilObjectsEquals extends Recipe {
                         }
                         Scope scope = Scope.at(getCursor());
                         if (fullPackagePrefix &&
-                            (scope.lookup("java", Scope.Namespace.VARIABLE).isPresent() ||
-                             scope.lookup("java", Scope.Namespace.TYPE).isPresent() || packageShadowed)) {
+                                (scope.lookup("java", Scope.Namespace.VARIABLE).isPresent() ||
+                                        scope.lookup("java", Scope.Namespace.TYPE).isPresent() || packageShadowed)) {
                             shadowed.set(true);
                             J before = originalUses.get(use.getId());
                             if (before instanceof J.MethodInvocation && ((J.MethodInvocation) before).getSelect() == null) {
@@ -258,7 +258,7 @@ public class GuavaObjectsEqualToJavaUtilObjectsEquals extends Recipe {
                     if (type.hasFlags(Flag.Public) || type instanceof JavaType.ShallowClass) {
                         for (J.Import anImport : cu.getImports()) {
                             if (!anImport.isStatic() && "*".equals(anImport.getQualid().getSimpleName()) &&
-                                type.getPackageName().equals(anImport.getPackageName())) {
+                                    type.getPackageName().equals(anImport.getPackageName())) {
                                 return true;
                             }
                         }
@@ -281,8 +281,8 @@ public class GuavaObjectsEqualToJavaUtilObjectsEquals extends Recipe {
                         // Only the covered JDK java.util wildcard is exempt. Other ordinary wildcards
                         // may expose a java type that is absent from used-type attribution.
                         if ("java".equals(anImport.getQualid().getSimpleName()) ||
-                            !anImport.isStatic() && "*".equals(anImport.getQualid().getSimpleName()) &&
-                            !"java.util".equals(anImport.getPackageName())) {
+                                !anImport.isStatic() && "*".equals(anImport.getQualid().getSimpleName()) &&
+                                        !"java.util".equals(anImport.getPackageName())) {
                             shadowed.set(true);
                         } else if (anImport.isStatic() && "*".equals(anImport.getQualid().getSimpleName())) {
                             checkMembers(anImport.getQualid().getTarget().getType(), shadowed);
@@ -310,7 +310,7 @@ public class GuavaObjectsEqualToJavaUtilObjectsEquals extends Recipe {
                     @Override
                     public J.TypeParameter visitTypeParameter(J.TypeParameter parameter, AtomicBoolean shadowed) {
                         if (parameter.getName() instanceof J.Identifier &&
-                            "java".equals(((J.Identifier) parameter.getName()).getSimpleName())) {
+                                "java".equals(((J.Identifier) parameter.getName()).getSimpleName())) {
                             shadowed.set(true);
                         }
                         return super.visitTypeParameter(parameter, shadowed);
@@ -338,8 +338,8 @@ public class GuavaObjectsEqualToJavaUtilObjectsEquals extends Recipe {
                     return identifier.getFieldType() == null && "Objects".equals(identifier.getSimpleName());
                 }
                 return select instanceof J.FieldAccess &&
-                       ((J.FieldAccess) select).getName().getFieldType() == null &&
-                       ((J.FieldAccess) select).isFullyQualifiedClassReference("com.google.common.base.Objects");
+                        ((J.FieldAccess) select).getName().getFieldType() == null &&
+                        ((J.FieldAccess) select).isFullyQualifiedClassReference("com.google.common.base.Objects");
             }
         };
     }

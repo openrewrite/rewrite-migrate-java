@@ -35,59 +35,59 @@ class JavaxXmlWsMigrationToJakartaXmlWsTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(Environment.builder().scanRuntimeClasspath("org.openrewrite.java.migrate")
-          .build().activateRecipes("org.openrewrite.java.migrate.jakarta.JavaxXmlWsMigrationToJakartaXmlWs"))
-          .parser(JavaParser.fromJavaVersion().dependsOn(
-            "package javax.xml.ws.http; public class HTTPException extends RuntimeException {}"));
+                .build().activateRecipes("org.openrewrite.java.migrate.jakarta.JavaxXmlWsMigrationToJakartaXmlWs"))
+                .parser(JavaParser.fromJavaVersion().dependsOn(
+                        "package javax.xml.ws.http; public class HTTPException extends RuntimeException {}"));
     }
 
     @DocumentExample
     @Test
     void addApiForTypesPreviouslySuppliedByJavaEight() {
         rewriteRun(
-          // The migrated import `jakarta.xml.ws.http.HTTPException` is not on the test classpath (only the `javax` stub is), so it has no type in the output.
-          spec -> spec.recipeQualityValidation(RecipeQualityValidation.all().types(TypeValidation.all().identifiers(false))),
-          mavenProject("app",
-            pomXml(
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>com.example</groupId>
-                    <artifactId>app</artifactId>
-                    <version>1</version>
-                </project>
-                """,
-              spec -> spec.after(pom -> assertThat(pom)
-                .contains("<artifactId>jakarta.xml.ws-api</artifactId>")
-                .actual())
-            ),
-            srcMainJava(
-              java(
-                """
-                  import javax.xml.ws.http.HTTPException;
-                  class A { HTTPException error; }
-                  """,
-                """
-                  import jakarta.xml.ws.http.HTTPException;
-                  class A { HTTPException error; }
-                  """,
-                source -> source.mapBeforeRecipe(cu -> (J.CompilationUnit)
-                  new JavaIsoVisitor<Integer>() {
-                      @Override
-                      public J.Identifier visitIdentifier(J.Identifier id, Integer p) {
-                          return id.getType() != null && id.getType().toString().startsWith("javax.xml.ws") ?
-                            id.withType(JavaType.Unknown.getInstance()) : id;
-                      }
+                // The migrated import `jakarta.xml.ws.http.HTTPException` is not on the test classpath (only the `javax` stub is), so it has no type in the output.
+                spec -> spec.recipeQualityValidation(RecipeQualityValidation.all().types(TypeValidation.all().identifiers(false))),
+                mavenProject("app",
+                        pomXml(
+                                """
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>app</artifactId>
+                                            <version>1</version>
+                                        </project>
+                                        """,
+                                spec -> spec.after(pom -> assertThat(pom)
+                                        .contains("<artifactId>jakarta.xml.ws-api</artifactId>")
+                                        .actual())
+                        ),
+                        srcMainJava(
+                                java(
+                                        """
+                                                import javax.xml.ws.http.HTTPException;
+                                                class A { HTTPException error; }
+                                                """,
+                                        """
+                                                import jakarta.xml.ws.http.HTTPException;
+                                                class A { HTTPException error; }
+                                                """,
+                                        source -> source.mapBeforeRecipe(cu -> (J.CompilationUnit)
+                                                new JavaIsoVisitor<Integer>() {
+                                                    @Override
+                                                    public J.Identifier visitIdentifier(J.Identifier id, Integer p) {
+                                                        return id.getType() != null && id.getType().toString().startsWith("javax.xml.ws") ?
+                                                                id.withType(JavaType.Unknown.getInstance()) : id;
+                                                    }
 
-                      @Override
-                      public J.FieldAccess visitFieldAccess(J.FieldAccess fa, Integer p) {
-                          J.FieldAccess f = super.visitFieldAccess(fa, p);
-                          return f.getType() != null && f.getType().toString().startsWith("javax.xml.ws") ?
-                            f.withType(JavaType.Unknown.getInstance()) : f;
-                      }
-                  }.visit(cu, 0))
-              )
-            )
-          )
+                                                    @Override
+                                                    public J.FieldAccess visitFieldAccess(J.FieldAccess fa, Integer p) {
+                                                        J.FieldAccess f = super.visitFieldAccess(fa, p);
+                                                        return f.getType() != null && f.getType().toString().startsWith("javax.xml.ws") ?
+                                                                f.withType(JavaType.Unknown.getInstance()) : f;
+                                                    }
+                                                }.visit(cu, 0))
+                                )
+                        )
+                )
         );
     }
 }

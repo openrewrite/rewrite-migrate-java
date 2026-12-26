@@ -39,7 +39,7 @@ public class UseTabsOrSpaces extends Recipe {
     String displayName = "Force indentation to either tabs or spaces";
 
     String description = "This is useful for one-off migrations of a codebase that has mixed indentation styles, while " +
-                "preserving all other auto-detected formatting rules.";
+            "preserving all other auto-detected formatting rules.";
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {

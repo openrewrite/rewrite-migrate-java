@@ -32,25 +32,25 @@ class JavaxPersistenceXmlToJakartaPersistenceXmlTest implements RewriteTest {
     @Test
     void migratesCustomResourceName() {
         rewriteRun(
-          xml(
-            """
-              <persistence xmlns="http://java.sun.com/xml/ns/persistence" version="2.0"/>
-              """,
-            """
-              <persistence xmlns="https://jakarta.ee/xml/ns/persistence" version="3.0"/>
-              """,
-            spec -> spec.path("src/test/resources/test-persistence.xml")
-          )
+                xml(
+                        """
+                                <persistence xmlns="http://java.sun.com/xml/ns/persistence" version="2.0"/>
+                                """,
+                        """
+                                <persistence xmlns="https://jakarta.ee/xml/ns/persistence" version="3.0"/>
+                                """,
+                        spec -> spec.path("src/test/resources/test-persistence.xml")
+                )
         );
     }
 
     @Test
     void preservesUnrelatedXmlAndNewerJakartaDescriptors() {
         rewriteRun(
-          xml("<persistence xmlns=\"urn:example\" version=\"1.0\"/>",
-            spec -> spec.path("config.xml")),
-          xml("<persistence xmlns=\"https://jakarta.ee/xml/ns/persistence\" version=\"3.2\"/>",
-            spec -> spec.path("META-INF/persistence.xml"))
+                xml("<persistence xmlns=\"urn:example\" version=\"1.0\"/>",
+                        spec -> spec.path("config.xml")),
+                xml("<persistence xmlns=\"https://jakarta.ee/xml/ns/persistence\" version=\"3.2\"/>",
+                        spec -> spec.path("META-INF/persistence.xml"))
         );
     }
 }

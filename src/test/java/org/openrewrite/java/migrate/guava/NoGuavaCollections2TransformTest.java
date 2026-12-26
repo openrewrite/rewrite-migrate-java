@@ -29,8 +29,8 @@ class NoGuavaCollections2TransformTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipeFromResources("org.openrewrite.java.migrate.guava.NoGuavaCollections2Transform")
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"));
+                .recipeFromResources("org.openrewrite.java.migrate.guava.NoGuavaCollections2Transform")
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"));
     }
 
     @DocumentExample
@@ -38,32 +38,32 @@ class NoGuavaCollections2TransformTest implements RewriteTest {
     void replaceCollections2Transform() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.Collection;
+                java(
+                        """
+                                import java.util.Collection;
 
-              import com.google.common.base.Function;
-              import com.google.common.collect.Collections2;
+                                import com.google.common.base.Function;
+                                import com.google.common.collect.Collections2;
 
-              class Test {
-                  Iterable<Integer> test(Collection<String> collection, Function<String, Integer> toSize) {
-                      return Collections2.transform(collection, toSize);
-                  }
-              }
-              """,
-            """
-              import java.util.Collection;
-              import java.util.stream.Collectors;
+                                class Test {
+                                    Iterable<Integer> test(Collection<String> collection, Function<String, Integer> toSize) {
+                                        return Collections2.transform(collection, toSize);
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.Collection;
+                                import java.util.stream.Collectors;
 
-              import com.google.common.base.Function;
+                                import com.google.common.base.Function;
 
-              class Test {
-                  Iterable<Integer> test(Collection<String> collection, Function<String, Integer> toSize) {
-                      return collection.stream().map(toSize).collect(Collectors.toList());
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    Iterable<Integer> test(Collection<String> collection, Function<String, Integer> toSize) {
+                                        return collection.stream().map(toSize).collect(Collectors.toList());
+                                    }
+                                }
+                                """
+                )
         );
     }
 }
