@@ -27,12 +27,11 @@ import org.openrewrite.ScanningRecipe;
 import org.openrewrite.TreeVisitor;
 import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.MethodMatcher;
+import org.openrewrite.java.marker.CompactConstructor;
 import org.openrewrite.java.search.DeclaresMethod;
 import org.openrewrite.java.search.UsesJavaVersion;
 import org.openrewrite.java.trait.Scope;
-import org.openrewrite.java.tree.J;
-import org.openrewrite.java.tree.JavaType;
-import org.openrewrite.java.tree.TypeUtils;
+import org.openrewrite.java.tree.*;
 
 import static java.util.Collections.emptyList;
 import static java.util.stream.Collectors.toList;
@@ -107,7 +106,9 @@ public class MigrateMainMethodToInstanceMain extends ScanningRecipe<Set<JavaType
                     return md;
                 }
 
-                if (hasSpringBootApplicationAnnotation(enclosingClass) ||
+                if (!isInstantiable(enclosingClass) ||
+                        inheritsStaticMain(enclosingClass.getType()) ||
+                        hasSpringBootApplicationAnnotation(enclosingClass) ||
                         !hasNoArgConstructor(enclosingClass) ||
                         isMainMethodReferenced(enclosingClass)) {
                     return md;
@@ -123,6 +124,23 @@ public class MigrateMainMethodToInstanceMain extends ScanningRecipe<Set<JavaType
                         .withModifiers(emptyList());
             }
 
+            // The launcher creates an instance of the class before it invokes an instance main method
+            private boolean isInstantiable(J.ClassDeclaration classDecl) {
+                JavaType.FullyQualified type = TypeUtils.asFullyQualified(classDecl.getType());
+                return type != null && type.getKind() != JavaType.FullyQualified.Kind.Enum && !type.hasFlags(Flag.Abstract) &&
+                        (type.getOwningClass() == null || type.hasFlags(Flag.Static));
+            }
+
+            // An abstract superclass keeps its static main: an instance main can't override it, and the launcher prefers it to `main()`
+            private boolean inheritsStaticMain(JavaType.@Nullable FullyQualified type) {
+                JavaType.FullyQualified superclass = type == null ? null : type.getSupertype();
+                if (superclass == null) {
+                    return false;
+                }
+                return inheritsStaticMain(superclass) || (superclass.hasFlags(Flag.Abstract) &&
+                        superclass.getMethods().stream().anyMatch(m -> m.hasFlags(Flag.Static) && MAIN_METHOD_MATCHER.matches(m)));
+            }
+
             private boolean hasSpringBootApplicationAnnotation(J.ClassDeclaration classDecl) {
                 return classDecl.getLeadingAnnotations().stream()
                         .anyMatch(ann -> TypeUtils.isOfClassType(ann.getType(), "org.springframework.boot.autoconfigure.SpringBootApplication"));
@@ -135,16 +153,22 @@ public class MigrateMainMethodToInstanceMain extends ScanningRecipe<Set<JavaType
                         .filter(J.MethodDeclaration::isConstructor)
                         .collect(toList());
 
-                // If no constructors are declared, the class has an implicit public no-arg constructor
+                // An implicit constructor is as accessible as its class, and takes the components of a record
+                boolean hasNoRecordComponents = hasNoParameters(classDecl.getPrimaryConstructor());
                 if (constructors.isEmpty()) {
-                    return true;
+                    return hasNoRecordComponents && !classDecl.hasModifier(J.Modifier.Type.Private);
                 }
 
                 // Instance main requires a public no args constructor
                 return constructors.stream()
-                        .anyMatch(ctor -> (ctor.getParameters().isEmpty() ||
-                                (ctor.getParameters().size() == 1 && ctor.getParameters().get(0) instanceof J.Empty)) &&
+                        .anyMatch(ctor -> (ctor.getMarkers().findFirst(CompactConstructor.class).isPresent() ?
+                                hasNoRecordComponents : hasNoParameters(ctor.getParameters())) &&
                                 ctor.hasModifier(J.Modifier.Type.Public));
+            }
+
+            private boolean hasNoParameters(@Nullable List<Statement> parameters) {
+                return parameters == null || parameters.isEmpty() ||
+                        (parameters.size() == 1 && parameters.get(0) instanceof J.Empty);
             }
 
             private boolean isMainMethodReferenced(J.ClassDeclaration classDecl) {
