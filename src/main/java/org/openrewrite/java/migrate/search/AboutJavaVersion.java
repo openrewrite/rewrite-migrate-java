@@ -46,7 +46,7 @@ public class AboutJavaVersion extends ScanningRecipe<Set<AboutJavaVersion.Projec
     String displayName = "Find which Java version is in use";
 
     String description = "A diagnostic for studying the distribution of Java language version levels " +
-               "(both source and target compatibility across files and source sets).";
+            "(both source and target compatibility across files and source sets).";
 
     @Override
     public Set<ProjectSourceSet> getInitialValue(ExecutionContext ctx) {

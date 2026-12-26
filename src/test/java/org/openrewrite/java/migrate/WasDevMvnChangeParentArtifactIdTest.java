@@ -33,51 +33,51 @@ class WasDevMvnChangeParentArtifactIdTest implements RewriteTest {
     @Test
     void mvnChangeParentArtifactId() {
         rewriteRun(
-          //language=XML
-          pomXml(
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                   <parent>
-                        <groupId>net.wasdev.maven.parent</groupId>
-                         <artifactId>java8-parent</artifactId>
-                         <version>1.4</version>
-                   </parent>
-                   <artifactId>my-artifact</artifactId>
-              </project>
-              """,
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                   <parent>
-                        <groupId>net.wasdev.maven.parent</groupId>
-                         <artifactId>parent</artifactId>
-                         <version>1.4</version>
-                   </parent>
-                   <artifactId>my-artifact</artifactId>
-              </project>
-              """
-          )
+                //language=XML
+                pomXml(
+                        """
+                                <project>
+                                    <modelVersion>4.0.0</modelVersion>
+                                     <parent>
+                                          <groupId>net.wasdev.maven.parent</groupId>
+                                           <artifactId>java8-parent</artifactId>
+                                           <version>1.4</version>
+                                     </parent>
+                                     <artifactId>my-artifact</artifactId>
+                                </project>
+                                """,
+                        """
+                                <project>
+                                    <modelVersion>4.0.0</modelVersion>
+                                     <parent>
+                                          <groupId>net.wasdev.maven.parent</groupId>
+                                           <artifactId>parent</artifactId>
+                                           <version>1.4</version>
+                                     </parent>
+                                     <artifactId>my-artifact</artifactId>
+                                </project>
+                                """
+                )
         );
     }
 
     @Test
     void noChangeParentArtifactId() {
         rewriteRun(
-          //language=XML
-          pomXml(
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                   <parent>
-                        <groupId>net.wasdev.maven.parent</groupId>
-                         <artifactId>parent</artifactId>
-                         <version>1.4</version>
-                   </parent>
-                   <artifactId>my-artifact</artifactId>
-              </project>
-              """
-          )
+                //language=XML
+                pomXml(
+                        """
+                                <project>
+                                    <modelVersion>4.0.0</modelVersion>
+                                     <parent>
+                                          <groupId>net.wasdev.maven.parent</groupId>
+                                           <artifactId>parent</artifactId>
+                                           <version>1.4</version>
+                                     </parent>
+                                     <artifactId>my-artifact</artifactId>
+                                </project>
+                                """
+                )
         );
     }
 }

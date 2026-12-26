@@ -34,233 +34,233 @@ class JavaAwtAPIsTest implements RewriteTest {
     @Test
     void showAndHideWindows() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import javax.swing.JDialog;
-              import javax.swing.JFrame;
+                //language=java
+                java(
+                        """
+                                import javax.swing.JDialog;
+                                import javax.swing.JFrame;
 
-              class Test {
-                  void toggle(JFrame frame, JDialog dialog, boolean visible) {
-                      frame.show();
-                      dialog.show();
-                      frame.show(visible);
-                      dialog.hide();
-                  }
-              }
-              """,
-            """
-              import javax.swing.JDialog;
-              import javax.swing.JFrame;
+                                class Test {
+                                    void toggle(JFrame frame, JDialog dialog, boolean visible) {
+                                        frame.show();
+                                        dialog.show();
+                                        frame.show(visible);
+                                        dialog.hide();
+                                    }
+                                }
+                                """,
+                        """
+                                import javax.swing.JDialog;
+                                import javax.swing.JFrame;
 
-              class Test {
-                  void toggle(JFrame frame, JDialog dialog, boolean visible) {
-                      frame.setVisible(true);
-                      dialog.setVisible(true);
-                      frame.setVisible(visible);
-                      dialog.setVisible(false);
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void toggle(JFrame frame, JDialog dialog, boolean visible) {
+                                        frame.setVisible(true);
+                                        dialog.setVisible(true);
+                                        frame.setVisible(visible);
+                                        dialog.setVisible(false);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void showWithoutReceiver() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.awt.Frame;
+                //language=java
+                java(
+                        """
+                                import java.awt.Frame;
 
-              class MainWindow extends Frame {
-                  MainWindow() {
-                      pack();
-                      show();
-                  }
-              }
-              """,
-            """
-              import java.awt.Frame;
+                                class MainWindow extends Frame {
+                                    MainWindow() {
+                                        pack();
+                                        show();
+                                    }
+                                }
+                                """,
+                        """
+                                import java.awt.Frame;
 
-              class MainWindow extends Frame {
-                  MainWindow() {
-                      pack();
-                      setVisible(true);
-                  }
-              }
-              """
-          )
+                                class MainWindow extends Frame {
+                                    MainWindow() {
+                                        pack();
+                                        setVisible(true);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void keepSuperCallsThatWouldReachSubclassOverrides() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.awt.Frame;
+                //language=java
+                java(
+                        """
+                                import java.awt.Frame;
 
-              class Base extends Frame {
-                  void open() {
-                      super.show();
-                  }
-              }
-              """
-          ),
-          //language=java
-          java(
-            """
-              class Tracked extends Base {
-                  int shown;
+                                class Base extends Frame {
+                                    void open() {
+                                        super.show();
+                                    }
+                                }
+                                """
+                ),
+                //language=java
+                java(
+                        """
+                                class Tracked extends Base {
+                                    int shown;
 
-                  @Override
-                  public void show() {
-                      shown++;
-                      super.show();
-                  }
-              }
-              """
-          )
+                                    @Override
+                                    public void show() {
+                                        shown++;
+                                        super.show();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void callsReachingAnOverrideAreReplacedButItsSuperCallsAreKept() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.awt.Dialog;
-              import java.awt.Frame;
+                //language=java
+                java(
+                        """
+                                import java.awt.Dialog;
+                                import java.awt.Frame;
 
-              class CenteredDialog extends Dialog {
-                  CenteredDialog(Frame owner) {
-                      super(owner);
-                  }
+                                class CenteredDialog extends Dialog {
+                                    CenteredDialog(Frame owner) {
+                                        super(owner);
+                                    }
 
-                  @Override
-                  public void show() {
-                      setLocationRelativeTo(getOwner());
-                      super.show();
-                  }
+                                    @Override
+                                    public void show() {
+                                        setLocationRelativeTo(getOwner());
+                                        super.show();
+                                    }
 
-                  void showUncentered() {
-                      super.show();
-                  }
-              }
-              """
-          ),
-          //language=java
-          java(
-            """
-              class Test {
-                  void open(CenteredDialog dialog) {
-                      dialog.show();
-                  }
-              }
-              """,
-            """
-              class Test {
-                  void open(CenteredDialog dialog) {
-                      dialog.setVisible(true);
-                  }
-              }
-              """
-          )
+                                    void showUncentered() {
+                                        super.show();
+                                    }
+                                }
+                                """
+                ),
+                //language=java
+                java(
+                        """
+                                class Test {
+                                    void open(CenteredDialog dialog) {
+                                        dialog.show();
+                                    }
+                                }
+                                """,
+                        """
+                                class Test {
+                                    void open(CenteredDialog dialog) {
+                                        dialog.setVisible(true);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void sizePreferredSizeAndComponentCount() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.awt.Panel;
+                //language=java
+                java(
+                        """
+                                import java.awt.Panel;
 
-              class Test {
-                  void layout(Panel panel) {
-                      panel.size();
-                      panel.preferredSize();
-                      panel.countComponents();
-                  }
-              }
-              """,
-            """
-              import java.awt.Panel;
+                                class Test {
+                                    void layout(Panel panel) {
+                                        panel.size();
+                                        panel.preferredSize();
+                                        panel.countComponents();
+                                    }
+                                }
+                                """,
+                        """
+                                import java.awt.Panel;
 
-              class Test {
-                  void layout(Panel panel) {
-                      panel.getSize();
-                      panel.getPreferredSize();
-                      panel.getComponentCount();
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void layout(Panel panel) {
+                                        panel.getSize();
+                                        panel.getPreferredSize();
+                                        panel.getComponentCount();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void keepSizeSuperCallsThatWouldReachSubclassOverrides() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.awt.Dimension;
-              import java.awt.Panel;
+                //language=java
+                java(
+                        """
+                                import java.awt.Dimension;
+                                import java.awt.Panel;
 
-              class Base extends Panel {
-                  @Override
-                  public Dimension size() {
-                      return super.size();
-                  }
-              }
-              """
-          ),
-          //language=java
-          java(
-            """
-              class Test {
-                  void layout(Base base) {
-                      base.size();
-                  }
-              }
-              """,
-            """
-              class Test {
-                  void layout(Base base) {
-                      base.getSize();
-                  }
-              }
-              """
-          )
+                                class Base extends Panel {
+                                    @Override
+                                    public Dimension size() {
+                                        return super.size();
+                                    }
+                                }
+                                """
+                ),
+                //language=java
+                java(
+                        """
+                                class Test {
+                                    void layout(Base base) {
+                                        base.size();
+                                    }
+                                }
+                                """,
+                        """
+                                class Test {
+                                    void layout(Base base) {
+                                        base.getSize();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void keepShowOutsideOfAwt() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class Popup {
-                  void show() {
-                  }
+                //language=java
+                java(
+                        """
+                                class Popup {
+                                    void show() {
+                                    }
 
-                  void hide() {
-                  }
+                                    void hide() {
+                                    }
 
-                  void toggle() {
-                      show();
-                      hide();
-                  }
-              }
-              """
-          )
+                                    void toggle() {
+                                        show();
+                                        hide();
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

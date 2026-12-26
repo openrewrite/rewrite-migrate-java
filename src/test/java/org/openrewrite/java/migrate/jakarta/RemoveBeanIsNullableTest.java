@@ -28,39 +28,39 @@ class RemoveBeanIsNullableTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new RemoveBeanIsNullable())
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "jakarta.enterprise.cdi-api-3.0.1"));
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "jakarta.enterprise.cdi-api-3.0.1"));
     }
 
     @DocumentExample
     @Test
     void removeBeanIsNullable() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import jakarta.enterprise.inject.spi.Bean;
+                //language=java
+                java(
+                        """
+                                import jakarta.enterprise.inject.spi.Bean;
 
-              class Test {
-                  void test(Bean<?> bean) {
-                      if (bean.isNullable()) {
-                          System.out.println("is null");
-                      } else {
-                          System.out.println("not null");
-                      }
-                  }
-              }
-              """,
-            """
-              import jakarta.enterprise.inject.spi.Bean;
+                                class Test {
+                                    void test(Bean<?> bean) {
+                                        if (bean.isNullable()) {
+                                            System.out.println("is null");
+                                        } else {
+                                            System.out.println("not null");
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                import jakarta.enterprise.inject.spi.Bean;
 
-              class Test {
-                  void test(Bean<?> bean) {
-                      System.out.println("not null");
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void test(Bean<?> bean) {
+                                        System.out.println("not null");
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

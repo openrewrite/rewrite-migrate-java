@@ -32,54 +32,54 @@ class JakartaFacesCompositeLibraryNamespacesTest implements RewriteTest {
     @Test
     void migrateLibraryNamespaces() {
         rewriteRun(
-          //language=xml
-          xml(
-            """
-              <ui:composition xmlns:ui="jakarta.faces.facelets"
-                              xmlns:my="http://xmlns.jcp.org/jsf/composite/components"
-                              xmlns:old="http://java.sun.com/jsf/composite/legacy/widgets">
-                  <my:widget/>
-                  <old:widget/>
-              </ui:composition>
-              """,
-            """
-              <ui:composition xmlns:ui="jakarta.faces.facelets"
-                              xmlns:my="jakarta.faces.composite/components"
-                              xmlns:old="jakarta.faces.composite/legacy/widgets">
-                  <my:widget/>
-                  <old:widget/>
-              </ui:composition>
-              """,
-            spec -> spec.path("src/main/webapp/page.xhtml")
-          )
+                //language=xml
+                xml(
+                        """
+                                <ui:composition xmlns:ui="jakarta.faces.facelets"
+                                                xmlns:my="http://xmlns.jcp.org/jsf/composite/components"
+                                                xmlns:old="http://java.sun.com/jsf/composite/legacy/widgets">
+                                    <my:widget/>
+                                    <old:widget/>
+                                </ui:composition>
+                                """,
+                        """
+                                <ui:composition xmlns:ui="jakarta.faces.facelets"
+                                                xmlns:my="jakarta.faces.composite/components"
+                                                xmlns:old="jakarta.faces.composite/legacy/widgets">
+                                    <my:widget/>
+                                    <old:widget/>
+                                </ui:composition>
+                                """,
+                        spec -> spec.path("src/main/webapp/page.xhtml")
+                )
         );
     }
 
     @Test
     void leaveCompositeTagLibraryAndOtherAttributes() {
         rewriteRun(
-          //language=xml
-          xml(
-            """
-              <ui:component xmlns:ui="http://xmlns.jcp.org/jsf/facelets" xmlns:cc="http://xmlns.jcp.org/jsf/composite">
-                  <a href="http://xmlns.jcp.org/jsf/composite/components">composite components</a>
-              </ui:component>
-              """,
-            spec -> spec.path("src/main/webapp/resources/components/widget.xhtml")
-          )
+                //language=xml
+                xml(
+                        """
+                                <ui:component xmlns:ui="http://xmlns.jcp.org/jsf/facelets" xmlns:cc="http://xmlns.jcp.org/jsf/composite">
+                                    <a href="http://xmlns.jcp.org/jsf/composite/components">composite components</a>
+                                </ui:component>
+                                """,
+                        spec -> spec.path("src/main/webapp/resources/components/widget.xhtml")
+                )
         );
     }
 
     @Test
     void leaveOtherXmlFiles() {
         rewriteRun(
-          //language=xml
-          xml(
-            """
-              <facelet-taglib xmlns:my="http://xmlns.jcp.org/jsf/composite/components"/>
-              """,
-            spec -> spec.path("src/main/webapp/WEB-INF/my.taglib.xml")
-          )
+                //language=xml
+                xml(
+                        """
+                                <facelet-taglib xmlns:my="http://xmlns.jcp.org/jsf/composite/components"/>
+                                """,
+                        spec -> spec.path("src/main/webapp/WEB-INF/my.taglib.xml")
+                )
         );
     }
 }

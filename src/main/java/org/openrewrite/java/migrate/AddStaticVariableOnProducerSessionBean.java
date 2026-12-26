@@ -62,9 +62,9 @@ public class AddStaticVariableOnProducerSessionBean extends ScanningRecipe<Set<S
                                 String className = ejbClassTag.getValue().orElse(null);
                                 String sessionType = sessionTag.getValue().orElse(null);
                                 if (className != null &&
-                                    ("Singleton".equalsIgnoreCase(sessionType) ||
-                                     "Stateless".equalsIgnoreCase(sessionType) ||
-                                     "Stateful".equalsIgnoreCase(sessionType))) {
+                                        ("Singleton".equalsIgnoreCase(sessionType) ||
+                                                "Stateless".equalsIgnoreCase(sessionType) ||
+                                                "Stateful".equalsIgnoreCase(sessionType))) {
                                     acc.add(className);
                                 }
                             }
@@ -82,8 +82,8 @@ public class AddStaticVariableOnProducerSessionBean extends ScanningRecipe<Set<S
                     @Override
                     public J.VariableDeclarations visitVariableDeclarations(J.VariableDeclarations multiVariable, ExecutionContext ctx) {
                         if (!multiVariable.hasModifier(J.Modifier.Type.Static) &&
-                            hasAnnotation(multiVariable, "@jakarta.enterprise.inject.Produces") &&
-                            (isInSessionBean() || isInXml())) {
+                                hasAnnotation(multiVariable, "@jakarta.enterprise.inject.Produces") &&
+                                (isInSessionBean() || isInXml())) {
                             return multiVariable.withModifiers(ListUtils.concat(multiVariable.getModifiers(),
                                     new J.Modifier(Tree.randomId(), Space.SINGLE_SPACE, Markers.EMPTY, null, J.Modifier.Type.Static, emptyList())));
                         }
@@ -96,8 +96,8 @@ public class AddStaticVariableOnProducerSessionBean extends ScanningRecipe<Set<S
                             return false;
                         }
                         return hasAnnotation(parentClass, "@jakarta.ejb.Singleton") ||
-                               hasAnnotation(parentClass, "@jakarta.ejb.Stateful") ||
-                               hasAnnotation(parentClass, "@jakarta.ejb.Stateless");
+                                hasAnnotation(parentClass, "@jakarta.ejb.Stateful") ||
+                                hasAnnotation(parentClass, "@jakarta.ejb.Stateless");
                     }
 
                     private boolean isInXml() {

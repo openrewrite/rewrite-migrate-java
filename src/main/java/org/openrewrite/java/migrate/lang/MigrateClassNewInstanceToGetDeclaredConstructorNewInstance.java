@@ -43,7 +43,7 @@ public class MigrateClassNewInstanceToGetDeclaredConstructorNewInstance extends 
     final String description = "Use `Class#getDeclaredConstructor().newInstance()` instead of the deprecated `Class#newInstance()` in Java 9 or higher.";
 
     @Getter
-    final Set<String> tags = singleton( "deprecated" );
+    final Set<String> tags = singleton("deprecated");
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
@@ -65,7 +65,7 @@ public class MigrateClassNewInstanceToGetDeclaredConstructorNewInstance extends 
                 J.Try.Catch catch_ = getCursor().firstEnclosing(J.Try.Catch.class);
                 J.MethodDeclaration md = getCursor().firstEnclosing(J.MethodDeclaration.class);
                 if ((catch_ == null && tri != null && tri.getCatches().stream().anyMatch(c -> isExceptionType(c.getParameter().getType()))) ||
-                    (md != null && md.getThrows() != null && md.getThrows().stream().anyMatch(nt -> isExceptionType(nt.getType())))) {
+                        (md != null && md.getThrows() != null && md.getThrows().stream().anyMatch(nt -> isExceptionType(nt.getType())))) {
                     mi = JavaTemplate.apply("#{any()}.getDeclaredConstructor().newInstance()",
                             updateCursor(mi), mi.getCoordinates().replace(), mi.getSelect());
                 }
@@ -75,7 +75,7 @@ public class MigrateClassNewInstanceToGetDeclaredConstructorNewInstance extends 
 
         private boolean isExceptionType(@Nullable JavaType type) {
             return TypeUtils.isOfType(type, exType) ||
-                   TypeUtils.isOfType(type, thType);
+                    TypeUtils.isOfType(type, thType);
         }
     }
 }

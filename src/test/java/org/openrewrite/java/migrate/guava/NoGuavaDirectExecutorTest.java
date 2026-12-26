@@ -28,8 +28,8 @@ class NoGuavaDirectExecutorTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipe(new NoGuavaDirectExecutor())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"));
+                .recipe(new NoGuavaDirectExecutor())
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"));
     }
 
     @DocumentExample
@@ -37,23 +37,23 @@ class NoGuavaDirectExecutorTest implements RewriteTest {
     void noDirectExecutor() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.concurrent.Executor;
-              import com.google.common.util.concurrent.MoreExecutors;
+                java(
+                        """
+                                import java.util.concurrent.Executor;
+                                import com.google.common.util.concurrent.MoreExecutors;
 
-              class Test {
-                  Executor executor = MoreExecutors.directExecutor();
-              }
-              """,
-            """
-              import java.util.concurrent.Executor;
+                                class Test {
+                                    Executor executor = MoreExecutors.directExecutor();
+                                }
+                                """,
+                        """
+                                import java.util.concurrent.Executor;
 
-              class Test {
-                  Executor executor = Runnable::run;
-              }
-              """
-          )
+                                class Test {
+                                    Executor executor = Runnable::run;
+                                }
+                                """
+                )
         );
     }
 }

@@ -36,50 +36,50 @@ class JavaBestPracticesTest implements RewriteTest {
     @Test
     void updateCompilerVersion() {
         rewriteRun(
-          mavenProject("project",
-            //language=xml
-            pomXml(
-              """
-                <project>
-                    <groupId>com.mycompany.app</groupId>
-                    <artifactId>my-app</artifactId>
-                    <version>1</version>
-                    <properties>
-                        <maven.compiler.release>17</maven.compiler.release>
-                    </properties>
-                </project>
-                """,
-              """
-                <project>
-                    <groupId>com.mycompany.app</groupId>
-                    <artifactId>my-app</artifactId>
-                    <version>1</version>
-                    <properties>
-                        <maven.compiler.release>25</maven.compiler.release>
-                    </properties>
-                </project>
-                """
-            )
-          )
+                mavenProject("project",
+                        //language=xml
+                        pomXml(
+                                """
+                                        <project>
+                                            <groupId>com.mycompany.app</groupId>
+                                            <artifactId>my-app</artifactId>
+                                            <version>1</version>
+                                            <properties>
+                                                <maven.compiler.release>17</maven.compiler.release>
+                                            </properties>
+                                        </project>
+                                        """,
+                                """
+                                        <project>
+                                            <groupId>com.mycompany.app</groupId>
+                                            <artifactId>my-app</artifactId>
+                                            <version>1</version>
+                                            <properties>
+                                                <maven.compiler.release>25</maven.compiler.release>
+                                            </properties>
+                                        </project>
+                                        """
+                        )
+                )
         );
     }
 
     @Test
     void keepExplicitPrimitiveAndStringTypes() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class A {
-                  int length(int n) {
-                      int factor = 2;
-                      String unit = "px";
-                      return (n * factor + unit).length();
-                  }
-              }
-              """,
-            spec -> spec.markers(javaVersion(25))
-          )
+                //language=java
+                java(
+                        """
+                                class A {
+                                    int length(int n) {
+                                        int factor = 2;
+                                        String unit = "px";
+                                        return (n * factor + unit).length();
+                                    }
+                                }
+                                """,
+                        spec -> spec.markers(javaVersion(25))
+                )
         );
     }
 }

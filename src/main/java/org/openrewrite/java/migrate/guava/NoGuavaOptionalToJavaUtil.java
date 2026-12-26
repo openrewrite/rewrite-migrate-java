@@ -39,7 +39,7 @@ public class NoGuavaOptionalToJavaUtil extends Recipe {
     final String description = "Remove calls to `com.google.common.base.Optional#toJavaUtil()`.";
 
     @Getter
-    final Set<String> tags = new HashSet<>( Arrays.asList( "RSPEC-S4738", "guava" ) );
+    final Set<String> tags = new HashSet<>(Arrays.asList("RSPEC-S4738", "guava"));
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {

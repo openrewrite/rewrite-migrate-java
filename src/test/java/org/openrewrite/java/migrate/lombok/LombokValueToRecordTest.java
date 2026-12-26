@@ -31,14 +31,14 @@ class LombokValueToRecordTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new LombokValueToRecord(false))
-          .allSources(s -> s.markers(javaVersion(17)))
-          .parser(JavaParser.fromJavaVersion()
-            .classpath(
-              "lombok",
-              "jackson-annotations",
-              "jackson-core"
-            )
-          );
+                .allSources(s -> s.markers(javaVersion(17)))
+                .parser(JavaParser.fromJavaVersion()
+                        .classpath(
+                                "lombok",
+                                "jackson-annotations",
+                                "jackson-core"
+                        )
+                );
     }
 
     @DocumentExample
@@ -47,59 +47,59 @@ class LombokValueToRecordTest implements RewriteTest {
     void convertOnlyValueAnnotatedClassWithoutDefaultValuesToRecord() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package example;
+                java(
+                        """
+                                package example;
 
-              import lombok.Value;
+                                import lombok.Value;
 
-              @Value
-              public class A {
-                  String test;
-              }
-              """,
-            """
-              package example;
+                                @Value
+                                public class A {
+                                    String test;
+                                }
+                                """,
+                        """
+                                package example;
 
-              public record A(
-                      String test) {
-              }
-              """
-          ),
-          java(
-            """
-              package example;
+                                public record A(
+                                        String test) {
+                                }
+                                """
+                ),
+                java(
+                        """
+                                package example;
 
-              public class UserOfA {
+                                public class UserOfA {
 
-                  private final A record;
+                                    private final A record;
 
-                  public UserOfA() {
-                      this.record = new A("some value");
-                  }
+                                    public UserOfA() {
+                                        this.record = new A("some value");
+                                    }
 
-                  public String getRecordValue() {
-                      return record.getTest();
-                  }
-              }
-              """,
-            """
-              package example;
+                                    public String getRecordValue() {
+                                        return record.getTest();
+                                    }
+                                }
+                                """,
+                        """
+                                package example;
 
-              public class UserOfA {
+                                public class UserOfA {
 
-                  private final A record;
+                                    private final A record;
 
-                  public UserOfA() {
-                      this.record = new A("some value");
-                  }
+                                    public UserOfA() {
+                                        this.record = new A("some value");
+                                    }
 
-                  public String getRecordValue() {
-                      return record.test();
-                  }
-              }
-              """
-          )
+                                    public String getRecordValue() {
+                                        return record.test();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -107,33 +107,33 @@ class LombokValueToRecordTest implements RewriteTest {
     void valueAnnotatedClassWithUseExactOptionKeepsLombokToString() {
         //language=java
         rewriteRun(
-          s -> s.recipe(new LombokValueToRecord(true)),
-          java(
-            """
-              import lombok.Value;
+                s -> s.recipe(new LombokValueToRecord(true)),
+                java(
+                        """
+                                import lombok.Value;
 
-              @Value
-              public class Test {
-                  String field1;
+                                @Value
+                                public class Test {
+                                    String field1;
 
-                  String field2;
-              }
-              """,
-            """
-              public record Test(
-                      String field1,
+                                    String field2;
+                                }
+                                """,
+                        """
+                                public record Test(
+                                        String field1,
 
-                      String field2) {
-                  @Override
-                  public String toString() {
-                      return "Test(" +
-                              "field1=" + field1 + ", " +
-                              "field2=" + field2 +
-                              ")";
-                  }
-              }
-              """
-          )
+                                        String field2) {
+                                    @Override
+                                    public String toString() {
+                                        return "Test(" +
+                                                "field1=" + field1 + ", " +
+                                                "field2=" + field2 +
+                                                ")";
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -141,41 +141,41 @@ class LombokValueToRecordTest implements RewriteTest {
     void onlyRemoveAnnotationFromRecords() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package example;
+                java(
+                        """
+                                package example;
 
-              import lombok.ToString;
-              import lombok.Value;
+                                import lombok.ToString;
+                                import lombok.Value;
 
-              @Value
-              public class A {
-                  String test;
-              }
+                                @Value
+                                public class A {
+                                    String test;
+                                }
 
-              @Value
-              @ToString
-              public class B {
-                  String test;
-              }
-              """,
-            """
-              package example;
+                                @Value
+                                @ToString
+                                public class B {
+                                    String test;
+                                }
+                                """,
+                        """
+                                package example;
 
-              import lombok.ToString;
-              import lombok.Value;
+                                import lombok.ToString;
+                                import lombok.Value;
 
-              public record A(
-                      String test) {
-              }
+                                public record A(
+                                        String test) {
+                                }
 
-              @Value
-              @ToString
-              public class B {
-                  String test;
-              }
-              """
-          )
+                                @Value
+                                @ToString
+                                public class B {
+                                    String test;
+                                }
+                                """
+                )
         );
     }
 
@@ -183,29 +183,29 @@ class LombokValueToRecordTest implements RewriteTest {
     void innerRecordsNotStatic() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package example;
+                java(
+                        """
+                                package example;
 
-              import lombok.Value;
+                                import lombok.Value;
 
-              public class A {
-                  @Value
-                  static class B {
-                      String test;
-                  }
-              }
-              """,
-            """
-              package example;
+                                public class A {
+                                    @Value
+                                    static class B {
+                                        String test;
+                                    }
+                                }
+                                """,
+                        """
+                                package example;
 
-              public class A {
-                  record B(
-                          String test) {
-                  }
-              }
-              """
-          )
+                                public class A {
+                                    record B(
+                                            String test) {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -213,28 +213,28 @@ class LombokValueToRecordTest implements RewriteTest {
     void interfaceIsImplementedThatDoesNotDefineFieldGetter() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package example;
+                java(
+                        """
+                                package example;
 
-              import lombok.Value;
-              import java.io.Serializable;
+                                import lombok.Value;
+                                import java.io.Serializable;
 
-              @Value
-              public class A implements Serializable {
-                  String test;
-              }
-              """,
-            """
-              package example;
+                                @Value
+                                public class A implements Serializable {
+                                    String test;
+                                }
+                                """,
+                        """
+                                package example;
 
-              import java.io.Serializable;
+                                import java.io.Serializable;
 
-              public record A(
-                      String test) implements Serializable {
-              }
-              """
-          )
+                                public record A(
+                                        String test) implements Serializable {
+                                }
+                                """
+                )
         );
     }
 
@@ -242,32 +242,32 @@ class LombokValueToRecordTest implements RewriteTest {
     void plainLombokBuilder() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package example;
+                java(
+                        """
+                                package example;
 
-              import lombok.Value;
-              import lombok.Builder;
-              import java.io.Serializable;
+                                import lombok.Value;
+                                import lombok.Builder;
+                                import java.io.Serializable;
 
-              @Value
-              @Builder
-              public class A implements Serializable {
-                  String test;
-              }
-              """,
-            """
-              package example;
+                                @Value
+                                @Builder
+                                public class A implements Serializable {
+                                    String test;
+                                }
+                                """,
+                        """
+                                package example;
 
-              import lombok.Builder;
-              import java.io.Serializable;
+                                import lombok.Builder;
+                                import java.io.Serializable;
 
-              @Builder
-              public record A(
-                      String test) implements Serializable {
-              }
-              """
-          )
+                                @Builder
+                                public record A(
+                                        String test) implements Serializable {
+                                }
+                                """
+                )
         );
     }
 
@@ -276,36 +276,36 @@ class LombokValueToRecordTest implements RewriteTest {
     void booleanFieldWithIsGetter() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import lombok.Value;
+                java(
+                        """
+                                import lombok.Value;
 
-              @Value
-              public class Foo {
-                  boolean bar;
-              }
-              """,
-            """
-              public record Foo(
-                      boolean bar) {
-              }"""
-          ),
-          java(
-            """
-              public class Baz {
-                  public void baz(Foo foo) {
-                      foo.isBar();
-                  }
-              }
-              """,
-            """
-              public class Baz {
-                  public void baz(Foo foo) {
-                      foo.bar();
-                  }
-              }
-              """
-          )
+                                @Value
+                                public class Foo {
+                                    boolean bar;
+                                }
+                                """,
+                        """
+                                public record Foo(
+                                        boolean bar) {
+                                }"""
+                ),
+                java(
+                        """
+                                public class Baz {
+                                    public void baz(Foo foo) {
+                                        foo.isBar();
+                                    }
+                                }
+                                """,
+                        """
+                                public class Baz {
+                                    public void baz(Foo foo) {
+                                        foo.bar();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -314,45 +314,45 @@ class LombokValueToRecordTest implements RewriteTest {
     void multipleBooleanFields() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import lombok.Value;
+                java(
+                        """
+                                import lombok.Value;
 
-              @Value
-              public class Config {
-                  boolean enabled;
-                  Boolean active;
-                  String name;
-              }
-              """,
-            """
-              public record Config(
-                      boolean enabled,
-                      Boolean active,
-                      String name) {
-              }
-              """
-          ),
-          java(
-            """
-              public class ConfigUser {
-                  public void useConfig(Config config) {
-                      if (config.isEnabled() && config.getActive()) {
-                          System.out.println(config.getName());
-                      }
-                  }
-              }
-              """,
-            """
-              public class ConfigUser {
-                  public void useConfig(Config config) {
-                      if (config.enabled() && config.active()) {
-                          System.out.println(config.name());
-                      }
-                  }
-              }
-              """
-          )
+                                @Value
+                                public class Config {
+                                    boolean enabled;
+                                    Boolean active;
+                                    String name;
+                                }
+                                """,
+                        """
+                                public record Config(
+                                        boolean enabled,
+                                        Boolean active,
+                                        String name) {
+                                }
+                                """
+                ),
+                java(
+                        """
+                                public class ConfigUser {
+                                    public void useConfig(Config config) {
+                                        if (config.isEnabled() && config.getActive()) {
+                                            System.out.println(config.getName());
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                public class ConfigUser {
+                                    public void useConfig(Config config) {
+                                        if (config.enabled() && config.active()) {
+                                            System.out.println(config.name());
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -361,38 +361,38 @@ class LombokValueToRecordTest implements RewriteTest {
     void methodReferences() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import lombok.Value;
-              import java.util.function.Supplier;
+                java(
+                        """
+                                import lombok.Value;
+                                import java.util.function.Supplier;
 
-              @Value
-              class A {
-                  String test;
-              }
+                                @Value
+                                class A {
+                                    String test;
+                                }
 
-              class Using {
-                 Supplier<String> usingMethodReference() {
-                    A a = new A("foo");
-                    return a::getTest;
-                }
-              }
-              """,
-            """
-              import java.util.function.Supplier;
+                                class Using {
+                                   Supplier<String> usingMethodReference() {
+                                      A a = new A("foo");
+                                      return a::getTest;
+                                  }
+                                }
+                                """,
+                        """
+                                import java.util.function.Supplier;
 
-              record A(
-                      String test) {
-              }
+                                record A(
+                                        String test) {
+                                }
 
-              class Using {
-                 Supplier<String> usingMethodReference() {
-                    A a = new A("foo");
-                    return a::test;
-                }
-              }
-              """
-          )
+                                class Using {
+                                   Supplier<String> usingMethodReference() {
+                                      A a = new A("foo");
+                                      return a::test;
+                                  }
+                                }
+                                """
+                )
         );
     }
 
@@ -402,20 +402,20 @@ class LombokValueToRecordTest implements RewriteTest {
         void classWithExplicitConstructor() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import lombok.Value;
+                    java(
+                            """
+                                    import lombok.Value;
 
-                  @Value
-                  public class A {
-                     String test;
+                                    @Value
+                                    public class A {
+                                       String test;
 
-                     public A() {
-                         this.test = "test";
-                     }
-                  }
-                  """
-              )
+                                       public A() {
+                                           this.test = "test";
+                                       }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -423,19 +423,19 @@ class LombokValueToRecordTest implements RewriteTest {
         void classWithFieldAnnotations() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import com.fasterxml.jackson.annotation.JsonProperty;
-                  import lombok.Value;
+                    java(
+                            """
+                                    import com.fasterxml.jackson.annotation.JsonProperty;
+                                    import lombok.Value;
 
-                  @Value
-                  public class A {
+                                    @Value
+                                    public class A {
 
-                     @JsonProperty
-                     String test;
-                  }
-                  """
-              )
+                                       @JsonProperty
+                                       String test;
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -443,20 +443,20 @@ class LombokValueToRecordTest implements RewriteTest {
         void classWithExplicitMethods() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import lombok.Value;
+                    java(
+                            """
+                                    import lombok.Value;
 
-                  @Value
-                  public class A {
-                     String test;
+                                    @Value
+                                    public class A {
+                                       String test;
 
-                     public String getTest() {
-                         return test;
-                     }
-                  }
-                  """
-              )
+                                       public String getTest() {
+                                           return test;
+                                       }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -464,16 +464,16 @@ class LombokValueToRecordTest implements RewriteTest {
         void genericClass() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import lombok.Value;
+                    java(
+                            """
+                                    import lombok.Value;
 
-                  @Value
-                  public class A<T extends Object> {
-                     T test;
-                  }
-                  """
-              )
+                                    @Value
+                                    public class A<T extends Object> {
+                                       T test;
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -481,19 +481,19 @@ class LombokValueToRecordTest implements RewriteTest {
         void nonJava17Class() {
             //language=java
             rewriteRun(
-              version(
-                java(
-                  """
-                    import lombok.Value;
+                    version(
+                            java(
+                                    """
+                                            import lombok.Value;
 
-                    @Value
-                    public class A {
-                        String test;
-                    }
-                    """
-                ),
-                11
-              )
+                                            @Value
+                                            public class A {
+                                                String test;
+                                            }
+                                            """
+                            ),
+                            11
+                    )
             );
         }
 
@@ -501,18 +501,18 @@ class LombokValueToRecordTest implements RewriteTest {
         void classWithMultipleLombokAnnotations() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import lombok.Value;
-                  import lombok.experimental.Accessors;
+                    java(
+                            """
+                                    import lombok.Value;
+                                    import lombok.experimental.Accessors;
 
-                  @Value
-                  @Accessors(fluent = true)
-                  public class A {
-                      String test;
-                  }
-                  """
-              )
+                                    @Value
+                                    @Accessors(fluent = true)
+                                    public class A {
+                                        String test;
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -520,12 +520,12 @@ class LombokValueToRecordTest implements RewriteTest {
         void existingRecordsAreUnchanged() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  public record A(String test) {
-                  }
-                  """
-              )
+                    java(
+                            """
+                                    public record A(String test) {
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -533,17 +533,17 @@ class LombokValueToRecordTest implements RewriteTest {
         void classWithStaticField() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import lombok.Value;
+                    java(
+                            """
+                                    import lombok.Value;
 
-                  @Value
-                  public class A {
-                      static String disqualifyingField;
-                      String test;
-                  }
-                  """
-              )
+                                    @Value
+                                    public class A {
+                                        static String disqualifyingField;
+                                        String test;
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -551,20 +551,20 @@ class LombokValueToRecordTest implements RewriteTest {
         void nonStaticInnerClass() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  package example;
+                    java(
+                            """
+                                    package example;
 
-                  import lombok.Value;
+                                    import lombok.Value;
 
-                  public class A {
-                      @Value
-                      class B {
-                          String test;
-                      }
-                  }
-                  """
-              )
+                                    public class A {
+                                        @Value
+                                        class B {
+                                            String test;
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -572,18 +572,18 @@ class LombokValueToRecordTest implements RewriteTest {
         void staticConstructor() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  package example;
+                    java(
+                            """
+                                    package example;
 
-                  import lombok.Value;
+                                    import lombok.Value;
 
-                  @Value(staticConstructor = "of")
-                  public class A {
-                      String test;
-                  }
-                  """
-              )
+                                    @Value(staticConstructor = "of")
+                                    public class A {
+                                        String test;
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -591,22 +591,22 @@ class LombokValueToRecordTest implements RewriteTest {
         void classImplementingConflictingInterface() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  package example;
+                    java(
+                            """
+                                    package example;
 
-                  import lombok.Value;
+                                    import lombok.Value;
 
-                  interface I {
-                      String getTest();
-                  }
+                                    interface I {
+                                        String getTest();
+                                    }
 
-                  @Value
-                  public class A implements I {
-                      String test;
-                  }
-                  """
-              )
+                                    @Value
+                                    public class A implements I {
+                                        String test;
+                                    }
+                                    """
+                    )
             );
 
         }
@@ -615,25 +615,25 @@ class LombokValueToRecordTest implements RewriteTest {
         void classImplementingConflictingInterfaceWithInheritance() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  package example;
+                    java(
+                            """
+                                    package example;
 
-                  import lombok.Value;
+                                    import lombok.Value;
 
-                  interface I {
-                      String getTest();
-                  }
+                                    interface I {
+                                        String getTest();
+                                    }
 
-                  interface J extends I {
-                  }
+                                    interface J extends I {
+                                    }
 
-                  @Value
-                  public class A implements J {
-                      String test;
-                  }
-                  """
-              )
+                                    @Value
+                                    public class A implements J {
+                                        String test;
+                                    }
+                                    """
+                    )
             );
 
         }

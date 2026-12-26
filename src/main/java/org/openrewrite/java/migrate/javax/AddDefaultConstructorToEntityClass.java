@@ -45,7 +45,7 @@ public class AddDefaultConstructorToEntityClass extends Recipe {
                     public J.ClassDeclaration visitClassDeclaration(J.ClassDeclaration classDecl, ExecutionContext ctx) {
                         // Exit if class not annotated with either @Entity or @MappedSuperclass
                         if (FindAnnotations.find(classDecl, "javax.persistence.Entity").isEmpty() &&
-                            FindAnnotations.find(classDecl, "javax.persistence.MappedSuperclass").isEmpty()) {
+                                FindAnnotations.find(classDecl, "javax.persistence.MappedSuperclass").isEmpty()) {
                             return classDecl;
                         }
 

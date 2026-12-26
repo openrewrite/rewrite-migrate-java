@@ -50,7 +50,7 @@ public class LombokOnXToOnX_ extends Recipe {
             "using `onX_`. For example, `@Getter(onMethod=@__({@Id}))` becomes `@Getter(onMethod_={@Id})`.";
 
     @Getter
-    final Set<String> tags = singleton( "lombok" );
+    final Set<String> tags = singleton("lombok");
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {

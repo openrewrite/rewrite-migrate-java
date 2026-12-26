@@ -28,7 +28,7 @@ class UseVarForGenericsConstructorsTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new UseVarForGenericsConstructors())
-          .allSources(s -> s.markers(javaVersion(10)));
+                .allSources(s -> s.markers(javaVersion(10)));
     }
 
     @Nested
@@ -38,18 +38,18 @@ class UseVarForGenericsConstructorsTest implements RewriteTest {
         void boundedGenerics() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.util.List;
-                  import java.util.ArrayList;
+                    java(
+                            """
+                                    import java.util.List;
+                                    import java.util.ArrayList;
 
-                  class A {
-                      void generic() {
-                          List<? extends String> lst = new ArrayList<>();
-                      }
-                  }
-                  """
-              )
+                                    class A {
+                                        void generic() {
+                                            List<? extends String> lst = new ArrayList<>();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -57,18 +57,18 @@ class UseVarForGenericsConstructorsTest implements RewriteTest {
         void unboundedGenerics() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.util.List;
-                  import java.util.ArrayList;
+                    java(
+                            """
+                                    import java.util.List;
+                                    import java.util.ArrayList;
 
-                  class A {
-                      void generic() {
-                          List<?> lst = new ArrayList<>();
-                      }
-                  }
-                  """
-              )
+                                    class A {
+                                        void generic() {
+                                            List<?> lst = new ArrayList<>();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -76,20 +76,20 @@ class UseVarForGenericsConstructorsTest implements RewriteTest {
         void twoParamsWithBounds() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.util.Map;
-                  import java.util.LinkedHashMap;
+                    java(
+                            """
+                                    import java.util.Map;
+                                    import java.util.LinkedHashMap;
 
-                  class AbstractOAuth2Configurer {}
+                                    class AbstractOAuth2Configurer {}
 
-                  class A {
-                      void twoParams() {
-                          Map<Class<? extends AbstractOAuth2Configurer>, AbstractOAuth2Configurer> configurers = new LinkedHashMap<>();
-                      }
-                  }
-                  """
-              )
+                                    class A {
+                                        void twoParams() {
+                                            Map<Class<? extends AbstractOAuth2Configurer>, AbstractOAuth2Configurer> configurers = new LinkedHashMap<>();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -97,17 +97,17 @@ class UseVarForGenericsConstructorsTest implements RewriteTest {
         void forEmptyFactoryMethod() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.util.List;
+                    java(
+                            """
+                                    import java.util.List;
 
-                  class A {
-                    void m() {
-                        List<String> strs = List.of();
-                    }
-                  }
-                  """
-              )
+                                    class A {
+                                      void m() {
+                                          List<String> strs = List.of();
+                                      }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -116,17 +116,17 @@ class UseVarForGenericsConstructorsTest implements RewriteTest {
             // this one is handled by UseVarForMethodInvocations
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.util.List;
+                    java(
+                            """
+                                    import java.util.List;
 
-                  class A {
-                    void m() {
-                        List<String> strs = List.of("one", "two");
-                    }
-                  }
-                  """
-              )
+                                    class A {
+                                      void m() {
+                                          List<String> strs = List.of("one", "two");
+                                      }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -134,18 +134,18 @@ class UseVarForGenericsConstructorsTest implements RewriteTest {
         void forEmptyDiamondOperators() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.util.List;
-                  import java.util.ArrayList;
+                    java(
+                            """
+                                    import java.util.List;
+                                    import java.util.ArrayList;
 
-                  class A {
-                    void m() {
-                        List strs = new ArrayList<>();
-                    }
-                  }
-                  """
-              )
+                                    class A {
+                                      void m() {
+                                          List strs = new ArrayList<>();
+                                      }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -154,18 +154,18 @@ class UseVarForGenericsConstructorsTest implements RewriteTest {
             //todo check if this may be possible!, We could transform ArrayList into ArrayList<String>
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.util.List;
-                  import java.util.ArrayList;
+                    java(
+                            """
+                                    import java.util.List;
+                                    import java.util.ArrayList;
 
-                  class A {
-                    void m() {
-                        List<String> strs = new ArrayList();
-                    }
-                  }
-                  """
-              )
+                                    class A {
+                                      void m() {
+                                          List<String> strs = new ArrayList();
+                                      }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -174,18 +174,18 @@ class UseVarForGenericsConstructorsTest implements RewriteTest {
             // this one fails for generics because it's covered by UseVarForObjects
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.util.List;
-                  import java.util.ArrayList;
+                    java(
+                            """
+                                    import java.util.List;
+                                    import java.util.ArrayList;
 
-                  class A {
-                    void m() {
-                        List strs = new ArrayList();
-                    }
-                  }
-                  """
-              )
+                                    class A {
+                                      void m() {
+                                          List strs = new ArrayList();
+                                      }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -194,25 +194,25 @@ class UseVarForGenericsConstructorsTest implements RewriteTest {
         void reassignedToSupertype() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.util.HashSet;
-                  import java.util.Set;
+                    java(
+                            """
+                                    import java.util.HashSet;
+                                    import java.util.Set;
 
-                  class A {
-                      Set<String> transfer(Set<String> in) {
-                          return in;
-                      }
+                                    class A {
+                                        Set<String> transfer(Set<String> in) {
+                                            return in;
+                                        }
 
-                      void m() {
-                          Set<String> currentFacts = new HashSet<>();
-                          for (int i = 0; i < 3; i++) {
-                              currentFacts = transfer(currentFacts);
-                          }
-                      }
-                  }
-                  """
-              )
+                                        void m() {
+                                            Set<String> currentFacts = new HashSet<>();
+                                            for (int i = 0; i < 3; i++) {
+                                                currentFacts = transfer(currentFacts);
+                                            }
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -221,33 +221,33 @@ class UseVarForGenericsConstructorsTest implements RewriteTest {
         void unrelatedTypeParameters() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.util.function.Predicate;
+                    java(
+                            """
+                                    import java.util.function.Predicate;
 
-                  class A {
-                      interface Validator<T> {
-                          boolean validate(T token);
-                      }
+                                    class A {
+                                        interface Validator<T> {
+                                            boolean validate(T token);
+                                        }
 
-                      static class Token {}
+                                        static class Token {}
 
-                      static class ClaimValidator<C> implements Validator<Token> {
-                          ClaimValidator(Predicate<C> test) {
-                          }
+                                        static class ClaimValidator<C> implements Validator<Token> {
+                                            ClaimValidator(Predicate<C> test) {
+                                            }
 
-                          @Override
-                          public boolean validate(Token token) {
-                              return true;
-                          }
-                      }
+                                            @Override
+                                            public boolean validate(Token token) {
+                                                return true;
+                                            }
+                                        }
 
-                      void m() {
-                          Validator<Token> issuer = new ClaimValidator<>(value -> value != null);
-                      }
-                  }
-                  """
-              )
+                                        void m() {
+                                            Validator<Token> issuer = new ClaimValidator<>(value -> value != null);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -255,20 +255,20 @@ class UseVarForGenericsConstructorsTest implements RewriteTest {
         void differentNumberOfTypeParameters() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.util.HashMap;
-                  import java.util.Map;
+                    java(
+                            """
+                                    import java.util.HashMap;
+                                    import java.util.Map;
 
-                  class A {
-                      static class StringKeyMap<V> extends HashMap<String, V> {}
+                                    class A {
+                                        static class StringKeyMap<V> extends HashMap<String, V> {}
 
-                      void m() {
-                          Map<String, Integer> map = new StringKeyMap<>();
-                      }
-                  }
-                  """
-              )
+                                        void m() {
+                                            Map<String, Integer> map = new StringKeyMap<>();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -276,20 +276,20 @@ class UseVarForGenericsConstructorsTest implements RewriteTest {
         void javaLowerThan10() {
             //language=java
             rewriteRun(
-              version(
-                java(
-                  """
-                    import java.util.List;
-                    import java.util.ArrayList;
+                    version(
+                            java(
+                                    """
+                                            import java.util.List;
+                                            import java.util.ArrayList;
 
-                    class A {
-                        void m() {
-                            List<String> strs = new ArrayList<>();
-                        }
-                    }
-                    """
-                ),
-                9)
+                                            class A {
+                                                void m() {
+                                                    List<String> strs = new ArrayList<>();
+                                                }
+                                            }
+                                            """
+                            ),
+                            9)
             );
         }
     }
@@ -304,27 +304,27 @@ class UseVarForGenericsConstructorsTest implements RewriteTest {
             void genericMethod() {
                 //language=java
                 rewriteRun(
-                  java(
-                    """
-                      import java.util.List;
-                      import java.util.ArrayList;
+                        java(
+                                """
+                                        import java.util.List;
+                                        import java.util.ArrayList;
 
-                      class A {
-                          static <T> void generic() {
-                              List<T> lst = new ArrayList<>();
-                          }
-                      }
-                      """,
-                    """
-                      import java.util.ArrayList;
+                                        class A {
+                                            static <T> void generic() {
+                                                List<T> lst = new ArrayList<>();
+                                            }
+                                        }
+                                        """,
+                                """
+                                        import java.util.ArrayList;
 
-                      class A {
-                          static <T> void generic() {
-                              var lst = new ArrayList<T>();
-                          }
-                      }
-                      """
-                  )
+                                        class A {
+                                            static <T> void generic() {
+                                                var lst = new ArrayList<T>();
+                                            }
+                                        }
+                                        """
+                        )
                 );
             }
 
@@ -332,28 +332,28 @@ class UseVarForGenericsConstructorsTest implements RewriteTest {
             void inceptionGenerics() {
                 //language=java
                 rewriteRun(
-                  java(
-                    """
-                      import java.util.List;
-                      import java.util.ArrayList;
+                        java(
+                                """
+                                        import java.util.List;
+                                        import java.util.ArrayList;
 
-                      class A {
-                          void generic() {
-                              List<List<Object>> lst = new ArrayList<>();
-                          }
-                      }
-                      """,
-                    """
-                      import java.util.List;
-                      import java.util.ArrayList;
+                                        class A {
+                                            void generic() {
+                                                List<List<Object>> lst = new ArrayList<>();
+                                            }
+                                        }
+                                        """,
+                                """
+                                        import java.util.List;
+                                        import java.util.ArrayList;
 
-                      class A {
-                          void generic() {
-                              var lst = new ArrayList<List<Object>>();
-                          }
-                      }
-                      """
-                  )
+                                        class A {
+                                            void generic() {
+                                                var lst = new ArrayList<List<Object>>();
+                                            }
+                                        }
+                                        """
+                        )
                 );
             }
 
@@ -361,27 +361,27 @@ class UseVarForGenericsConstructorsTest implements RewriteTest {
             void twoParams() {
                 //language=java
                 rewriteRun(
-                  java(
-                    """
-                      import java.util.Map;
-                      import java.util.HashMap;
+                        java(
+                                """
+                                        import java.util.Map;
+                                        import java.util.HashMap;
 
-                      class A {
-                          void twoParams() {
-                              Map<String, Object> map = new HashMap<>();
-                          }
-                      }
-                      """,
-                    """
-                      import java.util.HashMap;
+                                        class A {
+                                            void twoParams() {
+                                                Map<String, Object> map = new HashMap<>();
+                                            }
+                                        }
+                                        """,
+                                """
+                                        import java.util.HashMap;
 
-                      class A {
-                          void twoParams() {
-                              var map = new HashMap<String, Object>();
-                          }
-                      }
-                      """
-                  )
+                                        class A {
+                                            void twoParams() {
+                                                var map = new HashMap<String, Object>();
+                                            }
+                                        }
+                                        """
+                        )
                 );
             }
         }
@@ -391,27 +391,27 @@ class UseVarForGenericsConstructorsTest implements RewriteTest {
         void withTypeParameterInDefinitionOnly() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.util.List;
-                  import java.util.ArrayList;
+                    java(
+                            """
+                                    import java.util.List;
+                                    import java.util.ArrayList;
 
-                  class A {
-                      void m() {
-                          List<String> strs = new ArrayList<>();
-                      }
-                  }
-                  """,
-                """
-                  import java.util.ArrayList;
+                                    class A {
+                                        void m() {
+                                            List<String> strs = new ArrayList<>();
+                                        }
+                                    }
+                                    """,
+                            """
+                                    import java.util.ArrayList;
 
-                  class A {
-                      void m() {
-                          var strs = new ArrayList<String>();
-                      }
-                  }
-                  """
-              )
+                                    class A {
+                                        void m() {
+                                            var strs = new ArrayList<String>();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -419,27 +419,27 @@ class UseVarForGenericsConstructorsTest implements RewriteTest {
         void diamondOperatorIsNotUsed() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.util.List;
-                  import java.util.ArrayList;
+                    java(
+                            """
+                                    import java.util.List;
+                                    import java.util.ArrayList;
 
-                  class A {
-                    void m() {
-                        List<String> strs = new ArrayList<String>();
-                    }
-                  }
-                  """,
-                """
-                  import java.util.ArrayList;
+                                    class A {
+                                      void m() {
+                                          List<String> strs = new ArrayList<String>();
+                                      }
+                                    }
+                                    """,
+                            """
+                                    import java.util.ArrayList;
 
-                  class A {
-                    void m() {
-                        var strs = new ArrayList<String>();
-                    }
-                  }
-                  """
-              )
+                                    class A {
+                                      void m() {
+                                          var strs = new ArrayList<String>();
+                                      }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -447,27 +447,27 @@ class UseVarForGenericsConstructorsTest implements RewriteTest {
         void arrayAsType() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.util.List;
-                  import java.util.ArrayList;
+                    java(
+                            """
+                                    import java.util.List;
+                                    import java.util.ArrayList;
 
-                  class A {
-                    void m() {
-                        List<char[]> strs = new ArrayList<>();
-                    }
-                  }
-                  """,
-                """
-                  import java.util.ArrayList;
+                                    class A {
+                                      void m() {
+                                          List<char[]> strs = new ArrayList<>();
+                                      }
+                                    }
+                                    """,
+                            """
+                                    import java.util.ArrayList;
 
-                  class A {
-                    void m() {
-                        var strs = new ArrayList<char[]>();
-                    }
-                  }
-                  """
-              )
+                                    class A {
+                                      void m() {
+                                          var strs = new ArrayList<char[]>();
+                                      }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -475,35 +475,35 @@ class UseVarForGenericsConstructorsTest implements RewriteTest {
         void ownObject() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  package com.test;
-                  public class Option<T> {}
-                  """
-              ),
-              java(
-                """
-                  import com.test.Option;
-                  import java.util.HashSet;
-                  import java.util.Set;
+                    java(
+                            """
+                                    package com.test;
+                                    public class Option<T> {}
+                                    """
+                    ),
+                    java(
+                            """
+                                    import com.test.Option;
+                                    import java.util.HashSet;
+                                    import java.util.Set;
 
-                  class A {
-                      void m() {
-                          Set<Option<Long>> ids = new HashSet<>();
-                      }
-                  }
-                  """,
-                """
-                  import com.test.Option;
-                  import java.util.HashSet;
+                                    class A {
+                                        void m() {
+                                            Set<Option<Long>> ids = new HashSet<>();
+                                        }
+                                    }
+                                    """,
+                            """
+                                    import com.test.Option;
+                                    import java.util.HashSet;
 
-                  class A {
-                      void m() {
-                          var ids = new HashSet<Option<Long>>();
-                      }
-                  }
-                  """
-              )
+                                    class A {
+                                        void m() {
+                                            var ids = new HashSet<Option<Long>>();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

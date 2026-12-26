@@ -28,192 +28,192 @@ class UseJavaUtilBase64Test implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new UseJavaUtilBase64("test.sun.misc", false))
-          .parser(JavaParser.fromJavaVersion()
-            .logCompilationWarningsAndErrors(true)
-            //language=java
-            .dependsOn(
-              """
-                package test.sun.misc;
+                .parser(JavaParser.fromJavaVersion()
+                        .logCompilationWarningsAndErrors(true)
+                        //language=java
+                        .dependsOn(
+                                """
+                                        package test.sun.misc;
 
-                import java.io.InputStream;
-                import java.io.ByteArrayInputStream;
-                import java.io.OutputStream;
-                import java.io.ByteArrayOutputStream;
-                import java.io.PrintStream;
-                import java.io.IOException;
-                import java.nio.ByteBuffer;
+                                        import java.io.InputStream;
+                                        import java.io.ByteArrayInputStream;
+                                        import java.io.OutputStream;
+                                        import java.io.ByteArrayOutputStream;
+                                        import java.io.PrintStream;
+                                        import java.io.IOException;
+                                        import java.nio.ByteBuffer;
 
-                @SuppressWarnings("RedundantThrows")
-                class CharacterEncoder {
-                    public void encode(InputStream inStream, OutputStream outStream) throws IOException {
-                    }
+                                        @SuppressWarnings("RedundantThrows")
+                                        class CharacterEncoder {
+                                            public void encode(InputStream inStream, OutputStream outStream) throws IOException {
+                                            }
 
-                    public void encode(byte[] aBuffer, OutputStream aStream) throws IOException {
-                    }
+                                            public void encode(byte[] aBuffer, OutputStream aStream) throws IOException {
+                                            }
 
-                    public String encode(byte[] aBuffer) {
-                        return "";
-                    }
+                                            public String encode(byte[] aBuffer) {
+                                                return "";
+                                            }
 
-                    public void encode(ByteBuffer aBuffer, OutputStream aStream) throws IOException {
-                    }
+                                            public void encode(ByteBuffer aBuffer, OutputStream aStream) throws IOException {
+                                            }
 
-                    public String encode(ByteBuffer aBuffer) {
-                        return "";
-                    }
+                                            public String encode(ByteBuffer aBuffer) {
+                                                return "";
+                                            }
 
-                    public void encodeBuffer(InputStream inStream, OutputStream outStream) throws IOException {
-                    }
+                                            public void encodeBuffer(InputStream inStream, OutputStream outStream) throws IOException {
+                                            }
 
-                    public void encodeBuffer(byte[] aBuffer, OutputStream aStream) throws IOException {
-                    }
+                                            public void encodeBuffer(byte[] aBuffer, OutputStream aStream) throws IOException {
+                                            }
 
-                    public String encodeBuffer(byte[] aBuffer) {
-                        return "";
-                    }
+                                            public String encodeBuffer(byte[] aBuffer) {
+                                                return "";
+                                            }
 
-                    public void encodeBuffer(ByteBuffer aBuffer, OutputStream aStream) throws IOException {
-                    }
+                                            public void encodeBuffer(ByteBuffer aBuffer, OutputStream aStream) throws IOException {
+                                            }
 
-                    public String encodeBuffer(ByteBuffer aBuffer) {
-                        return "";
-                    }
-                }
-                """,
-              """
-                package test.sun.misc;
+                                            public String encodeBuffer(ByteBuffer aBuffer) {
+                                                return "";
+                                            }
+                                        }
+                                        """,
+                                """
+                                        package test.sun.misc;
 
-                import java.io.InputStream;
-                import java.io.ByteArrayInputStream;
-                import java.io.OutputStream;
-                import java.io.ByteArrayOutputStream;
-                import java.io.PrintStream;
-                import java.io.IOException;
-                import java.nio.ByteBuffer;
+                                        import java.io.InputStream;
+                                        import java.io.ByteArrayInputStream;
+                                        import java.io.OutputStream;
+                                        import java.io.ByteArrayOutputStream;
+                                        import java.io.PrintStream;
+                                        import java.io.IOException;
+                                        import java.nio.ByteBuffer;
 
-                @SuppressWarnings("RedundantThrows")
-                class CharacterDecoder {
-                    public void decode(InputStream inStream, OutputStream outStream) throws IOException {
-                    }
+                                        @SuppressWarnings("RedundantThrows")
+                                        class CharacterDecoder {
+                                            public void decode(InputStream inStream, OutputStream outStream) throws IOException {
+                                            }
 
-                    public void decode(String inString, OutputStream outStream) throws IOException {
-                    }
+                                            public void decode(String inString, OutputStream outStream) throws IOException {
+                                            }
 
-                    public void decodeBuffer(InputStream inStream, OutputStream outStream) throws IOException {
-                    }
+                                            public void decodeBuffer(InputStream inStream, OutputStream outStream) throws IOException {
+                                            }
 
-                    public void decodeBuffer(String inString, OutputStream outStream) throws IOException {
-                    }
+                                            public void decodeBuffer(String inString, OutputStream outStream) throws IOException {
+                                            }
 
-                    public byte[] decodeBuffer(String inString) throws IOException {
-                        return new byte[0];
-                    }
+                                            public byte[] decodeBuffer(String inString) throws IOException {
+                                                return new byte[0];
+                                            }
 
-                    public byte[] decodeBuffer(InputStream inStream) throws IOException {
-                        return new byte[0];
-                    }
-                }
-                """,
-              """
-                package test.sun.misc;
-                class BASE64Encoder extends CharacterEncoder {
-                }
-                """,
-              """
-                package test.sun.misc;
-                class BASE64Decoder extends CharacterDecoder {
-                }
-                """
-            )
-          );
+                                            public byte[] decodeBuffer(InputStream inStream) throws IOException {
+                                                return new byte[0];
+                                            }
+                                        }
+                                        """,
+                                """
+                                        package test.sun.misc;
+                                        class BASE64Encoder extends CharacterEncoder {
+                                        }
+                                        """,
+                                """
+                                        package test.sun.misc;
+                                        class BASE64Decoder extends CharacterDecoder {
+                                        }
+                                        """
+                        )
+                );
     }
 
     @DocumentExample
     @Test
     void encodeDecode() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              package test.sun.misc;
+                //language=java
+                java(
+                        """
+                                package test.sun.misc;
 
-              import test.sun.misc.BASE64Encoder;
-              import test.sun.misc.BASE64Decoder;
-              import java.io.IOException;
+                                import test.sun.misc.BASE64Encoder;
+                                import test.sun.misc.BASE64Decoder;
+                                import java.io.IOException;
 
-              class Test {
-                  void test(byte[] bBytes) {
-                      BASE64Encoder encoder = new BASE64Encoder();
-                      String encoded = encoder.encode(bBytes);
-                      encoded += encoder.encodeBuffer(bBytes);
-                      try {
-                          byte[] decoded = new BASE64Decoder().decodeBuffer(encoded);
-                      } catch (IOException e) {
-                          e.printStackTrace();
-                      }
-                  }
-              }
-              """,
-            """
-              package test.sun.misc;
+                                class Test {
+                                    void test(byte[] bBytes) {
+                                        BASE64Encoder encoder = new BASE64Encoder();
+                                        String encoded = encoder.encode(bBytes);
+                                        encoded += encoder.encodeBuffer(bBytes);
+                                        try {
+                                            byte[] decoded = new BASE64Decoder().decodeBuffer(encoded);
+                                        } catch (IOException e) {
+                                            e.printStackTrace();
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                package test.sun.misc;
 
-              import java.util.Base64;
+                                import java.util.Base64;
 
-              class Test {
-                  void test(byte[] bBytes) {
-                      Base64.Encoder encoder = Base64.getEncoder();
-                      String encoded = encoder.encodeToString(bBytes);
-                      encoded += encoder.encodeToString(bBytes);
-                      byte[] decoded = Base64.getDecoder().decode(encoded);
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void test(byte[] bBytes) {
+                                        Base64.Encoder encoder = Base64.getEncoder();
+                                        String encoded = encoder.encodeToString(bBytes);
+                                        encoded += encoder.encodeToString(bBytes);
+                                        byte[] decoded = Base64.getDecoder().decode(encoded);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void mime() {
         rewriteRun(
-          spec ->
-              spec.recipe(new UseJavaUtilBase64("test.sun.misc", true)),
-          //language=java
-          java(
-            """
-              package test.sun.misc;
+                spec ->
+                        spec.recipe(new UseJavaUtilBase64("test.sun.misc", true)),
+                //language=java
+                java(
+                        """
+                                package test.sun.misc;
 
-              import test.sun.misc.BASE64Encoder;
-              import test.sun.misc.BASE64Decoder;
-              import java.io.IOException;
+                                import test.sun.misc.BASE64Encoder;
+                                import test.sun.misc.BASE64Decoder;
+                                import java.io.IOException;
 
-              class Test {
-                  void test(byte[] bBytes) {
-                      BASE64Encoder encoder = new BASE64Encoder();
-                      String encoded = encoder.encode(bBytes);
-                      encoded += encoder.encodeBuffer(bBytes);
-                      try {
-                          byte[] decoded = new BASE64Decoder().decodeBuffer(encoded);
-                      } catch (IOException e) {
-                          e.printStackTrace();
-                      }
-                  }
-              }
-              """,
-            """
-              package test.sun.misc;
+                                class Test {
+                                    void test(byte[] bBytes) {
+                                        BASE64Encoder encoder = new BASE64Encoder();
+                                        String encoded = encoder.encode(bBytes);
+                                        encoded += encoder.encodeBuffer(bBytes);
+                                        try {
+                                            byte[] decoded = new BASE64Decoder().decodeBuffer(encoded);
+                                        } catch (IOException e) {
+                                            e.printStackTrace();
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                package test.sun.misc;
 
-              import java.util.Base64;
+                                import java.util.Base64;
 
-              class Test {
-                  void test(byte[] bBytes) {
-                      Base64.Encoder encoder = Base64.getMimeEncoder();
-                      String encoded = encoder.encodeToString(bBytes);
-                      encoded += encoder.encodeToString(bBytes);
-                      byte[] decoded = Base64.getMimeDecoder().decode(encoded);
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void test(byte[] bBytes) {
+                                        Base64.Encoder encoder = Base64.getMimeEncoder();
+                                        String encoded = encoder.encodeToString(bBytes);
+                                        encoded += encoder.encodeToString(bBytes);
+                                        byte[] decoded = Base64.getMimeDecoder().decode(encoded);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -222,32 +222,32 @@ class UseJavaUtilBase64Test implements RewriteTest {
     void otherBase64() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package test.sun.misc;
+                java(
+                        """
+                                package test.sun.misc;
 
-              public class App {
-                  public static void main(String[] args) {
-                      String encode = new BASE64Encoder().encode(new byte[16]);
-                  }
-              }
+                                public class App {
+                                    public static void main(String[] args) {
+                                        String encode = new BASE64Encoder().encode(new byte[16]);
+                                    }
+                                }
 
-              class Base64 {
-              }
-              """,
-            """
-              /*~~(Already using a class named Base64 other than java.util.Base64. Manual intervention required.)~~>*/package test.sun.misc;
+                                class Base64 {
+                                }
+                                """,
+                        """
+                                /*~~(Already using a class named Base64 other than java.util.Base64. Manual intervention required.)~~>*/package test.sun.misc;
 
-              public class App {
-                  public static void main(String[] args) {
-                      String encode = new BASE64Encoder().encode(new byte[16]);
-                  }
-              }
+                                public class App {
+                                    public static void main(String[] args) {
+                                        String encode = new BASE64Encoder().encode(new byte[16]);
+                                    }
+                                }
 
-              class Base64 {
-              }
-              """
-          )
+                                class Base64 {
+                                }
+                                """
+                )
         );
     }
 }

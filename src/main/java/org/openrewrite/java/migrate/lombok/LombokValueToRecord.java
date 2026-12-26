@@ -56,7 +56,7 @@ public class LombokValueToRecord extends ScanningRecipe<Map<String, Set<String>>
 
     String description = "Convert Lombok `@Value` annotated classes to standard Java records.";
 
-    Set<String> tags = singleton( "lombok" );
+    Set<String> tags = singleton("lombok");
 
     @Override
     public Map<String, Set<String>> getInitialValue(ExecutionContext ctx) {
@@ -107,10 +107,10 @@ public class LombokValueToRecord extends ScanningRecipe<Map<String, Set<String>>
 
         private boolean isRelevantClass(J.ClassDeclaration classDeclaration) {
             return J.ClassDeclaration.Kind.Type.Record != classDeclaration.getKind() &&
-                   hasMatchingAnnotations(classDeclaration) &&
-                   !hasGenericTypeParameter(classDeclaration) &&
-                   classDeclaration.getBody().getStatements().stream().allMatch(this::isRecordCompatibleField) &&
-                   !hasIncompatibleModifier(classDeclaration);
+                    hasMatchingAnnotations(classDeclaration) &&
+                    !hasGenericTypeParameter(classDeclaration) &&
+                    classDeclaration.getBody().getStatements().stream().allMatch(this::isRecordCompatibleField) &&
+                    !hasIncompatibleModifier(classDeclaration);
         }
 
         private static Predicate<J.Annotation> matchAnnotationWithNoArguments(AnnotationMatcher matcher) {
@@ -302,8 +302,8 @@ public class LombokValueToRecord extends ScanningRecipe<Map<String, Set<String>>
             return memberVariables
                     .stream()
                     .map(it -> it
-                            .withModifiers(emptyList())
-                            .withVariables(it.getVariables())
+                                    .withModifiers(emptyList())
+                                    .withVariables(it.getVariables())
                     )
                     .map(Statement.class::cast)
                     .collect(toList());
@@ -335,8 +335,8 @@ public class LombokValueToRecord extends ScanningRecipe<Map<String, Set<String>>
                     .withMethods(ListUtils.map(classType.getMethods(), method -> {
                         String accessorName = getterMethodNameToFluentMethodName(method.getName());
                         return method.getParameterTypes().isEmpty() &&
-                               (method.getName().startsWith(STANDARD_GETTER_PREFIX) || method.getName().startsWith(BOOLEAN_GETTER_PREFIX)) &&
-                               memberNames.contains(accessorName) ?
+                                (method.getName().startsWith(STANDARD_GETTER_PREFIX) || method.getName().startsWith(BOOLEAN_GETTER_PREFIX)) &&
+                                memberNames.contains(accessorName) ?
                                 method.withName(accessorName) : method;
                     }));
         }
@@ -356,7 +356,7 @@ public class LombokValueToRecord extends ScanningRecipe<Map<String, Set<String>>
             List<Statement> bodyStatements = ListUtils.filter(classDeclaration.getBody().getStatements(),
                     statement -> !memberVariables.contains(statement));
 
-            classDeclaration = (J.ClassDeclaration) new RemoveAnnotationVisitor( LOMBOK_VALUE_MATCHER ).visit( classDeclaration, ctx, getCursor().getParentTreeCursor() );
+            classDeclaration = (J.ClassDeclaration) new RemoveAnnotationVisitor(LOMBOK_VALUE_MATCHER).visit(classDeclaration, ctx, getCursor().getParentTreeCursor());
             maybeRemoveImport("lombok.Value");
 
             List<J.Modifier> mappedModifiers = ListUtils.filter(classDeclaration.getModifiers(), modifier ->

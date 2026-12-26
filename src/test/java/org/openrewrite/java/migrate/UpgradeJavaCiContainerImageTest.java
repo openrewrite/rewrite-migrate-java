@@ -26,78 +26,79 @@ class UpgradeJavaCiContainerImageTest implements RewriteTest {
     @Test
     void upgradeGitHubJobContainer() {
         rewriteRun(
-          spec -> spec.recipe(new UpgradeJavaVersion(25)),
-          yaml(
-            """
-              jobs:
-                test:
-                  container: cimg/openjdk:22.0
-                  services:
-                    database:
-                      image: mongo:5
-              """,
-            """
-              jobs:
-                test:
-                  container: cimg/openjdk:25.0
-                  services:
-                    database:
-                      image: mongo:5
-              """,
-            spec -> spec.path(".github/workflows/test.yaml")
-          )
+                spec -> spec.recipe(new UpgradeJavaVersion(25)),
+                yaml(
+                        """
+                                jobs:
+                                  test:
+                                    container: cimg/openjdk:22.0
+                                    services:
+                                      database:
+                                        image: mongo:5
+                                """,
+                        """
+                                jobs:
+                                  test:
+                                    container: cimg/openjdk:25.0
+                                    services:
+                                      database:
+                                        image: mongo:5
+                                """,
+                        spec -> spec.path(".github/workflows/test.yaml")
+                )
         );
     }
 
     @Test
     void upgradeCircleCiJobContainer() {
         rewriteRun(
-          spec -> spec.recipe(new UpgradeJavaVersion(25)),
-          yaml(
-            """
-              version: 2.1
-              jobs:
-                test:
-                  docker:
-                    - image: cimg/openjdk:17.0
-                    - image: cimg/openjdk:11.0
-              """,
-            """
-              version: 2.1
-              jobs:
-                test:
-                  docker:
-                    - image: cimg/openjdk:25.0
-                    - image: cimg/openjdk:11.0
-              """,
-            spec -> spec.path(".circleci/config.yml")
-          )
+                spec -> spec.recipe(new UpgradeJavaVersion(25)),
+                yaml(
+                        """
+                                version: 2.1
+                                jobs:
+                                  test:
+                                    docker:
+                                      - image: cimg/openjdk:17.0
+                                      - image: cimg/openjdk:11.0
+                                """,
+                        """
+                                version: 2.1
+                                jobs:
+                                  test:
+                                    docker:
+                                      - image: cimg/openjdk:25.0
+                                      - image: cimg/openjdk:11.0
+                                """,
+                        spec -> spec.path(".circleci/config.yml")
+                )
         );
     }
+
     @Test
     void preserveNewerVersionsServicesAndUnrelatedYaml() {
         rewriteRun(
-          spec -> spec.recipe(new UpgradeJavaCiContainerImage(25)),
-          yaml(
-            """
-              jobs:
-                test:
-                  container:
-                    image: cimg/openjdk:26.0
-                  services:
-                    other:
-                      image: cimg/openjdk:17.0
-              """,
-            spec -> spec.path(".github/workflows/test.yml")
-          ),
-          yaml(
-            """
-              jobs:
-                test:
-                  container: cimg/openjdk:17.0
-              """,
-            spec -> spec.path("example.yml")
-          )
+                spec -> spec.recipe(new UpgradeJavaCiContainerImage(25)),
+                yaml(
+                        """
+                                jobs:
+                                  test:
+                                    container:
+                                      image: cimg/openjdk:26.0
+                                    services:
+                                      other:
+                                        image: cimg/openjdk:17.0
+                                """,
+                        spec -> spec.path(".github/workflows/test.yml")
+                ),
+                yaml(
+                        """
+                                jobs:
+                                  test:
+                                    container: cimg/openjdk:17.0
+                                """,
+                        spec -> spec.path("example.yml")
+                )
         );
     }
 }

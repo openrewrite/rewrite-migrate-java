@@ -145,22 +145,23 @@ public class UpgradeKotlinJvmTargetVersion extends Recipe {
                 }
                 // Preserve the original quote style (Groovy allows both ' and ").
                 String original = literal.getValueSource();
-                char quote = StringUtils.isNotEmpty( original ) ? original.charAt(0) : '\'';
+                char quote = StringUtils.isNotEmpty(original) ? original.charAt(0) : '\'';
                 return a.withAssignment(literal
                         .withValue(newVersion)
                         .withValueSource(quote + newVersion + quote));
             }
+
             @Override
             public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
                 J.MethodInvocation mi = super.visitMethodInvocation(method, ctx);
                 if (!JVM_TARGET_SET.matches(mi, true) || !(mi.getSelect() instanceof J.Identifier) ||
-                    !"jvmTarget".equals(((J.Identifier) mi.getSelect()).getSimpleName()) ||
-                    !"compilerOptions".equals(enclosingKotlinCompilerBlock(getCursor())) || mi.getArguments().size() != 1) {
+                        !"jvmTarget".equals(((J.Identifier) mi.getSelect()).getSimpleName()) ||
+                        !"compilerOptions".equals(enclosingKotlinCompilerBlock(getCursor())) || mi.getArguments().size() != 1) {
                     return mi;
                 }
                 Expression arg = mi.getArguments().get(0);
                 return arg instanceof J.FieldAccess ? mi.withArguments(singletonList(
-                    bumpedJvmTargetFieldAccess((J.FieldAccess) arg, newVersion, target))) : mi;
+                        bumpedJvmTargetFieldAccess((J.FieldAccess) arg, newVersion, target))) : mi;
             }
 
         };
@@ -183,12 +184,12 @@ public class UpgradeKotlinJvmTargetVersion extends Recipe {
                 if (rhs instanceof K.StringTemplate && "kotlinOptions".equals(enclosingKotlinCompilerBlock(getCursor()))) {
                     K.StringTemplate template = (K.StringTemplate) rhs;
                     if (target > 8 && template.getStrings().size() == 2 &&
-                        template.getStrings().get(0) instanceof J.Literal &&
-                        "1.".equals(((J.Literal) template.getStrings().get(0)).getValue()) &&
-                        template.getStrings().get(1) instanceof K.StringTemplate.Expression) {
+                            template.getStrings().get(0) instanceof J.Literal &&
+                            "1.".equals(((J.Literal) template.getStrings().get(0)).getValue()) &&
+                            template.getStrings().get(1) instanceof K.StringTemplate.Expression) {
                         J expression = ((K.StringTemplate.Expression) template.getStrings().get(1)).getTree();
                         if (expression instanceof J.Identifier && modernLanguageVersionVariable(
-                            getCursor().firstEnclosing(K.CompilationUnit.class), ((J.Identifier) expression).getSimpleName())) {
+                                getCursor().firstEnclosing(K.CompilationUnit.class), ((J.Identifier) expression).getSimpleName())) {
                             return a.withAssignment(template.withStrings(singletonList(template.getStrings().get(1))));
                         }
                     }
@@ -257,8 +258,8 @@ public class UpgradeKotlinJvmTargetVersion extends Recipe {
                     if (init instanceof J.MethodInvocation) {
                         J.MethodInvocation mi = (J.MethodInvocation) init;
                         if ("of".equals(mi.getSimpleName()) && mi.getSelect() instanceof J.Identifier &&
-                            "JavaLanguageVersion".equals(((J.Identifier) mi.getSelect()).getSimpleName()) &&
-                            mi.getArguments().size() == 1 && mi.getArguments().get(0) instanceof J.Literal) {
+                                "JavaLanguageVersion".equals(((J.Identifier) mi.getSelect()).getSimpleName()) &&
+                                mi.getArguments().size() == 1 && mi.getArguments().get(0) instanceof J.Literal) {
                             Object value = ((J.Literal) mi.getArguments().get(0)).getValue();
                             modern[0] = value instanceof Integer && (Integer) value > 8;
                         }
@@ -321,13 +322,13 @@ public class UpgradeKotlinJvmTargetVersion extends Recipe {
      */
     private static J.MethodInvocation bumpedJavaVersionToString(J.MethodInvocation mi, int target) {
         if (!"toString".equals(mi.getSimpleName()) || !(mi.getSelect() instanceof J.FieldAccess) ||
-            mi.getArguments().stream().anyMatch(arg -> !(arg instanceof J.Empty))) {
+                mi.getArguments().stream().anyMatch(arg -> !(arg instanceof J.Empty))) {
             return mi;
         }
         J.FieldAccess constant = (J.FieldAccess) mi.getSelect();
         if (!(constant.getTarget() instanceof J.Identifier) ||
-            !"JavaVersion".equals(((J.Identifier) constant.getTarget()).getSimpleName()) ||
-            !constant.getSimpleName().startsWith("VERSION_")) {
+                !"JavaVersion".equals(((J.Identifier) constant.getTarget()).getSimpleName()) ||
+                !constant.getSimpleName().startsWith("VERSION_")) {
             return mi;
         }
         // "VERSION_1_8" and "VERSION_11" normalize to "1.8" and "11"

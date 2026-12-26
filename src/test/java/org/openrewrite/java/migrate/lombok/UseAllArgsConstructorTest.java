@@ -34,113 +34,113 @@ class UseAllArgsConstructorTest implements RewriteTest {
     @Test
     void allNonStaticFields() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class A {
-                  private final String name;
-                  private int age;
+                //language=java
+                java(
+                        """
+                                class A {
+                                    private final String name;
+                                    private int age;
 
-                  public A(String name, int age) {
-                      this.name = name;
-                      this.age = age;
-                  }
-              }
-              """,
-            """
-              import lombok.AllArgsConstructor;
+                                    public A(String name, int age) {
+                                        this.name = name;
+                                        this.age = age;
+                                    }
+                                }
+                                """,
+                        """
+                                import lombok.AllArgsConstructor;
 
-              @AllArgsConstructor
-              class A {
-                  private final String name;
-                  private int age;
-              }
-              """
-          )
+                                @AllArgsConstructor
+                                class A {
+                                    private final String name;
+                                    private int age;
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void allNonFinalFields() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class A {
-                  private String name;
-                  private int age;
+                //language=java
+                java(
+                        """
+                                class A {
+                                    private String name;
+                                    private int age;
 
-                  public A(String name, int age) {
-                      this.name = name;
-                      this.age = age;
-                  }
-              }
-              """,
-            """
-              import lombok.AllArgsConstructor;
+                                    public A(String name, int age) {
+                                        this.name = name;
+                                        this.age = age;
+                                    }
+                                }
+                                """,
+                        """
+                                import lombok.AllArgsConstructor;
 
-              @AllArgsConstructor
-              class A {
-                  private String name;
-                  private int age;
-              }
-              """
-          )
+                                @AllArgsConstructor
+                                class A {
+                                    private String name;
+                                    private int age;
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void protectedAccessLevel() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class A {
-                  private String name;
+                //language=java
+                java(
+                        """
+                                class A {
+                                    private String name;
 
-                  protected A(String name) {
-                      this.name = name;
-                  }
-              }
-              """,
-            """
-              import lombok.AccessLevel;
-              import lombok.AllArgsConstructor;
+                                    protected A(String name) {
+                                        this.name = name;
+                                    }
+                                }
+                                """,
+                        """
+                                import lombok.AccessLevel;
+                                import lombok.AllArgsConstructor;
 
-              @AllArgsConstructor(access = AccessLevel.PROTECTED)
-              class A {
-                  private String name;
-              }
-              """
-          )
+                                @AllArgsConstructor(access = AccessLevel.PROTECTED)
+                                class A {
+                                    private String name;
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void staticFieldsExcluded() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class A {
-                  private static final String DEFAULT = "x";
-                  private String name;
+                //language=java
+                java(
+                        """
+                                class A {
+                                    private static final String DEFAULT = "x";
+                                    private String name;
 
-                  public A(String name) {
-                      this.name = name;
-                  }
-              }
-              """,
-            """
-              import lombok.AllArgsConstructor;
+                                    public A(String name) {
+                                        this.name = name;
+                                    }
+                                }
+                                """,
+                        """
+                                import lombok.AllArgsConstructor;
 
-              @AllArgsConstructor
-              class A {
-                  private static final String DEFAULT = "x";
-                  private String name;
-              }
-              """
-          )
+                                @AllArgsConstructor
+                                class A {
+                                    private static final String DEFAULT = "x";
+                                    private String name;
+                                }
+                                """
+                )
         );
     }
 
@@ -150,100 +150,100 @@ class UseAllArgsConstructorTest implements RewriteTest {
         @Test
         void keepWhenAlreadyAnnotatedWithAllArgs() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import lombok.AllArgsConstructor;
+                    //language=java
+                    java(
+                            """
+                                    import lombok.AllArgsConstructor;
 
-                  @AllArgsConstructor
-                  class A {
-                      private String name;
+                                    @AllArgsConstructor
+                                    class A {
+                                        private String name;
 
-                      public A(String name) {
-                          this.name = name;
-                      }
-                  }
-                  """
-              )
+                                        public A(String name) {
+                                            this.name = name;
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void keepWhenAlreadyAnnotatedWithRequiredArgs() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import lombok.RequiredArgsConstructor;
+                    //language=java
+                    java(
+                            """
+                                    import lombok.RequiredArgsConstructor;
 
-                  @RequiredArgsConstructor
-                  class A {
-                      private final String name;
+                                    @RequiredArgsConstructor
+                                    class A {
+                                        private final String name;
 
-                      public A(String name) {
-                          this.name = name;
-                      }
-                  }
-                  """
-              )
+                                        public A(String name) {
+                                            this.name = name;
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void keepConstructorWithExtraStatements() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  class A {
-                      private String name;
+                    //language=java
+                    java(
+                            """
+                                    class A {
+                                        private String name;
 
-                      public A(String name) {
-                          this.name = name;
-                          System.out.println("created");
-                      }
-                  }
-                  """
-              )
+                                        public A(String name) {
+                                            this.name = name;
+                                            System.out.println("created");
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void keepConstructorWithWrongParameterOrder() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  class A {
-                      private String name;
-                      private int age;
+                    //language=java
+                    java(
+                            """
+                                    class A {
+                                        private String name;
+                                        private int age;
 
-                      public A(int age, String name) {
-                          this.name = name;
-                          this.age = age;
-                      }
-                  }
-                  """
-              )
+                                        public A(int age, String name) {
+                                            this.name = name;
+                                            this.age = age;
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void keepConstructorNotAssigningAllFields() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  class A {
-                      private String name;
-                      private int age;
+                    //language=java
+                    java(
+                            """
+                                    class A {
+                                        private String name;
+                                        private int age;
 
-                      public A(String name) {
-                          this.name = name;
-                      }
-                  }
-                  """
-              )
+                                        public A(String name) {
+                                            this.name = name;
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

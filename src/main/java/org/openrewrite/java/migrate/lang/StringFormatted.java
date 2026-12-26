@@ -39,7 +39,7 @@ public class StringFormatted extends Recipe {
 
     @Option(displayName = "Add parentheses around the first argument",
             description = "Add parentheses around the first argument if it is not a simple expression. " +
-                          "Default true; if false, calls whose first argument would need parentheses are left unchanged.",
+                    "Default true; if false, calls whose first argument would need parentheses are left unchanged.",
             required = false)
     @Nullable
     Boolean addParentheses;
@@ -48,7 +48,7 @@ public class StringFormatted extends Recipe {
 
     String description = "Prefer `String.formatted(Object...)` over `String.format(String, Object...)` in Java 17 or higher.";
 
-    Duration estimatedEffortPerOccurrence = Duration.ofMinutes( 1 );
+    Duration estimatedEffortPerOccurrence = Duration.ofMinutes(1);
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
@@ -119,9 +119,9 @@ public class StringFormatted extends Recipe {
 
             private boolean wrapperNeeded(Expression expression) {
                 return !(expression instanceof J.Identifier ||
-                         expression instanceof J.Literal ||
-                         expression instanceof J.MethodInvocation ||
-                         expression instanceof J.FieldAccess);
+                        expression instanceof J.Literal ||
+                        expression instanceof J.MethodInvocation ||
+                        expression instanceof J.FieldAccess);
             }
 
             private boolean isStringTypeSelect(Expression select) {
@@ -130,8 +130,8 @@ public class StringFormatted extends Recipe {
                     return identifier.getFieldType() == null && "String".equals(identifier.getSimpleName());
                 }
                 return select instanceof J.FieldAccess &&
-                       ((J.FieldAccess) select).getName().getFieldType() == null &&
-                       ((J.FieldAccess) select).isFullyQualifiedClassReference("java.lang.String");
+                        ((J.FieldAccess) select).getName().getFieldType() == null &&
+                        ((J.FieldAccess) select).isFullyQualifiedClassReference("java.lang.String");
             }
         });
     }

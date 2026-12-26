@@ -32,50 +32,50 @@ class NoGuavaPredicatesInstanceOfTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipe(new NoGuavaPredicatesInstanceOf())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"));
+                .recipe(new NoGuavaPredicatesInstanceOf())
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"));
     }
 
     @DocumentExample
     @Test
     void predicatesEqualToToPredicateIsEqual() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.Collection;
+                //language=java
+                java(
+                        """
+                                import java.util.Collection;
 
-              import com.google.common.base.Predicates;
-              import com.google.common.collect.Iterables;
+                                import com.google.common.base.Predicates;
+                                import com.google.common.collect.Iterables;
 
-              class Test {
-                  boolean test(Collection<Object> collection) {
-                      return Iterables.all(collection, Predicates.instanceOf(String.class));
-                  }
-              }
-              """,
-            """
-              import java.util.Collection;
+                                class Test {
+                                    boolean test(Collection<Object> collection) {
+                                        return Iterables.all(collection, Predicates.instanceOf(String.class));
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.Collection;
 
-              import com.google.common.collect.Iterables;
+                                import com.google.common.collect.Iterables;
 
-              class Test {
-                  boolean test(Collection<Object> collection) {
-                      return Iterables.all(collection, String.class::isInstance);
-                  }
-              }
-              """,
-            spec -> spec.afterRecipe(cu -> new JavaIsoVisitor<Integer>() {
-                @Override
-                public J.MemberReference visitMemberReference(J.MemberReference memberRef, Integer p) {
-                    assertThat(TypeUtils.isOfClassType(memberRef.getType(), "com.google.common.base.Predicate")).isTrue();
-                    assertThat(memberRef.getMethodType()).isNotNull();
-                    assertThat(memberRef.getMethodType().getDeclaringType().getFullyQualifiedName()).isEqualTo("java.lang.Class");
-                    assertThat(memberRef.getMethodType().getName()).isEqualTo("isInstance");
-                    return memberRef;
-                }
-            }.visit(cu, 0))
-          )
+                                class Test {
+                                    boolean test(Collection<Object> collection) {
+                                        return Iterables.all(collection, String.class::isInstance);
+                                    }
+                                }
+                                """,
+                        spec -> spec.afterRecipe(cu -> new JavaIsoVisitor<Integer>() {
+                            @Override
+                            public J.MemberReference visitMemberReference(J.MemberReference memberRef, Integer p) {
+                                assertThat(TypeUtils.isOfClassType(memberRef.getType(), "com.google.common.base.Predicate")).isTrue();
+                                assertThat(memberRef.getMethodType()).isNotNull();
+                                assertThat(memberRef.getMethodType().getDeclaringType().getFullyQualifiedName()).isEqualTo("java.lang.Class");
+                                assertThat(memberRef.getMethodType().getName()).isEqualTo("isInstance");
+                                return memberRef;
+                            }
+                        }.visit(cu, 0))
+                )
         );
     }
 }

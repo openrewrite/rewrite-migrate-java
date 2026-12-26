@@ -33,100 +33,100 @@ class JavaxWebFragmentXmlToJakartaWebFragmentXmlTest implements RewriteTest {
     @Test
     void migrateSun() {
         rewriteRun(
-          //language=xml
-          xml(
-            """
-              <?xml version="1.0" encoding="UTF-8"?>
-              <web-fragment xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                            version="3.0"
-                            xmlns="http://java.sun.com/xml/ns/javaee"
-                            xsi:schemaLocation="http://java.sun.com/xml/ns/javaee http://java.sun.com/xml/ns/javaee/web-fragment_3_0.xsd">
-                     <listener>
-                         <listener-class>javax.faces.UploadedFileCleanerListener</listener-class>
-                     </listener>
-              </web-fragment>
-              """,
-            """
-              <?xml version="1.0" encoding="UTF-8"?>
-              <web-fragment xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                            version="5.0"
-                            xmlns="https://jakarta.ee/xml/ns/jakartaee"
-                            xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-fragment_5_0.xsd">
-                     <listener>
-                         <listener-class>jakarta.faces.UploadedFileCleanerListener</listener-class>
-                     </listener>
-              </web-fragment>
-              """,
-            sourceSpecs -> sourceSpecs.path("web-fragment.xml")
-          )
+                //language=xml
+                xml(
+                        """
+                                <?xml version="1.0" encoding="UTF-8"?>
+                                <web-fragment xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                                              version="3.0"
+                                              xmlns="http://java.sun.com/xml/ns/javaee"
+                                              xsi:schemaLocation="http://java.sun.com/xml/ns/javaee http://java.sun.com/xml/ns/javaee/web-fragment_3_0.xsd">
+                                       <listener>
+                                           <listener-class>javax.faces.UploadedFileCleanerListener</listener-class>
+                                       </listener>
+                                </web-fragment>
+                                """,
+                        """
+                                <?xml version="1.0" encoding="UTF-8"?>
+                                <web-fragment xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                                              version="5.0"
+                                              xmlns="https://jakarta.ee/xml/ns/jakartaee"
+                                              xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-fragment_5_0.xsd">
+                                       <listener>
+                                           <listener-class>jakarta.faces.UploadedFileCleanerListener</listener-class>
+                                       </listener>
+                                </web-fragment>
+                                """,
+                        sourceSpecs -> sourceSpecs.path("web-fragment.xml")
+                )
         );
     }
 
     @Test
     void migrateJCP() {
         rewriteRun(
-          //language=xml
-          xml(
-            """
-              <?xml version="1.0" encoding="UTF-8"?>
-              <web-fragment xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                            version="4.0"
-                            xmlns="http://xmlns.jcp.org/xml/ns/javaee"
-                            xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://java.sun.com/xml/ns/javaee/web-fragment_4_0.xsd">
-                     <listener>
-                         <listener-class>javax.faces.UploadedFileCleanerListener</listener-class>
-                     </listener>
-              </web-fragment>
-              """,
-            """
-              <?xml version="1.0" encoding="UTF-8"?>
-              <web-fragment xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                            version="5.0"
-                            xmlns="https://jakarta.ee/xml/ns/jakartaee"
-                            xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-fragment_5_0.xsd">
-                     <listener>
-                         <listener-class>jakarta.faces.UploadedFileCleanerListener</listener-class>
-                     </listener>
-              </web-fragment>
-              """,
-            sourceSpecs -> sourceSpecs.path("web-fragment.xml")
-          )
+                //language=xml
+                xml(
+                        """
+                                <?xml version="1.0" encoding="UTF-8"?>
+                                <web-fragment xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                                              version="4.0"
+                                              xmlns="http://xmlns.jcp.org/xml/ns/javaee"
+                                              xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://java.sun.com/xml/ns/javaee/web-fragment_4_0.xsd">
+                                       <listener>
+                                           <listener-class>javax.faces.UploadedFileCleanerListener</listener-class>
+                                       </listener>
+                                </web-fragment>
+                                """,
+                        """
+                                <?xml version="1.0" encoding="UTF-8"?>
+                                <web-fragment xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                                              version="5.0"
+                                              xmlns="https://jakarta.ee/xml/ns/jakartaee"
+                                              xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-fragment_5_0.xsd">
+                                       <listener>
+                                           <listener-class>jakarta.faces.UploadedFileCleanerListener</listener-class>
+                                       </listener>
+                                </web-fragment>
+                                """,
+                        sourceSpecs -> sourceSpecs.path("web-fragment.xml")
+                )
         );
     }
 
     @Test
     void migrateWithDatasource() {
         rewriteRun(
-          //language=xml
-          xml(
-            """
-              <?xml version="1.0" encoding="UTF-8"?>
-              <web-fragment xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                            version="4.0"
-                            xmlns="http://xmlns.jcp.org/xml/ns/javaee"
-                            xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://java.sun.com/xml/ns/javaee/web-fragment_4_0.xsd">
-                  <resource-ref>
-                     <res-ref-name>myDataSource</res-ref-name>
-                     <res-type>javax.sql.DataSource</res-type>
-                     <res-auth>CONTAINER</res-auth>
-                  </resource-ref>
-              </web-fragment>
-              """,
-            """
-              <?xml version="1.0" encoding="UTF-8"?>
-              <web-fragment xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                            version="5.0"
-                            xmlns="https://jakarta.ee/xml/ns/jakartaee"
-                            xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-fragment_5_0.xsd">
-                  <resource-ref>
-                     <res-ref-name>myDataSource</res-ref-name>
-                     <res-type>javax.sql.DataSource</res-type>
-                     <res-auth>CONTAINER</res-auth>
-                  </resource-ref>
-              </web-fragment>
-              """,
-            sourceSpecs -> sourceSpecs.path("web-fragment.xml")
-          )
+                //language=xml
+                xml(
+                        """
+                                <?xml version="1.0" encoding="UTF-8"?>
+                                <web-fragment xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                                              version="4.0"
+                                              xmlns="http://xmlns.jcp.org/xml/ns/javaee"
+                                              xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://java.sun.com/xml/ns/javaee/web-fragment_4_0.xsd">
+                                    <resource-ref>
+                                       <res-ref-name>myDataSource</res-ref-name>
+                                       <res-type>javax.sql.DataSource</res-type>
+                                       <res-auth>CONTAINER</res-auth>
+                                    </resource-ref>
+                                </web-fragment>
+                                """,
+                        """
+                                <?xml version="1.0" encoding="UTF-8"?>
+                                <web-fragment xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                                              version="5.0"
+                                              xmlns="https://jakarta.ee/xml/ns/jakartaee"
+                                              xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-fragment_5_0.xsd">
+                                    <resource-ref>
+                                       <res-ref-name>myDataSource</res-ref-name>
+                                       <res-type>javax.sql.DataSource</res-type>
+                                       <res-auth>CONTAINER</res-auth>
+                                    </resource-ref>
+                                </web-fragment>
+                                """,
+                        sourceSpecs -> sourceSpecs.path("web-fragment.xml")
+                )
         );
     }
 
@@ -135,38 +135,38 @@ class JavaxWebFragmentXmlToJakartaWebFragmentXmlTest implements RewriteTest {
         @Test
         void webFragmentAlreadyOnJakartaServlet() {
             rewriteRun(
-              //language=xml
-              xml(
-                """
-                  <?xml version="1.0" encoding="UTF-8"?>
-                  <web-fragment xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                                version="6.1"
-                                xmlns="https://jakarta.ee/xml/ns/jakartaee"
-                                xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-fragment_6_1.xsd">
-                  </web-fragment>
-                  """,
-                sourceSpecs -> sourceSpecs.path("web-fragment.xml")
-              )
+                    //language=xml
+                    xml(
+                            """
+                                    <?xml version="1.0" encoding="UTF-8"?>
+                                    <web-fragment xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                                                  version="6.1"
+                                                  xmlns="https://jakarta.ee/xml/ns/jakartaee"
+                                                  xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-fragment_6_1.xsd">
+                                    </web-fragment>
+                                    """,
+                            sourceSpecs -> sourceSpecs.path("web-fragment.xml")
+                    )
             );
         }
 
         @Test
         void fileNotWebFragmentXml() {
             rewriteRun(
-              //language=xml
-              xml(
-                """
-                  <project>
-                      <dependencies>
-                          <dependency>
-                              <groupId>javax.servlet</groupId>
-                              <artifactId>javax.servlet-api</artifactId>
-                          </dependency>
-                      </dependencies>
-                  </project>
-                  """,
-                sourceSpecs -> sourceSpecs.path("pom.xml")
-              )
+                    //language=xml
+                    xml(
+                            """
+                                    <project>
+                                        <dependencies>
+                                            <dependency>
+                                                <groupId>javax.servlet</groupId>
+                                                <artifactId>javax.servlet-api</artifactId>
+                                            </dependency>
+                                        </dependencies>
+                                    </project>
+                                    """,
+                            sourceSpecs -> sourceSpecs.path("pom.xml")
+                    )
             );
         }
     }

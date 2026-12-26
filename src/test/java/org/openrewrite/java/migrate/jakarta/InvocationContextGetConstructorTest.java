@@ -27,7 +27,7 @@ class InvocationContextGetConstructorTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new InvocationContextGetConstructor()).parser(JavaParser.fromJavaVersion().dependsOn(
-          "package jakarta.interceptor; public interface InvocationContext { java.lang.reflect.Method getMethod(); java.lang.reflect.Constructor<?> getConstructor(); }"
+                "package jakarta.interceptor; public interface InvocationContext { java.lang.reflect.Method getMethod(); java.lang.reflect.Constructor<?> getConstructor(); }"
         ));
     }
 
@@ -35,102 +35,103 @@ class InvocationContextGetConstructorTest implements RewriteTest {
     @Test
     void completeAnonymousDecorator() {
         rewriteRun(java(
-          """
-            import jakarta.interceptor.InvocationContext;
-            import java.lang.reflect.Method;
+                """
+                        import jakarta.interceptor.InvocationContext;
+                        import java.lang.reflect.Method;
 
-            class A {
-                InvocationContext wrap(InvocationContext delegate) {
-                    return new InvocationContext() {
-                        @Override
-                        public Method getMethod() {
-                            return delegate.getMethod();
+                        class A {
+                            InvocationContext wrap(InvocationContext delegate) {
+                                return new InvocationContext() {
+                                    @Override
+                                    public Method getMethod() {
+                                        return delegate.getMethod();
+                                    }
+                                };
+                            }
                         }
-                    };
-                }
-            }
-            """,
-          """
-            import jakarta.interceptor.InvocationContext;
+                        """,
+                """
+                        import jakarta.interceptor.InvocationContext;
 
-            import java.lang.reflect.Constructor;
-            import java.lang.reflect.Method;
+                        import java.lang.reflect.Constructor;
+                        import java.lang.reflect.Method;
 
-            class A {
-                InvocationContext wrap(InvocationContext delegate) {
-                    return new InvocationContext() {
-                        @Override
-                        public Method getMethod() {
-                            return delegate.getMethod();
+                        class A {
+                            InvocationContext wrap(InvocationContext delegate) {
+                                return new InvocationContext() {
+                                    @Override
+                                    public Method getMethod() {
+                                        return delegate.getMethod();
+                                    }
+
+                                    @Override
+                                    public Constructor<?> getConstructor() {
+                                        return delegate.getConstructor();
+                                    }
+                                };
+                            }
                         }
-
-                        @Override
-                        public Constructor<?> getConstructor() {
-                            return delegate.getConstructor();
-                        }
-                    };
-                }
-            }
-            """
+                        """
         ));
     }
+
     @Test
     void preserveExistingConstructorImplementation() {
         rewriteRun(java(
-          """
-            import jakarta.interceptor.InvocationContext;
-            import java.lang.reflect.Constructor;
-            import java.lang.reflect.Method;
-            class Wrapper implements InvocationContext {
-                InvocationContext delegate;
-                public Method getMethod() { return delegate.getMethod(); }
-                public Constructor<?> getConstructor() { return null; }
-            }
-            """
+                """
+                        import jakarta.interceptor.InvocationContext;
+                        import java.lang.reflect.Constructor;
+                        import java.lang.reflect.Method;
+                        class Wrapper implements InvocationContext {
+                            InvocationContext delegate;
+                            public Method getMethod() { return delegate.getMethod(); }
+                            public Constructor<?> getConstructor() { return null; }
+                        }
+                        """
         ));
     }
 
     @Test
     void doNotGuessForNonDelegatingContext() {
         rewriteRun(java(
-          """
-            import jakarta.interceptor.InvocationContext;
-            import java.lang.reflect.Method;
-            abstract class MethodContext implements InvocationContext {
-                public Method getMethod() { return null; }
-            }
-            """
+                """
+                        import jakarta.interceptor.InvocationContext;
+                        import java.lang.reflect.Method;
+                        abstract class MethodContext implements InvocationContext {
+                            public Method getMethod() { return null; }
+                        }
+                        """
         ));
     }
 
     @Test
     void completeNamedDecorator() {
         rewriteRun(java(
-          """
-            import jakarta.interceptor.InvocationContext;
-            import java.lang.reflect.Method;
+                """
+                        import jakarta.interceptor.InvocationContext;
+                        import java.lang.reflect.Method;
 
-            class Wrapper implements InvocationContext {
-                private InvocationContext delegate;
-                public Method getMethod() { return delegate.getMethod(); }
-            }
-            """,
-          """
-            import jakarta.interceptor.InvocationContext;
+                        class Wrapper implements InvocationContext {
+                            private InvocationContext delegate;
+                            public Method getMethod() { return delegate.getMethod(); }
+                        }
+                        """,
+                """
+                        import jakarta.interceptor.InvocationContext;
 
-            import java.lang.reflect.Constructor;
-            import java.lang.reflect.Method;
+                        import java.lang.reflect.Constructor;
+                        import java.lang.reflect.Method;
 
-            class Wrapper implements InvocationContext {
-                private InvocationContext delegate;
-                public Method getMethod() { return delegate.getMethod(); }
+                        class Wrapper implements InvocationContext {
+                            private InvocationContext delegate;
+                            public Method getMethod() { return delegate.getMethod(); }
 
-                @Override
-                public Constructor<?> getConstructor() {
-                    return delegate.getConstructor();
-                }
-            }
-            """
+                            @Override
+                            public Constructor<?> getConstructor() {
+                                return delegate.getConstructor();
+                            }
+                        }
+                        """
         ));
     }
 

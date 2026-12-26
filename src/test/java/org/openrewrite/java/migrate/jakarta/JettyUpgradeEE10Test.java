@@ -35,146 +35,146 @@ class JettyUpgradeEE10Test implements RewriteTest {
     @Test
     void securityAndJettyWebSocketMoveToCoreModules() {
         rewriteRun(
-          pomXml(
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>com.example</groupId>
-                  <artifactId>demo</artifactId>
-                  <version>1.0</version>
-                  <dependencies>
-                      <dependency>
-                          <groupId>org.eclipse.jetty.ee9</groupId>
-                          <artifactId>jetty-ee9-security</artifactId>
-                          <version>12.0.16</version>
-                      </dependency>
-                      <dependency>
-                          <groupId>org.eclipse.jetty.ee9.websocket</groupId>
-                          <artifactId>jetty-ee9-websocket-jetty-api</artifactId>
-                          <version>12.0.16</version>
-                      </dependency>
-                      <dependency>
-                          <groupId>org.eclipse.jetty.ee9.websocket</groupId>
-                          <artifactId>jetty-ee9-websocket-jetty-client</artifactId>
-                          <version>12.0.16</version>
-                      </dependency>
-                  </dependencies>
-              </project>
-              """,
-            spec -> spec.after(pom -> assertThat(pom)
-              .doesNotContain("ee9")
-              .containsPattern("<groupId>org.eclipse.jetty</groupId>\\s*<artifactId>jetty-security</artifactId>\\s*<version>12\\.0\\.\\d+</version>")
-              .containsPattern("<groupId>org.eclipse.jetty.websocket</groupId>\\s*<artifactId>jetty-websocket-jetty-api</artifactId>\\s*<version>12\\.0\\.\\d+</version>")
-              .containsPattern("<groupId>org.eclipse.jetty.websocket</groupId>\\s*<artifactId>jetty-websocket-jetty-client</artifactId>\\s*<version>12\\.0\\.\\d+</version>")
-              .actual())
-          )
+                pomXml(
+                        """
+                                <project>
+                                    <modelVersion>4.0.0</modelVersion>
+                                    <groupId>com.example</groupId>
+                                    <artifactId>demo</artifactId>
+                                    <version>1.0</version>
+                                    <dependencies>
+                                        <dependency>
+                                            <groupId>org.eclipse.jetty.ee9</groupId>
+                                            <artifactId>jetty-ee9-security</artifactId>
+                                            <version>12.0.16</version>
+                                        </dependency>
+                                        <dependency>
+                                            <groupId>org.eclipse.jetty.ee9.websocket</groupId>
+                                            <artifactId>jetty-ee9-websocket-jetty-api</artifactId>
+                                            <version>12.0.16</version>
+                                        </dependency>
+                                        <dependency>
+                                            <groupId>org.eclipse.jetty.ee9.websocket</groupId>
+                                            <artifactId>jetty-ee9-websocket-jetty-client</artifactId>
+                                            <version>12.0.16</version>
+                                        </dependency>
+                                    </dependencies>
+                                </project>
+                                """,
+                        spec -> spec.after(pom -> assertThat(pom)
+                                .doesNotContain("ee9")
+                                .containsPattern("<groupId>org.eclipse.jetty</groupId>\\s*<artifactId>jetty-security</artifactId>\\s*<version>12\\.0\\.\\d+</version>")
+                                .containsPattern("<groupId>org.eclipse.jetty.websocket</groupId>\\s*<artifactId>jetty-websocket-jetty-api</artifactId>\\s*<version>12\\.0\\.\\d+</version>")
+                                .containsPattern("<groupId>org.eclipse.jetty.websocket</groupId>\\s*<artifactId>jetty-websocket-jetty-client</artifactId>\\s*<version>12\\.0\\.\\d+</version>")
+                                .actual())
+                )
         );
     }
 
     @Test
     void relocatesServletAndWebappTypes() {
         rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(
-            "package org.eclipse.jetty.ee9.servlet; public class ServletContextHandler {}",
-            "package org.eclipse.jetty.ee9.servlets; public class CrossOriginFilter {}",
-            "package org.eclipse.jetty.ee9.webapp; public class WebAppContext {}")),
-          java(
-            """
-              import org.eclipse.jetty.ee9.servlet.ServletContextHandler;
-              import org.eclipse.jetty.ee9.servlets.CrossOriginFilter;
-              import org.eclipse.jetty.ee9.webapp.WebAppContext;
+                spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(
+                        "package org.eclipse.jetty.ee9.servlet; public class ServletContextHandler {}",
+                        "package org.eclipse.jetty.ee9.servlets; public class CrossOriginFilter {}",
+                        "package org.eclipse.jetty.ee9.webapp; public class WebAppContext {}")),
+                java(
+                        """
+                                import org.eclipse.jetty.ee9.servlet.ServletContextHandler;
+                                import org.eclipse.jetty.ee9.servlets.CrossOriginFilter;
+                                import org.eclipse.jetty.ee9.webapp.WebAppContext;
 
-              class ServerTest {
-                  ServletContextHandler context;
-                  CrossOriginFilter filter;
-                  WebAppContext webapp;
-              }
-              """,
-            """
-              import org.eclipse.jetty.ee10.servlet.ServletContextHandler;
-              import org.eclipse.jetty.ee10.servlets.CrossOriginFilter;
-              import org.eclipse.jetty.ee10.webapp.WebAppContext;
+                                class ServerTest {
+                                    ServletContextHandler context;
+                                    CrossOriginFilter filter;
+                                    WebAppContext webapp;
+                                }
+                                """,
+                        """
+                                import org.eclipse.jetty.ee10.servlet.ServletContextHandler;
+                                import org.eclipse.jetty.ee10.servlets.CrossOriginFilter;
+                                import org.eclipse.jetty.ee10.webapp.WebAppContext;
 
-              class ServerTest {
-                  ServletContextHandler context;
-                  CrossOriginFilter filter;
-                  WebAppContext webapp;
-              }
-              """
-          )
+                                class ServerTest {
+                                    ServletContextHandler context;
+                                    CrossOriginFilter filter;
+                                    WebAppContext webapp;
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void relocatesWebSocketTypes() {
         rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(
-            "package org.eclipse.jetty.ee9.websocket.server; public class JettyWebSocketServlet {}",
-            "package org.eclipse.jetty.ee9.websocket.api; public interface Session {}",
-            "package org.eclipse.jetty.ee9.websocket.client; public class WebSocketClient {}")),
-          java(
-            """
-              import org.eclipse.jetty.ee9.websocket.api.Session;
-              import org.eclipse.jetty.ee9.websocket.client.WebSocketClient;
-              import org.eclipse.jetty.ee9.websocket.server.JettyWebSocketServlet;
+                spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(
+                        "package org.eclipse.jetty.ee9.websocket.server; public class JettyWebSocketServlet {}",
+                        "package org.eclipse.jetty.ee9.websocket.api; public interface Session {}",
+                        "package org.eclipse.jetty.ee9.websocket.client; public class WebSocketClient {}")),
+                java(
+                        """
+                                import org.eclipse.jetty.ee9.websocket.api.Session;
+                                import org.eclipse.jetty.ee9.websocket.client.WebSocketClient;
+                                import org.eclipse.jetty.ee9.websocket.server.JettyWebSocketServlet;
 
-              class SocketTest {
-                  JettyWebSocketServlet servlet;
-                  Session session;
-                  WebSocketClient client;
-              }
-              """,
-            """
-              import org.eclipse.jetty.websocket.api.Session;
-              import org.eclipse.jetty.websocket.client.WebSocketClient;
-              import org.eclipse.jetty.ee10.websocket.server.JettyWebSocketServlet;
+                                class SocketTest {
+                                    JettyWebSocketServlet servlet;
+                                    Session session;
+                                    WebSocketClient client;
+                                }
+                                """,
+                        """
+                                import org.eclipse.jetty.websocket.api.Session;
+                                import org.eclipse.jetty.websocket.client.WebSocketClient;
+                                import org.eclipse.jetty.ee10.websocket.server.JettyWebSocketServlet;
 
-              class SocketTest {
-                  JettyWebSocketServlet servlet;
-                  Session session;
-                  WebSocketClient client;
-              }
-              """
-          )
+                                class SocketTest {
+                                    JettyWebSocketServlet servlet;
+                                    Session session;
+                                    WebSocketClient client;
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void relocatesSecurityTypesToServletAndCoreModules() {
         rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(
-            "package org.eclipse.jetty.ee9.security; public class ConstraintSecurityHandler {}",
-            "package org.eclipse.jetty.ee9.security; public class ConstraintMapping {}",
-            "package org.eclipse.jetty.ee9.security.authentication; public class BasicAuthenticator {}",
-            "package org.eclipse.jetty.security; public class HashLoginService {}")),
-          java(
-            """
-              import org.eclipse.jetty.ee9.security.ConstraintMapping;
-              import org.eclipse.jetty.ee9.security.ConstraintSecurityHandler;
-              import org.eclipse.jetty.ee9.security.authentication.BasicAuthenticator;
-              import org.eclipse.jetty.security.HashLoginService;
+                spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(
+                        "package org.eclipse.jetty.ee9.security; public class ConstraintSecurityHandler {}",
+                        "package org.eclipse.jetty.ee9.security; public class ConstraintMapping {}",
+                        "package org.eclipse.jetty.ee9.security.authentication; public class BasicAuthenticator {}",
+                        "package org.eclipse.jetty.security; public class HashLoginService {}")),
+                java(
+                        """
+                                import org.eclipse.jetty.ee9.security.ConstraintMapping;
+                                import org.eclipse.jetty.ee9.security.ConstraintSecurityHandler;
+                                import org.eclipse.jetty.ee9.security.authentication.BasicAuthenticator;
+                                import org.eclipse.jetty.security.HashLoginService;
 
-              class SecurityTest {
-                  ConstraintSecurityHandler handler;
-                  ConstraintMapping mapping;
-                  BasicAuthenticator authenticator;
-                  HashLoginService login;
-              }
-              """,
-            """
-              import org.eclipse.jetty.ee10.servlet.security.ConstraintMapping;
-              import org.eclipse.jetty.ee10.servlet.security.ConstraintSecurityHandler;
-              import org.eclipse.jetty.security.authentication.BasicAuthenticator;
-              import org.eclipse.jetty.security.HashLoginService;
+                                class SecurityTest {
+                                    ConstraintSecurityHandler handler;
+                                    ConstraintMapping mapping;
+                                    BasicAuthenticator authenticator;
+                                    HashLoginService login;
+                                }
+                                """,
+                        """
+                                import org.eclipse.jetty.ee10.servlet.security.ConstraintMapping;
+                                import org.eclipse.jetty.ee10.servlet.security.ConstraintSecurityHandler;
+                                import org.eclipse.jetty.security.authentication.BasicAuthenticator;
+                                import org.eclipse.jetty.security.HashLoginService;
 
-              class SecurityTest {
-                  ConstraintSecurityHandler handler;
-                  ConstraintMapping mapping;
-                  BasicAuthenticator authenticator;
-                  HashLoginService login;
-              }
-              """
-          )
+                                class SecurityTest {
+                                    ConstraintSecurityHandler handler;
+                                    ConstraintMapping mapping;
+                                    BasicAuthenticator authenticator;
+                                    HashLoginService login;
+                                }
+                                """
+                )
         );
     }
 }

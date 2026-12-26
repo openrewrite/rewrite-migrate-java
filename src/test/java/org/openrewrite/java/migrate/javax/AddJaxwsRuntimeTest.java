@@ -28,113 +28,113 @@ class AddJaxwsRuntimeTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new AddJaxwsRuntime())
-          .beforeRecipe(withToolingApi());
+                .beforeRecipe(withToolingApi());
     }
 
     @Test
     void doNotAddToBuildscriptDependencies() {
         rewriteRun(
-          buildGradle(
-            //language=gradle
-            """
-              buildscript {
-                  repositories {
-                      mavenCentral()
-                  }
-                  dependencies {
-                  }
-              }
+                buildGradle(
+                        //language=gradle
+                        """
+                                buildscript {
+                                    repositories {
+                                        mavenCentral()
+                                    }
+                                    dependencies {
+                                    }
+                                }
 
-              apply plugin: 'java'
+                                apply plugin: 'java'
 
-              repositories {
-                  mavenCentral()
-              }
+                                repositories {
+                                    mavenCentral()
+                                }
 
-              dependencies {
-                  implementation "jakarta.xml.ws:jakarta.xml.ws-api:2.3.2"
-              }
-              """,
-            spec -> spec.after(buildGradle ->
-                assertThat(buildGradle)
-                  .contains(
-                    //language=gradle
-                    """
-                    buildscript {
-                        repositories {
-                            mavenCentral()
-                        }
-                        dependencies {
-                        }
-                    }
-                    """)
-                  .containsPattern("""
-                    (?m)^dependencies \\{
-                        compileOnly "com\\.sun\\.xml\\.ws:jaxws-rt:2\\.3\\.\\d+"
+                                dependencies {
+                                    implementation "jakarta.xml.ws:jakarta.xml.ws-api:2.3.2"
+                                }
+                                """,
+                        spec -> spec.after(buildGradle ->
+                                assertThat(buildGradle)
+                                        .contains(
+                                                //language=gradle
+                                                """
+                                                        buildscript {
+                                                            repositories {
+                                                                mavenCentral()
+                                                            }
+                                                            dependencies {
+                                                            }
+                                                        }
+                                                        """)
+                                        .containsPattern("""
+                                                (?m)^dependencies \\{
+                                                    compileOnly "com\\.sun\\.xml\\.ws:jaxws-rt:2\\.3\\.\\d+"
 
-                        implementation "jakarta\\.xml\\.ws:jakarta\\.xml\\.ws-api:2\\.3\\.2"
+                                                    implementation "jakarta\\.xml\\.ws:jakarta\\.xml\\.ws-api:2\\.3\\.2"
 
-                        testImplementation "com\\.sun\\.xml\\.ws:jaxws-rt:2\\.3\\.\\d+"
-                    }""")
-                  .actual())
-          )
+                                                    testImplementation "com\\.sun\\.xml\\.ws:jaxws-rt:2\\.3\\.\\d+"
+                                                }""")
+                                        .actual())
+                )
         );
     }
 
     @Test
     void addTopLevelDependenciesBlockWhenOnlyBuildscriptHasOne() {
         rewriteRun(
-          buildGradle(
-            //language=gradle
-            """
-              buildscript {
-                  repositories {
-                      mavenCentral()
-                  }
-                  dependencies {
-                  }
-              }
+                buildGradle(
+                        //language=gradle
+                        """
+                                buildscript {
+                                    repositories {
+                                        mavenCentral()
+                                    }
+                                    dependencies {
+                                    }
+                                }
 
-              apply plugin: 'java'
+                                apply plugin: 'java'
 
-              repositories {
-                  mavenCentral()
-              }
+                                repositories {
+                                    mavenCentral()
+                                }
 
-              apply from: "dependencies.gradle"
-              """,
-            spec -> spec.after(buildGradle ->
-                assertThat(buildGradle)
-                  .contains(
-                    //language=gradle
-                    """
-                    buildscript {
-                        repositories {
-                            mavenCentral()
-                        }
-                        dependencies {
-                        }
-                    }
-                    """)
-                  .containsPattern("""
-                    apply from: "dependencies\\.gradle"
+                                apply from: "dependencies.gradle"
+                                """,
+                        spec -> spec.after(buildGradle ->
+                                assertThat(buildGradle)
+                                        .contains(
+                                                //language=gradle
+                                                """
+                                                        buildscript {
+                                                            repositories {
+                                                                mavenCentral()
+                                                            }
+                                                            dependencies {
+                                                            }
+                                                        }
+                                                        """)
+                                        .containsPattern("""
+                                                apply from: "dependencies\\.gradle"
 
-                    dependencies \\{
-                        compileOnly "com\\.sun\\.xml\\.ws:jaxws-rt:2\\.3\\.\\d+"
+                                                dependencies \\{
+                                                    compileOnly "com\\.sun\\.xml\\.ws:jaxws-rt:2\\.3\\.\\d+"
 
-                        testImplementation "com\\.sun\\.xml\\.ws:jaxws-rt:2\\.3\\.\\d+"
-                    }""")
-                  .actual())
-          ),
-          buildGradle(
-            //language=gradle
-            """
-              dependencies {
-                  implementation "jakarta.xml.ws:jakarta.xml.ws-api:2.3.2"
-              }
-              """,
-            spec -> spec.path("dependencies.gradle")
-          )
+                                                    testImplementation "com\\.sun\\.xml\\.ws:jaxws-rt:2\\.3\\.\\d+"
+                                                }""")
+                                        .actual())
+                ),
+                buildGradle(
+                        //language=gradle
+                        """
+                                dependencies {
+                                    implementation "jakarta.xml.ws:jakarta.xml.ws-api:2.3.2"
+                                }
+                                """,
+                        spec -> spec.path("dependencies.gradle")
+                )
         );
     }
 }

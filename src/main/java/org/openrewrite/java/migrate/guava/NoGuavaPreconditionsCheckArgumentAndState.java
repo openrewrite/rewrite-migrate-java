@@ -163,7 +163,7 @@ public class NoGuavaPreconditionsCheckArgumentAndState extends Recipe {
         }
         parameters.add(condition);
         if (condition instanceof J.Identifier || condition instanceof J.FieldAccess || condition instanceof J.MethodInvocation ||
-            condition instanceof J.Parentheses || condition instanceof J.Literal) {
+                condition instanceof J.Parentheses || condition instanceof J.Literal) {
             return "!#{any(boolean)}";
         }
         return "!(#{any(boolean)})";

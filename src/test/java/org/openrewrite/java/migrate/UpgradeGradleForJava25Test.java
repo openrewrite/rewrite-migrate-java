@@ -32,20 +32,20 @@ class UpgradeGradleForJava25Test implements RewriteTest {
     @Test
     void migrateConfigurationSpreadWhenRaisingGradle() {
         rewriteRun(
-          buildGradle(
-            """
-              plugins { id 'java' }
-              configurations {
-                  all*.exclude group: 'commons-logging'
-              }
-              """,
-            """
-              plugins { id 'java' }
-              configurations.all {
-                  exclude group: 'commons-logging'
-              }
-              """
-          )
+                buildGradle(
+                        """
+                                plugins { id 'java' }
+                                configurations {
+                                    all*.exclude group: 'commons-logging'
+                                }
+                                """,
+                        """
+                                plugins { id 'java' }
+                                configurations.all {
+                                    exclude group: 'commons-logging'
+                                }
+                                """
+                )
         );
     }
 }

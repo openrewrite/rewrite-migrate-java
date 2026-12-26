@@ -27,72 +27,72 @@ import static org.openrewrite.maven.Assertions.pomXml;
 
 class BouncyCastleMultiModuleMigrationTest implements RewriteTest {
     @CsvSource({
-      "8,bcprov,jdk18on",
-      "8,bcpkix,jdk18on",
-      "7,bcprov,jdk15to18",
-      "7,bcpkix,jdk15to18"
+            "8,bcprov,jdk18on",
+            "8,bcpkix,jdk18on",
+            "7,bcprov,jdk15to18",
+            "7,bcpkix,jdk15to18"
     })
     @ParameterizedTest
     void keepManagedAndVersionlessChildCoordinatesTogether(int javaVersion, String artifact, String target) {
         rewriteRun(
-          spec -> spec.recipeFromResources("org.openrewrite.java.migrate.UpgradeToJava" + javaVersion),
-          mavenProject("parent",
-            pomXml(
-              """
-                <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>com.example</groupId>
-                  <artifactId>parent</artifactId>
-                  <version>1</version>
-                  <packaging>pom</packaging>
-                  <modules><module>child</module></modules>
-                  <properties><maven.compiler.release>11</maven.compiler.release></properties>
-                  <dependencyManagement>
-                    <dependencies>
-                      <dependency>
-                        <groupId>org.bouncycastle</groupId>
-                        <artifactId>%s-jdk15on</artifactId>
-                        <version>1.70</version>
-                      </dependency>
-                    </dependencies>
-                  </dependencyManagement>
-                </project>
-                """.formatted(artifact),
-              spec -> spec.after(identity()).afterRecipe(doc -> {
-                  Xml.Tag dependency = doc.getRoot().getChild("dependencyManagement").orElseThrow()
-                    .getChild("dependencies").orElseThrow().getChild("dependency").orElseThrow();
-                  assertThat(dependency.getChildValue("artifactId")).hasValue(artifact + "-" + target);
-                  assertThat(dependency.getChildValue("version")).isPresent();
-              })
-            ),
-            mavenProject("child",
-              pomXml(
-                """
-                  <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <parent>
-                      <groupId>com.example</groupId>
-                      <artifactId>parent</artifactId>
-                      <version>1</version>
-                    </parent>
-                    <artifactId>child</artifactId>
-                    <dependencies>
-                      <dependency>
-                        <groupId>org.bouncycastle</groupId>
-                        <artifactId>%s-jdk15on</artifactId>
-                      </dependency>
-                    </dependencies>
-                  </project>
-                  """.formatted(artifact),
-                spec -> spec.after(identity()).afterRecipe(doc -> {
-                    Xml.Tag dependency = doc.getRoot().getChild("dependencies").orElseThrow()
-                      .getChild("dependency").orElseThrow();
-                    assertThat(dependency.getChildValue("artifactId")).hasValue(artifact + "-" + target);
-                    assertThat(dependency.getChild("version")).isEmpty();
-                })
-              )
-            )
-          )
+                spec -> spec.recipeFromResources("org.openrewrite.java.migrate.UpgradeToJava" + javaVersion),
+                mavenProject("parent",
+                        pomXml(
+                                """
+                                        <project>
+                                          <modelVersion>4.0.0</modelVersion>
+                                          <groupId>com.example</groupId>
+                                          <artifactId>parent</artifactId>
+                                          <version>1</version>
+                                          <packaging>pom</packaging>
+                                          <modules><module>child</module></modules>
+                                          <properties><maven.compiler.release>11</maven.compiler.release></properties>
+                                          <dependencyManagement>
+                                            <dependencies>
+                                              <dependency>
+                                                <groupId>org.bouncycastle</groupId>
+                                                <artifactId>%s-jdk15on</artifactId>
+                                                <version>1.70</version>
+                                              </dependency>
+                                            </dependencies>
+                                          </dependencyManagement>
+                                        </project>
+                                        """.formatted(artifact),
+                                spec -> spec.after(identity()).afterRecipe(doc -> {
+                                    Xml.Tag dependency = doc.getRoot().getChild("dependencyManagement").orElseThrow()
+                                            .getChild("dependencies").orElseThrow().getChild("dependency").orElseThrow();
+                                    assertThat(dependency.getChildValue("artifactId")).hasValue(artifact + "-" + target);
+                                    assertThat(dependency.getChildValue("version")).isPresent();
+                                })
+                        ),
+                        mavenProject("child",
+                                pomXml(
+                                        """
+                                                <project>
+                                                  <modelVersion>4.0.0</modelVersion>
+                                                  <parent>
+                                                    <groupId>com.example</groupId>
+                                                    <artifactId>parent</artifactId>
+                                                    <version>1</version>
+                                                  </parent>
+                                                  <artifactId>child</artifactId>
+                                                  <dependencies>
+                                                    <dependency>
+                                                      <groupId>org.bouncycastle</groupId>
+                                                      <artifactId>%s-jdk15on</artifactId>
+                                                    </dependency>
+                                                  </dependencies>
+                                                </project>
+                                                """.formatted(artifact),
+                                        spec -> spec.after(identity()).afterRecipe(doc -> {
+                                            Xml.Tag dependency = doc.getRoot().getChild("dependencies").orElseThrow()
+                                                    .getChild("dependency").orElseThrow();
+                                            assertThat(dependency.getChildValue("artifactId")).hasValue(artifact + "-" + target);
+                                            assertThat(dependency.getChild("version")).isEmpty();
+                                        })
+                                )
+                        )
+                )
         );
     }
 }

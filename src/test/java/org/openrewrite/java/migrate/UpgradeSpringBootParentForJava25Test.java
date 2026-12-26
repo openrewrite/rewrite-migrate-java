@@ -35,13 +35,13 @@ class UpgradeSpringBootParentForJava25Test implements RewriteTest {
     @Test
     void includedInJava25Migration() {
         rewriteRun(
-          spec -> spec.recipeFromResources("org.openrewrite.java.migrate.UpgradeToJava25"),
-          pomXml(
-            pom("3.2.1").replace("<java.version>25", "<java.version>17"),
-            spec -> spec.after(actual -> assertThat(actual)
-              .contains("<java.version>25</java.version>")
-              .containsPattern("<version>3\\.5\\.\\d+</version>").actual())
-          )
+                spec -> spec.recipeFromResources("org.openrewrite.java.migrate.UpgradeToJava25"),
+                pomXml(
+                        pom("3.2.1").replace("<java.version>25", "<java.version>17"),
+                        spec -> spec.after(actual -> assertThat(actual)
+                                .contains("<java.version>25</java.version>")
+                                .containsPattern("<version>3\\.5\\.\\d+</version>").actual())
+                )
         );
     }
 
@@ -49,12 +49,12 @@ class UpgradeSpringBootParentForJava25Test implements RewriteTest {
     @ValueSource(strings = {"3.0.1", "3.1.0", "3.2.1", "3.5.0"})
     void upgradesBoot3Parent(String version) {
         rewriteRun(
-          pomXml(
-            pom(version),
-            spec -> spec.after(actual -> assertThat(actual)
-              .containsPattern("<version>3\\.5\\.\\d+</version>")
-              .actual())
-          )
+                pomXml(
+                        pom(version),
+                        spec -> spec.after(actual -> assertThat(actual)
+                                .containsPattern("<version>3\\.5\\.\\d+</version>")
+                                .actual())
+                )
         );
     }
 
@@ -67,30 +67,30 @@ class UpgradeSpringBootParentForJava25Test implements RewriteTest {
     @Test
     void scopesUpgradeToBoot3InMixedProjects() {
         rewriteRun(
-          pomXml(pom("2.7.18"), spec -> spec.path("boot2/pom.xml")),
-          pomXml(pom("3.2.1"), spec -> spec.path("boot3/pom.xml")
-            .after(actual -> assertThat(actual).containsPattern("<version>3\\.5\\.\\d+</version>").actual())),
-          pomXml(pom("4.0.0"), spec -> spec.path("boot4/pom.xml"))
+                pomXml(pom("2.7.18"), spec -> spec.path("boot2/pom.xml")),
+                pomXml(pom("3.2.1"), spec -> spec.path("boot3/pom.xml")
+                        .after(actual -> assertThat(actual).containsPattern("<version>3\\.5\\.\\d+</version>").actual())),
+                pomXml(pom("4.0.0"), spec -> spec.path("boot4/pom.xml"))
         );
     }
 
     private static String pom(String version) {
         return """
-          <project>
-              <modelVersion>4.0.0</modelVersion>
-              <parent>
-                  <groupId>org.springframework.boot</groupId>
-                  <artifactId>spring-boot-starter-parent</artifactId>
-                  <version>%s</version>
-                  <relativePath/>
-              </parent>
-              <groupId>com.example</groupId>
-              <artifactId>app</artifactId>
-              <version>1</version>
-              <properties>
-                  <java.version>25</java.version>
-              </properties>
-          </project>
-          """.formatted(version);
+                <project>
+                    <modelVersion>4.0.0</modelVersion>
+                    <parent>
+                        <groupId>org.springframework.boot</groupId>
+                        <artifactId>spring-boot-starter-parent</artifactId>
+                        <version>%s</version>
+                        <relativePath/>
+                    </parent>
+                    <groupId>com.example</groupId>
+                    <artifactId>app</artifactId>
+                    <version>1</version>
+                    <properties>
+                        <java.version>25</java.version>
+                    </properties>
+                </project>
+                """.formatted(version);
     }
 }

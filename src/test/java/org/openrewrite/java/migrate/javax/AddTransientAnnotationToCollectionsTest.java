@@ -28,7 +28,7 @@ class AddTransientAnnotationToCollectionsTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "javax.persistence-api-2.2"))
-          .recipe(new AddTransientAnnotationToCollections());
+                .recipe(new AddTransientAnnotationToCollections());
     }
 
     @DocumentExample
@@ -36,43 +36,43 @@ class AddTransientAnnotationToCollectionsTest implements RewriteTest {
     void addTransient() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.Collection;
-              import java.util.List;
+                java(
+                        """
+                                import java.util.Collection;
+                                import java.util.List;
 
-              import javax.persistence.Entity;
-              import javax.persistence.Id;
+                                import javax.persistence.Entity;
+                                import javax.persistence.Id;
 
-              @Entity
-              public class UnannotatedCollectionEntity {
-                  @Id
-                  private int id;
+                                @Entity
+                                public class UnannotatedCollectionEntity {
+                                    @Id
+                                    private int id;
 
-                  private Collection collectionField;
-                  private List listField;
-              }
-              """,
-            """
-              import java.util.Collection;
-              import java.util.List;
+                                    private Collection collectionField;
+                                    private List listField;
+                                }
+                                """,
+                        """
+                                import java.util.Collection;
+                                import java.util.List;
 
-              import javax.persistence.Entity;
-              import javax.persistence.Id;
-              import javax.persistence.Transient;
+                                import javax.persistence.Entity;
+                                import javax.persistence.Id;
+                                import javax.persistence.Transient;
 
-              @Entity
-              public class UnannotatedCollectionEntity {
-                  @Id
-                  private int id;
+                                @Entity
+                                public class UnannotatedCollectionEntity {
+                                    @Id
+                                    private int id;
 
-                  @Transient
-                  private Collection collectionField;
-                  @Transient
-                  private List listField;
-              }
-              """
-          )
+                                    @Transient
+                                    private Collection collectionField;
+                                    @Transient
+                                    private List listField;
+                                }
+                                """
+                )
         );
     }
 
@@ -80,44 +80,44 @@ class AddTransientAnnotationToCollectionsTest implements RewriteTest {
     void ignoreJpaAnnotatedCollection() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.Collection;
-              import java.util.List;
+                java(
+                        """
+                                import java.util.Collection;
+                                import java.util.List;
 
-              import javax.persistence.Entity;
-              import javax.persistence.Id;
+                                import javax.persistence.Entity;
+                                import javax.persistence.Id;
 
-              @Entity
-              public class UnannotatedCollectionEntity {
-                  @Id
-                  private int id;
+                                @Entity
+                                public class UnannotatedCollectionEntity {
+                                    @Id
+                                    private int id;
 
-                  @Id
-                  private Collection collectionField;
-                  private List listField;
-              }
-              """,
-            """
-              import java.util.Collection;
-              import java.util.List;
+                                    @Id
+                                    private Collection collectionField;
+                                    private List listField;
+                                }
+                                """,
+                        """
+                                import java.util.Collection;
+                                import java.util.List;
 
-              import javax.persistence.Entity;
-              import javax.persistence.Id;
-              import javax.persistence.Transient;
+                                import javax.persistence.Entity;
+                                import javax.persistence.Id;
+                                import javax.persistence.Transient;
 
-              @Entity
-              public class UnannotatedCollectionEntity {
-                  @Id
-                  private int id;
+                                @Entity
+                                public class UnannotatedCollectionEntity {
+                                    @Id
+                                    private int id;
 
-                  @Id
-                  private Collection collectionField;
-                  @Transient
-                  private List listField;
-              }
-              """
-          )
+                                    @Id
+                                    private Collection collectionField;
+                                    @Transient
+                                    private List listField;
+                                }
+                                """
+                )
         );
     }
 
@@ -125,47 +125,47 @@ class AddTransientAnnotationToCollectionsTest implements RewriteTest {
     void addTransientToNonJpaAnnotatedCollection() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.Collection;
-              import java.util.List;
-              import java.lang.annotation.Documented;
+                java(
+                        """
+                                import java.util.Collection;
+                                import java.util.List;
+                                import java.lang.annotation.Documented;
 
-              import javax.persistence.Entity;
-              import javax.persistence.Id;
+                                import javax.persistence.Entity;
+                                import javax.persistence.Id;
 
-              @Entity
-              public class UnannotatedCollectionEntity {
-                  @Id
-                  private int id;
+                                @Entity
+                                public class UnannotatedCollectionEntity {
+                                    @Id
+                                    private int id;
 
-                  @Documented
-                  private Collection collectionField;
-                  private List listField;
-              }
-              """,
-            """
-              import java.util.Collection;
-              import java.util.List;
-              import java.lang.annotation.Documented;
+                                    @Documented
+                                    private Collection collectionField;
+                                    private List listField;
+                                }
+                                """,
+                        """
+                                import java.util.Collection;
+                                import java.util.List;
+                                import java.lang.annotation.Documented;
 
-              import javax.persistence.Entity;
-              import javax.persistence.Id;
-              import javax.persistence.Transient;
+                                import javax.persistence.Entity;
+                                import javax.persistence.Id;
+                                import javax.persistence.Transient;
 
-              @Entity
-              public class UnannotatedCollectionEntity {
-                  @Id
-                  private int id;
+                                @Entity
+                                public class UnannotatedCollectionEntity {
+                                    @Id
+                                    private int id;
 
-                  @Documented
-                  @Transient
-                  private Collection collectionField;
-                  @Transient
-                  private List listField;
-              }
-              """
-          )
+                                    @Documented
+                                    @Transient
+                                    private Collection collectionField;
+                                    @Transient
+                                    private List listField;
+                                }
+                                """
+                )
         );
     }
 
@@ -173,80 +173,80 @@ class AddTransientAnnotationToCollectionsTest implements RewriteTest {
     void variousCollections() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.Collection;
-              import java.util.List;
+                java(
+                        """
+                                import java.util.Collection;
+                                import java.util.List;
 
-              import javax.persistence.Entity;
-              import javax.persistence.Id;
+                                import javax.persistence.Entity;
+                                import javax.persistence.Id;
 
-              @Entity
-              public class UnannotatedCollectionEntity {
-                  @Id
-                  private int id;
-                  private String string;
-                  private String[] arrayString;
+                                @Entity
+                                public class UnannotatedCollectionEntity {
+                                    @Id
+                                    private int id;
+                                    private String string;
+                                    private String[] arrayString;
 
-                  private Collection collectionField;
-                  private List listField;
-                  private java.beans.beancontext.BeanContext beanContext;
-                  private java.beans.beancontext.BeanContextServices beanCServices;
-                  private java.util.concurrent.BlockingDeque<?> bdeque;
-                  private java.util.concurrent.BlockingQueue<?> bqueue;
-                  private java.util.Deque<?> deque;
-                  private java.util.List<?> list;
-                  private java.util.NavigableSet<?> navSet;
-                  private java.util.Queue<?> queue;
-                  private java.util.Set<?> set;
-                  private java.util.SortedSet<?> sortedSet;
-                  private java.util.concurrent.TransferQueue<?> transferQueue;
-              }
-              """,
-            """
-              import java.util.Collection;
-              import java.util.List;
+                                    private Collection collectionField;
+                                    private List listField;
+                                    private java.beans.beancontext.BeanContext beanContext;
+                                    private java.beans.beancontext.BeanContextServices beanCServices;
+                                    private java.util.concurrent.BlockingDeque<?> bdeque;
+                                    private java.util.concurrent.BlockingQueue<?> bqueue;
+                                    private java.util.Deque<?> deque;
+                                    private java.util.List<?> list;
+                                    private java.util.NavigableSet<?> navSet;
+                                    private java.util.Queue<?> queue;
+                                    private java.util.Set<?> set;
+                                    private java.util.SortedSet<?> sortedSet;
+                                    private java.util.concurrent.TransferQueue<?> transferQueue;
+                                }
+                                """,
+                        """
+                                import java.util.Collection;
+                                import java.util.List;
 
-              import javax.persistence.Entity;
-              import javax.persistence.Id;
-              import javax.persistence.Transient;
+                                import javax.persistence.Entity;
+                                import javax.persistence.Id;
+                                import javax.persistence.Transient;
 
-              @Entity
-              public class UnannotatedCollectionEntity {
-                  @Id
-                  private int id;
-                  private String string;
-                  private String[] arrayString;
+                                @Entity
+                                public class UnannotatedCollectionEntity {
+                                    @Id
+                                    private int id;
+                                    private String string;
+                                    private String[] arrayString;
 
-                  @Transient
-                  private Collection collectionField;
-                  @Transient
-                  private List listField;
-                  @Transient
-                  private java.beans.beancontext.BeanContext beanContext;
-                  @Transient
-                  private java.beans.beancontext.BeanContextServices beanCServices;
-                  @Transient
-                  private java.util.concurrent.BlockingDeque<?> bdeque;
-                  @Transient
-                  private java.util.concurrent.BlockingQueue<?> bqueue;
-                  @Transient
-                  private java.util.Deque<?> deque;
-                  @Transient
-                  private java.util.List<?> list;
-                  @Transient
-                  private java.util.NavigableSet<?> navSet;
-                  @Transient
-                  private java.util.Queue<?> queue;
-                  @Transient
-                  private java.util.Set<?> set;
-                  @Transient
-                  private java.util.SortedSet<?> sortedSet;
-                  @Transient
-                  private java.util.concurrent.TransferQueue<?> transferQueue;
-              }
-              """
-          )
+                                    @Transient
+                                    private Collection collectionField;
+                                    @Transient
+                                    private List listField;
+                                    @Transient
+                                    private java.beans.beancontext.BeanContext beanContext;
+                                    @Transient
+                                    private java.beans.beancontext.BeanContextServices beanCServices;
+                                    @Transient
+                                    private java.util.concurrent.BlockingDeque<?> bdeque;
+                                    @Transient
+                                    private java.util.concurrent.BlockingQueue<?> bqueue;
+                                    @Transient
+                                    private java.util.Deque<?> deque;
+                                    @Transient
+                                    private java.util.List<?> list;
+                                    @Transient
+                                    private java.util.NavigableSet<?> navSet;
+                                    @Transient
+                                    private java.util.Queue<?> queue;
+                                    @Transient
+                                    private java.util.Set<?> set;
+                                    @Transient
+                                    private java.util.SortedSet<?> sortedSet;
+                                    @Transient
+                                    private java.util.concurrent.TransferQueue<?> transferQueue;
+                                }
+                                """
+                )
         );
     }
 
@@ -254,50 +254,50 @@ class AddTransientAnnotationToCollectionsTest implements RewriteTest {
     void handleInnerClasses() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.Collection;
-              import java.util.List;
+                java(
+                        """
+                                import java.util.Collection;
+                                import java.util.List;
 
-              import javax.persistence.Entity;
-              import javax.persistence.Id;
+                                import javax.persistence.Entity;
+                                import javax.persistence.Id;
 
-              @Entity
-              public class UnannotatedCollectionEntity {
-                  @Id
-                  private int id;
+                                @Entity
+                                public class UnannotatedCollectionEntity {
+                                    @Id
+                                    private int id;
 
-                  private Collection collectionField;
-                  private List listField;
-                  class InnerClass {
-                      private Collection collectionField;
-                  }
-              }
-              """,
-            """
-              import java.util.Collection;
-              import java.util.List;
+                                    private Collection collectionField;
+                                    private List listField;
+                                    class InnerClass {
+                                        private Collection collectionField;
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.Collection;
+                                import java.util.List;
 
-              import javax.persistence.Entity;
-              import javax.persistence.Id;
-              import javax.persistence.Transient;
+                                import javax.persistence.Entity;
+                                import javax.persistence.Id;
+                                import javax.persistence.Transient;
 
-              @Entity
-              public class UnannotatedCollectionEntity {
-                  @Id
-                  private int id;
+                                @Entity
+                                public class UnannotatedCollectionEntity {
+                                    @Id
+                                    private int id;
 
-                  @Transient
-                  private Collection collectionField;
-                  @Transient
-                  private List listField;
-                  class InnerClass {
-                      @Transient
-                      private Collection collectionField;
-                  }
-              }
-              """
-          )
+                                    @Transient
+                                    private Collection collectionField;
+                                    @Transient
+                                    private List listField;
+                                    class InnerClass {
+                                        @Transient
+                                        private Collection collectionField;
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

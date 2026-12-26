@@ -35,51 +35,51 @@ class JavaxToJakartaTest implements RewriteTest {
 
     @Language("java")
     private static final String javax =
-      """
-        package javax.xml.bind.annotation;
-        public class A {
-            public static void stat() {}
-            public void foo() {}
-        }
-        """;
+            """
+                    package javax.xml.bind.annotation;
+                    public class A {
+                        public static void stat() {}
+                        public void foo() {}
+                    }
+                    """;
 
     @Language("java")
     private static final String javaxServlet =
-      """
-        package javax.servlet;
-        public class A {
-            public static void stat() {}
-            public void foo() {}
-        }
-        """;
+            """
+                    package javax.servlet;
+                    public class A {
+                        public static void stat() {}
+                        public void foo() {}
+                    }
+                    """;
 
     @Language("java")
     private static final String jakarta =
-      """
-        package jakarta.xml.bind.annotation;
-        public class A {
-            public static void stat() {}
-            public void foo() {}
-        }
-        """;
+            """
+                    package jakarta.xml.bind.annotation;
+                    public class A {
+                        public static void stat() {}
+                        public void foo() {}
+                    }
+                    """;
 
     @Language("java")
     private static final String jakartaAnnotation =
-      """
-        package jakarta.annotation;
-        public @interface Nonnull {
-        }
-        public @interface Nullable {
-        }
-        """;
+            """
+                    package jakarta.annotation;
+                    public @interface Nonnull {
+                    }
+                    public @interface Nullable {
+                    }
+                    """;
 
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(
-          Environment.builder()
-            .scanRuntimeClasspath("org.openrewrite.java.migrate")
-            .build()
-            .activateRecipes("org.openrewrite.java.migrate.jakarta.JavaxMigrationToJakarta")
+                Environment.builder()
+                        .scanRuntimeClasspath("org.openrewrite.java.migrate")
+                        .build()
+                        .activateRecipes("org.openrewrite.java.migrate.jakarta.JavaxMigrationToJakarta")
         );
     }
 
@@ -87,95 +87,95 @@ class JavaxToJakartaTest implements RewriteTest {
     @Test
     void changeImport() {
         rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(javax, jakarta)),
-          //language=java
-          java(
-            """
-              import javax.xml.bind.annotation.A;
-              public class B {
-              }
-              """,
-            """
-              import jakarta.xml.bind.annotation.A;
-              public class B {
-              }
-              """
-          )
+                spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(javax, jakarta)),
+                //language=java
+                java(
+                        """
+                                import javax.xml.bind.annotation.A;
+                                public class B {
+                                }
+                                """,
+                        """
+                                import jakarta.xml.bind.annotation.A;
+                                public class B {
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void migrateRuntimeTypeNamesWithoutChangingJavaSeNames() {
         rewriteRun(
-          java(
-            """
-              class A {
-                  String inject = "javax.inject.Inject";
-                  String named = "javax.inject.Named";
-                  String manager = "javax.enterprise.inject.spi.BeanManager";
-                  String servlet = "javax.servlet.ServletContext";
-                  String ejb = "javax.ejb.EJB";
-                  String resource = "javax.annotation.Resource";
-                  String processor = "javax.annotation.processing.Processor";
-                  String context = "javax.naming.InitialContext";
-                  String ssl = "javax.net.ssl.SSLContext";
-                  String xa = "javax.transaction.xa.XAResource";
-              }
-              """,
-            """
-              class A {
-                  String inject = "jakarta.inject.Inject";
-                  String named = "jakarta.inject.Named";
-                  String manager = "jakarta.enterprise.inject.spi.BeanManager";
-                  String servlet = "jakarta.servlet.ServletContext";
-                  String ejb = "jakarta.ejb.EJB";
-                  String resource = "jakarta.annotation.Resource";
-                  String processor = "javax.annotation.processing.Processor";
-                  String context = "javax.naming.InitialContext";
-                  String ssl = "javax.net.ssl.SSLContext";
-                  String xa = "javax.transaction.xa.XAResource";
-              }
-              """
-          )
+                java(
+                        """
+                                class A {
+                                    String inject = "javax.inject.Inject";
+                                    String named = "javax.inject.Named";
+                                    String manager = "javax.enterprise.inject.spi.BeanManager";
+                                    String servlet = "javax.servlet.ServletContext";
+                                    String ejb = "javax.ejb.EJB";
+                                    String resource = "javax.annotation.Resource";
+                                    String processor = "javax.annotation.processing.Processor";
+                                    String context = "javax.naming.InitialContext";
+                                    String ssl = "javax.net.ssl.SSLContext";
+                                    String xa = "javax.transaction.xa.XAResource";
+                                }
+                                """,
+                        """
+                                class A {
+                                    String inject = "jakarta.inject.Inject";
+                                    String named = "jakarta.inject.Named";
+                                    String manager = "jakarta.enterprise.inject.spi.BeanManager";
+                                    String servlet = "jakarta.servlet.ServletContext";
+                                    String ejb = "jakarta.ejb.EJB";
+                                    String resource = "jakarta.annotation.Resource";
+                                    String processor = "javax.annotation.processing.Processor";
+                                    String context = "javax.naming.InitialContext";
+                                    String ssl = "javax.net.ssl.SSLContext";
+                                    String xa = "javax.transaction.xa.XAResource";
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void migrateProgrammaticCdiServiceDescriptorPath() {
         rewriteRun(
-          java(
-            """
-              class A {
-                  String service = "services/javax.enterprise.inject.spi.Extension";
-                  String resource = "META-INF/services/javax.enterprise.inject.spi.Extension";
-              }
-              """,
-            """
-              class A {
-                  String service = "services/jakarta.enterprise.inject.spi.Extension";
-                  String resource = "META-INF/services/jakarta.enterprise.inject.spi.Extension";
-              }
-              """
-          )
+                java(
+                        """
+                                class A {
+                                    String service = "services/javax.enterprise.inject.spi.Extension";
+                                    String resource = "META-INF/services/javax.enterprise.inject.spi.Extension";
+                                }
+                                """,
+                        """
+                                class A {
+                                    String service = "services/jakarta.enterprise.inject.spi.Extension";
+                                    String resource = "META-INF/services/jakarta.enterprise.inject.spi.Extension";
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void doNotAddImportWhenNoChangesWereMade() {
         rewriteRun(
-          java("public class B {}")
+                java("public class B {}")
         );
     }
 
     @Test
     void fullyQualifiedName() {
         rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(javax, jakarta)),
-          //language=java
-          java(
-            "public class B extends javax.xml.bind.annotation.A {}",
-            "public class B extends jakarta.xml.bind.annotation.A {}"
-          )
+                spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(javax, jakarta)),
+                //language=java
+                java(
+                        "public class B extends javax.xml.bind.annotation.A {}",
+                        "public class B extends jakarta.xml.bind.annotation.A {}"
+                )
         );
     }
 
@@ -183,24 +183,24 @@ class JavaxToJakartaTest implements RewriteTest {
     void annotation() {
         //language=java
         rewriteRun(
-          spec ->
-            spec.parser(
-              JavaParser.fromJavaVersion().dependsOn(
-                """
-                  package javax.xml.bind.annotation;
-                  public @interface A {}
-                  """,
-                """
-                  package jakarta.xml.bind.annotation;
-                  public @interface A {}
-                  """
-              )
-            )
-          ,
-          java(
-            "@javax.xml.bind.annotation.A public class B {}",
-            "@jakarta.xml.bind.annotation.A public class B {}"
-          )
+                spec ->
+                        spec.parser(
+                                JavaParser.fromJavaVersion().dependsOn(
+                                        """
+                                                package javax.xml.bind.annotation;
+                                                public @interface A {}
+                                                """,
+                                        """
+                                                package jakarta.xml.bind.annotation;
+                                                public @interface A {}
+                                                """
+                                )
+                        )
+        ,
+                java(
+                        "@javax.xml.bind.annotation.A public class B {}",
+                        "@jakarta.xml.bind.annotation.A public class B {}"
+                )
         );
     }
 
@@ -208,39 +208,39 @@ class JavaxToJakartaTest implements RewriteTest {
     void arrayTypesAndNewArrays() {
         //language=java
         rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(javax, jakarta)),
-          java(
-            """
-              public class B {
-                 javax.xml.bind.annotation.A[] a = new javax.xml.bind.annotation.A[0];
-              }
-              """,
-            """
-              public class B {
-                 jakarta.xml.bind.annotation.A[] a = new jakarta.xml.bind.annotation.A[0];
-              }
-              """
-          )
+                spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(javax, jakarta)),
+                java(
+                        """
+                                public class B {
+                                   javax.xml.bind.annotation.A[] a = new javax.xml.bind.annotation.A[0];
+                                }
+                                """,
+                        """
+                                public class B {
+                                   jakarta.xml.bind.annotation.A[] a = new jakarta.xml.bind.annotation.A[0];
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void classDecl() {
         rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion()
-              //language=java
-              .dependsOn(
-                javax,
-                jakarta,
-                "public interface I1 {}",
-                "public interface I2 {}"
-              )
-            ),
-          //language=java
-          java(
-            "public class B extends javax.xml.bind.annotation.A implements I1 {}",
-            "public class B extends jakarta.xml.bind.annotation.A implements I1 {}"
-          )
+                spec -> spec.parser(JavaParser.fromJavaVersion()
+                        //language=java
+                        .dependsOn(
+                                javax,
+                                jakarta,
+                                "public interface I1 {}",
+                                "public interface I2 {}"
+                        )
+                ),
+                //language=java
+                java(
+                        "public class B extends javax.xml.bind.annotation.A implements I1 {}",
+                        "public class B extends jakarta.xml.bind.annotation.A implements I1 {}"
+                )
         );
     }
 
@@ -248,28 +248,28 @@ class JavaxToJakartaTest implements RewriteTest {
     @Test
     void method() {
         rewriteRun(
-          spec -> spec.parser(
-              //language=java
-              JavaParser.fromJavaVersion().dependsOn(
-                javax,
-                jakarta,
-                "package javax.xml.bind.annotation; public class NewException extends Throwable {}",
-                "package jakarta.xml.bind.annotation; public class NewException extends Throwable {}"
-              )
-            ),
-          //language=java
-          java(
-            """
-              public class B {
-                  public javax.xml.bind.annotation.A foo() throws javax.xml.bind.annotation.NewException { return null; }
-              }
-              """,
-            """
-              public class B {
-                  public jakarta.xml.bind.annotation.A foo() throws jakarta.xml.bind.annotation.NewException { return null; }
-              }
-              """
-          )
+                spec -> spec.parser(
+                        //language=java
+                        JavaParser.fromJavaVersion().dependsOn(
+                                javax,
+                                jakarta,
+                                "package javax.xml.bind.annotation; public class NewException extends Throwable {}",
+                                "package jakarta.xml.bind.annotation; public class NewException extends Throwable {}"
+                        )
+                ),
+                //language=java
+                java(
+                        """
+                                public class B {
+                                    public javax.xml.bind.annotation.A foo() throws javax.xml.bind.annotation.NewException { return null; }
+                                }
+                                """,
+                        """
+                                public class B {
+                                    public jakarta.xml.bind.annotation.A foo() throws jakarta.xml.bind.annotation.NewException { return null; }
+                                }
+                                """
+                )
         );
     }
 
@@ -277,33 +277,33 @@ class JavaxToJakartaTest implements RewriteTest {
     void methodInvocationTypeParametersAndWildcard() {
         //language=java
         rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(javax, jakarta)),
-          java(
-            """
-              import java.util.List;
-              public class B {
-                 public <T extends javax.xml.bind.annotation.A> T generic(T n, List<? super javax.xml.bind.annotation.A> in) {
-                      return n;
-                 }
-                 public void test() {
-                     javax.xml.bind.annotation.A.stat();
-                     this.<javax.xml.bind.annotation.A>generic(null, null);
-                 }
-              }
-              """,
-            """
-              import java.util.List;
-              public class B {
-                 public <T extends jakarta.xml.bind.annotation.A> T generic(T n, List<? super jakarta.xml.bind.annotation.A> in) {
-                      return n;
-                 }
-                 public void test() {
-                     jakarta.xml.bind.annotation.A.stat();
-                     this.<jakarta.xml.bind.annotation.A>generic(null, null);
-                 }
-              }
-              """
-          )
+                spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(javax, jakarta)),
+                java(
+                        """
+                                import java.util.List;
+                                public class B {
+                                   public <T extends javax.xml.bind.annotation.A> T generic(T n, List<? super javax.xml.bind.annotation.A> in) {
+                                        return n;
+                                   }
+                                   public void test() {
+                                       javax.xml.bind.annotation.A.stat();
+                                       this.<javax.xml.bind.annotation.A>generic(null, null);
+                                   }
+                                }
+                                """,
+                        """
+                                import java.util.List;
+                                public class B {
+                                   public <T extends jakarta.xml.bind.annotation.A> T generic(T n, List<? super jakarta.xml.bind.annotation.A> in) {
+                                        return n;
+                                   }
+                                   public void test() {
+                                       jakarta.xml.bind.annotation.A.stat();
+                                       this.<jakarta.xml.bind.annotation.A>generic(null, null);
+                                   }
+                                }
+                                """
+                )
         );
     }
 
@@ -312,30 +312,30 @@ class JavaxToJakartaTest implements RewriteTest {
     void multiCatch() {
         //language=java
         rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion()
-            .dependsOn(
-              "package javax.xml.bind.annotation; public class NewException extends Throwable {}",
-              "package jakarta.xml.bind.annotation; public class NewException extends Throwable {}"
-            )
-          ),
-          java(
-            """
-              public class B {
-                 public void test() {
-                     try {}
-                     catch(javax.xml.bind.annotation.NewException | RuntimeException e) {}
-                 }
-              }
-              """,
-            """
-              public class B {
-                 public void test() {
-                     try {}
-                     catch(jakarta.xml.bind.annotation.NewException | RuntimeException e) {}
-                 }
-              }
-              """
-          )
+                spec -> spec.parser(JavaParser.fromJavaVersion()
+                        .dependsOn(
+                                "package javax.xml.bind.annotation; public class NewException extends Throwable {}",
+                                "package jakarta.xml.bind.annotation; public class NewException extends Throwable {}"
+                        )
+                ),
+                java(
+                        """
+                                public class B {
+                                   public void test() {
+                                       try {}
+                                       catch(javax.xml.bind.annotation.NewException | RuntimeException e) {}
+                                   }
+                                }
+                                """,
+                        """
+                                public class B {
+                                   public void test() {
+                                       try {}
+                                       catch(jakarta.xml.bind.annotation.NewException | RuntimeException e) {}
+                                   }
+                                }
+                                """
+                )
         );
     }
 
@@ -343,19 +343,19 @@ class JavaxToJakartaTest implements RewriteTest {
     void multiVariable() {
         //language=java
         rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(javax, jakarta)),
-          java(
-            """
-              public class B {
-                 javax.xml.bind.annotation.A f1, f2;
-              }
-              """,
-            """
-              public class B {
-                 jakarta.xml.bind.annotation.A f1, f2;
-              }
-              """
-          )
+                spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(javax, jakarta)),
+                java(
+                        """
+                                public class B {
+                                   javax.xml.bind.annotation.A f1, f2;
+                                }
+                                """,
+                        """
+                                public class B {
+                                   jakarta.xml.bind.annotation.A f1, f2;
+                                }
+                                """
+                )
         );
     }
 
@@ -363,19 +363,19 @@ class JavaxToJakartaTest implements RewriteTest {
     void newClass() {
         //language=java
         rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(javax, jakarta)),
-          java(
-            """
-              public class B {
-                 javax.xml.bind.annotation.A a = new javax.xml.bind.annotation.A();
-              }
-              """,
-            """
-              public class B {
-                 jakarta.xml.bind.annotation.A a = new jakarta.xml.bind.annotation.A();
-              }
-              """
-          )
+                spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(javax, jakarta)),
+                java(
+                        """
+                                public class B {
+                                   javax.xml.bind.annotation.A a = new javax.xml.bind.annotation.A();
+                                }
+                                """,
+                        """
+                                public class B {
+                                   jakarta.xml.bind.annotation.A a = new jakarta.xml.bind.annotation.A();
+                                }
+                                """
+                )
         );
     }
 
@@ -383,21 +383,21 @@ class JavaxToJakartaTest implements RewriteTest {
     void parameterizedType() {
         //language=java
         rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(javax, jakarta)),
-          java(
-            """
-              import java.util.Map;
-              public class B {
-                 Map<javax.xml.bind.annotation.A, javax.xml.bind.annotation.A> m;
-              }
-              """,
-            """
-              import java.util.Map;
-              public class B {
-                 Map<jakarta.xml.bind.annotation.A, jakarta.xml.bind.annotation.A> m;
-              }
-              """
-          )
+                spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(javax, jakarta)),
+                java(
+                        """
+                                import java.util.Map;
+                                public class B {
+                                   Map<javax.xml.bind.annotation.A, javax.xml.bind.annotation.A> m;
+                                }
+                                """,
+                        """
+                                import java.util.Map;
+                                public class B {
+                                   Map<jakarta.xml.bind.annotation.A, jakarta.xml.bind.annotation.A> m;
+                                }
+                                """
+                )
         );
     }
 
@@ -406,19 +406,19 @@ class JavaxToJakartaTest implements RewriteTest {
     void typeCast() {
         //language=java
         rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(javax, jakarta)),
-          java(
-            """
-              public class B {
-                 javax.xml.bind.annotation.A a = (javax.xml.bind.annotation.A) null;
-              }
-              """,
-            """
-              public class B {
-                 jakarta.xml.bind.annotation.A a = (jakarta.xml.bind.annotation.A) null;
-              }
-              """
-          )
+                spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(javax, jakarta)),
+                java(
+                        """
+                                public class B {
+                                   javax.xml.bind.annotation.A a = (javax.xml.bind.annotation.A) null;
+                                }
+                                """,
+                        """
+                                public class B {
+                                   jakarta.xml.bind.annotation.A a = (jakarta.xml.bind.annotation.A) null;
+                                }
+                                """
+                )
         );
     }
 
@@ -426,19 +426,19 @@ class JavaxToJakartaTest implements RewriteTest {
     void classReference() {
         //language=java
         rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(javax, jakarta)),
-          java(
-            """
-              public class A {
-                  Class<?> class_ = javax.xml.bind.annotation.A.class;
-              }
-              """,
-            """
-              public class A {
-                  Class<?> class_ = jakarta.xml.bind.annotation.A.class;
-              }
-              """
-          )
+                spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(javax, jakarta)),
+                java(
+                        """
+                                public class A {
+                                    Class<?> class_ = javax.xml.bind.annotation.A.class;
+                                }
+                                """,
+                        """
+                                public class A {
+                                    Class<?> class_ = jakarta.xml.bind.annotation.A.class;
+                                }
+                                """
+                )
         );
     }
 
@@ -446,21 +446,21 @@ class JavaxToJakartaTest implements RewriteTest {
     void methodSelect() {
         //language=java
         rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(javax, jakarta)),
-          java(
-            """
-              public class B {
-                 javax.xml.bind.annotation.A a = null;
-                 public void test() { a.foo(); }
-              }
-              """,
-            """
-              public class B {
-                 jakarta.xml.bind.annotation.A a = null;
-                 public void test() { a.foo(); }
-              }
-              """
-          )
+                spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(javax, jakarta)),
+                java(
+                        """
+                                public class B {
+                                   javax.xml.bind.annotation.A a = null;
+                                   public void test() { a.foo(); }
+                                }
+                                """,
+                        """
+                                public class B {
+                                   jakarta.xml.bind.annotation.A a = null;
+                                   public void test() { a.foo(); }
+                                }
+                                """
+                )
         );
     }
 
@@ -468,516 +468,516 @@ class JavaxToJakartaTest implements RewriteTest {
     void staticImport() {
         //language=java
         rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(javax, jakarta)),
-          java(
-            """
-              import static javax.xml.bind.annotation.A.stat;
-              public class B {
-                  public void test() {
-                      stat();
-                  }
-              }
-              """,
-            """
-              import static jakarta.xml.bind.annotation.A.stat;
-              public class B {
-                  public void test() {
-                      stat();
-                  }
-              }
-              """
-          )
+                spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(javax, jakarta)),
+                java(
+                        """
+                                import static javax.xml.bind.annotation.A.stat;
+                                public class B {
+                                    public void test() {
+                                        stat();
+                                    }
+                                }
+                                """,
+                        """
+                                import static jakarta.xml.bind.annotation.A.stat;
+                                public class B {
+                                    public void test() {
+                                        stat();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void projectWithSpringBootStarterWeb() {
         rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(javaxServlet)),
-          mavenProject(
-            "Sample",
-            //language=xml
-            pomXml(
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <parent>
-                        <groupId>org.springframework.boot</groupId>
-                        <artifactId>spring-boot-starter-parent</artifactId>
-                        <version>2.7.6</version>
-                        <relativePath/> <!-- lookup parent from repository -->
-                    </parent>
-                    <groupId>com.example</groupId>
-                    <artifactId>demo</artifactId>
-                    <version>0.0.1-SNAPSHOT</version>
-                    <name>demo</name>
-                    <description>Demo project for Spring Boot</description>
-                    <properties>
-                        <java.version>17</java.version>
-                    </properties>
-                    <dependencies>
-                        <dependency>
-                             <groupId>jakarta.servlet</groupId>
-                             <artifactId>jakarta.servlet-api</artifactId>
-                         </dependency>
-                        <dependency>
-                            <groupId>org.springframework.boot</groupId>
-                            <artifactId>spring-boot-starter-web</artifactId>
-                        </dependency>
-                    </dependencies>
-                    <build>
-                        <plugins>
-                            <plugin>
-                                <groupId>org.springframework.boot</groupId>
-                                <artifactId>spring-boot-maven-plugin</artifactId>
-                            </plugin>
-                        </plugins>
-                    </build>
-                </project>
-                """,
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <parent>
-                        <groupId>org.springframework.boot</groupId>
-                        <artifactId>spring-boot-starter-parent</artifactId>
-                        <version>2.7.6</version>
-                        <relativePath/> <!-- lookup parent from repository -->
-                    </parent>
-                    <groupId>com.example</groupId>
-                    <artifactId>demo</artifactId>
-                    <version>0.0.1-SNAPSHOT</version>
-                    <name>demo</name>
-                    <description>Demo project for Spring Boot</description>
-                    <properties>
-                        <jakarta-servlet.version>5.0.0</jakarta-servlet.version>
-                        <java.version>17</java.version>
-                    </properties>
-                    <dependencies>
-                        <dependency>
-                             <groupId>jakarta.servlet</groupId>
-                             <artifactId>jakarta.servlet-api</artifactId>
-                         </dependency>
-                        <dependency>
-                            <groupId>org.springframework.boot</groupId>
-                            <artifactId>spring-boot-starter-web</artifactId>
-                        </dependency>
-                    </dependencies>
-                    <build>
-                        <plugins>
-                            <plugin>
-                                <groupId>org.springframework.boot</groupId>
-                                <artifactId>spring-boot-maven-plugin</artifactId>
-                            </plugin>
-                        </plugins>
-                    </build>
-                </project>
-                """
-            ),
-            srcMainJava(
-              //language=java
-              java(
-                """
-                  import javax.servlet.A;
-                  public class TestApplication {
-                  }
-                  """,
-                """
-                  import jakarta.servlet.A;
-                  public class TestApplication {
-                  }
-                  """
-              )
-            )
-          )
+                spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(javaxServlet)),
+                mavenProject(
+                        "Sample",
+                        //language=xml
+                        pomXml(
+                                """
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <parent>
+                                                <groupId>org.springframework.boot</groupId>
+                                                <artifactId>spring-boot-starter-parent</artifactId>
+                                                <version>2.7.6</version>
+                                                <relativePath/> <!-- lookup parent from repository -->
+                                            </parent>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>demo</artifactId>
+                                            <version>0.0.1-SNAPSHOT</version>
+                                            <name>demo</name>
+                                            <description>Demo project for Spring Boot</description>
+                                            <properties>
+                                                <java.version>17</java.version>
+                                            </properties>
+                                            <dependencies>
+                                                <dependency>
+                                                     <groupId>jakarta.servlet</groupId>
+                                                     <artifactId>jakarta.servlet-api</artifactId>
+                                                 </dependency>
+                                                <dependency>
+                                                    <groupId>org.springframework.boot</groupId>
+                                                    <artifactId>spring-boot-starter-web</artifactId>
+                                                </dependency>
+                                            </dependencies>
+                                            <build>
+                                                <plugins>
+                                                    <plugin>
+                                                        <groupId>org.springframework.boot</groupId>
+                                                        <artifactId>spring-boot-maven-plugin</artifactId>
+                                                    </plugin>
+                                                </plugins>
+                                            </build>
+                                        </project>
+                                        """,
+                                """
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <parent>
+                                                <groupId>org.springframework.boot</groupId>
+                                                <artifactId>spring-boot-starter-parent</artifactId>
+                                                <version>2.7.6</version>
+                                                <relativePath/> <!-- lookup parent from repository -->
+                                            </parent>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>demo</artifactId>
+                                            <version>0.0.1-SNAPSHOT</version>
+                                            <name>demo</name>
+                                            <description>Demo project for Spring Boot</description>
+                                            <properties>
+                                                <jakarta-servlet.version>5.0.0</jakarta-servlet.version>
+                                                <java.version>17</java.version>
+                                            </properties>
+                                            <dependencies>
+                                                <dependency>
+                                                     <groupId>jakarta.servlet</groupId>
+                                                     <artifactId>jakarta.servlet-api</artifactId>
+                                                 </dependency>
+                                                <dependency>
+                                                    <groupId>org.springframework.boot</groupId>
+                                                    <artifactId>spring-boot-starter-web</artifactId>
+                                                </dependency>
+                                            </dependencies>
+                                            <build>
+                                                <plugins>
+                                                    <plugin>
+                                                        <groupId>org.springframework.boot</groupId>
+                                                        <artifactId>spring-boot-maven-plugin</artifactId>
+                                                    </plugin>
+                                                </plugins>
+                                            </build>
+                                        </project>
+                                        """
+                        ),
+                        srcMainJava(
+                                //language=java
+                                java(
+                                        """
+                                                import javax.servlet.A;
+                                                public class TestApplication {
+                                                }
+                                                """,
+                                        """
+                                                import jakarta.servlet.A;
+                                                public class TestApplication {
+                                                }
+                                                """
+                                )
+                        )
+                )
         );
     }
 
     @Test
     void projectWithSpringBoot3StarterWebShouldRemoveJakartaDependency() {
         rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(javaxServlet)),
-          mavenProject(
-            "Sample",
-            //language=xml
-            pomXml(
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <parent>
-                        <groupId>org.springframework.boot</groupId>
-                        <artifactId>spring-boot-starter-parent</artifactId>
-                        <version>3.2.5</version>
-                        <relativePath/> <!-- lookup parent from repository -->
-                    </parent>
-                    <groupId>com.example</groupId>
-                    <artifactId>demo</artifactId>
-                    <version>0.0.1-SNAPSHOT</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>jakarta.annotation</groupId>
-                            <artifactId>jakarta.annotation-api</artifactId>
-                            <version>1.3.5</version>
-                        </dependency>
-                        <dependency>
-                            <groupId>org.springframework.boot</groupId>
-                            <artifactId>spring-boot-starter-web</artifactId>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """,
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <parent>
-                        <groupId>org.springframework.boot</groupId>
-                        <artifactId>spring-boot-starter-parent</artifactId>
-                        <version>3.2.5</version>
-                        <relativePath/> <!-- lookup parent from repository -->
-                    </parent>
-                    <groupId>com.example</groupId>
-                    <artifactId>demo</artifactId>
-                    <version>0.0.1-SNAPSHOT</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>org.springframework.boot</groupId>
-                            <artifactId>spring-boot-starter-web</artifactId>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """
-            ),
-            srcMainJava(
-              //language=java
-              java(
-                """
-                  import jakarta.servlet.A;
-                  public class TestApplication {
-                  }
-                  """
-              )
-            )
-          )
+                spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(javaxServlet)),
+                mavenProject(
+                        "Sample",
+                        //language=xml
+                        pomXml(
+                                """
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <parent>
+                                                <groupId>org.springframework.boot</groupId>
+                                                <artifactId>spring-boot-starter-parent</artifactId>
+                                                <version>3.2.5</version>
+                                                <relativePath/> <!-- lookup parent from repository -->
+                                            </parent>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>demo</artifactId>
+                                            <version>0.0.1-SNAPSHOT</version>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>jakarta.annotation</groupId>
+                                                    <artifactId>jakarta.annotation-api</artifactId>
+                                                    <version>1.3.5</version>
+                                                </dependency>
+                                                <dependency>
+                                                    <groupId>org.springframework.boot</groupId>
+                                                    <artifactId>spring-boot-starter-web</artifactId>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """,
+                                """
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <parent>
+                                                <groupId>org.springframework.boot</groupId>
+                                                <artifactId>spring-boot-starter-parent</artifactId>
+                                                <version>3.2.5</version>
+                                                <relativePath/> <!-- lookup parent from repository -->
+                                            </parent>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>demo</artifactId>
+                                            <version>0.0.1-SNAPSHOT</version>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>org.springframework.boot</groupId>
+                                                    <artifactId>spring-boot-starter-web</artifactId>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """
+                        ),
+                        srcMainJava(
+                                //language=java
+                                java(
+                                        """
+                                                import jakarta.servlet.A;
+                                                public class TestApplication {
+                                                }
+                                                """
+                                )
+                        )
+                )
         );
     }
 
     @Test
     void projectWithSpringBoot3StarterWebShouldNotRemoveJakartaDependencyWhenUsingNonnullAnnotation() {
         rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(javaxServlet, jakartaAnnotation)),
-          mavenProject(
-            "Sample",
-            //language=xml
-            pomXml(
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <parent>
-                        <groupId>org.springframework.boot</groupId>
-                        <artifactId>spring-boot-starter-parent</artifactId>
-                        <version>3.2.5</version>
-                        <relativePath/> <!-- lookup parent from repository -->
-                    </parent>
-                    <groupId>com.example</groupId>
-                    <artifactId>demo</artifactId>
-                    <version>0.0.1-SNAPSHOT</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>jakarta.annotation</groupId>
-                            <artifactId>jakarta.annotation-api</artifactId>
-                            <version>1.3.5</version>
-                        </dependency>
-                        <dependency>
-                            <groupId>org.springframework.boot</groupId>
-                            <artifactId>spring-boot-starter-web</artifactId>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """,
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <parent>
-                        <groupId>org.springframework.boot</groupId>
-                        <artifactId>spring-boot-starter-parent</artifactId>
-                        <version>3.2.5</version>
-                        <relativePath/> <!-- lookup parent from repository -->
-                    </parent>
-                    <groupId>com.example</groupId>
-                    <artifactId>demo</artifactId>
-                    <version>0.0.1-SNAPSHOT</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>jakarta.annotation</groupId>
-                            <artifactId>jakarta.annotation-api</artifactId>
-                            <version>2.0.0</version>
-                        </dependency>
-                        <dependency>
-                            <groupId>org.springframework.boot</groupId>
-                            <artifactId>spring-boot-starter-web</artifactId>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """
-            ),
-            srcMainJava(
-              //language=java
-              java(
-                """
-                  import jakarta.annotation.Nonnull;
+                spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(javaxServlet, jakartaAnnotation)),
+                mavenProject(
+                        "Sample",
+                        //language=xml
+                        pomXml(
+                                """
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <parent>
+                                                <groupId>org.springframework.boot</groupId>
+                                                <artifactId>spring-boot-starter-parent</artifactId>
+                                                <version>3.2.5</version>
+                                                <relativePath/> <!-- lookup parent from repository -->
+                                            </parent>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>demo</artifactId>
+                                            <version>0.0.1-SNAPSHOT</version>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>jakarta.annotation</groupId>
+                                                    <artifactId>jakarta.annotation-api</artifactId>
+                                                    <version>1.3.5</version>
+                                                </dependency>
+                                                <dependency>
+                                                    <groupId>org.springframework.boot</groupId>
+                                                    <artifactId>spring-boot-starter-web</artifactId>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """,
+                                """
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <parent>
+                                                <groupId>org.springframework.boot</groupId>
+                                                <artifactId>spring-boot-starter-parent</artifactId>
+                                                <version>3.2.5</version>
+                                                <relativePath/> <!-- lookup parent from repository -->
+                                            </parent>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>demo</artifactId>
+                                            <version>0.0.1-SNAPSHOT</version>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>jakarta.annotation</groupId>
+                                                    <artifactId>jakarta.annotation-api</artifactId>
+                                                    <version>2.0.0</version>
+                                                </dependency>
+                                                <dependency>
+                                                    <groupId>org.springframework.boot</groupId>
+                                                    <artifactId>spring-boot-starter-web</artifactId>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """
+                        ),
+                        srcMainJava(
+                                //language=java
+                                java(
+                                        """
+                                                import jakarta.annotation.Nonnull;
 
-                  public class TestApplication {
-                      @Nonnull
-                      public String upperCase(@Nonnull String input) {
-                          return input.toUpperCase();
-                      }
-                  }
-                  """
-              )
-            )
-          )
+                                                public class TestApplication {
+                                                    @Nonnull
+                                                    public String upperCase(@Nonnull String input) {
+                                                        return input.toUpperCase();
+                                                    }
+                                                }
+                                                """
+                                )
+                        )
+                )
         );
     }
 
     @Test
     void projectWithSpringBoot3StarterWebShouldNotRemoveJakartaDependencyWhenUsingNullableAnnotation() {
         rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(javaxServlet, jakartaAnnotation)),
-          mavenProject(
-            "Sample",
-            //language=xml
-            pomXml(
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <parent>
-                        <groupId>org.springframework.boot</groupId>
-                        <artifactId>spring-boot-starter-parent</artifactId>
-                        <version>3.2.5</version>
-                        <relativePath/> <!-- lookup parent from repository -->
-                    </parent>
-                    <groupId>com.example</groupId>
-                    <artifactId>demo</artifactId>
-                    <version>0.0.1-SNAPSHOT</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>jakarta.annotation</groupId>
-                            <artifactId>jakarta.annotation-api</artifactId>
-                            <version>1.3.5</version>
-                        </dependency>
-                        <dependency>
-                            <groupId>org.springframework.boot</groupId>
-                            <artifactId>spring-boot-starter-web</artifactId>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """,
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <parent>
-                        <groupId>org.springframework.boot</groupId>
-                        <artifactId>spring-boot-starter-parent</artifactId>
-                        <version>3.2.5</version>
-                        <relativePath/> <!-- lookup parent from repository -->
-                    </parent>
-                    <groupId>com.example</groupId>
-                    <artifactId>demo</artifactId>
-                    <version>0.0.1-SNAPSHOT</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>jakarta.annotation</groupId>
-                            <artifactId>jakarta.annotation-api</artifactId>
-                            <version>2.0.0</version>
-                        </dependency>
-                        <dependency>
-                            <groupId>org.springframework.boot</groupId>
-                            <artifactId>spring-boot-starter-web</artifactId>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """
-            ),
-            srcMainJava(
-              //language=java
-              java(
-                """
-                  import jakarta.annotation.Nullable;
+                spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(javaxServlet, jakartaAnnotation)),
+                mavenProject(
+                        "Sample",
+                        //language=xml
+                        pomXml(
+                                """
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <parent>
+                                                <groupId>org.springframework.boot</groupId>
+                                                <artifactId>spring-boot-starter-parent</artifactId>
+                                                <version>3.2.5</version>
+                                                <relativePath/> <!-- lookup parent from repository -->
+                                            </parent>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>demo</artifactId>
+                                            <version>0.0.1-SNAPSHOT</version>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>jakarta.annotation</groupId>
+                                                    <artifactId>jakarta.annotation-api</artifactId>
+                                                    <version>1.3.5</version>
+                                                </dependency>
+                                                <dependency>
+                                                    <groupId>org.springframework.boot</groupId>
+                                                    <artifactId>spring-boot-starter-web</artifactId>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """,
+                                """
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <parent>
+                                                <groupId>org.springframework.boot</groupId>
+                                                <artifactId>spring-boot-starter-parent</artifactId>
+                                                <version>3.2.5</version>
+                                                <relativePath/> <!-- lookup parent from repository -->
+                                            </parent>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>demo</artifactId>
+                                            <version>0.0.1-SNAPSHOT</version>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>jakarta.annotation</groupId>
+                                                    <artifactId>jakarta.annotation-api</artifactId>
+                                                    <version>2.0.0</version>
+                                                </dependency>
+                                                <dependency>
+                                                    <groupId>org.springframework.boot</groupId>
+                                                    <artifactId>spring-boot-starter-web</artifactId>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """
+                        ),
+                        srcMainJava(
+                                //language=java
+                                java(
+                                        """
+                                                import jakarta.annotation.Nullable;
 
-                  public class TestApplication {
-                      @Nullable
-                      public String safeUpperCase(@Nullable String input) {
-                          return input == null ? null : input.toUpperCase();
-                      }
-                  }
-                  """
-              )
-            )
-          )
+                                                public class TestApplication {
+                                                    @Nullable
+                                                    public String safeUpperCase(@Nullable String input) {
+                                                        return input == null ? null : input.toUpperCase();
+                                                    }
+                                                }
+                                                """
+                                )
+                        )
+                )
         );
     }
 
     @Test
     void multiProjectWithSpringBoot3StarterWebShouldRemoveJakartaDependencyWhenUsingNullableAnnotationWhenApplicable() {
         rewriteRun(
-          spec -> spec.beforeRecipe(withToolingApi()).parser(JavaParser.fromJavaVersion().dependsOn(javaxServlet, jakartaAnnotation)),
-          mavenProject("multi-project-build",
-            //language=groovy
-            settingsGradle("""
-              include 'project-with-null-annotations'
-              include 'project-without-null-annotations'
-              """),
-            mavenProject("project-with-null-annotations",
-              //language=groovy
-              buildGradle(
-                """
-                  plugins {
-                      id 'java'
-                  }
+                spec -> spec.beforeRecipe(withToolingApi()).parser(JavaParser.fromJavaVersion().dependsOn(javaxServlet, jakartaAnnotation)),
+                mavenProject("multi-project-build",
+                        //language=groovy
+                        settingsGradle("""
+                                include 'project-with-null-annotations'
+                                include 'project-without-null-annotations'
+                                """),
+                        mavenProject("project-with-null-annotations",
+                                //language=groovy
+                                buildGradle(
+                                        """
+                                                plugins {
+                                                    id 'java'
+                                                }
 
-                  repositories {
-                      mavenCentral()
-                  }
+                                                repositories {
+                                                    mavenCentral()
+                                                }
 
-                  dependencies {
-                      implementation 'jakarta.annotation:jakarta.annotation-api:1.3.5'
-                      implementation 'org.springframework.boot:spring-boot-starter-web'
-                  }
-                  """,
-                """
-                  plugins {
-                      id 'java'
-                  }
+                                                dependencies {
+                                                    implementation 'jakarta.annotation:jakarta.annotation-api:1.3.5'
+                                                    implementation 'org.springframework.boot:spring-boot-starter-web'
+                                                }
+                                                """,
+                                        """
+                                                plugins {
+                                                    id 'java'
+                                                }
 
-                  repositories {
-                      mavenCentral()
-                  }
+                                                repositories {
+                                                    mavenCentral()
+                                                }
 
-                  dependencies {
-                      implementation 'jakarta.annotation:jakarta.annotation-api:2.0.0'
-                      implementation 'org.springframework.boot:spring-boot-starter-web'
-                  }
-                  """
-              ),
-              srcMainJava(
-                //language=java
-                java(
-                  """
-                    import jakarta.annotation.Nullable;
+                                                dependencies {
+                                                    implementation 'jakarta.annotation:jakarta.annotation-api:2.0.0'
+                                                    implementation 'org.springframework.boot:spring-boot-starter-web'
+                                                }
+                                                """
+                                ),
+                                srcMainJava(
+                                        //language=java
+                                        java(
+                                                """
+                                                        import jakarta.annotation.Nullable;
 
-                    public class TestApplication {
-                        @Nullable
-                        public String safeUpperCase(@Nullable String input) {
-                            return input == null ? null : input.toUpperCase();
-                        }
-                    }
-                    """
+                                                        public class TestApplication {
+                                                            @Nullable
+                                                            public String safeUpperCase(@Nullable String input) {
+                                                                return input == null ? null : input.toUpperCase();
+                                                            }
+                                                        }
+                                                        """
+                                        )
+                                )
+                        ),
+                        mavenProject("project-without-null-annotations",
+                                //language=groovy
+                                buildGradle(
+                                        """
+                                                plugins {
+                                                    id 'java'
+                                                }
+
+                                                repositories {
+                                                    mavenCentral()
+                                                }
+
+                                                dependencies {
+                                                    implementation 'org.springframework.boot:spring-boot-starter-web'
+                                                }
+                                                """
+                                )
+                        )
                 )
-              )
-            ),
-            mavenProject("project-without-null-annotations",
-              //language=groovy
-              buildGradle(
-                """
-                  plugins {
-                      id 'java'
-                  }
-
-                  repositories {
-                      mavenCentral()
-                  }
-
-                  dependencies {
-                      implementation 'org.springframework.boot:spring-boot-starter-web'
-                  }
-                  """
-              )
-            )
-          )
         );
     }
 
     @Test
     void upgradeAnnotationApiFromV1ToV2() {
         rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(javaxServlet)),
-          mavenProject(
-            "Sample",
-            //language=java
-            srcMainJava(
-              java(
-                """
-                  import jakarta.servlet.A;
-                  public class TestApplication {
-                  }
-                  """
-              )
-            ),
-            //language=xml
-            pomXml(
-              """
-                <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>org.sample</groupId>
-                  <artifactId>sample</artifactId>
-                  <version>1.0.0</version>
-                  <dependencies>
-                    <dependency>
-                      <groupId>jakarta.annotation</groupId>
-                      <artifactId>jakarta.annotation-api</artifactId>
-                      <version>1.3.5</version>
-                    </dependency>
-                  </dependencies>
-                </project>
-                """,
-              """
-                <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>org.sample</groupId>
-                  <artifactId>sample</artifactId>
-                  <version>1.0.0</version>
-                  <dependencies>
-                    <dependency>
-                      <groupId>jakarta.annotation</groupId>
-                      <artifactId>jakarta.annotation-api</artifactId>
-                      <version>2.0.0</version>
-                    </dependency>
-                  </dependencies>
-                </project>
-                """
-            )
-          )
+                spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(javaxServlet)),
+                mavenProject(
+                        "Sample",
+                        //language=java
+                        srcMainJava(
+                                java(
+                                        """
+                                                import jakarta.servlet.A;
+                                                public class TestApplication {
+                                                }
+                                                """
+                                )
+                        ),
+                        //language=xml
+                        pomXml(
+                                """
+                                        <project>
+                                          <modelVersion>4.0.0</modelVersion>
+                                          <groupId>org.sample</groupId>
+                                          <artifactId>sample</artifactId>
+                                          <version>1.0.0</version>
+                                          <dependencies>
+                                            <dependency>
+                                              <groupId>jakarta.annotation</groupId>
+                                              <artifactId>jakarta.annotation-api</artifactId>
+                                              <version>1.3.5</version>
+                                            </dependency>
+                                          </dependencies>
+                                        </project>
+                                        """,
+                                """
+                                        <project>
+                                          <modelVersion>4.0.0</modelVersion>
+                                          <groupId>org.sample</groupId>
+                                          <artifactId>sample</artifactId>
+                                          <version>1.0.0</version>
+                                          <dependencies>
+                                            <dependency>
+                                              <groupId>jakarta.annotation</groupId>
+                                              <artifactId>jakarta.annotation-api</artifactId>
+                                              <version>2.0.0</version>
+                                            </dependency>
+                                          </dependencies>
+                                        </project>
+                                        """
+                        )
+                )
         );
     }
 
     @Test
     void shouldRefactorSpringBeanXml() {
         rewriteRun(
-          //language=XML
-          xml(
-            """
-              <?xml version="1.0" encoding="UTF-8"?>
-              <beans xmlns="http://www.springframework.org/schema/beans"
-                     xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
-                  <bean id="exampleBean" class="org.springframework.beans.ExampleBean">
-                      <property name="conFactory">
-                          <value>javax.jms.ConnectionFactory</value>
-                      </property>
-                  </bean>
-              </beans>
-              """,
-            """
-              <?xml version="1.0" encoding="UTF-8"?>
-              <beans xmlns="http://www.springframework.org/schema/beans"
-                     xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
-                  <bean id="exampleBean" class="org.springframework.beans.ExampleBean">
-                      <property name="conFactory">
-                          <value>jakarta.jms.ConnectionFactory</value>
-                      </property>
-                  </bean>
-              </beans>
-              """
-          )
+                //language=XML
+                xml(
+                        """
+                                <?xml version="1.0" encoding="UTF-8"?>
+                                <beans xmlns="http://www.springframework.org/schema/beans"
+                                       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
+                                    <bean id="exampleBean" class="org.springframework.beans.ExampleBean">
+                                        <property name="conFactory">
+                                            <value>javax.jms.ConnectionFactory</value>
+                                        </property>
+                                    </bean>
+                                </beans>
+                                """,
+                        """
+                                <?xml version="1.0" encoding="UTF-8"?>
+                                <beans xmlns="http://www.springframework.org/schema/beans"
+                                       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
+                                    <bean id="exampleBean" class="org.springframework.beans.ExampleBean">
+                                        <property name="conFactory">
+                                            <value>jakarta.jms.ConnectionFactory</value>
+                                        </property>
+                                    </bean>
+                                </beans>
+                                """
+                )
         );
     }
 
@@ -985,25 +985,25 @@ class JavaxToJakartaTest implements RewriteTest {
     @Test
     void doNotChangeImportsOfJavaAnnotationProcessorApi() {
         rewriteRun(
-          java(
-            """
-              import java.util.Set;
-              import javax.annotation.processing.AbstractProcessor;
-              import javax.annotation.processing.RoundEnvironment;
-              import javax.annotation.processing.SupportedAnnotationTypes;
-              import javax.lang.model.element.TypeElement;
+                java(
+                        """
+                                import java.util.Set;
+                                import javax.annotation.processing.AbstractProcessor;
+                                import javax.annotation.processing.RoundEnvironment;
+                                import javax.annotation.processing.SupportedAnnotationTypes;
+                                import javax.lang.model.element.TypeElement;
 
-              @SupportedAnnotationTypes("MyAnnotation")
-              public class MyAnnotationProcessor extends AbstractProcessor {
+                                @SupportedAnnotationTypes("MyAnnotation")
+                                public class MyAnnotationProcessor extends AbstractProcessor {
 
-                  @Override
-                  public boolean process(Set<? extends TypeElement> annotations, RoundEnvironment roundEnv) {
-                      return false;
-                  }
+                                    @Override
+                                    public boolean process(Set<? extends TypeElement> annotations, RoundEnvironment roundEnv) {
+                                        return false;
+                                    }
 
-              }
-              """
-          )
+                                }
+                                """
+                )
         );
     }
 
@@ -1011,70 +1011,70 @@ class JavaxToJakartaTest implements RewriteTest {
     @Test
     void addJakartaAnnotationApiWhenUsingJavaxAnnotationPriority() {
         rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion()
-            .dependsOn(
-              """
-                package javax.annotation;
-                public @interface Priority {
-                    int value();
-                }
-                """,
-              """
-                package jakarta.annotation;
-                public @interface Priority {
-                    int value();
-                }
-                """
-            )
-          ),
-          mavenProject(
-            "Sample",
-            //language=xml
-            pomXml(
-              """
-                <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>org.sample</groupId>
-                  <artifactId>sample</artifactId>
-                  <version>1.0.0</version>
-                </project>
-                """,
-              """
-                <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>org.sample</groupId>
-                  <artifactId>sample</artifactId>
-                  <version>1.0.0</version>
-                  <dependencies>
-                    <dependency>
-                      <groupId>jakarta.annotation</groupId>
-                      <artifactId>jakarta.annotation-api</artifactId>
-                      <version>2.0.0</version>
-                    </dependency>
-                  </dependencies>
-                </project>
-                """
-            ),
-            srcMainJava(
-              //language=java
-              java(
-                """
-                  import javax.annotation.Priority;
+                spec -> spec.parser(JavaParser.fromJavaVersion()
+                        .dependsOn(
+                                """
+                                        package javax.annotation;
+                                        public @interface Priority {
+                                            int value();
+                                        }
+                                        """,
+                                """
+                                        package jakarta.annotation;
+                                        public @interface Priority {
+                                            int value();
+                                        }
+                                        """
+                        )
+                ),
+                mavenProject(
+                        "Sample",
+                        //language=xml
+                        pomXml(
+                                """
+                                        <project>
+                                          <modelVersion>4.0.0</modelVersion>
+                                          <groupId>org.sample</groupId>
+                                          <artifactId>sample</artifactId>
+                                          <version>1.0.0</version>
+                                        </project>
+                                        """,
+                                """
+                                        <project>
+                                          <modelVersion>4.0.0</modelVersion>
+                                          <groupId>org.sample</groupId>
+                                          <artifactId>sample</artifactId>
+                                          <version>1.0.0</version>
+                                          <dependencies>
+                                            <dependency>
+                                              <groupId>jakarta.annotation</groupId>
+                                              <artifactId>jakarta.annotation-api</artifactId>
+                                              <version>2.0.0</version>
+                                            </dependency>
+                                          </dependencies>
+                                        </project>
+                                        """
+                        ),
+                        srcMainJava(
+                                //language=java
+                                java(
+                                        """
+                                                import javax.annotation.Priority;
 
-                  @Priority(1)
-                  public class MyFilter {
-                  }
-                  """,
-                """
-                  import jakarta.annotation.Priority;
+                                                @Priority(1)
+                                                public class MyFilter {
+                                                }
+                                                """,
+                                        """
+                                                import jakarta.annotation.Priority;
 
-                  @Priority(1)
-                  public class MyFilter {
-                  }
-                  """
-              )
-            )
-          )
+                                                @Priority(1)
+                                                public class MyFilter {
+                                                }
+                                                """
+                                )
+                        )
+                )
         );
     }
 }

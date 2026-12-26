@@ -30,31 +30,31 @@ class NoGuavaPredicateTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipe(new NoGuavaPredicate())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"));
+                .recipe(new NoGuavaPredicate())
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"));
     }
 
     @DocumentExample
     @Test
     void changeGuavaPredicateToJavaUtilPredicate() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import com.google.common.base.Predicate;
+                //language=java
+                java(
+                        """
+                                import com.google.common.base.Predicate;
 
-              class Test {
-                  Predicate<String> predicate = input -> input != null && !input.isEmpty();
-              }
-              """,
-            """
-              import java.util.function.Predicate;
+                                class Test {
+                                    Predicate<String> predicate = input -> input != null && !input.isEmpty();
+                                }
+                                """,
+                        """
+                                import java.util.function.Predicate;
 
-              class Test {
-                  Predicate<String> predicate = input -> input != null && !input.isEmpty();
-              }
-              """
-          )
+                                class Test {
+                                    Predicate<String> predicate = input -> input != null && !input.isEmpty();
+                                }
+                                """
+                )
         );
     }
 
@@ -62,90 +62,90 @@ class NoGuavaPredicateTest implements RewriteTest {
     void changeWhenMethodOnlyReturnsGuavaPredicate() {
         // Recipe only blocks when Predicate is used as a parameter, not return type
         rewriteRun(
-          //language=java
-          java(
-            """
-              import com.google.common.base.Predicate;
+                //language=java
+                java(
+                        """
+                                import com.google.common.base.Predicate;
 
-              class Test {
-                  Predicate<String> predicate = input -> input != null;
+                                class Test {
+                                    Predicate<String> predicate = input -> input != null;
 
-                  public Predicate<String> createPredicate() {
-                      return s -> s.isEmpty();
-                  }
-              }
-              """,
-            """
-              import java.util.function.Predicate;
+                                    public Predicate<String> createPredicate() {
+                                        return s -> s.isEmpty();
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.function.Predicate;
 
-              class Test {
-                  Predicate<String> predicate = input -> input != null;
+                                class Test {
+                                    Predicate<String> predicate = input -> input != null;
 
-                  public Predicate<String> createPredicate() {
-                      return s -> s.isEmpty();
-                  }
-              }
-              """
-          )
+                                    public Predicate<String> createPredicate() {
+                                        return s -> s.isEmpty();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void changePredicatesNot() {
         rewriteRun(
-          spec -> spec.recipeFromResource(
-            "/META-INF/rewrite/no-guava.yml",
-            "org.openrewrite.java.migrate.guava.PreferJavaUtilPredicate"),
-          //language=java
-          java(
-            """
-              import com.google.common.base.Predicate;
-              import com.google.common.base.Predicates;
+                spec -> spec.recipeFromResource(
+                        "/META-INF/rewrite/no-guava.yml",
+                        "org.openrewrite.java.migrate.guava.PreferJavaUtilPredicate"),
+                //language=java
+                java(
+                        """
+                                import com.google.common.base.Predicate;
+                                import com.google.common.base.Predicates;
 
-              class A {
-                  Predicate<String> notEmptyPredicate() {
-                      Predicate<String> isEmpty = String::isEmpty;
-                      return Predicates.not(isEmpty);
-                  }
-              }
-              """,
-            """
-              import java.util.function.Predicate;
+                                class A {
+                                    Predicate<String> notEmptyPredicate() {
+                                        Predicate<String> isEmpty = String::isEmpty;
+                                        return Predicates.not(isEmpty);
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.function.Predicate;
 
-              class A {
-                  Predicate<String> notEmptyPredicate() {
-                      Predicate<String> isEmpty = String::isEmpty;
-                      return Predicate.not(isEmpty);
-                  }
-              }
-              """
-          )
+                                class A {
+                                    Predicate<String> notEmptyPredicate() {
+                                        Predicate<String> isEmpty = String::isEmpty;
+                                        return Predicate.not(isEmpty);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void changeWhenCalledMethodReturnsGuavaPredicate() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import com.google.common.base.Predicate;
-              import com.google.common.base.Predicates;
+                //language=java
+                java(
+                        """
+                                import com.google.common.base.Predicate;
+                                import com.google.common.base.Predicates;
 
-              class Test {
-                  Predicate<String> notNull = Predicates.notNull();
-              }
-              """,
-            """
-              import com.google.common.base.Predicates;
+                                class Test {
+                                    Predicate<String> notNull = Predicates.notNull();
+                                }
+                                """,
+                        """
+                                import com.google.common.base.Predicates;
 
-              import java.util.function.Predicate;
+                                import java.util.function.Predicate;
 
-              class Test {
-                  Predicate<String> notNull = Predicates.notNull();
-              }
-              """
-          )
+                                class Test {
+                                    Predicate<String> notNull = Predicates.notNull();
+                                }
+                                """
+                )
         );
     }
 
@@ -157,22 +157,22 @@ class NoGuavaPredicateTest implements RewriteTest {
         void doNotChangeWhenUsingSetsFilter() {
             // Sets.filter requires Guava Predicate as last parameter
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import com.google.common.base.Predicate;
-                  import com.google.common.collect.Sets;
-                  import java.util.Set;
+                    //language=java
+                    java(
+                            """
+                                    import com.google.common.base.Predicate;
+                                    import com.google.common.collect.Sets;
+                                    import java.util.Set;
 
-                  class Test {
-                      Predicate<String> notEmpty = s -> !s.isEmpty();
+                                    class Test {
+                                        Predicate<String> notEmpty = s -> !s.isEmpty();
 
-                      public Set<String> filterSet(Set<String> input) {
-                          return Sets.filter(input, notEmpty);
-                      }
-                  }
-                  """
-              )
+                                        public Set<String> filterSet(Set<String> input) {
+                                            return Sets.filter(input, notEmpty);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -181,22 +181,22 @@ class NoGuavaPredicateTest implements RewriteTest {
         void doNotChangeWhenUsingIterablesFilter() {
             // Iterables.filter requires Guava Predicate as last parameter
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import com.google.common.base.Predicate;
-                  import com.google.common.collect.Iterables;
-                  import java.util.List;
+                    //language=java
+                    java(
+                            """
+                                    import com.google.common.base.Predicate;
+                                    import com.google.common.collect.Iterables;
+                                    import java.util.List;
 
-                  class Test {
-                      Predicate<Integer> isPositive = n -> n > 0;
+                                    class Test {
+                                        Predicate<Integer> isPositive = n -> n > 0;
 
-                      public Iterable<Integer> filterPositive(List<Integer> numbers) {
-                          return Iterables.filter(numbers, isPositive);
-                      }
-                  }
-                  """
-              )
+                                        public Iterable<Integer> filterPositive(List<Integer> numbers) {
+                                            return Iterables.filter(numbers, isPositive);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -205,26 +205,26 @@ class NoGuavaPredicateTest implements RewriteTest {
         void doNotChangeWhenUsingCollectionsFilter() {
             // Collections2.filter requires Guava Predicate as last parameter
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import com.google.common.base.Predicate;
-                  import com.google.common.collect.Collections2;
-                  import java.util.Collection;
+                    //language=java
+                    java(
+                            """
+                                    import com.google.common.base.Predicate;
+                                    import com.google.common.collect.Collections2;
+                                    import java.util.Collection;
 
-                  class Test {
-                      Predicate<String> notEmpty = new Predicate<String>() {
-                          @Override public boolean apply(String s) {
-                              return !s.isEmpty();
-                          }
-                      };
+                                    class Test {
+                                        Predicate<String> notEmpty = new Predicate<String>() {
+                                            @Override public boolean apply(String s) {
+                                                return !s.isEmpty();
+                                            }
+                                        };
 
-                      public Collection<String> filterCollection(Collection<String> input) {
-                          return Collections2.filter(input, notEmpty);
-                      }
-                  }
-                  """
-              )
+                                        public Collection<String> filterCollection(Collection<String> input) {
+                                            return Collections2.filter(input, notEmpty);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -232,23 +232,23 @@ class NoGuavaPredicateTest implements RewriteTest {
         void doNotChangeWhenUsingIteratorsFilter() {
             // Iterators.filter requires Guava Predicate as last parameter
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import com.google.common.base.Predicate;
-                  import com.google.common.collect.Iterators;
+                    //language=java
+                    java(
+                            """
+                                    import com.google.common.base.Predicate;
+                                    import com.google.common.collect.Iterators;
 
-                  import java.util.Iterator;
+                                    import java.util.Iterator;
 
-                  class Test {
-                      Predicate<Integer> isPositive = n -> n > 0;
+                                    class Test {
+                                        Predicate<Integer> isPositive = n -> n > 0;
 
-                      public Iterator<Integer> filterPositive(Iterator<Integer> numbers) {
-                          return Iterators.filter(numbers, isPositive);
-                      }
-                  }
-                  """
-              )
+                                        public Iterator<Integer> filterPositive(Iterator<Integer> numbers) {
+                                            return Iterators.filter(numbers, isPositive);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -256,20 +256,20 @@ class NoGuavaPredicateTest implements RewriteTest {
         void doNotChangeWhenUsingIterablesAny() {
             // Iterables.any requires Guava Predicate as last parameter
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import com.google.common.base.Predicate;
-                  import com.google.common.collect.Iterables;
-                  import java.util.List;
+                    //language=java
+                    java(
+                            """
+                                    import com.google.common.base.Predicate;
+                                    import com.google.common.collect.Iterables;
+                                    import java.util.List;
 
-                  class Test {
-                      public boolean any(List<Integer> input, Predicate<Integer> aPredicate) {
-                          return Iterables.any(input, aPredicate);
-                      }
-                  }
-                  """
-              )
+                                    class Test {
+                                        public boolean any(List<Integer> input, Predicate<Integer> aPredicate) {
+                                            return Iterables.any(input, aPredicate);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -277,20 +277,20 @@ class NoGuavaPredicateTest implements RewriteTest {
         void doNotChangeWhenUsingMapsFilterEntries() {
             // Maps.filterEntries requires Guava Predicate as last parameter
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import com.google.common.base.Predicate;
-                  import com.google.common.collect.Maps;
-                  import java.util.Map;
+                    //language=java
+                    java(
+                            """
+                                    import com.google.common.base.Predicate;
+                                    import com.google.common.collect.Maps;
+                                    import java.util.Map;
 
-                  class Test {
-                      public Map<String, String> filterMap(Map<String, String> input, Predicate<Map.Entry<String,String>> aPredicate) {
-                          return Maps.filterEntries(input, aPredicate);
-                      }
-                  }
-                  """
-              )
+                                    class Test {
+                                        public Map<String, String> filterMap(Map<String, String> input, Predicate<Map.Entry<String,String>> aPredicate) {
+                                            return Maps.filterEntries(input, aPredicate);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -298,40 +298,40 @@ class NoGuavaPredicateTest implements RewriteTest {
         void doNotChangeWhenUsingMapsFilterValues() {
             // Maps.filterValues requires Guava Predicate as last parameter
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import com.google.common.base.Predicate;
-                  import com.google.common.collect.Maps;
-                  import java.util.Map;
+                    //language=java
+                    java(
+                            """
+                                    import com.google.common.base.Predicate;
+                                    import com.google.common.collect.Maps;
+                                    import java.util.Map;
 
-                  class Test {
-                      public Map<String, String> filterMap(Map<String, String> input, Predicate<String> aPredicate) {
-                          return Maps.filterValues(input, aPredicate);
-                      }
-                  }
-                  """
-              )
+                                    class Test {
+                                        public Map<String, String> filterMap(Map<String, String> input, Predicate<String> aPredicate) {
+                                            return Maps.filterValues(input, aPredicate);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void doNotChangeWhenPredicateIsNotLastParameter() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import com.google.common.base.Predicate;
-                  import com.google.common.collect.Iterables;
-                  import java.util.List;
+                    //language=java
+                    java(
+                            """
+                                    import com.google.common.base.Predicate;
+                                    import com.google.common.collect.Iterables;
+                                    import java.util.List;
 
-                  class Test {
-                      String firstEmpty(List<String> strings, Predicate<String> isEmpty) {
-                          return Iterables.find(strings, isEmpty, "none");
-                      }
-                  }
-                  """
-              )
+                                    class Test {
+                                        String firstEmpty(List<String> strings, Predicate<String> isEmpty) {
+                                            return Iterables.find(strings, isEmpty, "none");
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -339,20 +339,20 @@ class NoGuavaPredicateTest implements RewriteTest {
         void doNotChangeWhenUsingMapsFilterKeys() {
             // Maps.filterKeys requires Guava Predicate as last parameter
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import com.google.common.base.Predicate;
-                  import com.google.common.collect.Maps;
-                  import java.util.Map;
+                    //language=java
+                    java(
+                            """
+                                    import com.google.common.base.Predicate;
+                                    import com.google.common.collect.Maps;
+                                    import java.util.Map;
 
-                  class Test {
-                      public Map<String, String> filterMap(Map<String, String> input, Predicate<String> aPredicate) {
-                          return Maps.filterKeys(input, aPredicate);
-                      }
-                  }
-                  """
-              )
+                                    class Test {
+                                        public Map<String, String> filterMap(Map<String, String> input, Predicate<String> aPredicate) {
+                                            return Maps.filterKeys(input, aPredicate);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

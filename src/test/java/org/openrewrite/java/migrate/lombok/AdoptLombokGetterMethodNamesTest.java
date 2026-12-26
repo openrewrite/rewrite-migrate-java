@@ -35,60 +35,60 @@ class AdoptLombokGetterMethodNamesTest implements RewriteTest {
     @Test
     void renameInSingleClass() {
         rewriteRun(// language=java
-          java(
-            """
-              class A {
-                  int foo = 9;
-                  int giveFoo() { return foo; }
-              }
-              """,
-            """
-              class A {
-                  int foo = 9;
-                  int getFoo() { return foo; }
-              }
-              """
-          )
+                java(
+                        """
+                                class A {
+                                    int foo = 9;
+                                    int giveFoo() { return foo; }
+                                }
+                                """,
+                        """
+                                class A {
+                                    int foo = 9;
+                                    int getFoo() { return foo; }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void renameWithFieldAccess() {
         rewriteRun(// language=java
-          java(
-            """
-              class A {
-                  int foo = 9;
-                  int giveFoo() { return this.foo; }
-              }
-              """,
-            """
-              class A {
-                  int foo = 9;
-                  int getFoo() { return this.foo; }
-              }
-              """
-          )
+                java(
+                        """
+                                class A {
+                                    int foo = 9;
+                                    int giveFoo() { return this.foo; }
+                                }
+                                """,
+                        """
+                                class A {
+                                    int foo = 9;
+                                    int getFoo() { return this.foo; }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void renamePrimitiveBooleanInSingleClass() {
         rewriteRun(// language=java
-          java(
-            """
-              class A {
-                  boolean foo;
-                  boolean giveFoo() { return foo; }
-              }
-              """,
-            """
-              class A {
-                  boolean foo;
-                  boolean isFoo() { return foo; }
-              }
-              """
-          )
+                java(
+                        """
+                                class A {
+                                    boolean foo;
+                                    boolean giveFoo() { return foo; }
+                                }
+                                """,
+                        """
+                                class A {
+                                    boolean foo;
+                                    boolean isFoo() { return foo; }
+                                }
+                                """
+                )
         );
     }
 
@@ -97,40 +97,40 @@ class AdoptLombokGetterMethodNamesTest implements RewriteTest {
     @Test
     void renamePrimitiveBooleanWithPrefixInSingleClass() {
         rewriteRun(// language=java
-          java(
-            """
-              class A {
-                  boolean isFoo;
-                  boolean giveFoo() { return isFoo; }
-              }
-              """,
-            """
-              class A {
-                  boolean isFoo;
-                  boolean isFoo() { return isFoo; }
-              }
-              """
-          )
+                java(
+                        """
+                                class A {
+                                    boolean isFoo;
+                                    boolean giveFoo() { return isFoo; }
+                                }
+                                """,
+                        """
+                                class A {
+                                    boolean isFoo;
+                                    boolean isFoo() { return isFoo; }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void renameClassBooleanInSingleClass() {
         rewriteRun(// language=java
-          java(
-            """
-              class A {
-                  Boolean Foo;
-                  Boolean giveFoo() { return Foo; }
-              }
-              """,
-            """
-              class A {
-                  Boolean Foo;
-                  Boolean getFoo() { return Foo; }
-              }
-              """
-          )
+                java(
+                        """
+                                class A {
+                                    Boolean Foo;
+                                    Boolean giveFoo() { return Foo; }
+                                }
+                                """,
+                        """
+                                class A {
+                                    Boolean Foo;
+                                    Boolean getFoo() { return Foo; }
+                                }
+                                """
+                )
         );
     }
 
@@ -140,134 +140,134 @@ class AdoptLombokGetterMethodNamesTest implements RewriteTest {
     @Test
     void renameClassBooleanWithPrefixInSingleClass() {
         rewriteRun(// language=java
-          java(
-            """
-              class A {
-                  Boolean isFoo;
-                  Boolean giveFoo() { return isFoo; }
-              }
-              """,
-            """
-              class A {
-                  Boolean isFoo;
-                  Boolean getIsFoo() { return isFoo; }
-              }
-              """
-          )
+                java(
+                        """
+                                class A {
+                                    Boolean isFoo;
+                                    Boolean giveFoo() { return isFoo; }
+                                }
+                                """,
+                        """
+                                class A {
+                                    Boolean isFoo;
+                                    Boolean getIsFoo() { return isFoo; }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void renameAcrossClasses() {
         rewriteRun(// language=java
-          java(
-            """
-              class A {
-                  int foo = 9;
-                  int giveFoo() { return foo; }
-              }
-              """,
-            """
-              class A {
-                  int foo = 9;
-                  int getFoo() { return foo; }
-              }
-              """
-          ),// language=java
-          java(
-            """
-              class B {
-                  void useIt() {
-                      var a = new A();
-                      a.giveFoo();
-                  }
-              }
-              """,
-            """
-              class B {
-                  void useIt() {
-                      var a = new A();
-                      a.getFoo();
-                  }
-              }
-              """
-          )
+                java(
+                        """
+                                class A {
+                                    int foo = 9;
+                                    int giveFoo() { return foo; }
+                                }
+                                """,
+                        """
+                                class A {
+                                    int foo = 9;
+                                    int getFoo() { return foo; }
+                                }
+                                """
+                ),// language=java
+                java(
+                        """
+                                class B {
+                                    void useIt() {
+                                        var a = new A();
+                                        a.giveFoo();
+                                    }
+                                }
+                                """,
+                        """
+                                class B {
+                                    void useIt() {
+                                        var a = new A();
+                                        a.getFoo();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void withoutPackage() {
         rewriteRun(// language=java
-          java(
-            """
-              class A {
+                java(
+                        """
+                                class A {
 
-                  private long foo;
+                                    private long foo;
 
-                  public long getTime() {
-                      return foo;
-                  }
-              }
-              """,
-            """
-              class A {
+                                    public long getTime() {
+                                        return foo;
+                                    }
+                                }
+                                """,
+                        """
+                                class A {
 
-                  private long foo;
+                                    private long foo;
 
-                  public long getFoo() {
-                      return foo;
-                  }
-              }
-              """
-          )
+                                    public long getFoo() {
+                                        return foo;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void shouldChangeOverridesOfInternalMethods() {
         rewriteRun(// language=java
-          java(
-            """
-              class A {
+                java(
+                        """
+                                class A {
 
-                  private long foo;
+                                    private long foo;
 
-                  public long getTime() {
-                      return foo;
-                  }
-              }
-              """,
-            """
-              class A {
+                                    public long getTime() {
+                                        return foo;
+                                    }
+                                }
+                                """,
+                        """
+                                class A {
 
-                  private long foo;
+                                    private long foo;
 
-                  public long getFoo() {
-                      return foo;
-                  }
-              }
-              """
-          ),// language=java
-          java(
-            """
-              class B extends A {
+                                    public long getFoo() {
+                                        return foo;
+                                    }
+                                }
+                                """
+                ),// language=java
+                java(
+                        """
+                                class B extends A {
 
-                  @Override
-                  public long getTime() {
-                      return 0;
-                  }
-              }
-              """,
-            """
-              class B extends A {
+                                    @Override
+                                    public long getTime() {
+                                        return 0;
+                                    }
+                                }
+                                """,
+                        """
+                                class B extends A {
 
-                  @Override
-                  public long getFoo() {
-                      return 0;
-                  }
-              }
-              """
-          )
+                                    @Override
+                                    public long getFoo() {
+                                        return 0;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -275,68 +275,68 @@ class AdoptLombokGetterMethodNamesTest implements RewriteTest {
     @Test
     void shouldWorkOnInnerClasses() {
         rewriteRun(// language=java
-          java(
-            """
-              class A {
+                java(
+                        """
+                                class A {
 
-                  class B {
+                                    class B {
 
-                      private long foo;
+                                        private long foo;
 
-                      public long giveFoo() {
-                          return foo;
-                      }
-                  }
-              }
-              """,
-            """
-              class A {
+                                        public long giveFoo() {
+                                            return foo;
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                class A {
 
-                  class B {
+                                    class B {
 
-                      private long foo;
+                                        private long foo;
 
-                      public long getFoo() {
-                          return foo;
-                      }
-                  }
-              }
-              """
-          )
+                                        public long getFoo() {
+                                            return foo;
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void shouldWorkOnInnerClasses2() {
         rewriteRun(// language=java
-          java(
-            """
-              class A {
-                  class B {
-                      class C {
-                          private long foo;
+                java(
+                        """
+                                class A {
+                                    class B {
+                                        class C {
+                                            private long foo;
 
-                          public long giveFoo() {
-                              return foo;
-                          }
-                      }
-                  }
-              }
-              """,
-            """
-              class A {
-                  class B {
-                      class C {
-                          private long foo;
+                                            public long giveFoo() {
+                                                return foo;
+                                            }
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                class A {
+                                    class B {
+                                        class C {
+                                            private long foo;
 
-                          public long getFoo() {
-                              return foo;
-                          }
-                      }
-                  }
-              }
-              """
-          )
+                                            public long getFoo() {
+                                                return foo;
+                                            }
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -345,46 +345,46 @@ class AdoptLombokGetterMethodNamesTest implements RewriteTest {
     @Test
     void shouldWorkDespiteInnerClassesSameNameMethods() {
         rewriteRun(// language=java
-          java(
-            """
-              class A {
+                java(
+                        """
+                                class A {
 
-                  private long foo;
+                                    private long foo;
 
-                  public long giveFoo() {
-                      return foo;
-                  }
+                                    public long giveFoo() {
+                                        return foo;
+                                    }
 
-                  class B {
+                                    class B {
 
-                      private long foo;
+                                        private long foo;
 
-                      public long giveFoo() {
-                          return foo;
-                      }
-                  }
-              }
-              """,
-            """
-              class A {
+                                        public long giveFoo() {
+                                            return foo;
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                class A {
 
-                  private long foo;
+                                    private long foo;
 
-                  public long getFoo() {
-                      return foo;
-                  }
+                                    public long getFoo() {
+                                        return foo;
+                                    }
 
-                  class B {
+                                    class B {
 
-                      private long foo;
+                                        private long foo;
 
-                      public long getFoo() {
-                          return foo;
-                      }
-                  }
-              }
-              """
-          )
+                                        public long getFoo() {
+                                            return foo;
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -392,46 +392,46 @@ class AdoptLombokGetterMethodNamesTest implements RewriteTest {
     @Test
     void shouldWorkDespiteInnerClassesDifferentNameMethods() {
         rewriteRun(// language=java
-          java(
-            """
-              class A {
+                java(
+                        """
+                                class A {
 
-                  private long foo;
+                                    private long foo;
 
-                  public long giveFoo() {
-                      return foo;
-                  }
+                                    public long giveFoo() {
+                                        return foo;
+                                    }
 
-                  class B {
+                                    class B {
 
-                      private long ba;
+                                        private long ba;
 
-                      public long giveBa() {
-                          return ba;
-                      }
-                  }
-              }
-              """,
-            """
-              class A {
+                                        public long giveBa() {
+                                            return ba;
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                class A {
 
-                  private long foo;
+                                    private long foo;
 
-                  public long getFoo() {
-                      return foo;
-                  }
+                                    public long getFoo() {
+                                        return foo;
+                                    }
 
-                  class B {
+                                    class B {
 
-                      private long ba;
+                                        private long ba;
 
-                      public long getBa() {
-                          return ba;
-                      }
-                  }
-              }
-              """
-          )
+                                        public long getBa() {
+                                            return ba;
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -441,40 +441,40 @@ class AdoptLombokGetterMethodNamesTest implements RewriteTest {
     @Test
     void shouldWorkOnCircleCasesButDoesntYet() {
         rewriteRun(// language=java
-          java(
-            """
-              class A {
+                java(
+                        """
+                                class A {
 
-                  int foo;
-                  int bar;
+                                    int foo;
+                                    int bar;
 
-                  public int getBar() {
-                      return foo;
-                  }
+                                    public int getBar() {
+                                        return foo;
+                                    }
 
-                  public int getFoo() {
-                      return bar;
-                  }
+                                    public int getFoo() {
+                                        return bar;
+                                    }
 
-              }
-              """,
-            """
-              class A {
+                                }
+                                """,
+                        """
+                                class A {
 
-                  int foo;
-                  int bar;
+                                    int foo;
+                                    int bar;
 
-                  public int getFoo() {
-                      return foo;
-                  }
+                                    public int getFoo() {
+                                        return foo;
+                                    }
 
-                  public int getBar() {
-                      return bar;
-                  }
+                                    public int getBar() {
+                                        return bar;
+                                    }
 
-              }
-              """
-          )
+                                }
+                                """
+                )
         );
     }
 
@@ -486,36 +486,36 @@ class AdoptLombokGetterMethodNamesTest implements RewriteTest {
     @Test
     void twoMethodsWithSameName() {
         rewriteRun(// language=java
-          java(
-            """
-              class A {
+                java(
+                        """
+                                class A {
 
-                  private long foo;
+                                    private long foo;
 
-                  public long firstToBeRenamed() {
-                      return foo;
-                  }
+                                    public long firstToBeRenamed() {
+                                        return foo;
+                                    }
 
-                  public long secondToBeRenamed() {
-                      return foo;
-                  }
-              }
-              """,
-            """
-              class A {
+                                    public long secondToBeRenamed() {
+                                        return foo;
+                                    }
+                                }
+                                """,
+                        """
+                                class A {
 
-                  private long foo;
+                                    private long foo;
 
-                  public long getFoo() {
-                      return foo;
-                  }
+                                    public long getFoo() {
+                                        return foo;
+                                    }
 
-                  public long secondToBeRenamed() {
-                      return foo;
-                  }
-              }
-              """
-          )
+                                    public long secondToBeRenamed() {
+                                        return foo;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -525,77 +525,76 @@ class AdoptLombokGetterMethodNamesTest implements RewriteTest {
         @Test
         void upcastIntToLong() {
             rewriteRun(// language=java
-              java(
-                """
-                  class A {
-                      int foo = 9;
-                      long getFoo() { return foo; }
-                  }
-                  """
-              )
+                    java(
+                            """
+                                    class A {
+                                        int foo = 9;
+                                        long getFoo() { return foo; }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void returnTypeHasToMatch() {
             rewriteRun(// language=java
-              java(
-                """
-                  import java.io.BufferedReader;
-                  import java.io.LineNumberReader;
-                  class A {
+                    java(
+                            """
+                                    import java.io.BufferedReader;
+                                    import java.io.LineNumberReader;
+                                    class A {
 
-                      LineNumberReader foo;
+                                        LineNumberReader foo;
 
-                      public BufferedReader giveFoo() {
-                          return foo;
-                      }
-                  }
-                  """
-              ));
+                                        public BufferedReader giveFoo() {
+                                            return foo;
+                                        }
+                                    }
+                                    """
+                    ));
         }
 
         @Test
         void overridesOfExternalMethods() {
             rewriteRun(// language=java
-              java(
-                """
+                    java(
+                            """
+                                    import java.util.Date;
 
-                  import java.util.Date;
+                                    class A extends Date {
 
-                  class A extends Date {
+                                        private long foo;
 
-                      private long foo;
-
-                      @Override
-                      public long getTime() {
-                          return foo;
-                      }
-                  }
-                  """
-              )
+                                        @Override
+                                        public long getTime() {
+                                            return foo;
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void existingMethodsWithName() {
             rewriteRun(// language=java
-              java(
-                """
-                  class A {
+                    java(
+                            """
+                                    class A {
 
-                      private long foo;
+                                        private long foo;
 
-                      public long getTime() {
-                          return foo;
-                      }
+                                        public long getTime() {
+                                            return foo;
+                                        }
 
-                      public long getFoo() {
-                          return 8;
-                      }
-                  }
-                  """
-              )
+                                        public long getFoo() {
+                                            return 8;
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

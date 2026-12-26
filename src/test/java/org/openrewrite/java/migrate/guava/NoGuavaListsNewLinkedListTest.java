@@ -29,8 +29,8 @@ class NoGuavaListsNewLinkedListTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipeFromResources("org.openrewrite.java.migrate.guava.NoGuavaListsNewLinkedList")
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"));
+                .recipeFromResources("org.openrewrite.java.migrate.guava.NoGuavaListsNewLinkedList")
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"));
     }
 
     @DocumentExample
@@ -38,25 +38,25 @@ class NoGuavaListsNewLinkedListTest implements RewriteTest {
     void replaceWithNewLinkedList() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.collect.*;
+                java(
+                        """
+                                import com.google.common.collect.*;
 
-              import java.util.List;
+                                import java.util.List;
 
-              class Test {
-                  List<Integer> cardinalsWorldSeries = Lists.newLinkedList();
-              }
-              """,
-            """
-              import java.util.LinkedList;
-              import java.util.List;
+                                class Test {
+                                    List<Integer> cardinalsWorldSeries = Lists.newLinkedList();
+                                }
+                                """,
+                        """
+                                import java.util.LinkedList;
+                                import java.util.List;
 
-              class Test {
-                  List<Integer> cardinalsWorldSeries = new LinkedList<>();
-              }
-              """
-          )
+                                class Test {
+                                    List<Integer> cardinalsWorldSeries = new LinkedList<>();
+                                }
+                                """
+                )
         );
     }
 
@@ -64,30 +64,30 @@ class NoGuavaListsNewLinkedListTest implements RewriteTest {
     void replaceWithNewLinkedListCollection() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.collect.*;
+                java(
+                        """
+                                import com.google.common.collect.*;
 
-              import java.util.Collections;
-              import java.util.LinkedList;
-              import java.util.List;
+                                import java.util.Collections;
+                                import java.util.LinkedList;
+                                import java.util.List;
 
-              class Test {
-                  List<Integer> l = Collections.emptyList();
-                  List<Integer> cardinalsWorldSeries = Lists.newLinkedList(l);
-              }
-              """,
-            """
-              import java.util.Collections;
-              import java.util.LinkedList;
-              import java.util.List;
+                                class Test {
+                                    List<Integer> l = Collections.emptyList();
+                                    List<Integer> cardinalsWorldSeries = Lists.newLinkedList(l);
+                                }
+                                """,
+                        """
+                                import java.util.Collections;
+                                import java.util.LinkedList;
+                                import java.util.List;
 
-              class Test {
-                  List<Integer> l = Collections.emptyList();
-                  List<Integer> cardinalsWorldSeries = new LinkedList<>(l);
-              }
-              """
-          )
+                                class Test {
+                                    List<Integer> l = Collections.emptyList();
+                                    List<Integer> cardinalsWorldSeries = new LinkedList<>(l);
+                                }
+                                """
+                )
         );
     }
 }

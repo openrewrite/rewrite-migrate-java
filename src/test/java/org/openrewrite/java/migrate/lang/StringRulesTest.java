@@ -35,20 +35,20 @@ class StringRulesTest implements RewriteTest {
     void substring() {
         //language=java
         rewriteRun(
-          java(
-            """
-              class Test {
-                  String s1 = "hello".substring(0, "hello".length());
-                  String s2 = "hello".substring(0);
-              }
-              """,
-            """
-              class Test {
-                  String s1 = "hello";
-                  String s2 = "hello";
-              }
-              """
-          )
+                java(
+                        """
+                                class Test {
+                                    String s1 = "hello".substring(0, "hello".length());
+                                    String s2 = "hello".substring(0);
+                                }
+                                """,
+                        """
+                                class Test {
+                                    String s1 = "hello";
+                                    String s2 = "hello";
+                                }
+                                """
+                )
         );
     }
 
@@ -57,24 +57,24 @@ class StringRulesTest implements RewriteTest {
     void indexOf() {
         //language=java
         rewriteRun(
-          java(
-            """
-              class Test {
-                  int i1 = "hello".indexOf("hello", 0);
-                  int i2 = "hello".indexOf("hello");
-                  int i3 = "hello".indexOf('h', 0);
-                  int i4 = "hello".indexOf('h');
-              }
-              """,
-            """
-              class Test {
-                  int i1 = "hello".indexOf("hello");
-                  int i2 = "hello".indexOf("hello");
-                  int i3 = "hello".indexOf('h');
-                  int i4 = "hello".indexOf('h');
-              }
-              """
-          )
+                java(
+                        """
+                                class Test {
+                                    int i1 = "hello".indexOf("hello", 0);
+                                    int i2 = "hello".indexOf("hello");
+                                    int i3 = "hello".indexOf('h', 0);
+                                    int i4 = "hello".indexOf('h');
+                                }
+                                """,
+                        """
+                                class Test {
+                                    int i1 = "hello".indexOf("hello");
+                                    int i2 = "hello".indexOf("hello");
+                                    int i3 = "hello".indexOf('h');
+                                    int i4 = "hello".indexOf('h');
+                                }
+                                """
+                )
         );
     }
 
@@ -83,24 +83,24 @@ class StringRulesTest implements RewriteTest {
     void equalsCase() {
         //language=java
         rewriteRun(
-          java(
-            """
-              class Test {
-                  boolean b1 = "hello".toLowerCase().equals("hi");
-                  boolean b2 = "hello".toLowerCase().equals("hi".toLowerCase());
-                  boolean b3 = "hello".toUpperCase().equals("hi".toUpperCase());
-                  boolean b4 = "hello".toUpperCase().equals(System.getProperty("user.dir").toUpperCase());
-              }
-              """,
-            """
-              class Test {
-                  boolean b1 = "hello".toLowerCase().equals("hi");
-                  boolean b2 = "hello".equalsIgnoreCase("hi");
-                  boolean b3 = "hello".equalsIgnoreCase("hi");
-                  boolean b4 = "hello".equalsIgnoreCase(System.getProperty("user.dir"));
-              }
-              """
-          )
+                java(
+                        """
+                                class Test {
+                                    boolean b1 = "hello".toLowerCase().equals("hi");
+                                    boolean b2 = "hello".toLowerCase().equals("hi".toLowerCase());
+                                    boolean b3 = "hello".toUpperCase().equals("hi".toUpperCase());
+                                    boolean b4 = "hello".toUpperCase().equals(System.getProperty("user.dir").toUpperCase());
+                                }
+                                """,
+                        """
+                                class Test {
+                                    boolean b1 = "hello".toLowerCase().equals("hi");
+                                    boolean b2 = "hello".equalsIgnoreCase("hi");
+                                    boolean b3 = "hello".equalsIgnoreCase("hi");
+                                    boolean b4 = "hello".equalsIgnoreCase(System.getProperty("user.dir"));
+                                }
+                                """
+                )
         );
     }
 }

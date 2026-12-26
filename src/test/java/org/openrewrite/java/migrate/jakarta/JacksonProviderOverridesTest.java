@@ -27,8 +27,8 @@ class JacksonProviderOverridesTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new JacksonProviderOverrides()).parser(JavaParser.fromJavaVersion().dependsOn(
-          "package com.fasterxml.jackson.databind; public class ObjectMapper { public void configure() {} }",
-          "package com.fasterxml.jackson.jaxrs.base; public class ProviderBase { protected Object _configForWriting(com.fasterxml.jackson.databind.ObjectMapper m, java.lang.annotation.Annotation[] a) { return null; } }"
+                "package com.fasterxml.jackson.databind; public class ObjectMapper { public void configure() {} }",
+                "package com.fasterxml.jackson.jaxrs.base; public class ProviderBase { protected Object _configForWriting(com.fasterxml.jackson.databind.ObjectMapper m, java.lang.annotation.Annotation[] a) { return null; } }"
         ));
     }
 
@@ -36,104 +36,105 @@ class JacksonProviderOverridesTest implements RewriteTest {
     @Test
     void forwardDefaultViewInOverride() {
         rewriteRun(java(
-          """
-            import com.fasterxml.jackson.databind.ObjectMapper;
-            import com.fasterxml.jackson.jaxrs.base.ProviderBase;
-            import java.lang.annotation.Annotation;
+                """
+                        import com.fasterxml.jackson.databind.ObjectMapper;
+                        import com.fasterxml.jackson.jaxrs.base.ProviderBase;
+                        import java.lang.annotation.Annotation;
 
-            class CustomProvider extends ProviderBase {
-                @Override
-                protected Object _configForWriting(ObjectMapper mapper, Annotation[] annotations) {
-                    mapper.configure();
-                    return super._configForWriting(mapper, annotations);
-                }
-            }
-            """,
-          """
-            import com.fasterxml.jackson.databind.ObjectMapper;
-            import com.fasterxml.jackson.jaxrs.base.ProviderBase;
-            import java.lang.annotation.Annotation;
+                        class CustomProvider extends ProviderBase {
+                            @Override
+                            protected Object _configForWriting(ObjectMapper mapper, Annotation[] annotations) {
+                                mapper.configure();
+                                return super._configForWriting(mapper, annotations);
+                            }
+                        }
+                        """,
+                """
+                        import com.fasterxml.jackson.databind.ObjectMapper;
+                        import com.fasterxml.jackson.jaxrs.base.ProviderBase;
+                        import java.lang.annotation.Annotation;
 
-            class CustomProvider extends ProviderBase {
-                @Override
-                protected Object _configForWriting(ObjectMapper mapper, Annotation[] annotations, Class<?> defaultView) {
-                    mapper.configure();
-                    return super._configForWriting(mapper, annotations, defaultView);
-                }
-            }
-            """
+                        class CustomProvider extends ProviderBase {
+                            @Override
+                            protected Object _configForWriting(ObjectMapper mapper, Annotation[] annotations, Class<?> defaultView) {
+                                mapper.configure();
+                                return super._configForWriting(mapper, annotations, defaultView);
+                            }
+                        }
+                        """
         ));
     }
+
     @Test
     void leaveUnrelatedMethodUnchanged() {
         rewriteRun(java(
-          """
-            import com.fasterxml.jackson.databind.ObjectMapper;
-            import java.lang.annotation.Annotation;
-            class Unrelated {
-                Object _configForWriting(ObjectMapper mapper, Annotation[] annotations) { return null; }
-            }
-            """
+                """
+                        import com.fasterxml.jackson.databind.ObjectMapper;
+                        import java.lang.annotation.Annotation;
+                        class Unrelated {
+                            Object _configForWriting(ObjectMapper mapper, Annotation[] annotations) { return null; }
+                        }
+                        """
         ));
     }
 
     @Test
     void avoidLocalNameCollision() {
         rewriteRun(java(
-          """
-            import com.fasterxml.jackson.databind.ObjectMapper;
-            import com.fasterxml.jackson.jaxrs.base.ProviderBase;
-            import java.lang.annotation.Annotation;
-            class CustomProvider extends ProviderBase {
-                protected Object _configForWriting(ObjectMapper mapper, Annotation[] annotations) {
-                    Object defaultView = null;
-                    return super._configForWriting(mapper, annotations);
-                }
-            }
-            """,
-          """
-            import com.fasterxml.jackson.databind.ObjectMapper;
-            import com.fasterxml.jackson.jaxrs.base.ProviderBase;
-            import java.lang.annotation.Annotation;
-            class CustomProvider extends ProviderBase {
-                protected Object _configForWriting(ObjectMapper mapper, Annotation[] annotations, Class<?> defaultView1) {
-                    Object defaultView = null;
-                    return super._configForWriting(mapper, annotations, defaultView1);
-                }
-            }
-            """
+                """
+                        import com.fasterxml.jackson.databind.ObjectMapper;
+                        import com.fasterxml.jackson.jaxrs.base.ProviderBase;
+                        import java.lang.annotation.Annotation;
+                        class CustomProvider extends ProviderBase {
+                            protected Object _configForWriting(ObjectMapper mapper, Annotation[] annotations) {
+                                Object defaultView = null;
+                                return super._configForWriting(mapper, annotations);
+                            }
+                        }
+                        """,
+                """
+                        import com.fasterxml.jackson.databind.ObjectMapper;
+                        import com.fasterxml.jackson.jaxrs.base.ProviderBase;
+                        import java.lang.annotation.Annotation;
+                        class CustomProvider extends ProviderBase {
+                            protected Object _configForWriting(ObjectMapper mapper, Annotation[] annotations, Class<?> defaultView1) {
+                                Object defaultView = null;
+                                return super._configForWriting(mapper, annotations, defaultView1);
+                            }
+                        }
+                        """
         ));
     }
 
     @Test
     void updatesCallsToTheMigratedOverride() {
         rewriteRun(java(
-          """
-            import com.fasterxml.jackson.databind.ObjectMapper;
-            import com.fasterxml.jackson.jaxrs.base.ProviderBase;
-            import java.lang.annotation.Annotation;
-            class CustomProvider extends ProviderBase {
-                protected Object _configForWriting(ObjectMapper mapper, Annotation[] annotations) {
-                    return super._configForWriting(mapper, annotations);
-                }
-                Object configure(ObjectMapper mapper, Annotation[] annotations) {
-                    return _configForWriting(mapper, annotations);
-                }
-            }
-            """,
-          """
-            import com.fasterxml.jackson.databind.ObjectMapper;
-            import com.fasterxml.jackson.jaxrs.base.ProviderBase;
-            import java.lang.annotation.Annotation;
-            class CustomProvider extends ProviderBase {
-                protected Object _configForWriting(ObjectMapper mapper, Annotation[] annotations, Class<?> defaultView) {
-                    return super._configForWriting(mapper, annotations, defaultView);
-                }
-                Object configure(ObjectMapper mapper, Annotation[] annotations) {
-                    return _configForWriting(mapper, annotations, null);
-                }
-            }
-            """
+                """
+                        import com.fasterxml.jackson.databind.ObjectMapper;
+                        import com.fasterxml.jackson.jaxrs.base.ProviderBase;
+                        import java.lang.annotation.Annotation;
+                        class CustomProvider extends ProviderBase {
+                            protected Object _configForWriting(ObjectMapper mapper, Annotation[] annotations) {
+                                return super._configForWriting(mapper, annotations);
+                            }
+                            Object configure(ObjectMapper mapper, Annotation[] annotations) {
+                                return _configForWriting(mapper, annotations);
+                            }
+                        }
+                        """,
+                """
+                        import com.fasterxml.jackson.databind.ObjectMapper;
+                        import com.fasterxml.jackson.jaxrs.base.ProviderBase;
+                        import java.lang.annotation.Annotation;
+                        class CustomProvider extends ProviderBase {
+                            protected Object _configForWriting(ObjectMapper mapper, Annotation[] annotations, Class<?> defaultView) {
+                                return super._configForWriting(mapper, annotations, defaultView);
+                            }
+                            Object configure(ObjectMapper mapper, Annotation[] annotations) {
+                                return _configForWriting(mapper, annotations, null);
+                            }
+                        }
+                        """
         ));
     }
 

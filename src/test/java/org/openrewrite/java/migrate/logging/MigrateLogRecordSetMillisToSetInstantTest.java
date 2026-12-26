@@ -28,7 +28,7 @@ class MigrateLogRecordSetMillisToSetInstantTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new MigrateLogRecordSetMillisToSetInstant())
-          .allSources(s -> s.markers(javaVersion(9)));
+                .allSources(s -> s.markers(javaVersion(9)));
     }
 
     @DocumentExample
@@ -36,35 +36,35 @@ class MigrateLogRecordSetMillisToSetInstantTest implements RewriteTest {
     void setMillisToSetInstantWhenParameterIsIdentifier() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package org.openrewrite.example;
+                java(
+                        """
+                                package org.openrewrite.example;
 
-              import java.util.logging.Level;
-              import java.util.logging.LogRecord;
+                                import java.util.logging.Level;
+                                import java.util.logging.LogRecord;
 
-              public class Test {
-                  public static void method(long millis) {
-                      LogRecord logRecord = new LogRecord(Level.parse("0"), "msg");
-                      logRecord.setMillis(millis);
-                  }
-              }
-              """,
-            """
-              package org.openrewrite.example;
+                                public class Test {
+                                    public static void method(long millis) {
+                                        LogRecord logRecord = new LogRecord(Level.parse("0"), "msg");
+                                        logRecord.setMillis(millis);
+                                    }
+                                }
+                                """,
+                        """
+                                package org.openrewrite.example;
 
-              import java.time.Instant;
-              import java.util.logging.Level;
-              import java.util.logging.LogRecord;
+                                import java.time.Instant;
+                                import java.util.logging.Level;
+                                import java.util.logging.LogRecord;
 
-              public class Test {
-                  public static void method(long millis) {
-                      LogRecord logRecord = new LogRecord(Level.parse("0"), "msg");
-                      logRecord.setInstant(Instant.ofEpochMilli(millis));
-                  }
-              }
-              """
-          )
+                                public class Test {
+                                    public static void method(long millis) {
+                                        LogRecord logRecord = new LogRecord(Level.parse("0"), "msg");
+                                        logRecord.setInstant(Instant.ofEpochMilli(millis));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -72,43 +72,43 @@ class MigrateLogRecordSetMillisToSetInstantTest implements RewriteTest {
     void setMillisToSetInstantWhenParameterIsMethodCall() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package org.openrewrite.example;
+                java(
+                        """
+                                package org.openrewrite.example;
 
-              import java.util.logging.Level;
-              import java.util.logging.LogRecord;
+                                import java.util.logging.Level;
+                                import java.util.logging.LogRecord;
 
-              public class Test {
-                  private static long getLong() {
-                      return 1L;
-                  }
+                                public class Test {
+                                    private static long getLong() {
+                                        return 1L;
+                                    }
 
-                  public static void method() {
-                      LogRecord logRecord = new LogRecord(Level.parse("0"), "msg");
-                      logRecord.setMillis(getLong());
-                  }
-              }
-              """,
-            """
-              package org.openrewrite.example;
+                                    public static void method() {
+                                        LogRecord logRecord = new LogRecord(Level.parse("0"), "msg");
+                                        logRecord.setMillis(getLong());
+                                    }
+                                }
+                                """,
+                        """
+                                package org.openrewrite.example;
 
-              import java.time.Instant;
-              import java.util.logging.Level;
-              import java.util.logging.LogRecord;
+                                import java.time.Instant;
+                                import java.util.logging.Level;
+                                import java.util.logging.LogRecord;
 
-              public class Test {
-                  private static long getLong() {
-                      return 1L;
-                  }
+                                public class Test {
+                                    private static long getLong() {
+                                        return 1L;
+                                    }
 
-                  public static void method() {
-                      LogRecord logRecord = new LogRecord(Level.parse("0"), "msg");
-                      logRecord.setInstant(Instant.ofEpochMilli(getLong()));
-                  }
-              }
-              """
-          )
+                                    public static void method() {
+                                        LogRecord logRecord = new LogRecord(Level.parse("0"), "msg");
+                                        logRecord.setInstant(Instant.ofEpochMilli(getLong()));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -116,35 +116,35 @@ class MigrateLogRecordSetMillisToSetInstantTest implements RewriteTest {
     void setMillisToSetInstantWhenParameterIsLiteral() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package org.openrewrite.example;
+                java(
+                        """
+                                package org.openrewrite.example;
 
-              import java.util.logging.Level;
-              import java.util.logging.LogRecord;
+                                import java.util.logging.Level;
+                                import java.util.logging.LogRecord;
 
-              public class Test {
-                  public static void method() {
-                      LogRecord logRecord = new LogRecord(Level.parse("0"), "msg");
-                      logRecord.setMillis(1L);
-                  }
-              }
-              """,
-            """
-              package org.openrewrite.example;
+                                public class Test {
+                                    public static void method() {
+                                        LogRecord logRecord = new LogRecord(Level.parse("0"), "msg");
+                                        logRecord.setMillis(1L);
+                                    }
+                                }
+                                """,
+                        """
+                                package org.openrewrite.example;
 
-              import java.time.Instant;
-              import java.util.logging.Level;
-              import java.util.logging.LogRecord;
+                                import java.time.Instant;
+                                import java.util.logging.Level;
+                                import java.util.logging.LogRecord;
 
-              public class Test {
-                  public static void method() {
-                      LogRecord logRecord = new LogRecord(Level.parse("0"), "msg");
-                      logRecord.setInstant(Instant.ofEpochMilli(1L));
-                  }
-              }
-              """
-          )
+                                public class Test {
+                                    public static void method() {
+                                        LogRecord logRecord = new LogRecord(Level.parse("0"), "msg");
+                                        logRecord.setInstant(Instant.ofEpochMilli(1L));
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

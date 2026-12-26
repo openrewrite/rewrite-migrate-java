@@ -356,13 +356,13 @@ public class UseMapOf extends Recipe {
                         }
                         JavaType type = expression.getType();
                         return type == JavaType.Primitive.Boolean ||
-                               type == JavaType.Primitive.Byte ||
-                               type == JavaType.Primitive.Char ||
-                               type == JavaType.Primitive.Double ||
-                               type == JavaType.Primitive.Float ||
-                               type == JavaType.Primitive.Int ||
-                               type == JavaType.Primitive.Long ||
-                               type == JavaType.Primitive.Short;
+                                type == JavaType.Primitive.Byte ||
+                                type == JavaType.Primitive.Char ||
+                                type == JavaType.Primitive.Double ||
+                                type == JavaType.Primitive.Float ||
+                                type == JavaType.Primitive.Int ||
+                                type == JavaType.Primitive.Long ||
+                                type == JavaType.Primitive.Short;
                     }
 
                     private boolean expressionReferences(Expression expr, String name) {

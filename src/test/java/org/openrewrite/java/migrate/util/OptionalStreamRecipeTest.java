@@ -28,432 +28,432 @@ class OptionalStreamRecipeTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new OptionalStreamRecipe())
-          .parser(JavaParser.fromJavaVersion())
-          .allSources(s -> s.markers(javaVersion(11)));
+                .parser(JavaParser.fromJavaVersion())
+                .allSources(s -> s.markers(javaVersion(11)));
     }
 
     @DocumentExample
     @Test
     void basic_case() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.Optional;
-              import java.util.stream.Stream;
+                //language=java
+                java(
+                        """
+                                import java.util.Optional;
+                                import java.util.stream.Stream;
 
-              class Scratch {
-                public void foo() {
-                  var x = Stream.of(Optional.empty())
-                       .filter(Optional::isPresent)
-                       .map(Optional::get);
-                }
-              }
-              """,
-            """
-              import java.util.Optional;
-              import java.util.stream.Stream;
+                                class Scratch {
+                                  public void foo() {
+                                    var x = Stream.of(Optional.empty())
+                                         .filter(Optional::isPresent)
+                                         .map(Optional::get);
+                                  }
+                                }
+                                """,
+                        """
+                                import java.util.Optional;
+                                import java.util.stream.Stream;
 
-              class Scratch {
-                public void foo() {
-                  var x = Stream.of(Optional.empty())
-                       .flatMap(Optional::stream);
-                }
-              }
-              """
-          ));
+                                class Scratch {
+                                  public void foo() {
+                                    var x = Stream.of(Optional.empty())
+                                         .flatMap(Optional::stream);
+                                  }
+                                }
+                                """
+                ));
     }
 
     @Test
     void noChangeBeforeJava9() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.Optional;
-              import java.util.stream.Stream;
+                //language=java
+                java(
+                        """
+                                import java.util.Optional;
+                                import java.util.stream.Stream;
 
-              class Scratch {
-                public void foo() {
-                  Stream<Object> x = Stream.of(Optional.empty())
-                       .filter(Optional::isPresent)
-                       .map(Optional::get);
-                }
-              }
-              """,
-            spec -> spec.markers(javaVersion(8))
-          )
+                                class Scratch {
+                                  public void foo() {
+                                    Stream<Object> x = Stream.of(Optional.empty())
+                                         .filter(Optional::isPresent)
+                                         .map(Optional::get);
+                                  }
+                                }
+                                """,
+                        spec -> spec.markers(javaVersion(8))
+                )
         );
     }
 
     @Test
     void twice() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.Optional;
-              import java.util.stream.Stream;
+                //language=java
+                java(
+                        """
+                                import java.util.Optional;
+                                import java.util.stream.Stream;
 
-              class Scratch {
-                public void foo() {
-                  var x = Stream.of(Optional.empty())
-                      .filter(Optional::isPresent)
-                      .map(Optional::get)
-                      .map(Optional::of)
-                      .filter(Optional::isPresent)
-                      .map(Optional::get)
-                      .toList();
-                              }
-              }
-              """,
-            """
-              import java.util.Optional;
-              import java.util.stream.Stream;
+                                class Scratch {
+                                  public void foo() {
+                                    var x = Stream.of(Optional.empty())
+                                        .filter(Optional::isPresent)
+                                        .map(Optional::get)
+                                        .map(Optional::of)
+                                        .filter(Optional::isPresent)
+                                        .map(Optional::get)
+                                        .toList();
+                                                }
+                                }
+                                """,
+                        """
+                                import java.util.Optional;
+                                import java.util.stream.Stream;
 
-              class Scratch {
-                public void foo() {
-                  var x = Stream.of(Optional.empty())
-                      .flatMap(Optional::stream)
-                      .map(Optional::of)
-                      .flatMap(Optional::stream)
-                      .toList();
-                              }
-              }
-              """
-          ));
+                                class Scratch {
+                                  public void foo() {
+                                    var x = Stream.of(Optional.empty())
+                                        .flatMap(Optional::stream)
+                                        .map(Optional::of)
+                                        .flatMap(Optional::stream)
+                                        .toList();
+                                                }
+                                }
+                                """
+                ));
     }
 
     @Test
     void without_assignment() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.Optional;
-              import java.util.stream.Stream;
+                //language=java
+                java(
+                        """
+                                import java.util.Optional;
+                                import java.util.stream.Stream;
 
-              class Scratch {
-                public void foo() {
-                  Stream.of(Optional.empty())
-                           .filter(Optional::isPresent)
-                           .map(Optional::get);
-                              }
-              }
-              """,
-            """
-              import java.util.Optional;
-              import java.util.stream.Stream;
+                                class Scratch {
+                                  public void foo() {
+                                    Stream.of(Optional.empty())
+                                             .filter(Optional::isPresent)
+                                             .map(Optional::get);
+                                                }
+                                }
+                                """,
+                        """
+                                import java.util.Optional;
+                                import java.util.stream.Stream;
 
-              class Scratch {
-                public void foo() {
-                  Stream.of(Optional.empty())
-                           .flatMap(Optional::stream);
-                              }
-              }
-              """
-          ));
+                                class Scratch {
+                                  public void foo() {
+                                    Stream.of(Optional.empty())
+                                             .flatMap(Optional::stream);
+                                                }
+                                }
+                                """
+                ));
     }
 
     @Test
     void oneliner() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.Optional;
-              import java.util.stream.Stream;
+                //language=java
+                java(
+                        """
+                                import java.util.Optional;
+                                import java.util.stream.Stream;
 
-              class Scratch {
-                public void foo() {Stream.of(Optional.empty()).filter(Optional::isPresent).map(Optional::get);}
-              }
-              """,
-            """
-              import java.util.Optional;
-              import java.util.stream.Stream;
+                                class Scratch {
+                                  public void foo() {Stream.of(Optional.empty()).filter(Optional::isPresent).map(Optional::get);}
+                                }
+                                """,
+                        """
+                                import java.util.Optional;
+                                import java.util.stream.Stream;
 
-              class Scratch {
-                public void foo() {Stream.of(Optional.empty()).flatMap(Optional::stream);}
-              }
-              """
-          ));
+                                class Scratch {
+                                  public void foo() {Stream.of(Optional.empty()).flatMap(Optional::stream);}
+                                }
+                                """
+                ));
     }
 
     @Test
     void with_toList() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.List;
-              import java.util.Optional;
-              import java.util.stream.Stream;
+                //language=java
+                java(
+                        """
+                                import java.util.List;
+                                import java.util.Optional;
+                                import java.util.stream.Stream;
 
-              class Scratch {
-                public void foo() {
-                  final List<Integer> list = Stream.of(17)
-                          .map(Optional::of)
-                          .filter(Optional::isPresent)
-                          .map(Optional::get)
-                          .toList();
-                              }
-              }
-              """,
-            """
-              import java.util.List;
-              import java.util.Optional;
-              import java.util.stream.Stream;
+                                class Scratch {
+                                  public void foo() {
+                                    final List<Integer> list = Stream.of(17)
+                                            .map(Optional::of)
+                                            .filter(Optional::isPresent)
+                                            .map(Optional::get)
+                                            .toList();
+                                                }
+                                }
+                                """,
+                        """
+                                import java.util.List;
+                                import java.util.Optional;
+                                import java.util.stream.Stream;
 
-              class Scratch {
-                public void foo() {
-                  final List<Integer> list = Stream.of(17)
-                          .map(Optional::of)
-                          .flatMap(Optional::stream)
-                          .toList();
-                              }
-              }
-              """
-          ));
+                                class Scratch {
+                                  public void foo() {
+                                    final List<Integer> list = Stream.of(17)
+                                            .map(Optional::of)
+                                            .flatMap(Optional::stream)
+                                            .toList();
+                                                }
+                                }
+                                """
+                ));
     }
 
     @Test
     void with_toList2() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.List;
-              import java.util.Optional;
-              import java.util.stream.Stream;
+                //language=java
+                java(
+                        """
+                                import java.util.List;
+                                import java.util.Optional;
+                                import java.util.stream.Stream;
 
-              class Scratch {
-                public void foo() {
-                  final List<Object> list = Stream.of(Optional.empty())
-                          .filter(Optional::isPresent)
-                          .map(Optional::get)
-                          .toList();
-                              }
-              }
-              """,
-            """
-              import java.util.List;
-              import java.util.Optional;
-              import java.util.stream.Stream;
+                                class Scratch {
+                                  public void foo() {
+                                    final List<Object> list = Stream.of(Optional.empty())
+                                            .filter(Optional::isPresent)
+                                            .map(Optional::get)
+                                            .toList();
+                                                }
+                                }
+                                """,
+                        """
+                                import java.util.List;
+                                import java.util.Optional;
+                                import java.util.stream.Stream;
 
-              class Scratch {
-                public void foo() {
-                  final List<Object> list = Stream.of(Optional.empty())
-                          .flatMap(Optional::stream)
-                          .toList();
-                              }
-              }
-              """
-          ));
+                                class Scratch {
+                                  public void foo() {
+                                    final List<Object> list = Stream.of(Optional.empty())
+                                            .flatMap(Optional::stream)
+                                            .toList();
+                                                }
+                                }
+                                """
+                ));
     }
 
     @Test
     void with_comment() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.List;
-              import java.util.Optional;
-              import java.util.stream.Stream;
+                //language=java
+                java(
+                        """
+                                import java.util.List;
+                                import java.util.Optional;
+                                import java.util.stream.Stream;
 
-              class Scratch {
-                public void foo() {
-                  final List<Object> list = Stream.of(Optional.empty())
-                          // some comment
-                          .filter(Optional::isPresent)
-                          .map(Optional::get)
-                          .toList();
-                              }
-              }
-              """,
-            """
-              import java.util.List;
-              import java.util.Optional;
-              import java.util.stream.Stream;
+                                class Scratch {
+                                  public void foo() {
+                                    final List<Object> list = Stream.of(Optional.empty())
+                                            // some comment
+                                            .filter(Optional::isPresent)
+                                            .map(Optional::get)
+                                            .toList();
+                                                }
+                                }
+                                """,
+                        """
+                                import java.util.List;
+                                import java.util.Optional;
+                                import java.util.stream.Stream;
 
-              class Scratch {
-                public void foo() {
-                  final List<Object> list = Stream.of(Optional.empty())
-                          // some comment
-                          .flatMap(Optional::stream)
-                          .toList();
-                              }
-              }
-              """
-          ));
+                                class Scratch {
+                                  public void foo() {
+                                    final List<Object> list = Stream.of(Optional.empty())
+                                            // some comment
+                                            .flatMap(Optional::stream)
+                                            .toList();
+                                                }
+                                }
+                                """
+                ));
     }
 
     @Test
     void with_comment_after() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.List;
-              import java.util.Optional;
-              import java.util.stream.Stream;
+                //language=java
+                java(
+                        """
+                                import java.util.List;
+                                import java.util.Optional;
+                                import java.util.stream.Stream;
 
-              class Scratch {
-                public void foo() {
-                  final List<Object> list = Stream.of(Optional.empty())
-                          .filter(Optional::isPresent)
-                          .map(Optional::get)
-                          // some comment
-                          .toList();
-                              }
-              }
-              """,
-            """
-              import java.util.List;
-              import java.util.Optional;
-              import java.util.stream.Stream;
+                                class Scratch {
+                                  public void foo() {
+                                    final List<Object> list = Stream.of(Optional.empty())
+                                            .filter(Optional::isPresent)
+                                            .map(Optional::get)
+                                            // some comment
+                                            .toList();
+                                                }
+                                }
+                                """,
+                        """
+                                import java.util.List;
+                                import java.util.Optional;
+                                import java.util.stream.Stream;
 
-              class Scratch {
-                public void foo() {
-                  final List<Object> list = Stream.of(Optional.empty())
-                          .flatMap(Optional::stream)
-                          // some comment
-                          .toList();
-                              }
-              }
-              """
-          ));
+                                class Scratch {
+                                  public void foo() {
+                                    final List<Object> list = Stream.of(Optional.empty())
+                                            .flatMap(Optional::stream)
+                                            // some comment
+                                            .toList();
+                                                }
+                                }
+                                """
+                ));
     }
 
     @Test
     void with_comment_in_the_middle() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.List;
-              import java.util.Optional;
-              import java.util.stream.Stream;
+                //language=java
+                java(
+                        """
+                                import java.util.List;
+                                import java.util.Optional;
+                                import java.util.stream.Stream;
 
-              class Scratch {
-                public void foo() {
-                  final List<Object> list = Stream.of(Optional.empty())
-                          .filter(Optional::isPresent)
-                          // some comment
-                          .map(Optional::get)
-                          .toList();
-                              }
-              }
-              """,
-            """
-              import java.util.List;
-              import java.util.Optional;
-              import java.util.stream.Stream;
+                                class Scratch {
+                                  public void foo() {
+                                    final List<Object> list = Stream.of(Optional.empty())
+                                            .filter(Optional::isPresent)
+                                            // some comment
+                                            .map(Optional::get)
+                                            .toList();
+                                                }
+                                }
+                                """,
+                        """
+                                import java.util.List;
+                                import java.util.Optional;
+                                import java.util.stream.Stream;
 
-              class Scratch {
-                public void foo() {
-                  final List<Object> list = Stream.of(Optional.empty())
-                          // some comment
-                          .flatMap(Optional::stream)
-                          .toList();
-                              }
-              }
-              """
-          ));
+                                class Scratch {
+                                  public void foo() {
+                                    final List<Object> list = Stream.of(Optional.empty())
+                                            // some comment
+                                            .flatMap(Optional::stream)
+                                            .toList();
+                                                }
+                                }
+                                """
+                ));
     }
 
     @Test
     void with_multiple_coments() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.List;
-              import java.util.Optional;
-              import java.util.stream.Stream;
+                //language=java
+                java(
+                        """
+                                import java.util.List;
+                                import java.util.Optional;
+                                import java.util.stream.Stream;
 
-              class Scratch {
-                public void foo() {
-                  final List<Object> list = Stream.of(Optional.empty())
-                          /* comment before */ .filter(Optional::isPresent) /* comment between */ .map(Optional::get) /* comment after */
-                          .toList();
-                              }
-              }
-              """,
-            """
-              import java.util.List;
-              import java.util.Optional;
-              import java.util.stream.Stream;
+                                class Scratch {
+                                  public void foo() {
+                                    final List<Object> list = Stream.of(Optional.empty())
+                                            /* comment before */ .filter(Optional::isPresent) /* comment between */ .map(Optional::get) /* comment after */
+                                            .toList();
+                                                }
+                                }
+                                """,
+                        """
+                                import java.util.List;
+                                import java.util.Optional;
+                                import java.util.stream.Stream;
 
-              class Scratch {
-                public void foo() {
-                  final List<Object> list = Stream.of(Optional.empty())
-                          /* comment before */ /* comment between */ .flatMap(Optional::stream) /* comment after */
-                          .toList();
-                              }
-              }
-              """
-          ));
+                                class Scratch {
+                                  public void foo() {
+                                    final List<Object> list = Stream.of(Optional.empty())
+                                            /* comment before */ /* comment between */ .flatMap(Optional::stream) /* comment after */
+                                            .toList();
+                                                }
+                                }
+                                """
+                ));
     }
 
     @Test
     void with_block_comment() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.List;
-              import java.util.Optional;
-              import java.util.stream.Stream;
+                //language=java
+                java(
+                        """
+                                import java.util.List;
+                                import java.util.Optional;
+                                import java.util.stream.Stream;
 
-              class Scratch {
-                public void foo() {
-                  final List<Object> list = Stream.of(Optional.empty())
-                          /* some comment */
-                          .filter(Optional::isPresent)
-                          .map(Optional::get)
-                          .toList();
-                              }
-              }
-              """,
-            """
-              import java.util.List;
-              import java.util.Optional;
-              import java.util.stream.Stream;
+                                class Scratch {
+                                  public void foo() {
+                                    final List<Object> list = Stream.of(Optional.empty())
+                                            /* some comment */
+                                            .filter(Optional::isPresent)
+                                            .map(Optional::get)
+                                            .toList();
+                                                }
+                                }
+                                """,
+                        """
+                                import java.util.List;
+                                import java.util.Optional;
+                                import java.util.stream.Stream;
 
-              class Scratch {
-                public void foo() {
-                  final List<Object> list = Stream.of(Optional.empty())
-                          /* some comment */
-                          .flatMap(Optional::stream)
-                          .toList();
-                              }
-              }
-              """
-          ));
+                                class Scratch {
+                                  public void foo() {
+                                    final List<Object> list = Stream.of(Optional.empty())
+                                            /* some comment */
+                                            .flatMap(Optional::stream)
+                                            .toList();
+                                                }
+                                }
+                                """
+                ));
     }
 
     @Test
     void dont_match_different_optional() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.stream.Stream;
+                //language=java
+                java(
+                        """
+                                import java.util.stream.Stream;
 
-              class Scratch {
-                public void foo() {
-                  var x = Stream.of(Optional.empty())
-                      .filter(Optional::isPresent)
-                      .map(Optional::get);
-                }
-                private static class Optional {
-                  public static Optional empty() {}
-                  public boolean isPresent() {return false;}
-                  public Object get() {return null;}
-                }
-              }
-              """
-          ));
+                                class Scratch {
+                                  public void foo() {
+                                    var x = Stream.of(Optional.empty())
+                                        .filter(Optional::isPresent)
+                                        .map(Optional::get);
+                                  }
+                                  private static class Optional {
+                                    public static Optional empty() {}
+                                    public boolean isPresent() {return false;}
+                                    public Object get() {return null;}
+                                  }
+                                }
+                                """
+                ));
     }
 }

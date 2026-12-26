@@ -44,7 +44,7 @@ public class NoGuavaIterablesAnyFilter extends Recipe {
             "and a filtered stream collected to a `List` over `Iterables.filter(Collection, Predicate)`.";
 
     @Getter
-    final Set<String> tags = singleton( "guava" );
+    final Set<String> tags = singleton("guava");
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
@@ -58,7 +58,7 @@ public class NoGuavaIterablesAnyFilter extends Recipe {
                     maybeAddImport("java.util.function.Predicate");
 
                     if (TypeUtils.isAssignableTo("java.util.Collection", method.getArguments().get(0).getType())) {
-                        return JavaTemplate.apply( "#{any(java.util.Collection)}.stream().anyMatch(#{any(java.util.function.Predicate)})", getCursor(), method.getCoordinates().replace(), method.getArguments().get( 0 ), method.getArguments().get( 1 ) );
+                        return JavaTemplate.apply("#{any(java.util.Collection)}.stream().anyMatch(#{any(java.util.function.Predicate)})", getCursor(), method.getCoordinates().replace(), method.getArguments().get(0), method.getArguments().get(1));
                     }
                     return method;
                 }
@@ -76,7 +76,7 @@ public class NoGuavaIterablesAnyFilter extends Recipe {
                                     .build()
                                     .apply(getCursor(), method.getCoordinates().replace(), method.getArguments().get(0), method.getArguments().get(1));
                         }
-                        return JavaTemplate.apply( "#{any(java.util.Collection)}.stream().filter(#{any(java.util.function.Predicate)}).toList()", getCursor(), method.getCoordinates().replace(), method.getArguments().get( 0 ), method.getArguments().get( 1 ) );
+                        return JavaTemplate.apply("#{any(java.util.Collection)}.stream().filter(#{any(java.util.function.Predicate)}).toList()", getCursor(), method.getCoordinates().replace(), method.getArguments().get(0), method.getArguments().get(1));
                     }
                     return method;
                 }

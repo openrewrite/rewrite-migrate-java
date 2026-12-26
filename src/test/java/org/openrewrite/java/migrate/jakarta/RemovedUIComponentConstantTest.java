@@ -30,66 +30,66 @@ class RemovedUIComponentConstantTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.parser(JavaParser.fromJavaVersion().
-            classpathFromResources(new InMemoryExecutionContext(), "jakarta.faces-3.0.3")).
-          recipe(Environment.builder().scanRuntimeClasspath("org.openrewrite.java.migrate.jakarta")
-            .build()
-            .activateRecipes("org.openrewrite.java.migrate.jakarta.RemovedUIComponentConstant"));
+                classpathFromResources(new InMemoryExecutionContext(), "jakarta.faces-3.0.3")).
+                recipe(Environment.builder().scanRuntimeClasspath("org.openrewrite.java.migrate.jakarta")
+                .build()
+                .activateRecipes("org.openrewrite.java.migrate.jakarta.RemovedUIComponentConstant"));
     }
 
     @DocumentExample
     @Test
     void removedUIComponentConstant_1() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import jakarta.faces.component.UIComponent;
-              import jakarta.faces.context.FacesContext;
+                //language=java
+                java(
+                        """
+                                import jakarta.faces.component.UIComponent;
+                                import jakarta.faces.context.FacesContext;
 
-              class Bar {
-                  void foo(FacesContext context) {
-                      UIComponent component = (UIComponent) context.getAttributes().get(UIComponent.CURRENT_COMPONENT);
-                      Object composite = FacesContext.getCurrentInstance().getAttributes().get(UIComponent.CURRENT_COMPOSITE_COMPONENT);
-                      System.out.println(component);
-                      System.out.println(composite);
-                  }
-              }
-              """,
-            """
-              import jakarta.faces.component.UIComponent;
-              import jakarta.faces.context.FacesContext;
+                                class Bar {
+                                    void foo(FacesContext context) {
+                                        UIComponent component = (UIComponent) context.getAttributes().get(UIComponent.CURRENT_COMPONENT);
+                                        Object composite = FacesContext.getCurrentInstance().getAttributes().get(UIComponent.CURRENT_COMPOSITE_COMPONENT);
+                                        System.out.println(component);
+                                        System.out.println(composite);
+                                    }
+                                }
+                                """,
+                        """
+                                import jakarta.faces.component.UIComponent;
+                                import jakarta.faces.context.FacesContext;
 
-              class Bar {
-                  void foo(FacesContext context) {
-                      UIComponent component = UIComponent.getCurrentComponent(context);
-                      Object composite = UIComponent.getCurrentCompositeComponent(FacesContext.getCurrentInstance());
-                      System.out.println(component);
-                      System.out.println(composite);
-                  }
-              }
-              """
-          )
+                                class Bar {
+                                    void foo(FacesContext context) {
+                                        UIComponent component = UIComponent.getCurrentComponent(context);
+                                        Object composite = UIComponent.getCurrentCompositeComponent(FacesContext.getCurrentInstance());
+                                        System.out.println(component);
+                                        System.out.println(composite);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void keepOtherUsesOfTheKeys() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import jakarta.faces.component.UIComponent;
+                //language=java
+                java(
+                        """
+                                import jakarta.faces.component.UIComponent;
 
-              class Bar {
-                  void foo() {
-                      String str = UIComponent.CURRENT_COMPONENT;
-                      String str2 = UIComponent.CURRENT_COMPOSITE_COMPONENT;
-                      System.out.println(str);
-                      System.out.println(str2);
-                  }
-              }
-              """
-          )
+                                class Bar {
+                                    void foo() {
+                                        String str = UIComponent.CURRENT_COMPONENT;
+                                        String str2 = UIComponent.CURRENT_COMPOSITE_COMPONENT;
+                                        System.out.println(str);
+                                        System.out.println(str2);
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

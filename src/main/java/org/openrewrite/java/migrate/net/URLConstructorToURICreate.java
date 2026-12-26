@@ -109,7 +109,7 @@ public class URLConstructorToURICreate extends Recipe {
                             @Override
                             public J.Identifier visitIdentifier(J.Identifier identifier, AtomicBoolean written) {
                                 if (TypeUtils.isOfType(identifier.getFieldType(), field) &&
-                                    new VariableAccess(getCursor()).isWriteAccess()) {
+                                        new VariableAccess(getCursor()).isWriteAccess()) {
                                     written.set(true);
                                 }
                                 return identifier;

@@ -167,8 +167,8 @@ class LombokUtils {
     }
 
     private static boolean hasMatchingSetterMethodName(J.MethodDeclaration method, @Nullable JavaType type, String simpleName) {
-    return method.getSimpleName().equals(deriveSetterMethodName(type, simpleName));
-}
+        return method.getSimpleName().equals(deriveSetterMethodName(type, simpleName));
+    }
 
     public static boolean isEffectivelySetter(J.MethodDeclaration method) {
         if (method.getType() != JavaType.Primitive.Void) {
@@ -195,19 +195,19 @@ class LombokUtils {
 
         JavaType fieldType = assignment.getVariable().getType();
         return assignment.getAssignment().toString().equals(paramName) &&
-                        param.getType() != null &&
-                        TypeUtils.isOfType(param.getType(), fieldType);
+                param.getType() != null &&
+                TypeUtils.isOfType(param.getType(), fieldType);
     }
 
     public static String deriveSetterMethodName(JavaType.Variable fieldType) {
-    return deriveSetterMethodName(fieldType.getType(), fieldType.getName());
-}
+        return deriveSetterMethodName(fieldType.getType(), fieldType.getName());
+    }
 
     private static String deriveSetterMethodName(@Nullable JavaType type, String fieldName) {
         String setterBaseName = type == JavaType.Primitive.Boolean && IS_PREFIX.matcher(fieldName).lookingAt() ?
-            fieldName.substring(2) : fieldName;
+                fieldName.substring(2) : fieldName;
         return "set" + StringUtils.capitalize(setterBaseName);
-}
+    }
 
     static AccessLevel getAccessLevel(J.MethodDeclaration methodDeclaration) {
         if (methodDeclaration.hasModifier(Public)) {

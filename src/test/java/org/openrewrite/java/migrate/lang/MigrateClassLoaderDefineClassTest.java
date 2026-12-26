@@ -35,28 +35,28 @@ class MigrateClassLoaderDefineClassTest implements RewriteTest {
     void migrateDefineClass() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package org.openrewrite;
+                java(
+                        """
+                                package org.openrewrite;
 
-              class Test extends ClassLoader {
-                  public void method() {
-                      byte[] b = new byte[]{};
-                      super.defineClass(b, 10, 10);
-                  }
-              }
-              """,
-            """
-              package org.openrewrite;
+                                class Test extends ClassLoader {
+                                    public void method() {
+                                        byte[] b = new byte[]{};
+                                        super.defineClass(b, 10, 10);
+                                    }
+                                }
+                                """,
+                        """
+                                package org.openrewrite;
 
-              class Test extends ClassLoader {
-                  public void method() {
-                      byte[] b = new byte[]{};
-                      super.defineClass(null, b, 10, 10);
-                  }
-              }
-              """
-          )
+                                class Test extends ClassLoader {
+                                    public void method() {
+                                        byte[] b = new byte[]{};
+                                        super.defineClass(null, b, 10, 10);
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

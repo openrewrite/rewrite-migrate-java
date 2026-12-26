@@ -35,39 +35,39 @@ class RepositoryUsesTypeTest implements RewriteTest {
     @Test
     void marksEveryFileWhenOneModuleUsesType() {
         rewriteRun(
-          mavenProject("uses",
-            //language=java
-            java(
-              """
-                import java.util.BitSet;
+                mavenProject("uses",
+                        //language=java
+                        java(
+                                """
+                                        import java.util.BitSet;
 
-                class Uses {
-                    BitSet bits;
-                }
-                """,
-              """
-                /*~~(Repository uses type: java.util.BitSet)~~>*/import java.util.BitSet;
+                                        class Uses {
+                                            BitSet bits;
+                                        }
+                                        """,
+                                """
+                                        /*~~(Repository uses type: java.util.BitSet)~~>*/import java.util.BitSet;
 
-                class Uses {
-                    BitSet bits;
-                }
-                """
-            )
-          ),
-          mavenProject("other",
-            //language=java
-            java(
-              """
-                class Other {
-                }
-                """,
-              """
-                /*~~(Repository uses type: java.util.BitSet)~~>*/class Other {
-                }
-                """
-            )
-          ),
-          text("readme", "~~(Repository uses type: java.util.BitSet)~~>readme")
+                                        class Uses {
+                                            BitSet bits;
+                                        }
+                                        """
+                        )
+                ),
+                mavenProject("other",
+                        //language=java
+                        java(
+                                """
+                                        class Other {
+                                        }
+                                        """,
+                                """
+                                        /*~~(Repository uses type: java.util.BitSet)~~>*/class Other {
+                                        }
+                                        """
+                        )
+                ),
+                text("readme", "~~(Repository uses type: java.util.BitSet)~~>readme")
         );
     }
 
@@ -76,14 +76,14 @@ class RepositoryUsesTypeTest implements RewriteTest {
         @Test
         void marksNothingWhenTypeIsUnused() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  class Other {
-                  }
-                  """
-              ),
-              text("readme")
+                    //language=java
+                    java(
+                            """
+                                    class Other {
+                                    }
+                                    """
+                    ),
+                    text("readme")
             );
         }
     }

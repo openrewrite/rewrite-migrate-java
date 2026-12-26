@@ -95,7 +95,7 @@ public class ModuleOrParentHasDependency extends ScanningRecipe<ModuleOrParentHa
             for (GradleDependencyConfiguration configuration : gp.get().getConfigurations()) {
                 ResolvedDependency resolved = configuration.findResolvedDependency(groupIdPattern, artifactIdPattern);
                 if (configuration.findRequestedDependency(groupIdPattern, artifactIdPattern) != null ||
-                    resolved != null && resolved.getDepth() == 0) {
+                        resolved != null && resolved.getDepth() == 0) {
                     return true;
                 }
             }

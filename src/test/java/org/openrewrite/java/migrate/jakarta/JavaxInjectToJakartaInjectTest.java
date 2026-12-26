@@ -33,90 +33,90 @@ class JavaxInjectToJakartaInjectTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipeFromResource(
-          "/META-INF/rewrite/jakarta-ee-9.yml",
-          "org.openrewrite.java.migrate.jakarta.JavaxInjectMigrationToJakartaInject");
+                "/META-INF/rewrite/jakarta-ee-9.yml",
+                "org.openrewrite.java.migrate.jakarta.JavaxInjectMigrationToJakartaInject");
     }
 
     @DocumentExample
     @Test
     void projectWithJavaxInject() {
         rewriteRun(
-          pomXml(
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>com.example</groupId>
-                  <artifactId>demo</artifactId>
-                  <version>0.0.1-SNAPSHOT</version>
-                  <dependencies>
-                      <dependency>
-                            <groupId>javax.inject</groupId>
-                            <artifactId>javax.inject</artifactId>
-                            <version>1</version>
-                      </dependency>
-                  </dependencies>
-              </project>
-              """,
-            spec -> spec.after(actual -> assertThat(actual)
-              .contains("<groupId>jakarta.inject</groupId>")
-              .contains("<artifactId>jakarta.inject-api</artifactId>")
-              .containsPattern("<version>\\d+\\.\\d+\\.\\d+.*</version>")
-              .actual())
-          )
+                pomXml(
+                        """
+                                <project>
+                                    <modelVersion>4.0.0</modelVersion>
+                                    <groupId>com.example</groupId>
+                                    <artifactId>demo</artifactId>
+                                    <version>0.0.1-SNAPSHOT</version>
+                                    <dependencies>
+                                        <dependency>
+                                              <groupId>javax.inject</groupId>
+                                              <artifactId>javax.inject</artifactId>
+                                              <version>1</version>
+                                        </dependency>
+                                    </dependencies>
+                                </project>
+                                """,
+                        spec -> spec.after(actual -> assertThat(actual)
+                                .contains("<groupId>jakarta.inject</groupId>")
+                                .contains("<artifactId>jakarta.inject-api</artifactId>")
+                                .containsPattern("<version>\\d+\\.\\d+\\.\\d+.*</version>")
+                                .actual())
+                )
         );
     }
 
     @Test
     void addsJakartaInjectApiDependencyWhenNoExplicitInjectDependencyDeclared() {
         rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "javax.inject-1")),
-          mavenProject(
-            "Sample",
-            srcMainJava(
-              //language=java
-              java(
-                """
-                  import javax.inject.Inject;
-                  public class TestApplication {
-                      @Inject
-                      private String name;
-                  }
-                  """,
-                """
-                  import jakarta.inject.Inject;
-                  public class TestApplication {
-                      @Inject
-                      private String name;
-                  }
-                  """
-              )
-            ),
-            //language=xml
-            pomXml(
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>com.example</groupId>
-                    <artifactId>demo</artifactId>
-                    <version>0.0.1-SNAPSHOT</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>org.springframework.boot</groupId>
-                            <artifactId>spring-boot</artifactId>
-                            <version>2.1.9.RELEASE</version>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """,
-              spec -> spec.after(pom -> assertThat( pom )
-                          .containsPattern(
-                                  """
-                                  <groupId>jakarta\\.inject</groupId>\\s*\
-                                  <artifactId>jakarta\\.inject-api</artifactId>\\s*\
-                                  <version>2\\.0\\.\\d+</version>""" ).actual())
-            )
-          )
+                spec -> spec.parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "javax.inject-1")),
+                mavenProject(
+                        "Sample",
+                        srcMainJava(
+                                //language=java
+                                java(
+                                        """
+                                                import javax.inject.Inject;
+                                                public class TestApplication {
+                                                    @Inject
+                                                    private String name;
+                                                }
+                                                """,
+                                        """
+                                                import jakarta.inject.Inject;
+                                                public class TestApplication {
+                                                    @Inject
+                                                    private String name;
+                                                }
+                                                """
+                                )
+                        ),
+                        //language=xml
+                        pomXml(
+                                """
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>demo</artifactId>
+                                            <version>0.0.1-SNAPSHOT</version>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>org.springframework.boot</groupId>
+                                                    <artifactId>spring-boot</artifactId>
+                                                    <version>2.1.9.RELEASE</version>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """,
+                                spec -> spec.after(pom -> assertThat(pom)
+                                        .containsPattern(
+                                                """
+                                                        <groupId>jakarta\\.inject</groupId>\\s*\
+                                                        <artifactId>jakarta\\.inject-api</artifactId>\\s*\
+                                                        <version>2\\.0\\.\\d+</version>""").actual())
+                        )
+                )
         );
     }
 }

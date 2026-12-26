@@ -54,7 +54,7 @@ public class RemovedSecurityManagerMethods extends Recipe {
                     return JavaTemplate.builder("checkPermission(new java.security.AllPermission())")
                             .imports("java.security.AllPermission")
                             .build().apply(updateCursor(method),
-                                    method.getCoordinates().replaceMethod());
+                            method.getCoordinates().replaceMethod());
                 }
                 return method;
             }

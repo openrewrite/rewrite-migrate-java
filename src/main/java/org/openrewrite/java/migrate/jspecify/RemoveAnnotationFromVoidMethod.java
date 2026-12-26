@@ -40,8 +40,8 @@ public class RemoveAnnotationFromVoidMethod extends Recipe {
     String displayName = "Remove annotation from `void` method";
 
     String description = "Nullability annotations are meaningless on methods returning `void`, " +
-                         "and type-use annotations such as JSpecify's `@Nullable` are not permitted there. " +
-                         "This recipe removes such annotations so they are not carried over by a later `ChangeType`.";
+            "and type-use annotations such as JSpecify's `@Nullable` are not permitted there. " +
+            "This recipe removes such annotations so they are not carried over by a later `ChangeType`.";
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
@@ -52,8 +52,8 @@ public class RemoveAnnotationFromVoidMethod extends Recipe {
             public J.MethodDeclaration visitMethodDeclaration(J.MethodDeclaration method, ExecutionContext ctx) {
                 J.MethodDeclaration md = super.visitMethodDeclaration(method, ctx);
                 if (md.getReturnTypeExpression() == null ||
-                    md.getReturnTypeExpression().getType() != JavaType.Primitive.Void ||
-                    !service(AnnotationService.class).matches(getCursor(), annotationMatcher)) {
+                        md.getReturnTypeExpression().getType() != JavaType.Primitive.Void ||
+                        !service(AnnotationService.class).matches(getCursor(), annotationMatcher)) {
                     return md;
                 }
 

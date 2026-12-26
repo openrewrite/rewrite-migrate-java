@@ -40,7 +40,7 @@ public class MigrateURLDecoderDecode extends Recipe {
     final String description = "Use `java.net.URLDecoder#decode(String, StandardCharsets.UTF_8)` instead of the deprecated `java.net.URLDecoder#decode(String)` in Java 10 or higher.";
 
     @Getter
-    final Set<String> tags = singleton( "deprecated" );
+    final Set<String> tags = singleton("deprecated");
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
@@ -52,9 +52,9 @@ public class MigrateURLDecoderDecode extends Recipe {
                     m = JavaTemplate.builder("#{any(String)}, StandardCharsets.UTF_8")
                             .imports("java.nio.charset.StandardCharsets")
                             .build().apply(
-                                    getCursor(),
-                                    m.getCoordinates().replaceArguments(),
-                                    m.getArguments().toArray());
+                            getCursor(),
+                            m.getCoordinates().replaceArguments(),
+                            m.getArguments().toArray());
                     maybeAddImport("java.nio.charset.StandardCharsets");
                 }
                 return super.visitMethodInvocation(m, ctx);

@@ -38,7 +38,7 @@ public class RetainJaxbApiForArquillianRecorder extends ScanningRecipe<Set<Strin
     private static final VersionComparator JAKARTA_API = Objects.requireNonNull(Semver.validate("[3,)", null).getValue());
     String displayName = "Retain the JAXB 2 API for Arquillian Recorder 1.x";
     String description = "Retain the legacy JAXB API in Maven modules using Arquillian Recorder 1.x binaries, " +
-                         "which still reference `javax.xml.bind` classes after the application's Jakarta migration.";
+            "which still reference `javax.xml.bind` classes after the application's Jakarta migration.";
 
     @Override
     public Set<String> getInitialValue(ExecutionContext ctx) {
@@ -68,9 +68,9 @@ public class RetainJaxbApiForArquillianRecorder extends ScanningRecipe<Set<Strin
 
     static boolean externalRecorder(ResolvedDependency dependency, Set<String> projects) {
         return "org.arquillian.extension".equals(dependency.getGroupId()) &&
-               dependency.getArtifactId().startsWith("arquillian-recorder-") &&
-               dependency.getVersion().startsWith("1.") &&
-               !projects.contains(dependency.getGroupId() + ":" + dependency.getArtifactId() + ":" + dependency.getVersion());
+                dependency.getArtifactId().startsWith("arquillian-recorder-") &&
+                dependency.getVersion().startsWith("1.") &&
+                !projects.contains(dependency.getGroupId() + ":" + dependency.getArtifactId() + ":" + dependency.getVersion());
     }
 
     @Override

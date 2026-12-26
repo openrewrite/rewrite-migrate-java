@@ -35,40 +35,40 @@ class UpdateLombokToJava11Test implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipe(
-            Environment.builder()
-              .scanRuntimeClasspath("org.openrewrite.java.migrate.lombok")
-              .build()
-              .activateRecipes("org.openrewrite.java.migrate.lombok.UpdateLombokToJava11")
-          )
-          .parser(
-            //language=java
-            JavaParser.fromJavaVersion().dependsOn(
-              """
-                package lombok.experimental;
+                .recipe(
+                        Environment.builder()
+                                .scanRuntimeClasspath("org.openrewrite.java.migrate.lombok")
+                                .build()
+                                .activateRecipes("org.openrewrite.java.migrate.lombok.UpdateLombokToJava11")
+                )
+                .parser(
+                        //language=java
+                        JavaParser.fromJavaVersion().dependsOn(
+                                """
+                                        package lombok.experimental;
 
-                import java.lang.annotation.ElementType;
-                import java.lang.annotation.Retention;
-                import java.lang.annotation.RetentionPolicy;
-                import java.lang.annotation.Target;
+                                        import java.lang.annotation.ElementType;
+                                        import java.lang.annotation.Retention;
+                                        import java.lang.annotation.RetentionPolicy;
+                                        import java.lang.annotation.Target;
 
-                @Target({ElementType.FIELD, ElementType.TYPE})
-                @Retention(RetentionPolicy.SOURCE)
-                public @interface Wither {
-                }
+                                        @Target({ElementType.FIELD, ElementType.TYPE})
+                                        @Retention(RetentionPolicy.SOURCE)
+                                        public @interface Wither {
+                                        }
 
-                @Target(ElementType.TYPE)
-                @Retention(RetentionPolicy.SOURCE)
-                public @interface Value {
-                }
+                                        @Target(ElementType.TYPE)
+                                        @Retention(RetentionPolicy.SOURCE)
+                                        public @interface Value {
+                                        }
 
-                @Target({ElementType.TYPE, ElementType.METHOD, ElementType.CONSTRUCTOR})
-                @Retention(RetentionPolicy.SOURCE)
-                public @interface Builder {
-                }
-                """
-            )
-          );
+                                        @Target({ElementType.TYPE, ElementType.METHOD, ElementType.CONSTRUCTOR})
+                                        @Retention(RetentionPolicy.SOURCE)
+                                        public @interface Builder {
+                                        }
+                                        """
+                        )
+                );
     }
 
     @DocumentExample
@@ -76,116 +76,116 @@ class UpdateLombokToJava11Test implements RewriteTest {
     @Test
     void updateLombokToJava11() {
         rewriteRun(
-          pomXml(
-            //language=xml
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>com.example.jackson</groupId>
-                  <artifactId>jackson-legacy</artifactId>
-                  <version>1.0.0</version>
-                  <dependencies>
-                      <dependency>
-                          <groupId>org.projectlombok</groupId>
-                          <artifactId>lombok</artifactId>
-                          <version>1.18.6</version>
-                      </dependency>
-                  </dependencies>
-              </project>
-              """,
-            spec -> spec.after(pom -> {
-                Matcher version = Pattern.compile("1.[1-9]\\d+(.\\d+)?").matcher(pom);
-                assertThat(version.find()).isTrue();
-                //language=xml
-                return """
-                  <project>
-                      <modelVersion>4.0.0</modelVersion>
-                      <groupId>com.example.jackson</groupId>
-                      <artifactId>jackson-legacy</artifactId>
-                      <version>1.0.0</version>
-                      <dependencies>
-                          <dependency>
-                              <groupId>org.projectlombok</groupId>
-                              <artifactId>lombok</artifactId>
-                              <version>%s</version>
-                          </dependency>
-                      </dependencies>
-                  </project>
-                  """.formatted(version.group(0));
-            })
-          ),
-          //language=java
-          java(
-            """
-              import lombok.experimental.Wither;
-              import lombok.experimental.Builder;
-              import lombok.experimental.Value;
+                pomXml(
+                        //language=xml
+                        """
+                                <project>
+                                    <modelVersion>4.0.0</modelVersion>
+                                    <groupId>com.example.jackson</groupId>
+                                    <artifactId>jackson-legacy</artifactId>
+                                    <version>1.0.0</version>
+                                    <dependencies>
+                                        <dependency>
+                                            <groupId>org.projectlombok</groupId>
+                                            <artifactId>lombok</artifactId>
+                                            <version>1.18.6</version>
+                                        </dependency>
+                                    </dependencies>
+                                </project>
+                                """,
+                        spec -> spec.after(pom -> {
+                            Matcher version = Pattern.compile("1.[1-9]\\d+(.\\d+)?").matcher(pom);
+                            assertThat(version.find()).isTrue();
+                            //language=xml
+                            return """
+                                    <project>
+                                        <modelVersion>4.0.0</modelVersion>
+                                        <groupId>com.example.jackson</groupId>
+                                        <artifactId>jackson-legacy</artifactId>
+                                        <version>1.0.0</version>
+                                        <dependencies>
+                                            <dependency>
+                                                <groupId>org.projectlombok</groupId>
+                                                <artifactId>lombok</artifactId>
+                                                <version>%s</version>
+                                            </dependency>
+                                        </dependencies>
+                                    </project>
+                                    """.formatted(version.group(0));
+                        })
+                ),
+                //language=java
+                java(
+                        """
+                                import lombok.experimental.Wither;
+                                import lombok.experimental.Builder;
+                                import lombok.experimental.Value;
 
-              @Wither
-              @Builder
-              @Value
-              public class Fred {
-                  private String firstName;
-                  private String lastName;
-              }
-              """,
-            """
-              import lombok.Value;
-              import lombok.With;
-              import lombok.Builder;
+                                @Wither
+                                @Builder
+                                @Value
+                                public class Fred {
+                                    private String firstName;
+                                    private String lastName;
+                                }
+                                """,
+                        """
+                                import lombok.Value;
+                                import lombok.With;
+                                import lombok.Builder;
 
-              @With
-              @Builder
-              @Value
-              public class Fred {
-                  private String firstName;
-                  private String lastName;
-              }
-              """
-          )
+                                @With
+                                @Builder
+                                @Value
+                                public class Fred {
+                                    private String firstName;
+                                    private String lastName;
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void preservesExistingLombokUsagePolicy() {
         rewriteRun(
-          text(
-            """
-              config.stopBubbling = true
-              lombok.val.flagUsage = warning
-              """,
-            spec -> spec.path("module/lombok.config")
-          ),
-          text("# Defaults apply", spec -> spec.path("lombok.config"))
+                text(
+                        """
+                                config.stopBubbling = true
+                                lombok.val.flagUsage = warning
+                                """,
+                        spec -> spec.path("module/lombok.config")
+                ),
+                text("# Defaults apply", spec -> spec.path("lombok.config"))
         );
     }
 
     @Test
     void updateLombokVersionOfFreefairPlugin() {
         rewriteRun(
-          //language=groovy
-          buildGradle(
-            """
-              plugins {
-                  id 'java'
-                  id 'io.freefair.lombok' version '6.3.0'
-              }
+                //language=groovy
+                buildGradle(
+                        """
+                                plugins {
+                                    id 'java'
+                                    id 'io.freefair.lombok' version '6.3.0'
+                                }
 
-              lombok {
-                  version = "1.18.22"
-              }
-              """,
-            """
-              plugins {
-                  id 'java'
-                  id 'io.freefair.lombok' version '6.3.0'
-              }
+                                lombok {
+                                    version = "1.18.22"
+                                }
+                                """,
+                        """
+                                plugins {
+                                    id 'java'
+                                    id 'io.freefair.lombok' version '6.3.0'
+                                }
 
-              lombok {
-                  version = "1.18.48"
-              }
-              """
-          )
+                                lombok {
+                                    version = "1.18.48"
+                                }
+                                """
+                )
         );
     }
 }

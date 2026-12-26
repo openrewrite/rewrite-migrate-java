@@ -39,7 +39,7 @@ public class MigrateLoggerLogrbToUseResourceBundle extends Recipe {
     final String description = "Use `Logger#logrb(.., ResourceBundle bundleName, ..)` instead of the deprecated `java.util.logging.Logger#logrb(.., String bundleName, ..)` in Java 8 or higher.";
 
     @Getter
-    final Set<String> tags = singleton( "deprecated" );
+    final Set<String> tags = singleton("deprecated");
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
@@ -52,10 +52,10 @@ public class MigrateLoggerLogrbToUseResourceBundle extends Recipe {
                             .contextSensitive()
                             .imports("java.util.ResourceBundle")
                             .build().apply(
-                                    getCursor(),
-                                    m.getCoordinates().replaceArguments(),
-                                    m.getArguments().toArray()
-                            );
+                            getCursor(),
+                            m.getCoordinates().replaceArguments(),
+                            m.getArguments().toArray()
+                    );
                     maybeAddImport("java.util.ResourceBundle");
                 }
                 return super.visitMethodInvocation(m, ctx);

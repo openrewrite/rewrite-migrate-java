@@ -34,31 +34,31 @@ class RedundantUtf8CharsetTest implements RewriteTest {
     void readString() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.io.IOException;
-              import java.nio.charset.StandardCharsets;
-              import java.nio.file.Files;
-              import java.nio.file.Path;
+                java(
+                        """
+                                import java.io.IOException;
+                                import java.nio.charset.StandardCharsets;
+                                import java.nio.file.Files;
+                                import java.nio.file.Path;
 
-              class Test {
-                  String read(Path path) throws IOException {
-                      return Files.readString(path, StandardCharsets.UTF_8);
-                  }
-              }
-              """,
-            """
-              import java.io.IOException;
-              import java.nio.file.Files;
-              import java.nio.file.Path;
+                                class Test {
+                                    String read(Path path) throws IOException {
+                                        return Files.readString(path, StandardCharsets.UTF_8);
+                                    }
+                                }
+                                """,
+                        """
+                                import java.io.IOException;
+                                import java.nio.file.Files;
+                                import java.nio.file.Path;
 
-              class Test {
-                  String read(Path path) throws IOException {
-                      return Files.readString(path);
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    String read(Path path) throws IOException {
+                                        return Files.readString(path);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -66,33 +66,33 @@ class RedundantUtf8CharsetTest implements RewriteTest {
     void writeStringWithOpenOptions() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.io.IOException;
-              import java.nio.charset.StandardCharsets;
-              import java.nio.file.Files;
-              import java.nio.file.Path;
-              import java.nio.file.StandardOpenOption;
+                java(
+                        """
+                                import java.io.IOException;
+                                import java.nio.charset.StandardCharsets;
+                                import java.nio.file.Files;
+                                import java.nio.file.Path;
+                                import java.nio.file.StandardOpenOption;
 
-              class Test {
-                  void write(Path path, String content) throws IOException {
-                      Files.writeString(path, content, StandardCharsets.UTF_8, StandardOpenOption.APPEND);
-                  }
-              }
-              """,
-            """
-              import java.io.IOException;
-              import java.nio.file.Files;
-              import java.nio.file.Path;
-              import java.nio.file.StandardOpenOption;
+                                class Test {
+                                    void write(Path path, String content) throws IOException {
+                                        Files.writeString(path, content, StandardCharsets.UTF_8, StandardOpenOption.APPEND);
+                                    }
+                                }
+                                """,
+                        """
+                                import java.io.IOException;
+                                import java.nio.file.Files;
+                                import java.nio.file.Path;
+                                import java.nio.file.StandardOpenOption;
 
-              class Test {
-                  void write(Path path, String content) throws IOException {
-                      Files.writeString(path, content, StandardOpenOption.APPEND);
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void write(Path path, String content) throws IOException {
+                                        Files.writeString(path, content, StandardOpenOption.APPEND);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -100,33 +100,33 @@ class RedundantUtf8CharsetTest implements RewriteTest {
     void readAllLines() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.io.IOException;
-              import java.nio.charset.StandardCharsets;
-              import java.nio.file.Files;
-              import java.nio.file.Path;
-              import java.util.List;
+                java(
+                        """
+                                import java.io.IOException;
+                                import java.nio.charset.StandardCharsets;
+                                import java.nio.file.Files;
+                                import java.nio.file.Path;
+                                import java.util.List;
 
-              class Test {
-                  List<String> read(Path path) throws IOException {
-                      return Files.readAllLines(path, StandardCharsets.UTF_8);
-                  }
-              }
-              """,
-            """
-              import java.io.IOException;
-              import java.nio.file.Files;
-              import java.nio.file.Path;
-              import java.util.List;
+                                class Test {
+                                    List<String> read(Path path) throws IOException {
+                                        return Files.readAllLines(path, StandardCharsets.UTF_8);
+                                    }
+                                }
+                                """,
+                        """
+                                import java.io.IOException;
+                                import java.nio.file.Files;
+                                import java.nio.file.Path;
+                                import java.util.List;
 
-              class Test {
-                  List<String> read(Path path) throws IOException {
-                      return Files.readAllLines(path);
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    List<String> read(Path path) throws IOException {
+                                        return Files.readAllLines(path);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -134,43 +134,43 @@ class RedundantUtf8CharsetTest implements RewriteTest {
     void newBufferedReaderAndWriter() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.io.BufferedReader;
-              import java.io.BufferedWriter;
-              import java.io.IOException;
-              import java.nio.charset.StandardCharsets;
-              import java.nio.file.Files;
-              import java.nio.file.Path;
+                java(
+                        """
+                                import java.io.BufferedReader;
+                                import java.io.BufferedWriter;
+                                import java.io.IOException;
+                                import java.nio.charset.StandardCharsets;
+                                import java.nio.file.Files;
+                                import java.nio.file.Path;
 
-              class Test {
-                  BufferedReader reader(Path path) throws IOException {
-                      return Files.newBufferedReader(path, StandardCharsets.UTF_8);
-                  }
+                                class Test {
+                                    BufferedReader reader(Path path) throws IOException {
+                                        return Files.newBufferedReader(path, StandardCharsets.UTF_8);
+                                    }
 
-                  BufferedWriter writer(Path path) throws IOException {
-                      return Files.newBufferedWriter(path, StandardCharsets.UTF_8);
-                  }
-              }
-              """,
-            """
-              import java.io.BufferedReader;
-              import java.io.BufferedWriter;
-              import java.io.IOException;
-              import java.nio.file.Files;
-              import java.nio.file.Path;
+                                    BufferedWriter writer(Path path) throws IOException {
+                                        return Files.newBufferedWriter(path, StandardCharsets.UTF_8);
+                                    }
+                                }
+                                """,
+                        """
+                                import java.io.BufferedReader;
+                                import java.io.BufferedWriter;
+                                import java.io.IOException;
+                                import java.nio.file.Files;
+                                import java.nio.file.Path;
 
-              class Test {
-                  BufferedReader reader(Path path) throws IOException {
-                      return Files.newBufferedReader(path);
-                  }
+                                class Test {
+                                    BufferedReader reader(Path path) throws IOException {
+                                        return Files.newBufferedReader(path);
+                                    }
 
-                  BufferedWriter writer(Path path) throws IOException {
-                      return Files.newBufferedWriter(path);
-                  }
-              }
-              """
-          )
+                                    BufferedWriter writer(Path path) throws IOException {
+                                        return Files.newBufferedWriter(path);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -178,32 +178,32 @@ class RedundantUtf8CharsetTest implements RewriteTest {
     void staticImportedUtf8() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.io.IOException;
-              import java.nio.file.Files;
-              import java.nio.file.Path;
+                java(
+                        """
+                                import java.io.IOException;
+                                import java.nio.file.Files;
+                                import java.nio.file.Path;
 
-              import static java.nio.charset.StandardCharsets.UTF_8;
+                                import static java.nio.charset.StandardCharsets.UTF_8;
 
-              class Test {
-                  String read(Path path) throws IOException {
-                      return Files.readString(path, UTF_8);
-                  }
-              }
-              """,
-            """
-              import java.io.IOException;
-              import java.nio.file.Files;
-              import java.nio.file.Path;
+                                class Test {
+                                    String read(Path path) throws IOException {
+                                        return Files.readString(path, UTF_8);
+                                    }
+                                }
+                                """,
+                        """
+                                import java.io.IOException;
+                                import java.nio.file.Files;
+                                import java.nio.file.Path;
 
-              class Test {
-                  String read(Path path) throws IOException {
-                      return Files.readString(path);
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    String read(Path path) throws IOException {
+                                        return Files.readString(path);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -211,33 +211,33 @@ class RedundantUtf8CharsetTest implements RewriteTest {
     void writeLines() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.io.IOException;
-              import java.nio.charset.StandardCharsets;
-              import java.nio.file.Files;
-              import java.nio.file.Path;
-              import java.util.List;
+                java(
+                        """
+                                import java.io.IOException;
+                                import java.nio.charset.StandardCharsets;
+                                import java.nio.file.Files;
+                                import java.nio.file.Path;
+                                import java.util.List;
 
-              class Test {
-                  void write(Path path, List<String> lines) throws IOException {
-                      Files.write(path, lines, StandardCharsets.UTF_8);
-                  }
-              }
-              """,
-            """
-              import java.io.IOException;
-              import java.nio.file.Files;
-              import java.nio.file.Path;
-              import java.util.List;
+                                class Test {
+                                    void write(Path path, List<String> lines) throws IOException {
+                                        Files.write(path, lines, StandardCharsets.UTF_8);
+                                    }
+                                }
+                                """,
+                        """
+                                import java.io.IOException;
+                                import java.nio.file.Files;
+                                import java.nio.file.Path;
+                                import java.util.List;
 
-              class Test {
-                  void write(Path path, List<String> lines) throws IOException {
-                      Files.write(path, lines);
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void write(Path path, List<String> lines) throws IOException {
+                                        Files.write(path, lines);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -245,20 +245,20 @@ class RedundantUtf8CharsetTest implements RewriteTest {
     void doNotChangeNonUtf8Charset() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.io.IOException;
-              import java.nio.charset.StandardCharsets;
-              import java.nio.file.Files;
-              import java.nio.file.Path;
+                java(
+                        """
+                                import java.io.IOException;
+                                import java.nio.charset.StandardCharsets;
+                                import java.nio.file.Files;
+                                import java.nio.file.Path;
 
-              class Test {
-                  String read(Path path) throws IOException {
-                      return Files.readString(path, StandardCharsets.ISO_8859_1);
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    String read(Path path) throws IOException {
+                                        return Files.readString(path, StandardCharsets.ISO_8859_1);
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

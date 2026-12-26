@@ -34,48 +34,48 @@ class GeneratedMigrationTest implements RewriteTest {
     @ValueSource(strings = {"src-gen/Test.java", "xtend-gen/Test.java"})
     void keepsOptionalJava11EditsOutOfGeneratedDirectories(String path) {
         rewriteRun(
-          spec -> spec.recipeFromResources("org.openrewrite.java.migrate.Java8toJava11"),
-          version(java(
-            """
-              import java.io.InputStream;
-              import java.nio.charset.StandardCharsets;
-              import java.nio.file.Files;
-              import java.nio.file.Paths;
-              import java.util.Optional;
-              import java.util.function.Predicate;
-              import java.util.stream.Stream;
+                spec -> spec.recipeFromResources("org.openrewrite.java.migrate.Java8toJava11"),
+                version(java(
+                        """
+                                import java.io.InputStream;
+                                import java.nio.charset.StandardCharsets;
+                                import java.nio.file.Files;
+                                import java.nio.file.Paths;
+                                import java.util.Optional;
+                                import java.util.function.Predicate;
+                                import java.util.stream.Stream;
 
-              class Test {
-                  void resources() throws Exception {
-                      InputStream in = Files.newInputStream(Paths.get("input"));
-                      try {
-                          in.read();
-                      } finally {
-                          in.close();
-                      }
-                  }
+                                class Test {
+                                    void resources() throws Exception {
+                                        InputStream in = Files.newInputStream(Paths.get("input"));
+                                        try {
+                                            in.read();
+                                        } finally {
+                                            in.close();
+                                        }
+                                    }
 
-                  String read() throws Exception {
-                      return Files.readString(Paths.get("input"), StandardCharsets.UTF_8);
-                  }
+                                    String read() throws Exception {
+                                        return Files.readString(Paths.get("input"), StandardCharsets.UTF_8);
+                                    }
 
-                  boolean empty(Optional<String> value) {
-                      return !value.isPresent();
-                  }
+                                    boolean empty(Optional<String> value) {
+                                        return !value.isPresent();
+                                    }
 
-                  boolean present(Optional<String> value) {
-                      return !value.isEmpty();
-                  }
+                                    boolean present(Optional<String> value) {
+                                        return !value.isEmpty();
+                                    }
 
-                  Stream<String> values(Stream<Optional<String>> values) {
-                      return values.filter(Optional::isPresent).map(Optional::get);
-                  }
+                                    Stream<String> values(Stream<Optional<String>> values) {
+                                        return values.filter(Optional::isPresent).map(Optional::get);
+                                    }
 
-                  Stream<String> filter(Stream<String> values) {
-                      return values.filter(((Predicate<String>) String::isEmpty).negate());
-                  }
-              }
-              """, spec -> spec.path(path)), 11)
+                                    Stream<String> filter(Stream<String> values) {
+                                        return values.filter(((Predicate<String>) String::isEmpty).negate());
+                                    }
+                                }
+                                """, spec -> spec.path(path)), 11)
         );
     }
 
@@ -83,71 +83,71 @@ class GeneratedMigrationTest implements RewriteTest {
     @Test
     void keepsIoCallsAndMigratesUnsupportedSecurityManagerInAntlrOutput() {
         rewriteRun(
-          spec -> spec.recipeFromResources("org.openrewrite.java.migrate.UpgradeToJava25"),
-          version(java(
-            """
-              // Generated from Test.g4 by ANTLR 4.13.2
-              class Test {
-                  SecurityManager securityManager() {
-                      return System.getSecurityManager();
-                  }
+                spec -> spec.recipeFromResources("org.openrewrite.java.migrate.UpgradeToJava25"),
+                version(java(
+                        """
+                                // Generated from Test.g4 by ANTLR 4.13.2
+                                class Test {
+                                    SecurityManager securityManager() {
+                                        return System.getSecurityManager();
+                                    }
 
-                  void print() {
-                      System.out.println("generated");
-                  }
-              }
-              """,
-            """
-              // Generated from Test.g4 by ANTLR 4.13.2
-              class Test {
-                  SecurityManager securityManager() {
-                      return null;
-                  }
+                                    void print() {
+                                        System.out.println("generated");
+                                    }
+                                }
+                                """,
+                        """
+                                // Generated from Test.g4 by ANTLR 4.13.2
+                                class Test {
+                                    SecurityManager securityManager() {
+                                        return null;
+                                    }
 
-                  void print() {
-                      System.out.println("generated");
-                  }
-              }
-              """), 25),
-          version(java(
-            """
-              class Handwritten {
-                  void print() {
-                      System.out.println("handwritten");
-                  }
-              }
-              """,
-            """
-              class Handwritten {
-                  void print() {
-                      IO.println("handwritten");
-                  }
-              }
-              """), 25)
+                                    void print() {
+                                        System.out.println("generated");
+                                    }
+                                }
+                                """), 25),
+                version(java(
+                        """
+                                class Handwritten {
+                                    void print() {
+                                        System.out.println("handwritten");
+                                    }
+                                }
+                                """,
+                        """
+                                class Handwritten {
+                                    void print() {
+                                        IO.println("handwritten");
+                                    }
+                                }
+                                """), 25)
         );
     }
 
     @Test
     void keepsOptionalEditsOutOfFileWithGeneratedMemberMarker() {
         rewriteRun(
-          spec -> spec.recipeFromResources("org.openrewrite.java.migrate.UpgradeToJava21"),
-          version(java(
-            """
-              import java.util.Locale;
+                spec -> spec.recipeFromResources("org.openrewrite.java.migrate.UpgradeToJava21"),
+                version(java(
+                        """
+                                import java.util.Locale;
 
-              class Test {
-                  int generated;
+                                class Test {
+                                    int generated;
 
-                  Locale locale() {
-                      return new Locale("en", "US");
-                  }
-              }
-              """, source -> source.mapBeforeRecipe(cu -> (J.CompilationUnit) new JavaIsoVisitor<Void>() {
-                  @Override
-                  public J.VariableDeclarations visitVariableDeclarations(J.VariableDeclarations variables, Void unused) {
-                      return variables.withMarkers(variables.getMarkers().add(new Generated(randomId())));
-                  }
-              }.visitNonNull(cu, null))), 21)
+                                    Locale locale() {
+                                        return new Locale("en", "US");
+                                    }
+                                }
+                                """, source -> source.mapBeforeRecipe(cu -> (J.CompilationUnit) new JavaIsoVisitor<Void>() {
+                            @Override
+                            public J.VariableDeclarations visitVariableDeclarations(J.VariableDeclarations variables, Void unused) {
+                                return variables.withMarkers(variables.getMarkers().add(new Generated(randomId())));
+                            }
+                        }.visitNonNull(cu, null))), 21)
         );
     }
 }

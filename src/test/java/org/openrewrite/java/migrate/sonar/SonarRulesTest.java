@@ -36,38 +36,38 @@ class SonarRulesTest implements RewriteTest {
     @Test
     void runsSonarRules() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class Worker {
-                  private final Thread thread;
+                //language=java
+                java(
+                        """
+                                class Worker {
+                                    private final Thread thread;
 
-                  Worker(Runnable r) {
-                      thread = new Thread(r);
-                      thread.start();
-                  }
-              }
-              """,
-            """
-              class Worker {
-                  private final Thread thread;
+                                    Worker(Runnable r) {
+                                        thread = new Thread(r);
+                                        thread.start();
+                                    }
+                                }
+                                """,
+                        """
+                                class Worker {
+                                    private final Thread thread;
 
-                  Worker(Runnable r) {
-                      thread = new Thread(r);
-                      /*~~(`Thread.start()` called during construction of a non-final class. The new thread can observe a partially-initialised object, and any subclass' fields are guaranteed unset. Move the call to a separate method or declare the class `final`.)~~>*/thread.start();
-                  }
-              }
-              """
-          )
+                                    Worker(Runnable r) {
+                                        thread = new Thread(r);
+                                        /*~~(`Thread.start()` called during construction of a non-final class. The new thread can observe a partially-initialised object, and any subclass' fields are guaranteed unset. Move the call to a separate method or declare the class `final`.)~~>*/thread.start();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void compositesResolve() {
         assertThat(Environment.builder().scanRuntimeClasspath().build()
-          .activateRecipes("org.openrewrite.java.migrate.sonar.SonarRules")
-          .validateAll())
-          .filteredOn(Validated::isInvalid)
-          .isEmpty();
+                .activateRecipes("org.openrewrite.java.migrate.sonar.SonarRules")
+                .validateAll())
+                .filteredOn(Validated::isInvalid)
+                .isEmpty();
     }
 }

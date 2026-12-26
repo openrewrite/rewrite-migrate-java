@@ -28,70 +28,70 @@ class ApplicationPathWildcardNoLongerAcceptedTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "jakarta.ws.rs-api-3.1.0"))
-          .recipe(new ApplicationPathWildcardNoLongerAccepted());
+                .classpathFromResources(new InMemoryExecutionContext(), "jakarta.ws.rs-api-3.1.0"))
+                .recipe(new ApplicationPathWildcardNoLongerAccepted());
     }
 
     @DocumentExample
     @Test
     void updateAnnotation() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import jakarta.ws.rs.ApplicationPath;
-              import jakarta.ws.rs.core.Application;
-              @ApplicationPath("should-flag/*")
-              public class ApplicationPathWithWildcard extends Application {
-              }
-              """,
-            """
-              import jakarta.ws.rs.ApplicationPath;
-              import jakarta.ws.rs.core.Application;
-              @ApplicationPath("should-flag")
-              public class ApplicationPathWithWildcard extends Application {
-              }
-              """
-          )
+                //language=java
+                java(
+                        """
+                                import jakarta.ws.rs.ApplicationPath;
+                                import jakarta.ws.rs.core.Application;
+                                @ApplicationPath("should-flag/*")
+                                public class ApplicationPathWithWildcard extends Application {
+                                }
+                                """,
+                        """
+                                import jakarta.ws.rs.ApplicationPath;
+                                import jakarta.ws.rs.core.Application;
+                                @ApplicationPath("should-flag")
+                                public class ApplicationPathWithWildcard extends Application {
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void updateAnnotationValue() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import jakarta.ws.rs.ApplicationPath;
-              import jakarta.ws.rs.core.Application;
-              @ApplicationPath(value="should-flag/*")
-              public class ApplicationPathWithWildcard extends Application {
-              }
-              """,
-            """
-              import jakarta.ws.rs.ApplicationPath;
-              import jakarta.ws.rs.core.Application;
-              @ApplicationPath(value="should-flag")
-              public class ApplicationPathWithWildcard extends Application {
-              }
-              """
-          )
+                //language=java
+                java(
+                        """
+                                import jakarta.ws.rs.ApplicationPath;
+                                import jakarta.ws.rs.core.Application;
+                                @ApplicationPath(value="should-flag/*")
+                                public class ApplicationPathWithWildcard extends Application {
+                                }
+                                """,
+                        """
+                                import jakarta.ws.rs.ApplicationPath;
+                                import jakarta.ws.rs.core.Application;
+                                @ApplicationPath(value="should-flag")
+                                public class ApplicationPathWithWildcard extends Application {
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void noUpdateAnnotation() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import jakarta.ws.rs.ApplicationPath;
-              import jakarta.ws.rs.core.Application;
-              @ApplicationPath("should-not-flag*")
-              public class TestAnnotate extends Application {
-              }
-              """
-          )
+                //language=java
+                java(
+                        """
+                                import jakarta.ws.rs.ApplicationPath;
+                                import jakarta.ws.rs.core.Application;
+                                @ApplicationPath("should-not-flag*")
+                                public class TestAnnotate extends Application {
+                                }
+                                """
+                )
         );
     }
 }

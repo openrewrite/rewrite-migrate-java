@@ -28,8 +28,8 @@ class NoGuavaStringsIsNullOrEmptyTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipe(new NoGuavaStringsIsNullOrEmpty())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"));
+                .recipe(new NoGuavaStringsIsNullOrEmpty())
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"));
     }
 
     @DocumentExample
@@ -37,30 +37,30 @@ class NoGuavaStringsIsNullOrEmptyTest implements RewriteTest {
     void isNullOrEmptyOfParameter() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.base.Strings;
+                java(
+                        """
+                                import com.google.common.base.Strings;
 
-              class A {
-                  String orDefault(String s) {
-                      if (Strings.isNullOrEmpty(s)) {
-                          return "default";
-                      }
-                      return s;
-                  }
-              }
-              """,
-            """
-              class A {
-                  String orDefault(String s) {
-                      if (s == null || s.isEmpty()) {
-                          return "default";
-                      }
-                      return s;
-                  }
-              }
-              """
-          )
+                                class A {
+                                    String orDefault(String s) {
+                                        if (Strings.isNullOrEmpty(s)) {
+                                            return "default";
+                                        }
+                                        return s;
+                                    }
+                                }
+                                """,
+                        """
+                                class A {
+                                    String orDefault(String s) {
+                                        if (s == null || s.isEmpty()) {
+                                            return "default";
+                                        }
+                                        return s;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -68,24 +68,24 @@ class NoGuavaStringsIsNullOrEmptyTest implements RewriteTest {
     void negatedCall() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.base.Strings;
+                java(
+                        """
+                                import com.google.common.base.Strings;
 
-              class A {
-                  boolean hasText(String s) {
-                      return !Strings.isNullOrEmpty(s);
-                  }
-              }
-              """,
-            """
-              class A {
-                  boolean hasText(String s) {
-                      return s != null && !s.isEmpty();
-                  }
-              }
-              """
-          )
+                                class A {
+                                    boolean hasText(String s) {
+                                        return !Strings.isNullOrEmpty(s);
+                                    }
+                                }
+                                """,
+                        """
+                                class A {
+                                    boolean hasText(String s) {
+                                        return s != null && !s.isEmpty();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -93,30 +93,30 @@ class NoGuavaStringsIsNullOrEmptyTest implements RewriteTest {
     void fieldAccessesThroughStaticImportParenthesizedInsideAnd() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import static com.google.common.base.Strings.isNullOrEmpty;
+                java(
+                        """
+                                import static com.google.common.base.Strings.isNullOrEmpty;
 
-              class A {
-                  String name;
-                  A parent;
+                                class A {
+                                    String name;
+                                    A parent;
 
-                  boolean unnamed() {
-                      return isNullOrEmpty(this.name) && isNullOrEmpty(parent.name);
-                  }
-              }
-              """,
-            """
-              class A {
-                  String name;
-                  A parent;
+                                    boolean unnamed() {
+                                        return isNullOrEmpty(this.name) && isNullOrEmpty(parent.name);
+                                    }
+                                }
+                                """,
+                        """
+                                class A {
+                                    String name;
+                                    A parent;
 
-                  boolean unnamed() {
-                      return (this.name == null || this.name.isEmpty()) && (parent.name == null || parent.name.isEmpty());
-                  }
-              }
-              """
-          )
+                                    boolean unnamed() {
+                                        return (this.name == null || this.name.isEmpty()) && (parent.name == null || parent.name.isEmpty());
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -124,28 +124,28 @@ class NoGuavaStringsIsNullOrEmptyTest implements RewriteTest {
     void staticFieldQualifiedByItsClass() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.base.Strings;
+                java(
+                        """
+                                import com.google.common.base.Strings;
 
-              class A {
-                  static String defaultName;
+                                class A {
+                                    static String defaultName;
 
-                  boolean unnamed() {
-                      return Strings.isNullOrEmpty(A.defaultName);
-                  }
-              }
-              """,
-            """
-              class A {
-                  static String defaultName;
+                                    boolean unnamed() {
+                                        return Strings.isNullOrEmpty(A.defaultName);
+                                    }
+                                }
+                                """,
+                        """
+                                class A {
+                                    static String defaultName;
 
-                  boolean unnamed() {
-                      return A.defaultName == null || A.defaultName.isEmpty();
-                  }
-              }
-              """
-          )
+                                    boolean unnamed() {
+                                        return A.defaultName == null || A.defaultName.isEmpty();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -153,38 +153,38 @@ class NoGuavaStringsIsNullOrEmptyTest implements RewriteTest {
     void leavesArgumentsThatMayChangeBetweenReadsAlone() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.base.Strings;
+                java(
+                        """
+                                import com.google.common.base.Strings;
 
-              class A {
-                  volatile String shared;
+                                class A {
+                                    volatile String shared;
 
-                  String name() {
-                      return "a";
-                  }
+                                    String name() {
+                                        return "a";
+                                    }
 
-                  boolean f(String s) {
-                      return Strings.isNullOrEmpty(name()) || Strings.isNullOrEmpty(shared) || Strings.isNullOrEmpty(s);
-                  }
-              }
-              """,
-            """
-              import com.google.common.base.Strings;
+                                    boolean f(String s) {
+                                        return Strings.isNullOrEmpty(name()) || Strings.isNullOrEmpty(shared) || Strings.isNullOrEmpty(s);
+                                    }
+                                }
+                                """,
+                        """
+                                import com.google.common.base.Strings;
 
-              class A {
-                  volatile String shared;
+                                class A {
+                                    volatile String shared;
 
-                  String name() {
-                      return "a";
-                  }
+                                    String name() {
+                                        return "a";
+                                    }
 
-                  boolean f(String s) {
-                      return Strings.isNullOrEmpty(name()) || Strings.isNullOrEmpty(shared) || (s == null || s.isEmpty());
-                  }
-              }
-              """
-          )
+                                    boolean f(String s) {
+                                        return Strings.isNullOrEmpty(name()) || Strings.isNullOrEmpty(shared) || (s == null || s.isEmpty());
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

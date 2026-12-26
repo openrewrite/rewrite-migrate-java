@@ -31,24 +31,24 @@ class ExplicitRecordImportTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new ExplicitRecordImport())
-          // The recipe imports a same-package Record on purpose, so it is not read as java.lang.Record
-          .recipeQualityValidation(RecipeQualityValidation.builder().removeUnusedImports(false).build())
-          //language=java
-          .parser(JavaParser.fromJavaVersion().dependsOn("""
-                package com.acme.music;
-                public class Record {
-                    public String name;
-                }
-                """,
-              """
-                package com.acme.music;
-                import java.util.List;
-                public class RecordList {
-                    public List<Record> records;
-                }
-                """
-            )
-          );
+                // The recipe imports a same-package Record on purpose, so it is not read as java.lang.Record
+                .recipeQualityValidation(RecipeQualityValidation.builder().removeUnusedImports(false).build())
+                //language=java
+                .parser(JavaParser.fromJavaVersion().dependsOn("""
+                        package com.acme.music;
+                        public class Record {
+                            public String name;
+                        }
+                        """,
+                        """
+                                package com.acme.music;
+                                import java.util.List;
+                                public class RecordList {
+                                    public List<Record> records;
+                                }
+                                """
+                )
+                );
     }
 
     @DocumentExample
@@ -56,54 +56,54 @@ class ExplicitRecordImportTest implements RewriteTest {
     @Test
     void addImportFromSamePackage() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              package com.acme.music;
+                //language=java
+                java(
+                        """
+                                package com.acme.music;
 
-              class Test {
-                  Record record;
-              }
-              """,
-            """
-              package com.acme.music;
+                                class Test {
+                                    Record record;
+                                }
+                                """,
+                        """
+                                package com.acme.music;
 
-              import com.acme.music.Record;
+                                import com.acme.music.Record;
 
-              class Test {
-                  Record record;
-              }
-              """
-          )
+                                class Test {
+                                    Record record;
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void genericUseOfRecordClass() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              package com.acme.music;
+                //language=java
+                java(
+                        """
+                                package com.acme.music;
 
-              import java.util.List;
+                                import java.util.List;
 
-              class Test {
-                  List<Record> records;
-              }
-              """,
-            """
-              package com.acme.music;
+                                class Test {
+                                    List<Record> records;
+                                }
+                                """,
+                        """
+                                package com.acme.music;
 
-              import com.acme.music.Record;
+                                import com.acme.music.Record;
 
-              import java.util.List;
+                                import java.util.List;
 
-              class Test {
-                  List<Record> records;
-              }
-              """
-          )
+                                class Test {
+                                    List<Record> records;
+                                }
+                                """
+                )
         );
     }
 
@@ -111,26 +111,26 @@ class ExplicitRecordImportTest implements RewriteTest {
     @Test
     void documentChangeWhenFullyQualified() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              package com.acme.music;
+                //language=java
+                java(
+                        """
+                                package com.acme.music;
 
-              class Test {
-                  com.acme.music.Record record;
-              }
-              """,
-            // Perhaps undesired, but also unlikely, so not worth changing
-            """
-              package com.acme.music;
+                                class Test {
+                                    com.acme.music.Record record;
+                                }
+                                """,
+                        // Perhaps undesired, but also unlikely, so not worth changing
+                        """
+                                package com.acme.music;
 
-              import com.acme.music.Record;
+                                import com.acme.music.Record;
 
-              class Test {
-                  Record record;
-              }
-              """
-          )
+                                class Test {
+                                    Record record;
+                                }
+                                """
+                )
         );
     }
 
@@ -140,21 +140,21 @@ class ExplicitRecordImportTest implements RewriteTest {
         @Test
         void noChangeIfUsingVar() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  package com.acme.music;
+                    //language=java
+                    java(
+                            """
+                                    package com.acme.music;
 
-                  import com.acme.music.RecordList;
+                                    import com.acme.music.RecordList;
 
-                  class Test {
-                      void test() {
-                          for (var record : new RecordList().records) {
-                          }
-                      }
-                  }
-                  """
-              )
+                                    class Test {
+                                        void test() {
+                                            for (var record : new RecordList().records) {
+                                            }
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -162,34 +162,34 @@ class ExplicitRecordImportTest implements RewriteTest {
         @Test
         void noChangeIfAlreadyImported() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  package com.acme.music;
+                    //language=java
+                    java(
+                            """
+                                    package com.acme.music;
 
-                  import com.acme.music.Record;
+                                    import com.acme.music.Record;
 
-                  class Test {
-                      Record record;
-                  }
-                  """
-              )
+                                    class Test {
+                                        Record record;
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void noImportAddedForJavaLangRecord() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  package foo.bar;
+                    //language=java
+                    java(
+                            """
+                                    package foo.bar;
 
-                  class Test {
-                      Record record;
-                  }
-                  """
-              )
+                                    class Test {
+                                        Record record;
+                                    }
+                                    """
+                    )
             );
         }
     }

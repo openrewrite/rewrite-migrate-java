@@ -36,102 +36,102 @@ class UpgradeDataNucleus_5_2Test implements RewriteTest {
     @Test
     void renameQueryPropertyKeys() {
         rewriteRun(
-          properties(
-            """
-            datanucleus.jdoql.strict=true
-            datanucleus.jpql.strict=true
-            datanucleus.sql.syntaxChecks=true
-            """,
-            """
-            datanucleus.query.jdoql.strict=true
-            datanucleus.query.jpql.strict=true
-            datanucleus.query.sql.syntaxChecks=true
-            """
-          )
+                properties(
+                        """
+                                datanucleus.jdoql.strict=true
+                                datanucleus.jpql.strict=true
+                                datanucleus.sql.syntaxChecks=true
+                                """,
+                        """
+                                datanucleus.query.jdoql.strict=true
+                                datanucleus.query.jpql.strict=true
+                                datanucleus.query.sql.syntaxChecks=true
+                                """
+                )
         );
     }
 
     @Test
     void renameQueryPropertyKeysInXml() {
         rewriteRun(
-          xml(
-            """
-            <?xml version="1.0" encoding="UTF-8"?>
-            <persistence>
-              <persistence-unit name="test">
-                <properties>
-                  <property name="datanucleus.jdoql.strict" value="true"/>
-                  <property name="datanucleus.jpql.strict" value="true"/>
-                </properties>
-              </persistence-unit>
-            </persistence>
-            """,
-            """
-            <?xml version="1.0" encoding="UTF-8"?>
-            <persistence>
-              <persistence-unit name="test">
-                <properties>
-                  <property name="datanucleus.query.jdoql.strict" value="true"/>
-                  <property name="datanucleus.query.jpql.strict" value="true"/>
-                </properties>
-              </persistence-unit>
-            </persistence>
-            """
-          )
+                xml(
+                        """
+                                <?xml version="1.0" encoding="UTF-8"?>
+                                <persistence>
+                                  <persistence-unit name="test">
+                                    <properties>
+                                      <property name="datanucleus.jdoql.strict" value="true"/>
+                                      <property name="datanucleus.jpql.strict" value="true"/>
+                                    </properties>
+                                  </persistence-unit>
+                                </persistence>
+                                """,
+                        """
+                                <?xml version="1.0" encoding="UTF-8"?>
+                                <persistence>
+                                  <persistence-unit name="test">
+                                    <properties>
+                                      <property name="datanucleus.query.jdoql.strict" value="true"/>
+                                      <property name="datanucleus.query.jpql.strict" value="true"/>
+                                    </properties>
+                                  </persistence-unit>
+                                </persistence>
+                                """
+                )
         );
     }
 
     @Test
     void changePackage() {
         rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion()
-            .dependsOn(
-              //language=java
-              """
-              package org.datanucleus.store.rdbms.mapping.datastore;
-              public class SomeMapping {}
-              """,
-              //language=java
-              """
-              package org.datanucleus.store.rdbms.mapping.column;
-              public class SomeMapping {}
-              """
-            )),
-          //language=java
-          java(
-            """
-            import org.datanucleus.store.rdbms.mapping.datastore.SomeMapping;
+                spec -> spec.parser(JavaParser.fromJavaVersion()
+                        .dependsOn(
+                                //language=java
+                                """
+                                        package org.datanucleus.store.rdbms.mapping.datastore;
+                                        public class SomeMapping {}
+                                        """,
+                                //language=java
+                                """
+                                        package org.datanucleus.store.rdbms.mapping.column;
+                                        public class SomeMapping {}
+                                        """
+                        )),
+                //language=java
+                java(
+                        """
+                                import org.datanucleus.store.rdbms.mapping.datastore.SomeMapping;
 
-            class A {
-                SomeMapping mapping;
-            }
-            """,
-            """
-            import org.datanucleus.store.rdbms.mapping.column.SomeMapping;
+                                class A {
+                                    SomeMapping mapping;
+                                }
+                                """,
+                        """
+                                import org.datanucleus.store.rdbms.mapping.column.SomeMapping;
 
-            class A {
-                SomeMapping mapping;
-            }
-            """
-          )
+                                class A {
+                                    SomeMapping mapping;
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void fullChainRenamesAllProperties() {
         rewriteRun(
-          properties(
-            """
-            datanucleus.schema.autoCreateSchema=true
-            datanucleus.transactionType=JTA
-            datanucleus.jdoql.strict=true
-            """,
-            """
-            datanucleus.schema.autoCreateDatabase=true
-            datanucleus.transaction.type=JTA
-            datanucleus.query.jdoql.strict=true
-            """
-          )
+                properties(
+                        """
+                                datanucleus.schema.autoCreateSchema=true
+                                datanucleus.transactionType=JTA
+                                datanucleus.jdoql.strict=true
+                                """,
+                        """
+                                datanucleus.schema.autoCreateDatabase=true
+                                datanucleus.transaction.type=JTA
+                                datanucleus.query.jdoql.strict=true
+                                """
+                )
         );
     }
 }

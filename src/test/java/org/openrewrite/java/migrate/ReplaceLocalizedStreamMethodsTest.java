@@ -28,83 +28,83 @@ class ReplaceLocalizedStreamMethodsTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion().dependsOn(
-            //language=java
-            """
-              package com.test;
-              import java.io.InputStream;
-              import java.io.OutputStream;
-              public class Runtime1 {
-                  public InputStream getLocalizedInputStream1(InputStream in) {
-                      return in;
-                  }
-                  public OutputStream getLocalizedOutputStream1(OutputStream out) {
-                      return out;
-                  }
-              }
-              """
-          ))
-          .recipe(new ReplaceLocalizedStreamMethods(
-            "com.test.Runtime1 getLocalizedInputStream1(java.io.InputStream)",
-            "com.test.Runtime1 getLocalizedOutputStream1(java.io.OutputStream)"));
+                .parser(JavaParser.fromJavaVersion().dependsOn(
+                        //language=java
+                        """
+                                package com.test;
+                                import java.io.InputStream;
+                                import java.io.OutputStream;
+                                public class Runtime1 {
+                                    public InputStream getLocalizedInputStream1(InputStream in) {
+                                        return in;
+                                    }
+                                    public OutputStream getLocalizedOutputStream1(OutputStream out) {
+                                        return out;
+                                    }
+                                }
+                                """
+                ))
+                .recipe(new ReplaceLocalizedStreamMethods(
+                        "com.test.Runtime1 getLocalizedInputStream1(java.io.InputStream)",
+                        "com.test.Runtime1 getLocalizedOutputStream1(java.io.OutputStream)"));
     }
 
     @DocumentExample
     @Test
     void replaceGetLocalizedInputStream() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              package com.test;
-              import java.io.InputStream;
+                //language=java
+                java(
+                        """
+                                package com.test;
+                                import java.io.InputStream;
 
-              class Test {
-                  void exampleMethod(Runtime1 rt, InputStream in) {
-                      InputStream newStream = rt.getLocalizedInputStream1(in);
-                  }
-              }
-              """,
-            """
-              package com.test;
-              import java.io.InputStream;
+                                class Test {
+                                    void exampleMethod(Runtime1 rt, InputStream in) {
+                                        InputStream newStream = rt.getLocalizedInputStream1(in);
+                                    }
+                                }
+                                """,
+                        """
+                                package com.test;
+                                import java.io.InputStream;
 
-              class Test {
-                  void exampleMethod(Runtime1 rt, InputStream in) {
-                      InputStream newStream = in;
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void exampleMethod(Runtime1 rt, InputStream in) {
+                                        InputStream newStream = in;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void replaceGetLocalizedOutputStream() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              package com.test;
-              import java.io.OutputStream;
+                //language=java
+                java(
+                        """
+                                package com.test;
+                                import java.io.OutputStream;
 
-              class Test {
-                  void exampleMethod(Runtime1 rt, OutputStream out) {
-                      OutputStream newStream = rt.getLocalizedOutputStream1(out);
-                  }
-              }
-              """,
-            """
-              package com.test;
-              import java.io.OutputStream;
+                                class Test {
+                                    void exampleMethod(Runtime1 rt, OutputStream out) {
+                                        OutputStream newStream = rt.getLocalizedOutputStream1(out);
+                                    }
+                                }
+                                """,
+                        """
+                                package com.test;
+                                import java.io.OutputStream;
 
-              class Test {
-                  void exampleMethod(Runtime1 rt, OutputStream out) {
-                      OutputStream newStream = out;
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void exampleMethod(Runtime1 rt, OutputStream out) {
+                                        OutputStream newStream = out;
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

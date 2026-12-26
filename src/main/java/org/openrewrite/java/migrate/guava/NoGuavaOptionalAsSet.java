@@ -42,33 +42,33 @@ public class NoGuavaOptionalAsSet extends Recipe {
             "or `Optional.map(Collections::singleton).orElse(Collections.emptySet())` before Java 9.";
 
     @Getter
-    final Set<String> tags = singleton( "guava" );
+    final Set<String> tags = singleton("guava");
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
         return Preconditions.check(new UsesMethod<>(OPTIONAL_AS_SET), new JavaVisitor<ExecutionContext>() {
-                    @Override
-                    public J visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
-                        if (OPTIONAL_AS_SET.matches(method)) {
-                            JavaSourceFile sourceFile = getCursor().firstEnclosingOrThrow(JavaSourceFile.class);
-                            if (new UsesJavaVersion<>(1, 8).visit(sourceFile, ctx) != sourceFile) {
-                                maybeAddImport("java.util.Collections");
-                                return JavaTemplate.builder("#{any(java.util.Optional)}.map(Collections::singleton).orElse(Collections.emptySet())")
-                                        .imports("java.util.Collections")
-                                        .build()
-                                        .apply(getCursor(), method.getCoordinates().replace(), method.getSelect());
-                            }
-                            maybeAddImport("java.util.stream.Collectors");
-                            return JavaTemplate.builder("#{any(java.util.Optional)}.stream().collect(Collectors.toSet())")
-                                    .imports("java.util.stream.Collectors")
-                                    .build()
-                                    .apply(getCursor(),
-                                            method.getCoordinates().replace(),
-                                            method.getSelect());
-                        }
-                        return super.visitMethodInvocation(method, ctx);
+            @Override
+            public J visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
+                if (OPTIONAL_AS_SET.matches(method)) {
+                    JavaSourceFile sourceFile = getCursor().firstEnclosingOrThrow(JavaSourceFile.class);
+                    if (new UsesJavaVersion<>(1, 8).visit(sourceFile, ctx) != sourceFile) {
+                        maybeAddImport("java.util.Collections");
+                        return JavaTemplate.builder("#{any(java.util.Optional)}.map(Collections::singleton).orElse(Collections.emptySet())")
+                                .imports("java.util.Collections")
+                                .build()
+                                .apply(getCursor(), method.getCoordinates().replace(), method.getSelect());
                     }
+                    maybeAddImport("java.util.stream.Collectors");
+                    return JavaTemplate.builder("#{any(java.util.Optional)}.stream().collect(Collectors.toSet())")
+                            .imports("java.util.stream.Collectors")
+                            .build()
+                            .apply(getCursor(),
+                                    method.getCoordinates().replace(),
+                                    method.getSelect());
                 }
+                return super.visitMethodInvocation(method, ctx);
+            }
+        }
         );
     }
 }

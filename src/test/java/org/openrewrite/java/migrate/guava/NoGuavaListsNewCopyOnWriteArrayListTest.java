@@ -29,8 +29,8 @@ class NoGuavaListsNewCopyOnWriteArrayListTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipeFromResources("org.openrewrite.java.migrate.guava.NoGuavaListsNewCopyOnWriteArrayList")
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"));
+                .recipeFromResources("org.openrewrite.java.migrate.guava.NoGuavaListsNewCopyOnWriteArrayList")
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"));
     }
 
     @DocumentExample
@@ -38,25 +38,25 @@ class NoGuavaListsNewCopyOnWriteArrayListTest implements RewriteTest {
     void replaceWithNewCopyOnWriteArrayList() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.collect.*;
+                java(
+                        """
+                                import com.google.common.collect.*;
 
-              import java.util.List;
+                                import java.util.List;
 
-              class Test {
-                  List<Integer> cardinalsWorldSeries = Lists.newCopyOnWriteArrayList();
-              }
-              """,
-            """
-              import java.util.List;
-              import java.util.concurrent.CopyOnWriteArrayList;
+                                class Test {
+                                    List<Integer> cardinalsWorldSeries = Lists.newCopyOnWriteArrayList();
+                                }
+                                """,
+                        """
+                                import java.util.List;
+                                import java.util.concurrent.CopyOnWriteArrayList;
 
-              class Test {
-                  List<Integer> cardinalsWorldSeries = new CopyOnWriteArrayList<>();
-              }
-              """
-          )
+                                class Test {
+                                    List<Integer> cardinalsWorldSeries = new CopyOnWriteArrayList<>();
+                                }
+                                """
+                )
         );
     }
 
@@ -64,29 +64,29 @@ class NoGuavaListsNewCopyOnWriteArrayListTest implements RewriteTest {
     void replaceWithNewCopyOnWriteArrayListCollection() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.collect.*;
+                java(
+                        """
+                                import com.google.common.collect.*;
 
-              import java.util.Collections;
-              import java.util.List;
+                                import java.util.Collections;
+                                import java.util.List;
 
-              class Test {
-                  List<Integer> l = Collections.emptyList();
-                  List<Integer> cardinalsWorldSeries = Lists.newCopyOnWriteArrayList(l);
-              }
-              """,
-            """
-              import java.util.Collections;
-              import java.util.List;
-              import java.util.concurrent.CopyOnWriteArrayList;
+                                class Test {
+                                    List<Integer> l = Collections.emptyList();
+                                    List<Integer> cardinalsWorldSeries = Lists.newCopyOnWriteArrayList(l);
+                                }
+                                """,
+                        """
+                                import java.util.Collections;
+                                import java.util.List;
+                                import java.util.concurrent.CopyOnWriteArrayList;
 
-              class Test {
-                  List<Integer> l = Collections.emptyList();
-                  List<Integer> cardinalsWorldSeries = new CopyOnWriteArrayList<>(l);
-              }
-              """
-          )
+                                class Test {
+                                    List<Integer> l = Collections.emptyList();
+                                    List<Integer> cardinalsWorldSeries = new CopyOnWriteArrayList<>(l);
+                                }
+                                """
+                )
         );
     }
 }

@@ -30,7 +30,7 @@ class MigrateCollectionsSingletonListTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new MigrateCollectionsSingletonList())
-          .allSources(s -> s.markers(javaVersion(9)));
+                .allSources(s -> s.markers(javaVersion(9)));
     }
 
     @DocumentExample
@@ -38,23 +38,23 @@ class MigrateCollectionsSingletonListTest implements RewriteTest {
     @Test
     void singletonList() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.*;
+                //language=java
+                java(
+                        """
+                                import java.util.*;
 
-              class Test {
-                  List<String> list = Collections.singletonList("ABC");
-              }
-              """,
-            """
-              import java.util.List;
+                                class Test {
+                                    List<String> list = Collections.singletonList("ABC");
+                                }
+                                """,
+                        """
+                                import java.util.List;
 
-              class Test {
-                  List<String> list = List.of("ABC");
-              }
-              """
-          )
+                                class Test {
+                                    List<String> list = List.of("ABC");
+                                }
+                                """
+                )
         );
     }
 
@@ -62,49 +62,49 @@ class MigrateCollectionsSingletonListTest implements RewriteTest {
     @Test
     void templateError() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.*;
+                //language=java
+                java(
+                        """
+                                import java.util.*;
 
-              interface ConnectionListener {
-               void onCreate();
-              }
+                                interface ConnectionListener {
+                                 void onCreate();
+                                }
 
-              class A {
-                  public void setConnectionListeners(List<? extends ConnectionListener> listeners) {
-                  }
+                                class A {
+                                    public void setConnectionListeners(List<? extends ConnectionListener> listeners) {
+                                    }
 
-                  public void test() {
-                      setConnectionListeners(Collections.singletonList(new ConnectionListener() {
-                          @Override
-                          public void onCreate() {
-                          }
-                      }));
-                  }
-              }
-              """,
-            """
-              import java.util.List;
+                                    public void test() {
+                                        setConnectionListeners(Collections.singletonList(new ConnectionListener() {
+                                            @Override
+                                            public void onCreate() {
+                                            }
+                                        }));
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.List;
 
-              interface ConnectionListener {
-               void onCreate();
-              }
+                                interface ConnectionListener {
+                                 void onCreate();
+                                }
 
-              class A {
-                  public void setConnectionListeners(List<? extends ConnectionListener> listeners) {
-                  }
+                                class A {
+                                    public void setConnectionListeners(List<? extends ConnectionListener> listeners) {
+                                    }
 
-                  public void test() {
-                      setConnectionListeners(List.of(new ConnectionListener() {
-                          @Override
-                          public void onCreate() {
-                          }
-                      }));
-                  }
-              }
-              """
-          )
+                                    public void test() {
+                                        setConnectionListeners(List.of(new ConnectionListener() {
+                                            @Override
+                                            public void onCreate() {
+                                            }
+                                        }));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -112,24 +112,24 @@ class MigrateCollectionsSingletonListTest implements RewriteTest {
     @Test
     void singletonListStaticImport() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.*;
-              import static java.util.Collections.singletonList;
+                //language=java
+                java(
+                        """
+                                import java.util.*;
+                                import static java.util.Collections.singletonList;
 
-              class Test {
-                  List<String> list = singletonList("ABC");
-              }
-              """,
-            """
-              import java.util.List;
+                                class Test {
+                                    List<String> list = singletonList("ABC");
+                                }
+                                """,
+                        """
+                                import java.util.List;
 
-              class Test {
-                  List<String> list = List.of("ABC");
-              }
-              """
-          )
+                                class Test {
+                                    List<String> list = List.of("ABC");
+                                }
+                                """
+                )
         );
     }
 
@@ -137,25 +137,25 @@ class MigrateCollectionsSingletonListTest implements RewriteTest {
     @Test
     void singletonListCustomType() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.*;
-              import java.time.LocalDate;
+                //language=java
+                java(
+                        """
+                                import java.util.*;
+                                import java.time.LocalDate;
 
-              class Test {
-                  List<LocalDate> list = Collections.singletonList(LocalDate.now());
-              }
-              """,
-            """
-              import java.util.List;
-              import java.time.LocalDate;
+                                class Test {
+                                    List<LocalDate> list = Collections.singletonList(LocalDate.now());
+                                }
+                                """,
+                        """
+                                import java.util.List;
+                                import java.time.LocalDate;
 
-              class Test {
-                  List<LocalDate> list = List.of(LocalDate.now());
-              }
-              """
-          )
+                                class Test {
+                                    List<LocalDate> list = List.of(LocalDate.now());
+                                }
+                                """
+                )
         );
     }
 
@@ -163,41 +163,41 @@ class MigrateCollectionsSingletonListTest implements RewriteTest {
     @Test
     void lombokAllArgsConstructor() {
         rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion().classpath("lombok")),
-          //language=java
-          java(
-            """
-              import lombok.AllArgsConstructor;
-              import java.util.List;
+                spec -> spec.parser(JavaParser.fromJavaVersion().classpath("lombok")),
+                //language=java
+                java(
+                        """
+                                import lombok.AllArgsConstructor;
+                                import java.util.List;
 
-              import static java.util.Collections.singletonList;
+                                import static java.util.Collections.singletonList;
 
-              enum FooEnum {
-                  FOO, BAR;
+                                enum FooEnum {
+                                    FOO, BAR;
 
-                  @AllArgsConstructor
-                  public enum BarEnum {
-                      foobar(singletonList(FOO));
+                                    @AllArgsConstructor
+                                    public enum BarEnum {
+                                        foobar(singletonList(FOO));
 
-                      private final List<FooEnum> expectedStates;
-                  }
-              }
-              """,
-            """
-              import lombok.AllArgsConstructor;
-              import java.util.List;
+                                        private final List<FooEnum> expectedStates;
+                                    }
+                                }
+                                """,
+                        """
+                                import lombok.AllArgsConstructor;
+                                import java.util.List;
 
-              enum FooEnum {
-                  FOO, BAR;
+                                enum FooEnum {
+                                    FOO, BAR;
 
-                  @AllArgsConstructor
-                  public enum BarEnum {
-                      foobar(List.of(FOO));
+                                    @AllArgsConstructor
+                                    public enum BarEnum {
+                                        foobar(List.of(FOO));
 
-                      private final List<FooEnum> expectedStates;
-                  }
-              }"""
-          )
+                                        private final List<FooEnum> expectedStates;
+                                    }
+                                }"""
+                )
         );
     }
 
@@ -205,16 +205,16 @@ class MigrateCollectionsSingletonListTest implements RewriteTest {
     @Test
     void shouldNotConvertLiteralNull() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.*;
+                //language=java
+                java(
+                        """
+                                import java.util.*;
 
-              class Test {
-                  List<String> list = Collections.singletonList(null);
-              }
-              """
-          )
+                                class Test {
+                                    List<String> list = Collections.singletonList(null);
+                                }
+                                """
+                )
         );
     }
 }

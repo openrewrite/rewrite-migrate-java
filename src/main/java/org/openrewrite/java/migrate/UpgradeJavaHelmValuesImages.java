@@ -166,7 +166,7 @@ public class UpgradeJavaHelmValuesImages extends ScanningRecipe<UpgradeJavaHelmV
         public Yaml.Mapping.Entry visitMappingEntry(Yaml.Mapping.Entry entry, ExecutionContext ctx) {
             Yaml.Mapping.Entry e = super.visitMappingEntry(entry, ctx);
             if (!"version".equals(e.getKey().getValue()) || !(e.getValue() instanceof Yaml.Scalar) ||
-                !(getCursor().getParentTreeCursor().getParentTreeCursor().getValue() instanceof Yaml.Document)) {
+                    !(getCursor().getParentTreeCursor().getParentTreeCursor().getValue() instanceof Yaml.Document)) {
                 return e;
             }
             Yaml.Scalar version = (Yaml.Scalar) e.getValue();
@@ -213,7 +213,7 @@ public class UpgradeJavaHelmValuesImages extends ScanningRecipe<UpgradeJavaHelmV
             Yaml.Scalar repository = scalar(image, "repository");
             Yaml.Scalar tag = scalar(image, "tag");
             if (repository == null || tag == null || isTemplated(repository.getValue()) || isTemplated(tag.getValue()) ||
-                JavaImageReference.splitReference(repository.getValue()) != null) {
+                    JavaImageReference.splitReference(repository.getValue()) != null) {
                 return image;
             }
             String registry = registryPrefix(scalar(image, "registry"));

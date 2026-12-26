@@ -31,55 +31,55 @@ record UpdateManagedBeanToNamedTest(String pkg) implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(),
-              "jsf-api-2.1.29-11",
-              "jakarta.faces-api-3.0.0"))
-          .recipe(new UpdateManagedBeanToNamed());
+                .classpathFromResources(new InMemoryExecutionContext(),
+                        "jsf-api-2.1.29-11",
+                        "jakarta.faces-api-3.0.0"))
+                .recipe(new UpdateManagedBeanToNamed());
     }
 
     @Test
     void updateManagedBeanToNamed() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import %s.faces.bean.ManagedBean;
+                //language=java
+                java(
+                        """
+                                import %s.faces.bean.ManagedBean;
 
-              @ManagedBean
-              public class ApplicationBean2 {
-              }
-              """.formatted(pkg),
-            """
-              import jakarta.inject.Named;
+                                @ManagedBean
+                                public class ApplicationBean2 {
+                                }
+                                """.formatted(pkg),
+                        """
+                                import jakarta.inject.Named;
 
-              @Named
-              public class ApplicationBean2 {
-              }
-              """
-          )
+                                @Named
+                                public class ApplicationBean2 {
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void updateManagedBeanToNamedWithArg() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import %s.faces.bean.ManagedBean;
+                //language=java
+                java(
+                        """
+                                import %s.faces.bean.ManagedBean;
 
-              @ManagedBean(name="myBean")
-              public class ApplicationBean2 {
-              }
-              """.formatted(pkg),
-            """
-              import jakarta.inject.Named;
+                                @ManagedBean(name="myBean")
+                                public class ApplicationBean2 {
+                                }
+                                """.formatted(pkg),
+                        """
+                                import jakarta.inject.Named;
 
-              @Named("myBean")
-              public class ApplicationBean2 {
-              }
-              """
-          )
+                                @Named("myBean")
+                                public class ApplicationBean2 {
+                                }
+                                """
+                )
         );
     }
 }

@@ -45,13 +45,16 @@ public class CheckKotlinGradleJava25Compatibility extends ScanningRecipe<CheckKo
     String minimumCompilerVersion;
 
     @Option(displayName = "Mark compatible files", description = "Mark eligible files when used as a precondition. Otherwise only report manual prerequisites without changing sources.", required = false)
-    @Nullable Boolean markCompatible;
+    @Nullable
+    Boolean markCompatible;
 
     @Option(displayName = "Upgrade editable compiler declarations", description = "Upgrade only owned Kotlin JVM 2.x compiler literals inside compatible shared builds.", required = false)
-    @Nullable Boolean upgradeEditableCompiler;
+    @Nullable
+    Boolean upgradeEditableCompiler;
 
     @Option(displayName = "Mark alignment candidates", description = "Select modeled Kotlin modules and markerless root builds with conventional root Kotlin sources and a known compatible or safely upgradable owned JVM compiler.", required = false)
-    @Nullable Boolean markAlignmentCandidates;
+    @Nullable
+    Boolean markAlignmentCandidates;
 
     @EqualsAndHashCode.Exclude
     transient KotlinGradleJava25Prerequisites prerequisites = new KotlinGradleJava25Prerequisites(this);
@@ -82,20 +85,34 @@ public class CheckKotlinGradleJava25Compatibility extends ScanningRecipe<CheckKo
         final boolean applied;
         final boolean opaque;
         final UUID declarationId;
+
         Compiler(Path file, String id, @Nullable String version, @Nullable String property, boolean explicitVersion, boolean editable, boolean applied, boolean opaque, UUID declarationId) {
-            this.file = file; this.id = id; this.version = version; this.property = property;
-            this.explicitVersion = explicitVersion; this.editable = editable; this.applied = applied; this.opaque = opaque; this.declarationId = declarationId;
+            this.file = file;
+            this.id = id;
+            this.version = version;
+            this.property = property;
+            this.explicitVersion = explicitVersion;
+            this.editable = editable;
+            this.applied = applied;
+            this.opaque = opaque;
+            this.declarationId = declarationId;
         }
     }
 
     static class Blocked {
         final Path file;
         final String version;
-        Blocked(Path file, String version) { this.file = file; this.version = version; }
+
+        Blocked(Path file, String version) {
+            this.file = file;
+            this.version = version;
+        }
     }
 
     @Override
-    public Accumulator getInitialValue(ExecutionContext ctx) { return new Accumulator(); }
+    public Accumulator getInitialValue(ExecutionContext ctx) {
+        return new Accumulator();
+    }
 
     @Override
     public TreeVisitor<?, ExecutionContext> getScanner(Accumulator acc) {
@@ -140,8 +157,8 @@ public class CheckKotlinGradleJava25Compatibility extends ScanningRecipe<CheckKo
                     acc.buildFiles.put(parent, path);
                 }
                 if (("build.gradle".equals(name) || "build.gradle.kts".equals(name) ||
-                     "settings.gradle".equals(name) || "settings.gradle.kts".equals(name)) &&
-                    (source instanceof G.CompilationUnit || source instanceof K.CompilationUnit)) {
+                        "settings.gradle".equals(name) || "settings.gradle.kts".equals(name)) &&
+                        (source instanceof G.CompilationUnit || source instanceof K.CompilationUnit)) {
                     scanCompiler(source, acc, ctx);
                 }
                 return tree;
@@ -162,13 +179,17 @@ public class CheckKotlinGradleJava25Compatibility extends ScanningRecipe<CheckKo
                 }
                 return super.visitVariable(variable, ctx);
             }
-            @Override public J.Assignment visitAssignment(J.Assignment assignment, ExecutionContext ctx) {
+
+            @Override
+            public J.Assignment visitAssignment(J.Assignment assignment, ExecutionContext ctx) {
                 if (assignment.getVariable() instanceof J.Identifier) {
                     writes.add(((J.Identifier) assignment.getVariable()).getSimpleName());
                 }
                 return super.visitAssignment(assignment, ctx);
             }
-            @Override public J.AssignmentOperation visitAssignmentOperation(J.AssignmentOperation assignment, ExecutionContext ctx) {
+
+            @Override
+            public J.AssignmentOperation visitAssignmentOperation(J.AssignmentOperation assignment, ExecutionContext ctx) {
                 if (assignment.getVariable() instanceof J.Identifier) {
                     writes.add(((J.Identifier) assignment.getVariable()).getSimpleName());
                 }
@@ -220,6 +241,7 @@ public class CheckKotlinGradleJava25Compatibility extends ScanningRecipe<CheckKo
                         applied(getCursor()), id != m && version == null, m.getId()));
                 return m;
             }
+
             @Override
             public J.Identifier visitIdentifier(J.Identifier identifier, ExecutionContext ctx) {
                 if ("kotlin-dsl".equals(identifier.getSimpleName()) && plugins(getCursor())) {
@@ -267,7 +289,10 @@ public class CheckKotlinGradleJava25Compatibility extends ScanningRecipe<CheckKo
             if (!found && ("version".equals(m.getSimpleName()) || "apply".equals(m.getSimpleName()))) {
                 continue;
             }
-            if (!found && "plugins".equals(m.getSimpleName()) && m.getSelect() == null) { found = true; continue; }
+            if (!found && "plugins".equals(m.getSimpleName()) && m.getSelect() == null) {
+                found = true;
+                continue;
+            }
             if (found && "pluginManagement".equals(m.getSimpleName()) && m.getSelect() == null) {
                 continue;
             }
@@ -408,7 +433,7 @@ public class CheckKotlinGradleJava25Compatibility extends ScanningRecipe<CheckKo
                     }
                 }
                 if (opaque || version == null || !version.matches("\\d+\\.\\d+\\.\\d+(?:[-+][0-9A-Za-z.-]+)?") ||
-                    versions.compare(null, version, minimumCompilerVersion) < 0 && !(version.startsWith("2.") && minimumCompilerVersion.startsWith("2.") && editable)) {
+                        versions.compare(null, version, minimumCompilerVersion) < 0 && !(version.startsWith("2.") && minimumCompilerVersion.startsWith("2.") && editable)) {
                     blocked.put(root, new Blocked(compiler.file, version == null ? "unknown" : version));
                     break;
                 }
@@ -439,9 +464,9 @@ public class CheckKotlinGradleJava25Compatibility extends ScanningRecipe<CheckKo
             for (Compiler compiler : byBuild.getOrDefault(root, emptyList())) {
                 String known = resolve(compiler, root, acc);
                 if (compiler.applied && compiler.explicitVersion && !compiler.opaque &&
-                    "org.jetbrains.kotlin.jvm".equals(compiler.id) && editable(compiler, acc, root, roots) &&
-                    known != null && (versions.compare(null, known, minimumCompilerVersion) >= 0 ||
-                    known.startsWith("2.") && minimumCompilerVersion.startsWith("2."))) {
+                        "org.jetbrains.kotlin.jvm".equals(compiler.id) && editable(compiler, acc, root, roots) &&
+                        known != null && (versions.compare(null, known, minimumCompilerVersion) >= 0 ||
+                        known.startsWith("2.") && minimumCompilerVersion.startsWith("2."))) {
                     ownedCompilerRoots.add(root);
                 }
             }
@@ -473,14 +498,17 @@ public class CheckKotlinGradleJava25Compatibility extends ScanningRecipe<CheckKo
                         return source;
                     }
                     return new JavaIsoVisitor<ExecutionContext>() {
-                        @Override public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
+                        @Override
+                        public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
                             J.MethodInvocation m = super.visitMethodInvocation(method, ctx);
                             if (declarations.contains(m.getId()) && m.getArguments().size() == 1 && m.getArguments().get(0) instanceof J.Literal) {
                                 return m.withArguments(singletonList(ChangeStringLiteral.withStringValue((J.Literal) m.getArguments().get(0), minimumCompilerVersion)));
                             }
                             return m;
                         }
-                        @Override public J.VariableDeclarations.NamedVariable visitVariable(J.VariableDeclarations.NamedVariable variable, ExecutionContext ctx) {
+
+                        @Override
+                        public J.VariableDeclarations.NamedVariable visitVariable(J.VariableDeclarations.NamedVariable variable, ExecutionContext ctx) {
                             J.VariableDeclarations.NamedVariable v = super.visitVariable(variable, ctx);
                             if (variables.contains(v.getSimpleName()) && v.getInitializer() instanceof J.Literal) {
                                 return v.withInitializer(ChangeStringLiteral.withStringValue((J.Literal) v.getInitializer(), minimumCompilerVersion));
@@ -540,7 +568,10 @@ public class CheckKotlinGradleJava25Compatibility extends ScanningRecipe<CheckKo
         return null;
     }
 
-    private static Path parent(Path path) { return path.getParent() == null ? Paths.get("") : path.getParent(); }
+    private static Path parent(Path path) {
+        return path.getParent() == null ? Paths.get("") : path.getParent();
+    }
+
     private static @Nullable Path owner(Path path, Set<Path> roots) {
         Path owner = null;
         for (Path root : roots) {

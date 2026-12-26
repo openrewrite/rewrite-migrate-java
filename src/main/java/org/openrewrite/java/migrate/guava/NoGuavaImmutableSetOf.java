@@ -33,7 +33,7 @@ public class NoGuavaImmutableSetOf extends AbstractNoGuavaImmutableOf {
     @Override
     public String getDescription() {
         return super.getDescription() + " Two or more elements convert only when they are distinct literals or enum constants, " +
-               "since `Set.of` rejects duplicates.";
+                "since `Set.of` rejects duplicates.";
     }
 
     @Override

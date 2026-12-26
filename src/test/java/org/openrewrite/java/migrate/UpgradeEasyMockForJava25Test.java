@@ -24,21 +24,21 @@ import static org.openrewrite.maven.Assertions.pomXml;
 
 class UpgradeEasyMockForJava25Test implements RewriteTest {
     private static final String POM = """
-      <project>
-          <modelVersion>4.0.0</modelVersion>
-          <groupId>org.example</groupId>
-          <artifactId>example</artifactId>
-          <version>1</version>
-          <dependencies>
-              <dependency>
-                  <groupId>org.easymock</groupId>
-                  <artifactId>easymock</artifactId>
-                  <version>5.1.0</version>
-                  <scope>test</scope>
-              </dependency>
-          </dependencies>
-      </project>
-      """;
+            <project>
+                <modelVersion>4.0.0</modelVersion>
+                <groupId>org.example</groupId>
+                <artifactId>example</artifactId>
+                <version>1</version>
+                <dependencies>
+                    <dependency>
+                        <groupId>org.easymock</groupId>
+                        <artifactId>easymock</artifactId>
+                        <version>5.1.0</version>
+                        <scope>test</scope>
+                    </dependency>
+                </dependencies>
+            </project>
+            """;
 
     @Override
     public void defaults(RecipeSpec spec) {

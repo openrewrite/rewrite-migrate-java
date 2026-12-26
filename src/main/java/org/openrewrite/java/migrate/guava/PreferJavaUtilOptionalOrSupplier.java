@@ -42,9 +42,9 @@ public class PreferJavaUtilOptionalOrSupplier extends Recipe {
     String displayName = "Prefer `java.util.Optional#or(Supplier<? extends Optional<? extends T>>)`";
 
     String description = "Prefer `java.util.Optional#or(Supplier<? extends Optional<? extends T>>)` over `com.google.common.base.Optional#or(com.google.common.base.Optional)`, " +
-                         "or `Optional#map(Optional::of).orElse(Optional)` before Java 9.";
+            "or `Optional#map(Optional::of).orElse(Optional)` before Java 9.";
 
-    Set<String> tags = new HashSet<>( Arrays.asList( "RSPEC-S4738", "guava" ) );
+    Set<String> tags = new HashSet<>(Arrays.asList("RSPEC-S4738", "guava"));
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
@@ -61,10 +61,10 @@ public class PreferJavaUtilOptionalOrSupplier extends Recipe {
                 boolean beforeJava9 = new UsesJavaVersion<>(1, 8).visit(sourceFile, ctx) != sourceFile;
                 // `orElse(second)` needs `second` to have the receiver's type, where Guava's `or` takes `Optional<? extends T>`
                 boolean sameType = mi.getSelect() != null &&
-                                   TypeUtils.isOfType(mi.getSelect().getType(), mi.getArguments().get(0).getType());
+                        TypeUtils.isOfType(mi.getSelect().getType(), mi.getArguments().get(0).getType());
                 mi = JavaTemplate.builder(!beforeJava9 ? "#{any(java.util.Optional)}.or(() -> #{any(java.util.Optional)})" :
-                                sameType ? "#{any(java.util.Optional)}.map(Optional::of).orElse(#{any(java.util.Optional)})" :
-                                        "Optional.ofNullable(#{any(java.util.Optional)}.orElse(#{any(java.util.Optional)}.orElse(null)))")
+                        sameType ? "#{any(java.util.Optional)}.map(Optional::of).orElse(#{any(java.util.Optional)})" :
+                                "Optional.ofNullable(#{any(java.util.Optional)}.orElse(#{any(java.util.Optional)}.orElse(null)))")
                         .contextSensitive()
                         .imports("java.util.Optional")
                         .build()

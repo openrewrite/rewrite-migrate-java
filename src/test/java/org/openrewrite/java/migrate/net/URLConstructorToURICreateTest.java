@@ -36,18 +36,18 @@ class URLConstructorToURICreateTest implements RewriteTest {
     @Test
     void urlConstructor() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.net.URL;
+                //language=java
+                java(
+                        """
+                                import java.net.URL;
 
-              class Test {
-                  void urlConstructor(String spec) throws Exception {
-                      URL url1 = new URL(spec);
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void urlConstructor(String spec) throws Exception {
+                                        URL url1 = new URL(spec);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -55,55 +55,55 @@ class URLConstructorToURICreateTest implements RewriteTest {
     @Test
     void urlCheckAbsolutePath() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.net.URL;
+                //language=java
+                java(
+                        """
+                                import java.net.URL;
 
-              class Test {
-                  void urlConstructor() {
-                      URL url1 = new URL("https://test.com");
-                  }
-              }
-              """,
-            """
-              import java.net.URI;
-              import java.net.URL;
+                                class Test {
+                                    void urlConstructor() {
+                                        URL url1 = new URL("https://test.com");
+                                    }
+                                }
+                                """,
+                        """
+                                import java.net.URI;
+                                import java.net.URL;
 
-              class Test {
-                  void urlConstructor() {
-                      URL url1 = URI.create("https://test.com").toURL();
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void urlConstructor() {
+                                        URL url1 = URI.create("https://test.com").toURL();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void removeUrlImport() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.net.URL;
+                //language=java
+                java(
+                        """
+                                import java.net.URL;
 
-              class Test {
-                  void foo() {
-                      System.out.println(new URL("https://test.com"));
-                  }
-              }
-              """,
-            """
-              import java.net.URI;
+                                class Test {
+                                    void foo() {
+                                        System.out.println(new URL("https://test.com"));
+                                    }
+                                }
+                                """,
+                        """
+                                import java.net.URI;
 
-              class Test {
-                  void foo() {
-                      System.out.println(URI.create("https://test.com").toURL());
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void foo() {
+                                        System.out.println(URI.create("https://test.com").toURL());
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -111,24 +111,24 @@ class URLConstructorToURICreateTest implements RewriteTest {
     @Test
     void gradleUrl() {
         rewriteRun(
-          //language=groovy
-          buildGradle(
-            """
-              import java.net.URL
-              import java.util.concurrent.atomic.AtomicReference
+                //language=groovy
+                buildGradle(
+                        """
+                                import java.net.URL
+                                import java.util.concurrent.atomic.AtomicReference
 
-              def url = new AtomicReference<URL>()
-              url.set(new URL('https://www.reactive-streams.org/reactive-streams-1.0.3-javadoc/'))
-              """,
-            """
-              import java.net.URI
-              import java.net.URL
-              import java.util.concurrent.atomic.AtomicReference
+                                def url = new AtomicReference<URL>()
+                                url.set(new URL('https://www.reactive-streams.org/reactive-streams-1.0.3-javadoc/'))
+                                """,
+                        """
+                                import java.net.URI
+                                import java.net.URL
+                                import java.util.concurrent.atomic.AtomicReference
 
-              def url = new AtomicReference<URL>()
-              url.set(URI.create('https://www.reactive-streams.org/reactive-streams-1.0.3-javadoc/').toURL())
-              """
-          )
+                                def url = new AtomicReference<URL>()
+                                url.set(URI.create('https://www.reactive-streams.org/reactive-streams-1.0.3-javadoc/').toURL())
+                                """
+                )
         );
     }
 
@@ -136,62 +136,62 @@ class URLConstructorToURICreateTest implements RewriteTest {
     @Test
     void urlCheckConstantAbsolutePath() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.net.URL;
+                //language=java
+                java(
+                        """
+                                import java.net.URL;
 
-              class Test {
-                  private String goodURL = "https://test.com";
-                  private String badURL = "not/valid/url";
-                  void urlConstructor() {
-                      URL url1 = new URL(goodURL);
-                  }
-              }
-              """,
-            """
-              import java.net.URI;
-              import java.net.URL;
+                                class Test {
+                                    private String goodURL = "https://test.com";
+                                    private String badURL = "not/valid/url";
+                                    void urlConstructor() {
+                                        URL url1 = new URL(goodURL);
+                                    }
+                                }
+                                """,
+                        """
+                                import java.net.URI;
+                                import java.net.URL;
 
-              class Test {
-                  private String goodURL = "https://test.com";
-                  private String badURL = "not/valid/url";
-                  void urlConstructor() {
-                      URL url1 = URI.create(goodURL).toURL();
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    private String goodURL = "https://test.com";
+                                    private String badURL = "not/valid/url";
+                                    void urlConstructor() {
+                                        URL url1 = URI.create(goodURL).toURL();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void urlCheckLocalVariableAbsolutePath() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.net.URL;
+                //language=java
+                java(
+                        """
+                                import java.net.URL;
 
-              class Test {
-                  void urlConstructor() {
-                      String goodURL = "https://test.com";
-                      URL url1 = new URL(goodURL);
-                  }
-              }
-              """,
-            """
-              import java.net.URI;
-              import java.net.URL;
+                                class Test {
+                                    void urlConstructor() {
+                                        String goodURL = "https://test.com";
+                                        URL url1 = new URL(goodURL);
+                                    }
+                                }
+                                """,
+                        """
+                                import java.net.URI;
+                                import java.net.URL;
 
-              class Test {
-                  void urlConstructor() {
-                      String goodURL = "https://test.com";
-                      URL url1 = URI.create(goodURL).toURL();
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void urlConstructor() {
+                                        String goodURL = "https://test.com";
+                                        URL url1 = URI.create(goodURL).toURL();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -199,19 +199,19 @@ class URLConstructorToURICreateTest implements RewriteTest {
     @Test
     void urlCheckRelativePath() {
         rewriteRun(
-          spec -> spec.expectedCyclesThatMakeChanges(0),
-          //language=java
-          java(
-            """
-              import java.net.URL;
+                spec -> spec.expectedCyclesThatMakeChanges(0),
+                //language=java
+                java(
+                        """
+                                import java.net.URL;
 
-              class Test {
-                  void urlConstructor() {
-                      URL url1 = new URL("TEST-INF/test/testCase.wsdl");
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void urlConstructor() {
+                                        URL url1 = new URL("TEST-INF/test/testCase.wsdl");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -219,40 +219,40 @@ class URLConstructorToURICreateTest implements RewriteTest {
     void convertedWhereOnlyAnotherLocalOfItsNameIsReassigned() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.net.URL;
+                java(
+                        """
+                                import java.net.URL;
 
-              class Test {
-                  void m(boolean secure) throws Exception {
-                      if (secure) {
-                          String u = "https://test.com";
-                          System.out.println(new URL(u));
-                      } else {
-                          String u = "http://test.com";
-                          u = "not/valid/url";
-                          System.out.println(u);
-                      }
-                  }
-              }
-              """,
-            """
-              import java.net.URI;
+                                class Test {
+                                    void m(boolean secure) throws Exception {
+                                        if (secure) {
+                                            String u = "https://test.com";
+                                            System.out.println(new URL(u));
+                                        } else {
+                                            String u = "http://test.com";
+                                            u = "not/valid/url";
+                                            System.out.println(u);
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                import java.net.URI;
 
-              class Test {
-                  void m(boolean secure) throws Exception {
-                      if (secure) {
-                          String u = "https://test.com";
-                          System.out.println(URI.create(u).toURL());
-                      } else {
-                          String u = "http://test.com";
-                          u = "not/valid/url";
-                          System.out.println(u);
-                      }
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void m(boolean secure) throws Exception {
+                                        if (secure) {
+                                            String u = "https://test.com";
+                                            System.out.println(URI.create(u).toURL());
+                                        } else {
+                                            String u = "http://test.com";
+                                            u = "not/valid/url";
+                                            System.out.println(u);
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -262,85 +262,85 @@ class URLConstructorToURICreateTest implements RewriteTest {
         @Test
         void lambdaParameter() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import java.net.URL;
-                  import java.util.function.Consumer;
+                    //language=java
+                    java(
+                            """
+                                    import java.net.URL;
+                                    import java.util.function.Consumer;
 
-                  class Test {
-                      Consumer<String> foo() {
-                          return (url) -> System.out.println(new URL(url));
-                      }
-                  }
-                  """
-              )
+                                    class Test {
+                                        Consumer<String> foo() {
+                                            return (url) -> System.out.println(new URL(url));
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void urlCheckReassignedVariablePath() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import java.net.URL;
+                    //language=java
+                    java(
+                            """
+                                    import java.net.URL;
 
-                  class Test {
-                      void urlConstructor() throws Exception {
-                          String url = "https://test.com";
-                          url = "not/valid/url";
-                          URL url1 = new URL(url);
-                      }
-                  }
-                  """
-              )
+                                    class Test {
+                                        void urlConstructor() throws Exception {
+                                            String url = "https://test.com";
+                                            url = "not/valid/url";
+                                            URL url1 = new URL(url);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void urlCheckFieldShadowedByLaterLocalPath() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import java.net.URL;
+                    //language=java
+                    java(
+                            """
+                                    import java.net.URL;
 
-                  class Test {
-                      private String url = "not/valid/url";
+                                    class Test {
+                                        private String url = "not/valid/url";
 
-                      void urlConstructor() throws Exception {
-                          System.out.println(new URL(url));
-                          String url = "https://test.com";
-                          System.out.println(url);
-                      }
-                  }
-                  """
-              )
+                                        void urlConstructor() throws Exception {
+                                            System.out.println(new URL(url));
+                                            String url = "https://test.com";
+                                            System.out.println(url);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void urlCheckFieldReassignedInAnotherMethodPath() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import java.net.URL;
+                    //language=java
+                    java(
+                            """
+                                    import java.net.URL;
 
-                  class Test {
-                      private String url = "https://test.com";
+                                    class Test {
+                                        private String url = "https://test.com";
 
-                      void setUrl() {
-                          this.url = "not/valid/url";
-                      }
+                                        void setUrl() {
+                                            this.url = "not/valid/url";
+                                        }
 
-                      void urlConstructor() throws Exception {
-                          System.out.println(new URL(url));
-                      }
-                  }
-                  """
-              )
+                                        void urlConstructor() throws Exception {
+                                            System.out.println(new URL(url));
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -348,20 +348,20 @@ class URLConstructorToURICreateTest implements RewriteTest {
         @Test
         void urlCheckConstantRelativePath() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import java.net.URL;
+                    //language=java
+                    java(
+                            """
+                                    import java.net.URL;
 
-                  class Test {
-                      private String goodURL = "https://test.com";
-                      private String badURL = "not/valid/url";
-                      void urlConstructor() {
-                          URL url1 = new URL(badURL);
-                      }
-                  }
-                  """
-              )
+                                    class Test {
+                                        private String goodURL = "https://test.com";
+                                        private String badURL = "not/valid/url";
+                                        void urlConstructor() {
+                                            URL url1 = new URL(badURL);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -369,18 +369,18 @@ class URLConstructorToURICreateTest implements RewriteTest {
         @Test
         void urlCheckNullPath() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import java.net.URL;
+                    //language=java
+                    java(
+                            """
+                                    import java.net.URL;
 
-                  class Test {
-                      void urlConstructor() {
-                          URL url1 = new URL(null);
-                      }
-                  }
-                  """
-              )
+                                    class Test {
+                                        void urlConstructor() {
+                                            URL url1 = new URL(null);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -388,22 +388,22 @@ class URLConstructorToURICreateTest implements RewriteTest {
         @Test
         void urlCheckMethodInvocationParameter() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import java.net.URL;
+                    //language=java
+                    java(
+                            """
+                                    import java.net.URL;
 
-                  class Test {
-                      void urlConstructor(String spec) throws Exception {
-                          URL url1 = new URL(getString());
-                      }
+                                    class Test {
+                                        void urlConstructor(String spec) throws Exception {
+                                            URL url1 = new URL(getString());
+                                        }
 
-                      String getString() {
-                          return "myURL";
-                      }
-                  }
-                  """
-              )
+                                        String getString() {
+                                            return "myURL";
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -411,22 +411,22 @@ class URLConstructorToURICreateTest implements RewriteTest {
         void loopVariableIsNotALaterLocalOfItsName() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.net.URL;
-                  import java.util.List;
+                    java(
+                            """
+                                    import java.net.URL;
+                                    import java.util.List;
 
-                  class Test {
-                      void m(List<String> list) throws Exception {
-                          for (String u : list) {
-                              System.out.println(new URL(u));
-                          }
-                          String u = "https://test.com";
-                          System.out.println(u);
-                      }
-                  }
-                  """
-              )
+                                    class Test {
+                                        void m(List<String> list) throws Exception {
+                                            for (String u : list) {
+                                                System.out.println(new URL(u));
+                                            }
+                                            String u = "https://test.com";
+                                            System.out.println(u);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -434,24 +434,24 @@ class URLConstructorToURICreateTest implements RewriteTest {
         void fieldAssignedFromAnotherClassOfTheFile() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.net.URL;
+                    java(
+                            """
+                                    import java.net.URL;
 
-                  class Test {
-                      static String u = "https://test.com";
-                      void m() throws Exception {
-                          System.out.println(new URL(u));
-                      }
-                  }
+                                    class Test {
+                                        static String u = "https://test.com";
+                                        void m() throws Exception {
+                                            System.out.println(new URL(u));
+                                        }
+                                    }
 
-                  class Other {
-                      void n() {
-                          Test.u = "not/valid/url";
-                      }
-                  }
-                  """
-              )
+                                    class Other {
+                                        void n() {
+                                            Test.u = "not/valid/url";
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

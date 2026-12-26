@@ -55,210 +55,210 @@ class RenameUnderscoreIdentifierTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipes(renameToUnderscore(), new RenameUnderscoreIdentifier())
-          .allSources(s -> s.markers(javaVersion(8)));
+                .allSources(s -> s.markers(javaVersion(8)));
     }
 
     @DocumentExample
     @Test
     void localVariable() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class Test {
-                  int test() {
-                      int UNDERSCORE = 1;
-                      return UNDERSCORE;
-                  }
-              }
-              """,
-            """
-              class Test {
-                  int test() {
-                      int __ = 1;
-                      return __;
-                  }
-              }
-              """
-          )
+                //language=java
+                java(
+                        """
+                                class Test {
+                                    int test() {
+                                        int UNDERSCORE = 1;
+                                        return UNDERSCORE;
+                                    }
+                                }
+                                """,
+                        """
+                                class Test {
+                                    int test() {
+                                        int __ = 1;
+                                        return __;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void methodParameter() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class Test {
-                  void foo(int UNDERSCORE) {
-                      System.out.println(UNDERSCORE);
-                  }
-              }
-              """,
-            """
-              class Test {
-                  void foo(int __) {
-                      System.out.println(__);
-                  }
-              }
-              """
-          )
+                //language=java
+                java(
+                        """
+                                class Test {
+                                    void foo(int UNDERSCORE) {
+                                        System.out.println(UNDERSCORE);
+                                    }
+                                }
+                                """,
+                        """
+                                class Test {
+                                    void foo(int __) {
+                                        System.out.println(__);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void instanceField() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class Test {
-                  private int UNDERSCORE;
-                  void set(int value) {
-                      this.UNDERSCORE = value;
-                  }
-                  int get() {
-                      return UNDERSCORE;
-                  }
-              }
-              """,
-            """
-              class Test {
-                  private int __;
-                  void set(int value) {
-                      this.__ = value;
-                  }
-                  int get() {
-                      return __;
-                  }
-              }
-              """
-          )
+                //language=java
+                java(
+                        """
+                                class Test {
+                                    private int UNDERSCORE;
+                                    void set(int value) {
+                                        this.UNDERSCORE = value;
+                                    }
+                                    int get() {
+                                        return UNDERSCORE;
+                                    }
+                                }
+                                """,
+                        """
+                                class Test {
+                                    private int __;
+                                    void set(int value) {
+                                        this.__ = value;
+                                    }
+                                    int get() {
+                                        return __;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void methodName() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class Test {
-                  void UNDERSCORE() {
-                  }
-                  void caller() {
-                      UNDERSCORE();
-                  }
-              }
-              """,
-            """
-              class Test {
-                  void __() {
-                  }
-                  void caller() {
-                      __();
-                  }
-              }
-              """
-          )
+                //language=java
+                java(
+                        """
+                                class Test {
+                                    void UNDERSCORE() {
+                                    }
+                                    void caller() {
+                                        UNDERSCORE();
+                                    }
+                                }
+                                """,
+                        """
+                                class Test {
+                                    void __() {
+                                    }
+                                    void caller() {
+                                        __();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void catchParameter() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class Test {
-                  void test() {
-                      try {
-                          Integer.parseInt("x");
-                      } catch (NumberFormatException UNDERSCORE) {
-                          System.out.println("error");
-                      }
-                  }
-              }
-              """,
-            """
-              class Test {
-                  void test() {
-                      try {
-                          Integer.parseInt("x");
-                      } catch (NumberFormatException __) {
-                          System.out.println("error");
-                      }
-                  }
-              }
-              """
-          )
+                //language=java
+                java(
+                        """
+                                class Test {
+                                    void test() {
+                                        try {
+                                            Integer.parseInt("x");
+                                        } catch (NumberFormatException UNDERSCORE) {
+                                            System.out.println("error");
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                class Test {
+                                    void test() {
+                                        try {
+                                            Integer.parseInt("x");
+                                        } catch (NumberFormatException __) {
+                                            System.out.println("error");
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void lambdaParameter() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.stream.Stream;
-              import java.util.stream.Collectors;
+                //language=java
+                java(
+                        """
+                                import java.util.stream.Stream;
+                                import java.util.stream.Collectors;
 
-              class Test {
-                  void test() {
-                      Stream.of("a", "b")
-                          .collect(Collectors.toMap(String::toUpperCase, UNDERSCORE -> "val"));
-                  }
-              }
-              """,
-            """
-              import java.util.stream.Stream;
-              import java.util.stream.Collectors;
+                                class Test {
+                                    void test() {
+                                        Stream.of("a", "b")
+                                            .collect(Collectors.toMap(String::toUpperCase, UNDERSCORE -> "val"));
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.stream.Stream;
+                                import java.util.stream.Collectors;
 
-              class Test {
-                  void test() {
-                      Stream.of("a", "b")
-                          .collect(Collectors.toMap(String::toUpperCase, __ -> "val"));
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void test() {
+                                        Stream.of("a", "b")
+                                            .collect(Collectors.toMap(String::toUpperCase, __ -> "val"));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void forEachLoopVariable() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.List;
+                //language=java
+                java(
+                        """
+                                import java.util.List;
 
-              class Test {
-                  int count(List<String> items) {
-                      int total = 0;
-                      for (String UNDERSCORE : items) {
-                          total++;
-                      }
-                      return total;
-                  }
-              }
-              """,
-            """
-              import java.util.List;
+                                class Test {
+                                    int count(List<String> items) {
+                                        int total = 0;
+                                        for (String UNDERSCORE : items) {
+                                            total++;
+                                        }
+                                        return total;
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.List;
 
-              class Test {
-                  int count(List<String> items) {
-                      int total = 0;
-                      for (String __ : items) {
-                          total++;
-                      }
-                      return total;
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    int count(List<String> items) {
+                                        int total = 0;
+                                        for (String __ : items) {
+                                            total++;
+                                        }
+                                        return total;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -268,67 +268,67 @@ class RenameUnderscoreIdentifierTest implements RewriteTest {
         @Test
         void noChangeOnJava9() {
             rewriteRun(
-              spec -> spec.recipe(new RenameUnderscoreIdentifier())
-                .allSources(s -> s.markers(javaVersion(9))),
-              //language=java
-              java(
-                """
-                  class Test {
-                      int _foo = 1;
-                  }
-                  """
-              )
+                    spec -> spec.recipe(new RenameUnderscoreIdentifier())
+                            .allSources(s -> s.markers(javaVersion(9))),
+                    //language=java
+                    java(
+                            """
+                                    class Test {
+                                        int _foo = 1;
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void noChangeForUnrelatedIdentifiers() {
             rewriteRun(
-              spec -> spec.recipe(new RenameUnderscoreIdentifier()),
-              //language=java
-              java(
-                """
-                  class Test {
-                      int _foo = 1;
-                      int foo_ = 2;
-                      int my_value = 3;
-                  }
-                  """
-              )
+                    spec -> spec.recipe(new RenameUnderscoreIdentifier()),
+                    //language=java
+                    java(
+                            """
+                                    class Test {
+                                        int _foo = 1;
+                                        int foo_ = 2;
+                                        int my_value = 3;
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void noChangeForDoubleUnderscore() {
             rewriteRun(
-              spec -> spec.recipe(new RenameUnderscoreIdentifier()),
-              //language=java
-              java(
-                """
-                  class Test {
-                      int __ = 1;
-                  }
-                  """
-              )
+                    spec -> spec.recipe(new RenameUnderscoreIdentifier()),
+                    //language=java
+                    java(
+                            """
+                                    class Test {
+                                        int __ = 1;
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void kotlinFileNotChanged() {
             rewriteRun(
-              spec -> spec.recipe(new RenameUnderscoreIdentifier())
-                .allSources(s -> s.markers(javaVersion(8))),
-              //language=kotlin
-              kotlin(
-                """
-                  class Test {
-                      fun test() {
-                          val pairs = listOf(1 to "a", 2 to "b")
-                          pairs.forEach { _, _ -> println("ignored") }
-                      }
-                  }
-                  """
-              )
+                    spec -> spec.recipe(new RenameUnderscoreIdentifier())
+                            .allSources(s -> s.markers(javaVersion(8))),
+                    //language=kotlin
+                    kotlin(
+                            """
+                                    class Test {
+                                        fun test() {
+                                            val pairs = listOf(1 to "a", 2 to "b")
+                                            pairs.forEach { _, _ -> println("ignored") }
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

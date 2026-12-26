@@ -40,16 +40,16 @@ public class UpgradeGmavenGroovyForJava25 extends Recipe {
             public Xml.Tag visitTag(Xml.Tag tag, ExecutionContext ctx) {
                 Xml.Tag t = super.visitTag(tag, ctx);
                 if (!isPluginDependencyTag("org.codehaus.groovy", "groovy*") ||
-                    getCursor().getPathAsStream().filter(Xml.Tag.class::isInstance).map(Xml.Tag.class::cast)
-                        .filter(it -> "plugin".equals(it.getName()))
-                        .noneMatch(it -> "org.codehaus.gmaven".equals(it.getChildValue("groupId").orElse("")) &&
-                                "groovy-maven-plugin".equals(it.getChildValue("artifactId").orElse("")))) {
+                        getCursor().getPathAsStream().filter(Xml.Tag.class::isInstance).map(Xml.Tag.class::cast)
+                                .filter(it -> "plugin".equals(it.getName()))
+                                .noneMatch(it -> "org.codehaus.gmaven".equals(it.getChildValue("groupId").orElse("")) &&
+                                        "groovy-maven-plugin".equals(it.getChildValue("artifactId").orElse("")))) {
                     return t;
                 }
                 String requested = t.getChildValue("version").orElse("");
                 String resolved = getResolutionResult().getPom().getValue(requested);
                 if (resolved == null || !resolved.matches("3\\.0\\.\\d+") ||
-                    new LatestRelease(null).compare(null, resolved, "3.0.25") >= 0) {
+                        new LatestRelease(null).compare(null, resolved, "3.0.25") >= 0) {
                     return t;
                 }
                 if (requested.matches("\\$\\{[^}]+}")) {

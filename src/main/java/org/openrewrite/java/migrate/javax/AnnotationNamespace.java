@@ -52,8 +52,8 @@ public class AnnotationNamespace extends Recipe {
                         m.getDependencies().values().stream().anyMatch(dependencies ->
                                 ResolvedDependencyGraph.anyMatch(dependencies, d ->
                                         isModern(d.getGroupId(), d.getArtifactId(), d.getVersion()))) ||
-                        m.getPom().getDependencyManagement().stream().anyMatch(d ->
-                                isModern(d.getGroupId(), d.getArtifactId(), d.getVersion()))).orElse(false) ||
+                                m.getPom().getDependencyManagement().stream().anyMatch(d ->
+                                        isModern(d.getGroupId(), d.getArtifactId(), d.getVersion()))).orElse(false) ||
                         tree.getMarkers().findFirst(GradleProject.class).map(g ->
                                 g.getConfigurations().stream().anyMatch(c ->
                                         ResolvedDependencyGraph.anyMatch(c.getDirectResolved(), d ->
@@ -65,6 +65,6 @@ public class AnnotationNamespace extends Recipe {
 
     private static boolean isModern(String group, String artifact, @Nullable String version) {
         return "jakarta.annotation".equals(group) && "jakarta.annotation-api".equals(artifact) &&
-               version != null && MODERN.isValid(null, version);
+                version != null && MODERN.isValid(null, version);
     }
 }

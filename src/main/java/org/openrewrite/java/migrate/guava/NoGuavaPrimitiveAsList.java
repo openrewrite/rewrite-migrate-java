@@ -80,7 +80,7 @@ public class NoGuavaPrimitiveAsList extends Recipe {
     private static boolean argumentsAreElements(J.MethodInvocation asList) {
         JavaType.Method method = asList.getMethodType();
         if (method == null || method.getParameterTypes().size() != 1 ||
-            !(method.getParameterTypes().get(0) instanceof JavaType.Array)) {
+                !(method.getParameterTypes().get(0) instanceof JavaType.Array)) {
             return false;
         }
         JavaType elementType = ((JavaType.Array) method.getParameterTypes().get(0)).getElemType();
@@ -90,7 +90,7 @@ public class NoGuavaPrimitiveAsList extends Recipe {
         String boxedType = ((JavaType.Primitive) elementType).getClassName();
         for (Expression argument : asList.getArguments()) {
             if (!(argument instanceof J.Empty) && argument.getType() != elementType &&
-                !TypeUtils.isOfClassType(argument.getType(), boxedType)) {
+                    !TypeUtils.isOfClassType(argument.getType(), boxedType)) {
                 return false;
             }
         }

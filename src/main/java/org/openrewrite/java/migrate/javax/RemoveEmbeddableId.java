@@ -91,9 +91,9 @@ public class RemoveEmbeddableId extends ScanningRecipe<RemoveEmbeddableId.Accumu
                     public J.ClassDeclaration visitClassDeclaration(J.ClassDeclaration classDecl, ExecutionContext ctx) {
                         // Ensure class has @Embeddable annotation, and was tagged with @EmbeddedId from another class
                         if (!FindAnnotations.find(classDecl, "@javax.persistence.Embeddable").isEmpty() &&
-                            acc.isEmbeddableClass(classDecl.getType())) {
+                                acc.isEmbeddableClass(classDecl.getType())) {
                             // Remove @Id annotation from anything in the class (only found on VariableDeclarations)
-                            classDecl = (J.ClassDeclaration) new RemoveAnnotation( "javax.persistence.Id" ).getVisitor().visit( classDecl, ctx, getCursor().getParentTreeCursor() );
+                            classDecl = (J.ClassDeclaration) new RemoveAnnotation("javax.persistence.Id").getVisitor().visit(classDecl, ctx, getCursor().getParentTreeCursor());
                             maybeRemoveImport("javax.persistence.Id");
                         }
                         return super.visitClassDeclaration(classDecl, ctx);
@@ -112,7 +112,7 @@ public class RemoveEmbeddableId extends ScanningRecipe<RemoveEmbeddableId.Accumu
         public boolean isEmbeddableClass(@Nullable JavaType type) {
             return definedEmbeddableClasses.stream()
                     .anyMatch(emb -> TypeUtils.isOfType(type, emb) ||
-                               TypeUtils.isAssignableTo(((JavaType.Class) emb).getFullyQualifiedName(), type));
+                            TypeUtils.isAssignableTo(((JavaType.Class) emb).getFullyQualifiedName(), type));
         }
     }
 }

@@ -27,22 +27,22 @@ class UseTabsOrSpacesTest implements RewriteTest {
     @Test
     void useTabs() {
         rewriteRun(
-          spec -> spec.recipe(new UseTabsOrSpaces(true)),
-          //language=java
-          java(
-            """
-              class Test {
-                  void test() {
-                  }
-              }
-              """,
-            """
-              class Test {
-              	void test() {
-              	}
-              }
-              """
-          )
+                spec -> spec.recipe(new UseTabsOrSpaces(true)),
+                //language=java
+                java(
+                        """
+                                class Test {
+                                    void test() {
+                                    }
+                                }
+                                """,
+                        """
+                                class Test {
+                                	void test() {
+                                	}
+                                }
+                                """
+                )
         );
     }
 }

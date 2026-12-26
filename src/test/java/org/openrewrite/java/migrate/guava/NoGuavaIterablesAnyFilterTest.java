@@ -30,8 +30,8 @@ class NoGuavaIterablesAnyFilterTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipe(new NoGuavaIterablesAnyFilter())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"));
+                .recipe(new NoGuavaIterablesAnyFilter())
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"));
     }
 
     @DocumentExample
@@ -39,35 +39,35 @@ class NoGuavaIterablesAnyFilterTest implements RewriteTest {
     void replaceIterablesAny() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.ArrayList;
-              import java.util.Collection;
-              import java.util.Objects;
+                java(
+                        """
+                                import java.util.ArrayList;
+                                import java.util.Collection;
+                                import java.util.Objects;
 
-              import com.google.common.base.Predicate;
-              import com.google.common.collect.Iterables;
+                                import com.google.common.base.Predicate;
+                                import com.google.common.collect.Iterables;
 
-              class Test {
-                  boolean test(Collection<Object> collection, Predicate<Object> isNotNull) {
-                      return Iterables.any(collection, isNotNull);
-                  }
-              }
-              """,
-            """
-              import java.util.ArrayList;
-              import java.util.Collection;
-              import java.util.Objects;
+                                class Test {
+                                    boolean test(Collection<Object> collection, Predicate<Object> isNotNull) {
+                                        return Iterables.any(collection, isNotNull);
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.ArrayList;
+                                import java.util.Collection;
+                                import java.util.Objects;
 
-              import com.google.common.base.Predicate;
+                                import com.google.common.base.Predicate;
 
-              class Test {
-                  boolean test(Collection<Object> collection, Predicate<Object> isNotNull) {
-                      return collection.stream().anyMatch(isNotNull);
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    boolean test(Collection<Object> collection, Predicate<Object> isNotNull) {
+                                        return collection.stream().anyMatch(isNotNull);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -75,20 +75,20 @@ class NoGuavaIterablesAnyFilterTest implements RewriteTest {
     void iterablesAnyWithIterable() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.lang.Iterable;
+                java(
+                        """
+                                import java.lang.Iterable;
 
-              import com.google.common.base.Predicate;
-              import com.google.common.collect.Iterables;
+                                import com.google.common.base.Predicate;
+                                import com.google.common.collect.Iterables;
 
-              class Test {
-                  boolean test(Iterable<Object> iterable, Predicate<Object> isNotNull) {
-                      return Iterables.any(iterable, isNotNull);
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    boolean test(Iterable<Object> iterable, Predicate<Object> isNotNull) {
+                                        return Iterables.any(iterable, isNotNull);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -96,31 +96,31 @@ class NoGuavaIterablesAnyFilterTest implements RewriteTest {
     void replaceIterablesFilter() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.Collection;
+                java(
+                        """
+                                import java.util.Collection;
 
-              import com.google.common.base.Predicate;
-              import com.google.common.collect.Iterables;
+                                import com.google.common.base.Predicate;
+                                import com.google.common.collect.Iterables;
 
-              class Test {
-                  Iterable<Object> test(Collection<Object> collection, Predicate<Object> isNotNull) {
-                      return Iterables.filter(collection, isNotNull);
-                  }
-              }
-              """,
-            """
-              import java.util.Collection;
+                                class Test {
+                                    Iterable<Object> test(Collection<Object> collection, Predicate<Object> isNotNull) {
+                                        return Iterables.filter(collection, isNotNull);
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.Collection;
 
-              import com.google.common.base.Predicate;
+                                import com.google.common.base.Predicate;
 
-              class Test {
-                  Iterable<Object> test(Collection<Object> collection, Predicate<Object> isNotNull) {
-                      return collection.stream().filter(isNotNull).toList();
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    Iterable<Object> test(Collection<Object> collection, Predicate<Object> isNotNull) {
+                                        return collection.stream().filter(isNotNull).toList();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -128,20 +128,20 @@ class NoGuavaIterablesAnyFilterTest implements RewriteTest {
     void iterablesFilterWithIterable() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.lang.Iterable;
+                java(
+                        """
+                                import java.lang.Iterable;
 
-              import com.google.common.base.Predicate;
-              import com.google.common.collect.Iterables;
+                                import com.google.common.base.Predicate;
+                                import com.google.common.collect.Iterables;
 
-              class Test {
-                  Iterable<Object> test(Iterable<Object> iterable, Predicate<Object> isNotNull) {
-                      return Iterables.filter(iterable, isNotNull);
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    Iterable<Object> test(Iterable<Object> iterable, Predicate<Object> isNotNull) {
+                                        return Iterables.filter(iterable, isNotNull);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -149,33 +149,33 @@ class NoGuavaIterablesAnyFilterTest implements RewriteTest {
     void replaceIterablesFilterBeforeJava16() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.Collection;
+                java(
+                        """
+                                import java.util.Collection;
 
-              import com.google.common.base.Predicate;
-              import com.google.common.collect.Iterables;
+                                import com.google.common.base.Predicate;
+                                import com.google.common.collect.Iterables;
 
-              class Test {
-                  Iterable<Object> test(Collection<Object> collection, Predicate<Object> isNotNull) {
-                      return Iterables.filter(collection, isNotNull);
-                  }
-              }
-              """,
-            """
-              import java.util.Collection;
-              import java.util.stream.Collectors;
+                                class Test {
+                                    Iterable<Object> test(Collection<Object> collection, Predicate<Object> isNotNull) {
+                                        return Iterables.filter(collection, isNotNull);
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.Collection;
+                                import java.util.stream.Collectors;
 
-              import com.google.common.base.Predicate;
+                                import com.google.common.base.Predicate;
 
-              class Test {
-                  Iterable<Object> test(Collection<Object> collection, Predicate<Object> isNotNull) {
-                      return collection.stream().filter(isNotNull).collect(Collectors.toList());
-                  }
-              }
-              """,
-            spec -> spec.markers(javaVersion(11))
-          )
+                                class Test {
+                                    Iterable<Object> test(Collection<Object> collection, Predicate<Object> isNotNull) {
+                                        return collection.stream().filter(isNotNull).collect(Collectors.toList());
+                                    }
+                                }
+                                """,
+                        spec -> spec.markers(javaVersion(11))
+                )
         );
     }
 }

@@ -41,20 +41,20 @@ public class AddApisForJaxwsCodegen extends Recipe {
                 // A modern project API is evidence that this module needs a namespace migration instead.
                 if (getResolutionResult().getDependencies().values().stream().flatMap(Collection::stream)
                         .anyMatch(d -> modernApi(d.getGroupId(), d.getVersion())) ||
-                    getResolutionResult().getPom().getDependencyManagement().stream()
-                        .anyMatch(d -> modernApi(d.getGroupId(), d.getVersion()))) {
+                        getResolutionResult().getPom().getDependencyManagement().stream()
+                                .anyMatch(d -> modernApi(d.getGroupId(), d.getVersion()))) {
                     return document;
                 }
                 // Managed or inherited tool overrides can change the generator behind the same plugin version.
                 if (getResolutionResult().getPom().getPluginManagement().stream().anyMatch(this::supportedPlugin) ||
-                    getResolutionResult().getPom().getPlugins().stream().filter(this::supportedPlugin)
-                        .anyMatch(p -> p.getDependencies() != null && !p.getDependencies().isEmpty() ||
-                                p.getConfiguration() != null && (p.getConfiguration().has("executable") ||
-                                        p.getConfiguration().has("useJdkToolchainExecutable")) ||
-                                p.getExecutions() != null && p.getExecutions().stream().anyMatch(execution ->
-                                        execution.getConfiguration() != null &&
-                                        (execution.getConfiguration().has("executable") ||
-                                         execution.getConfiguration().has("useJdkToolchainExecutable"))))) {
+                        getResolutionResult().getPom().getPlugins().stream().filter(this::supportedPlugin)
+                                .anyMatch(p -> p.getDependencies() != null && !p.getDependencies().isEmpty() ||
+                                        p.getConfiguration() != null && (p.getConfiguration().has("executable") ||
+                                                p.getConfiguration().has("useJdkToolchainExecutable")) ||
+                                        p.getExecutions() != null && p.getExecutions().stream().anyMatch(execution ->
+                                                execution.getConfiguration() != null &&
+                                                        (execution.getConfiguration().has("executable") ||
+                                                                execution.getConfiguration().has("useJdkToolchainExecutable"))))) {
                     return document;
                 }
                 Xml.Tag build = document.getRoot().getChild("build").orElse(null);
@@ -75,9 +75,9 @@ public class AddApisForJaxwsCodegen extends Recipe {
 
             private boolean supportedPlugin(Plugin plugin) {
                 return "org.codehaus.mojo".equals(plugin.getGroupId()) &&
-                       "jaxws-maven-plugin".equals(plugin.getArtifactId()) ||
-                       "de.codecentric".equals(plugin.getGroupId()) &&
-                       "cxf-spring-boot-starter-maven-plugin".equals(plugin.getArtifactId());
+                        "jaxws-maven-plugin".equals(plugin.getArtifactId()) ||
+                        "de.codecentric".equals(plugin.getGroupId()) &&
+                                "cxf-spring-boot-starter-maven-plugin".equals(plugin.getArtifactId());
             }
 
             private boolean modernApi(String group, String version) {
@@ -94,7 +94,7 @@ public class AddApisForJaxwsCodegen extends Recipe {
                         "cxf-spring-boot-starter-maven-plugin".equals(plugin.getChildValue("artifactId").orElse("")) &&
                         "2.3.0.RELEASE".equals(plugin.getChildValue("version").orElse(""));
                 if (!(mojoHaus || codecentric) ||
-                    plugin.getChild("dependencies").isPresent() || externalExecutable(plugin)) {
+                        plugin.getChild("dependencies").isPresent() || externalExecutable(plugin)) {
                     return false;
                 }
                 return plugin.getChild("executions").map(executions -> executions.getChildren("execution").stream()
@@ -108,7 +108,7 @@ public class AddApisForJaxwsCodegen extends Recipe {
             private boolean externalExecutable(Xml.Tag tag) {
                 return tag.getChild("configuration").map(configuration ->
                         configuration.getChild("executable").isPresent() ||
-                        configuration.getChild("useJdkToolchainExecutable").isPresent()).orElse(false);
+                                configuration.getChild("useJdkToolchainExecutable").isPresent()).orElse(false);
             }
         };
     }

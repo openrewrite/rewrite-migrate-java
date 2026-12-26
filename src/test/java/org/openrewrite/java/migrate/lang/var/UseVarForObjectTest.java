@@ -28,7 +28,7 @@ class UseVarForObjectTest extends VarBaseTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new UseVarForObject())
-          .allSources(s -> s.markers(javaVersion(10)));
+                .allSources(s -> s.markers(javaVersion(10)));
     }
 
     @Nested
@@ -38,26 +38,26 @@ class UseVarForObjectTest extends VarBaseTest {
         void inMethodBody() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  package com.example.app;
+                    java(
+                            """
+                                    package com.example.app;
 
-                  class A {
-                    void m() {
-                        Object o = new Object();
-                    }
-                  }
-                  """,
-                    """
-                  package com.example.app;
+                                    class A {
+                                      void m() {
+                                          Object o = new Object();
+                                      }
+                                    }
+                                    """,
+                            """
+                                    package com.example.app;
 
-                  class A {
-                    void m() {
-                        var o = new Object();
-                    }
-                  }
-                  """
-              )
+                                    class A {
+                                      void m() {
+                                          var o = new Object();
+                                      }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -65,22 +65,22 @@ class UseVarForObjectTest extends VarBaseTest {
         void withModifier() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  class A {
-                    void m() {
-                        final Object o = new Object();
-                    }
-                  }
-                  """,
-                    """
-                  class A {
-                    void m() {
-                        final var o = new Object();
-                    }
-                  }
-                  """
-              )
+                    java(
+                            """
+                                    class A {
+                                      void m() {
+                                          final Object o = new Object();
+                                      }
+                                    }
+                                    """,
+                            """
+                                    class A {
+                                      void m() {
+                                          final var o = new Object();
+                                      }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -89,28 +89,28 @@ class UseVarForObjectTest extends VarBaseTest {
         void reassignment() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  package com.example.app;
+                    java(
+                            """
+                                    package com.example.app;
 
-                  class A {
-                    Object o = new Object();
-                    void m() {
-                        Object innerO = o;
-                    }
-                  }
-                  """,
-                    """
-                  package com.example.app;
+                                    class A {
+                                      Object o = new Object();
+                                      void m() {
+                                          Object innerO = o;
+                                      }
+                                    }
+                                    """,
+                            """
+                                    package com.example.app;
 
-                  class A {
-                    Object o = new Object();
-                    void m() {
-                        var innerO = o;
-                    }
-                  }
-                  """
-              )
+                                    class A {
+                                      Object o = new Object();
+                                      void m() {
+                                          var innerO = o;
+                                      }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -118,26 +118,26 @@ class UseVarForObjectTest extends VarBaseTest {
         void inStaticInitializer() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  package com.example.app;
+                    java(
+                            """
+                                    package com.example.app;
 
-                  class A {
-                    static {
-                        Object o = new Object();
-                    }
-                  }
-                  """,
-                    """
-                  package com.example.app;
+                                    class A {
+                                      static {
+                                          Object o = new Object();
+                                      }
+                                    }
+                                    """,
+                            """
+                                    package com.example.app;
 
-                  class A {
-                    static {
-                        var o = new Object();
-                    }
-                  }
-                  """
-              )
+                                    class A {
+                                      static {
+                                          var o = new Object();
+                                      }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -145,26 +145,26 @@ class UseVarForObjectTest extends VarBaseTest {
         void inInstanceInitializer() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  package com.example.app;
+                    java(
+                            """
+                                    package com.example.app;
 
-                  class A {
-                    {
-                        Object o = new Object();
-                    }
-                  }
-                  """,
-                    """
-                  package com.example.app;
+                                    class A {
+                                      {
+                                          Object o = new Object();
+                                      }
+                                    }
+                                    """,
+                            """
+                                    package com.example.app;
 
-                  class A {
-                    {
-                        var o = new Object();
-                    }
-                  }
-                  """
-              )
+                                    class A {
+                                      {
+                                          var o = new Object();
+                                      }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -174,32 +174,32 @@ class UseVarForObjectTest extends VarBaseTest {
             void sameType() {
                 //language=java
                 rewriteRun(
-                  version(
-                    java("""
-                      package com.example.app;
+                        version(
+                                java("""
+                                        package com.example.app;
 
-                      class A {
-                        String getHello() {
-                            return "Hello";
-                        }
-                        void m() {
-                            String phrase = getHello();
-                        }
-                      }
-                      """, """
-                      package com.example.app;
+                                        class A {
+                                          String getHello() {
+                                              return "Hello";
+                                          }
+                                          void m() {
+                                              String phrase = getHello();
+                                          }
+                                        }
+                                        """, """
+                                        package com.example.app;
 
-                      class A {
-                        String getHello() {
-                            return "Hello";
-                        }
-                        void m() {
-                            var phrase = getHello();
-                        }
-                      }
-                      """),
-                    10
-                  )
+                                        class A {
+                                          String getHello() {
+                                              return "Hello";
+                                          }
+                                          void m() {
+                                              var phrase = getHello();
+                                          }
+                                        }
+                                        """),
+                                10
+                        )
                 );
             }
 
@@ -209,32 +209,32 @@ class UseVarForObjectTest extends VarBaseTest {
                 // `T` is inferred from the `Class<T>` argument, not from the declared type
                 //language=java
                 rewriteRun(
-                  version(
-                    java("""
-                      package com.example.app;
+                        version(
+                                java("""
+                                        package com.example.app;
 
-                      class A {
-                        <T> T typeToken(Class<T> clazz) {
-                            return null;
-                        }
-                        void m() {
-                            String s = typeToken(String.class);
-                        }
-                      }
-                      """, """
-                      package com.example.app;
+                                        class A {
+                                          <T> T typeToken(Class<T> clazz) {
+                                              return null;
+                                          }
+                                          void m() {
+                                              String s = typeToken(String.class);
+                                          }
+                                        }
+                                        """, """
+                                        package com.example.app;
 
-                      class A {
-                        <T> T typeToken(Class<T> clazz) {
-                            return null;
-                        }
-                        void m() {
-                            var s = typeToken(String.class);
-                        }
-                      }
-                      """),
-                    10
-                  )
+                                        class A {
+                                          <T> T typeToken(Class<T> clazz) {
+                                              return null;
+                                          }
+                                          void m() {
+                                              var s = typeToken(String.class);
+                                          }
+                                        }
+                                        """),
+                                10
+                        )
                 );
             }
 
@@ -242,42 +242,42 @@ class UseVarForObjectTest extends VarBaseTest {
             void subType() {
                 //language=java
                 rewriteRun(
-                  version(
-                    java("""
-                      package com.example.app;
+                        version(
+                                java("""
+                                        package com.example.app;
 
-                      class A {
-                        class CustomTokenizer extends java.util.StringTokenizer {
-                            CustomTokenizer() {
-                                super("");
-                            }
-                        }
-                        CustomTokenizer getHello() {
-                            return new CustomTokenizer();
-                        }
-                        void m() {
-                            CustomTokenizer phrase = getHello();
-                        }
-                      }
-                      """, """
-                      package com.example.app;
+                                        class A {
+                                          class CustomTokenizer extends java.util.StringTokenizer {
+                                              CustomTokenizer() {
+                                                  super("");
+                                              }
+                                          }
+                                          CustomTokenizer getHello() {
+                                              return new CustomTokenizer();
+                                          }
+                                          void m() {
+                                              CustomTokenizer phrase = getHello();
+                                          }
+                                        }
+                                        """, """
+                                        package com.example.app;
 
-                      class A {
-                        class CustomTokenizer extends java.util.StringTokenizer {
-                            CustomTokenizer() {
-                                super("");
-                            }
-                        }
-                        CustomTokenizer getHello() {
-                            return new CustomTokenizer();
-                        }
-                        void m() {
-                            var phrase = getHello();
-                        }
-                      }
-                      """),
-                    10
-                  )
+                                        class A {
+                                          class CustomTokenizer extends java.util.StringTokenizer {
+                                              CustomTokenizer() {
+                                                  super("");
+                                              }
+                                          }
+                                          CustomTokenizer getHello() {
+                                              return new CustomTokenizer();
+                                          }
+                                          void m() {
+                                              var phrase = getHello();
+                                          }
+                                        }
+                                        """),
+                                10
+                        )
                 );
             }
 
@@ -285,29 +285,29 @@ class UseVarForObjectTest extends VarBaseTest {
             @Test
             void classLevelGenericType() {
                 rewriteRun(
-                  //language=java
-                  java(
-                    """
-                      import java.io.Serializable;
+                        //language=java
+                        java(
+                                """
+                                        import java.io.Serializable;
 
-                      abstract class Outer<T extends Serializable> {
-                          abstract T doIt();
-                          void trigger() {
-                              T x = doIt();
-                          }
-                      }
-                      """,
-                    """
-                      import java.io.Serializable;
+                                        abstract class Outer<T extends Serializable> {
+                                            abstract T doIt();
+                                            void trigger() {
+                                                T x = doIt();
+                                            }
+                                        }
+                                        """,
+                                """
+                                        import java.io.Serializable;
 
-                      abstract class Outer<T extends Serializable> {
-                          abstract T doIt();
-                          void trigger() {
-                              var x = doIt();
-                          }
-                      }
-                      """
-                  )
+                                        abstract class Outer<T extends Serializable> {
+                                            abstract T doIt();
+                                            void trigger() {
+                                                var x = doIt();
+                                            }
+                                        }
+                                        """
+                        )
                 );
             }
 
@@ -316,32 +316,32 @@ class UseVarForObjectTest extends VarBaseTest {
             void genericMethodWithTypeParameters() {
                 //language=java
                 rewriteRun(
-                  java(
-                    """
-                      package com.example.app;
+                        java(
+                                """
+                                        package com.example.app;
 
-                      class A {
-                        <T> T method() {
-                          return null;
-                        }
-                        void m() {
-                            String strs = new A().<String>method();
-                        }
-                      }
-                      """,
-                    """
-                      package com.example.app;
+                                        class A {
+                                          <T> T method() {
+                                            return null;
+                                          }
+                                          void m() {
+                                              String strs = new A().<String>method();
+                                          }
+                                        }
+                                        """,
+                                """
+                                        package com.example.app;
 
-                      class A {
-                        <T> T method() {
-                          return null;
-                        }
-                        void m() {
-                            var strs = new A().<String>method();
-                        }
-                      }
-                      """
-                  )
+                                        class A {
+                                          <T> T method() {
+                                            return null;
+                                          }
+                                          void m() {
+                                              var strs = new A().<String>method();
+                                          }
+                                        }
+                                        """
+                        )
                 );
             }
 
@@ -350,32 +350,32 @@ class UseVarForObjectTest extends VarBaseTest {
             void genericMethodInferredFromArgument() {
                 //language=java
                 rewriteRun(
-                  java(
-                    """
-                      package com.example.app;
+                        java(
+                                """
+                                        package com.example.app;
 
-                      class A {
-                        <T> T identity(T t) {
-                          return t;
-                        }
-                        void m() {
-                            String s = identity("x");
-                        }
-                      }
-                      """,
-                    """
-                      package com.example.app;
+                                        class A {
+                                          <T> T identity(T t) {
+                                            return t;
+                                          }
+                                          void m() {
+                                              String s = identity("x");
+                                          }
+                                        }
+                                        """,
+                                """
+                                        package com.example.app;
 
-                      class A {
-                        <T> T identity(T t) {
-                          return t;
-                        }
-                        void m() {
-                            var s = identity("x");
-                        }
-                      }
-                      """
-                  )
+                                        class A {
+                                          <T> T identity(T t) {
+                                            return t;
+                                          }
+                                          void m() {
+                                              var s = identity("x");
+                                          }
+                                        }
+                                        """
+                        )
                 );
             }
 
@@ -384,36 +384,36 @@ class UseVarForObjectTest extends VarBaseTest {
             void genericMethodInferredFromWildcardBoundedArgument() {
                 //language=java
                 rewriteRun(
-                  java(
-                    """
-                      package com.example.app;
+                        java(
+                                """
+                                        package com.example.app;
 
-                      import java.util.function.Supplier;
+                                        import java.util.function.Supplier;
 
-                      class A {
-                        <T> T orElse(Supplier<? extends T> supplier) {
-                          return supplier.get();
-                        }
-                        void m(Supplier<String> supplier) {
-                            String s = orElse(supplier);
-                        }
-                      }
-                      """,
-                    """
-                      package com.example.app;
+                                        class A {
+                                          <T> T orElse(Supplier<? extends T> supplier) {
+                                            return supplier.get();
+                                          }
+                                          void m(Supplier<String> supplier) {
+                                              String s = orElse(supplier);
+                                          }
+                                        }
+                                        """,
+                                """
+                                        package com.example.app;
 
-                      import java.util.function.Supplier;
+                                        import java.util.function.Supplier;
 
-                      class A {
-                        <T> T orElse(Supplier<? extends T> supplier) {
-                          return supplier.get();
-                        }
-                        void m(Supplier<String> supplier) {
-                            var s = orElse(supplier);
-                        }
-                      }
-                      """
-                  )
+                                        class A {
+                                          <T> T orElse(Supplier<? extends T> supplier) {
+                                            return supplier.get();
+                                          }
+                                          void m(Supplier<String> supplier) {
+                                              var s = orElse(supplier);
+                                          }
+                                        }
+                                        """
+                        )
                 );
             }
         }
@@ -427,22 +427,22 @@ class UseVarForObjectTest extends VarBaseTest {
         void lambdaAndMethodReference() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  class Demo {
-                      @FunctionalInterface
-                      interface Shouter {
-                          String shout(String s);
-                      }
+                    java(
+                            """
+                                    class Demo {
+                                        @FunctionalInterface
+                                        interface Shouter {
+                                            String shout(String s);
+                                        }
 
-                      void run() {
-                          Shouter shouter = s -> s.toUpperCase() + "!";
-                          Shouter viaRef = String::trim;
-                          Shouter parenthesized = (s -> s);
-                      }
-                  }
-                  """
-              )
+                                        void run() {
+                                            Shouter shouter = s -> s.toUpperCase() + "!";
+                                            Shouter viaRef = String::trim;
+                                            Shouter parenthesized = (s -> s);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -451,20 +451,20 @@ class UseVarForObjectTest extends VarBaseTest {
         void genericMethod() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  package com.example.app;
+                    java(
+                            """
+                                    package com.example.app;
 
-                  class A {
-                    <T> T method() {
-                      return null;
-                    }
-                    void m() {
-                        String s = method();
-                    }
-                  }
-                  """
-              )
+                                    class A {
+                                      <T> T method() {
+                                        return null;
+                                      }
+                                      void m() {
+                                          String s = method();
+                                      }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -473,20 +473,20 @@ class UseVarForObjectTest extends VarBaseTest {
         void genericMethodDeclaredOnInterface() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  package com.example.app;
+                    java(
+                            """
+                                    package com.example.app;
 
-                  interface Invocation {
-                    <T> T getArgument(int index);
-                  }
-                  class A {
-                    void m(Invocation invocation) {
-                        String s = invocation.getArgument(0);
-                    }
-                  }
-                  """
-              )
+                                    interface Invocation {
+                                      <T> T getArgument(int index);
+                                    }
+                                    class A {
+                                      void m(Invocation invocation) {
+                                          String s = invocation.getArgument(0);
+                                      }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -495,24 +495,24 @@ class UseVarForObjectTest extends VarBaseTest {
         void genericMethodDeclaredOnGenericInterface() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  package com.example.app;
+                    java(
+                            """
+                                    package com.example.app;
 
-                  import java.util.List;
+                                    import java.util.List;
 
-                  interface Cache<K> {
-                    <T> T get(K key);
-                    <T> T getAll(List<K> keys);
-                  }
-                  class A {
-                    void m(Cache<String> cache, List<String> keys) {
-                        String s = cache.get("k");
-                        String t = cache.getAll(keys);
-                    }
-                  }
-                  """
-              )
+                                    interface Cache<K> {
+                                      <T> T get(K key);
+                                      <T> T getAll(List<K> keys);
+                                    }
+                                    class A {
+                                      void m(Cache<String> cache, List<String> keys) {
+                                          String s = cache.get("k");
+                                          String t = cache.getAll(keys);
+                                      }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -521,24 +521,24 @@ class UseVarForObjectTest extends VarBaseTest {
         void genericMethodInheritedFromSuperclass() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  package com.example.app;
+                    java(
+                            """
+                                    package com.example.app;
 
-                  class Base {
-                    <T> T get(int index) {
-                      return null;
-                    }
-                  }
-                  class Sub extends Base {
-                  }
-                  class A {
-                    void m(Sub sub) {
-                        String s = sub.get(0);
-                    }
-                  }
-                  """
-              )
+                                    class Base {
+                                      <T> T get(int index) {
+                                        return null;
+                                      }
+                                    }
+                                    class Sub extends Base {
+                                    }
+                                    class A {
+                                      void m(Sub sub) {
+                                          String s = sub.get(0);
+                                      }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -547,20 +547,20 @@ class UseVarForObjectTest extends VarBaseTest {
         void genericMethodReturningArray() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  package com.example.app;
+                    java(
+                            """
+                                    package com.example.app;
 
-                  class A {
-                    <T, S extends T> S[] method() {
-                      return null;
-                    }
-                    void m() {
-                        String[] strs = method();
-                    }
-                  }
-                  """
-              )
+                                    class A {
+                                      <T, S extends T> S[] method() {
+                                        return null;
+                                      }
+                                      void m() {
+                                          String[] strs = method();
+                                      }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -569,20 +569,20 @@ class UseVarForObjectTest extends VarBaseTest {
         void genericMethodReturningMultiDimensionalArray() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  package com.example.app;
+                    java(
+                            """
+                                    package com.example.app;
 
-                  class A {
-                    <T> T[][] method() {
-                      return null;
-                    }
-                    void m() {
-                        String[][] strs = method();
-                    }
-                  }
-                  """
-              )
+                                    class A {
+                                      <T> T[][] method() {
+                                        return null;
+                                      }
+                                      void m() {
+                                          String[][] strs = method();
+                                      }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -591,20 +591,20 @@ class UseVarForObjectTest extends VarBaseTest {
         void genericMethodShadowingClassTypeParameter() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  package com.example.app;
+                    java(
+                            """
+                                    package com.example.app;
 
-                  class A<T> {
-                    <T> T method() {
-                      return null;
-                    }
-                    void m() {
-                        String s = method();
-                    }
-                  }
-                  """
-              )
+                                    class A<T> {
+                                      <T> T method() {
+                                        return null;
+                                      }
+                                      void m() {
+                                          String s = method();
+                                      }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -613,41 +613,41 @@ class UseVarForObjectTest extends VarBaseTest {
         void genericTypeInStaticMethod() {
             // ATM the recipe skips all static method initialized variables
             rewriteRun(
-              //language=java
-              java(
-                """
-                  package example;
+                    //language=java
+                    java(
+                            """
+                                    package example;
 
-                  class Global {
-                      static <T> T cast(Object o) {
-                          return (T) o;
-                      }
-                  }
-                  class User {
-                      public String test() {
-                          Object o = "Hello";
-                          String string = Global.cast(o); // static method unchanged
-                          return string;
-                      }
-                  }
-                  """,
-                """
-                  package example;
+                                    class Global {
+                                        static <T> T cast(Object o) {
+                                            return (T) o;
+                                        }
+                                    }
+                                    class User {
+                                        public String test() {
+                                            Object o = "Hello";
+                                            String string = Global.cast(o); // static method unchanged
+                                            return string;
+                                        }
+                                    }
+                                    """,
+                            """
+                                    package example;
 
-                  class Global {
-                      static <T> T cast(Object o) {
-                          return (T) o;
-                      }
-                  }
-                  class User {
-                      public String test() {
-                          var o = "Hello";
-                          String string = Global.cast(o); // static method unchanged
-                          return string;
-                      }
-                  }
-                  """
-              )
+                                    class Global {
+                                        static <T> T cast(Object o) {
+                                            return (T) o;
+                                        }
+                                    }
+                                    class User {
+                                        public String test() {
+                                            var o = "Hello";
+                                            String string = Global.cast(o); // static method unchanged
+                                            return string;
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -656,23 +656,23 @@ class UseVarForObjectTest extends VarBaseTest {
         void staticMethod() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  package com.example.app;
+                    java(
+                            """
+                                    package com.example.app;
 
-                  class A {
-                    static class B {
-                        private B() {}
-                        static B newInstance() {
-                            return new B();
-                        }
-                    }
-                    void m() {
-                        B b = B.newInstance();
-                    }
-                  }
-                  """
-              )
+                                    class A {
+                                      static class B {
+                                          private B() {}
+                                          static B newInstance() {
+                                              return new B();
+                                          }
+                                      }
+                                      void m() {
+                                          B b = B.newInstance();
+                                      }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -680,17 +680,17 @@ class UseVarForObjectTest extends VarBaseTest {
         void withTernary() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  package com.example.app;
+                    java(
+                            """
+                                    package com.example.app;
 
-                  class A {
-                    void m() {
-                        String o = true ? "isTrue" : "Test";
-                    }
-                  }
-                  """
-              )
+                                    class A {
+                                      void m() {
+                                          String o = true ? "isTrue" : "Test";
+                                      }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -699,17 +699,17 @@ class UseVarForObjectTest extends VarBaseTest {
         void arrayInitializer() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  package com.example.app;
+                    java(
+                            """
+                                    package com.example.app;
 
-                  class A {
-                    void m() {
-                        String[] dictionary = {"aa", "b", "aba", "ba"};
-                    }
-                  }
-                  """
-              )
+                                    class A {
+                                      void m() {
+                                          String[] dictionary = {"aa", "b", "aba", "ba"};
+                                      }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -717,17 +717,17 @@ class UseVarForObjectTest extends VarBaseTest {
         void fieldInAnonymousSubclass() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  class A {
-                      void m() {
-                          new Object() {
-                              private final Object o1 = new Object();
-                          };
-                      }
-                  }
-                  """
-              )
+                    java(
+                            """
+                                    class A {
+                                        void m() {
+                                            new Object() {
+                                                private final Object o1 = new Object();
+                                            };
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -735,17 +735,17 @@ class UseVarForObjectTest extends VarBaseTest {
         void asParameter() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  package com.example.app;
+                    java(
+                            """
+                                    package com.example.app;
 
-                  class A {
-                    Object m(Object o) {
-                        return o;
-                    }
-                  }
-                  """
-              )
+                                    class A {
+                                      Object m(Object o) {
+                                          return o;
+                                      }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -753,18 +753,18 @@ class UseVarForObjectTest extends VarBaseTest {
         void asField() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  package com.example.app;
+                    java(
+                            """
+                                    package com.example.app;
 
-                  class A {
-                    Object o = new Object();
-                    Object m() {
-                        return o;
-                    }
-                  }
-                  """
-              )
+                                    class A {
+                                      Object o = new Object();
+                                      Object m() {
+                                          return o;
+                                      }
+                                    }
+                                    """
+                    )
             );
         }
     }

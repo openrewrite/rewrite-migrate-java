@@ -60,8 +60,8 @@ public class UpgradeGradleJavaVersion extends Recipe {
                     return tree;
                 }
                 if (path.contains("/") && !source.getMarkers().findFirst(GradleProject.class).isPresent() &&
-                    !source.getMarkers().findFirst(JavaProject.class).isPresent() &&
-                    !source.getMarkers().findFirst(JavaVersion.class).isPresent()) {
+                        !source.getMarkers().findFirst(JavaProject.class).isPresent() &&
+                        !source.getMarkers().findFirst(JavaVersion.class).isPresent()) {
                     return tree;
                 }
                 int target = targetFor(source, version, ctx);
@@ -74,8 +74,8 @@ public class UpgradeGradleJavaVersion extends Recipe {
     static int targetFor(SourceFile source, int requested, ExecutionContext ctx) {
         String path = source.getSourcePath().toString().replace('\\', '/');
         if (path.contains("/") && !source.getMarkers().findFirst(GradleProject.class).isPresent() &&
-            !source.getMarkers().findFirst(JavaProject.class).isPresent() &&
-            !source.getMarkers().findFirst(JavaVersion.class).isPresent()) {
+                !source.getMarkers().findFirst(JavaProject.class).isPresent() &&
+                !source.getMarkers().findFirst(JavaVersion.class).isPresent()) {
             return 8;
         }
         Map<String, String> ownedVersions = ownedPluginVersions(source, ctx);
@@ -114,21 +114,21 @@ public class UpgradeGradleJavaVersion extends Recipe {
         }
         // Check the literal DSL shape before invoking the trait: custom DSLs may have non-string id/version arguments.
         if (!"version".equals(method.getSimpleName()) || method.getArguments().size() != 1 ||
-            !(method.getSelect() instanceof J.MethodInvocation)) {
+                !(method.getSelect() instanceof J.MethodInvocation)) {
             return;
         }
         J.MethodInvocation id = (J.MethodInvocation) method.getSelect();
         if (id.getSelect() != null || !("id".equals(id.getSimpleName()) || "kotlin".equals(id.getSimpleName())) ||
-            id.getArguments().size() != 1 || !(id.getArguments().get(0) instanceof J.Literal) ||
-            !(((J.Literal) id.getArguments().get(0)).getValue() instanceof String)) {
+                id.getArguments().size() != 1 || !(id.getArguments().get(0) instanceof J.Literal) ||
+                !(((J.Literal) id.getArguments().get(0)).getValue() instanceof String)) {
             return;
         }
         if (!(method.getArguments().get(0) instanceof J.Literal) ||
-            !(((J.Literal) method.getArguments().get(0)).getValue() instanceof String)) {
+                !(((J.Literal) method.getArguments().get(0)).getValue() instanceof String)) {
             String pluginId = (String) ((J.Literal) id.getArguments().get(0)).getValue();
             if (("org.jetbrains.kotlin.jvm".equals(pluginId) || "org.jetbrains.kotlin.android".equals(pluginId) ||
-                 "kotlin".equals(id.getSimpleName()) && ("jvm".equals(pluginId) || "android".equals(pluginId))) &&
-                isAppliedDeclaration(declaration)) {
+                    "kotlin".equals(id.getSimpleName()) && ("jvm".equals(pluginId) || "android".equals(pluginId))) &&
+                    isAppliedDeclaration(declaration)) {
                 String compiler = method.getArguments().get(0) instanceof J.Identifier ?
                         ownedVersions.get(((J.Identifier) method.getArguments().get(0)).getSimpleName()) : null;
                 target[0] = Math.min(target[0], supportedTarget(compiler));
@@ -138,7 +138,7 @@ public class UpgradeGradleJavaVersion extends Recipe {
         new GradlePlugin.Matcher().pluginIdPattern("org.jetbrains.kotlin.*").get(declaration)
                 .filter(plugin -> plugin.isApplied() &&
                         ("org.jetbrains.kotlin.jvm".equals(plugin.getPluginId()) ||
-                         "org.jetbrains.kotlin.android".equals(plugin.getPluginId())))
+                                "org.jetbrains.kotlin.android".equals(plugin.getPluginId())))
                 .ifPresent(plugin -> target[0] = Math.min(target[0], supportedTarget(plugin.getVersion())));
     }
 
@@ -154,9 +154,9 @@ public class UpgradeGradleJavaVersion extends Recipe {
             public J.VariableDeclarations.NamedVariable visitVariable(J.VariableDeclarations.NamedVariable variable, ExecutionContext ctx) {
                 declarations.merge(variable.getSimpleName(), 1, Integer::sum);
                 if (topLevelPlugins(getCursor()) &&
-                    getCursor().firstEnclosing(J.ClassDeclaration.class) == null &&
-                    variable.getInitializer() instanceof J.Literal &&
-                    ((J.Literal) variable.getInitializer()).getValue() instanceof String) {
+                        getCursor().firstEnclosing(J.ClassDeclaration.class) == null &&
+                        variable.getInitializer() instanceof J.Literal &&
+                        ((J.Literal) variable.getInitializer()).getValue() instanceof String) {
                     literals.put(variable.getSimpleName(), (String) ((J.Literal) variable.getInitializer()).getValue());
                 }
                 return super.visitVariable(variable, ctx);
@@ -189,10 +189,10 @@ public class UpgradeGradleJavaVersion extends Recipe {
             J.MethodInvocation apply = parent.getValue();
             J.MethodInvocation method = cursor.getValue();
             if ("apply".equals(apply.getSimpleName()) && apply.getSelect() != null &&
-                apply.getSelect().getId().equals(method.getId())) {
+                    apply.getSelect().getId().equals(method.getId())) {
                 // The trait's applied flag belongs to the outer apply invocation, not its inner version/id.
                 if (apply.getArguments().size() != 1 || !(apply.getArguments().get(0) instanceof J.Literal) ||
-                    !(((J.Literal) apply.getArguments().get(0)).getValue() instanceof Boolean)) {
+                        !(((J.Literal) apply.getArguments().get(0)).getValue() instanceof Boolean)) {
                     return null;
                 }
                 return parent;
@@ -204,17 +204,17 @@ public class UpgradeGradleJavaVersion extends Recipe {
     private static boolean isAppliedDeclaration(Cursor cursor) {
         J.MethodInvocation method = cursor.getValue();
         return !"apply".equals(method.getSimpleName()) ||
-               Boolean.TRUE.equals(((J.Literal) method.getArguments().get(0)).getValue());
+                Boolean.TRUE.equals(((J.Literal) method.getArguments().get(0)).getValue());
     }
 
     private static boolean isMainCompiler(J.MethodInvocation method) {
         if (method.getSelect() != null || method.getArguments().size() != 1 ||
-            !(method.getArguments().get(0) instanceof J.Literal)) {
+                !(method.getArguments().get(0) instanceof J.Literal)) {
             return false;
         }
         Object id = ((J.Literal) method.getArguments().get(0)).getValue();
         return "id".equals(method.getSimpleName()) && "org.jetbrains.kotlin.jvm".equals(id) ||
-               "kotlin".equals(method.getSimpleName()) && "jvm".equals(id);
+                "kotlin".equals(method.getSimpleName()) && "jvm".equals(id);
     }
 
     private static boolean topLevelPlugins(Cursor cursor) {

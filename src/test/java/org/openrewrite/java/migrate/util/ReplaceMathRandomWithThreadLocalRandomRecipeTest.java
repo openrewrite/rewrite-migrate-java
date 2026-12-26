@@ -33,25 +33,25 @@ class ReplaceMathRandomWithThreadLocalRandomRecipeTest implements RewriteTest {
     @Test
     void replacesMathRandom() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class Example {
-                  double test() {
-                      return Math.random();
-                  }
-              }
-              """,
-            """
-              import java.util.concurrent.ThreadLocalRandom;
+                //language=java
+                java(
+                        """
+                                class Example {
+                                    double test() {
+                                        return Math.random();
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.concurrent.ThreadLocalRandom;
 
-              class Example {
-                  double test() {
-                      return ThreadLocalRandom.current().nextDouble();
-                  }
-              }
-              """
-          )
+                                class Example {
+                                    double test() {
+                                        return ThreadLocalRandom.current().nextDouble();
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

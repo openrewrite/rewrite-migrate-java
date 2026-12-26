@@ -25,40 +25,40 @@ import static org.openrewrite.maven.Assertions.pomXml;
 
 class LegacyJakartaApiCoordinatesTest implements RewriteTest {
     @CsvSource({
-      "JavaxAnnotationMigrationToJakartaAnnotation,javax.annotation,jsr250-api,1.0,annotation,Resource",
-      "JavaxElToJakartaEl,javax.el,el-api,2.2,el,ExpressionFactory",
-      "JavaxEjbToJakartaEjb,javax.ejb,ejb-api,3.0,ejb,EJB",
-      "JavaxEjbToJakartaEjb,org.jboss.spec.javax.ejb,jboss-ejb-api_3.1_spec,1.0.2.Final,ejb,EJB"
+            "JavaxAnnotationMigrationToJakartaAnnotation,javax.annotation,jsr250-api,1.0,annotation,Resource",
+            "JavaxElToJakartaEl,javax.el,el-api,2.2,el,ExpressionFactory",
+            "JavaxEjbToJakartaEjb,javax.ejb,ejb-api,3.0,ejb,EJB",
+            "JavaxEjbToJakartaEjb,org.jboss.spec.javax.ejb,jboss-ejb-api_3.1_spec,1.0.2.Final,ejb,EJB"
     })
     @ParameterizedTest
     void migratesLegacyApiAndPreservesProvidedScope(String recipe, String group, String artifact,
-                                                   String version, String namespace, String type) {
+                                                    String version, String namespace, String type) {
         rewriteRun(
-          spec -> spec.recipeFromResources("org.openrewrite.java.migrate.jakarta." + recipe),
-          mavenProject("demo",
-            pomXml(
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>com.example</groupId>
-                    <artifactId>demo</artifactId>
-                    <version>1.0</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>%s</groupId>
-                            <artifactId>%s</artifactId>
-                            <version>%s</version>
-                            <scope>provided</scope>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """.formatted(group, artifact, version),
-              spec -> spec.after(pom -> assertThat(pom)
-                .contains("<groupId>jakarta." + namespace + "</groupId>",
-                  "<artifactId>jakarta." + namespace + "-api</artifactId>", "<scope>provided</scope>")
-                .doesNotContain("<artifactId>" + artifact + "</artifactId>", "<scope>compile</scope>").actual())
-            )
-          )
+                spec -> spec.recipeFromResources("org.openrewrite.java.migrate.jakarta." + recipe),
+                mavenProject("demo",
+                        pomXml(
+                                """
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>demo</artifactId>
+                                            <version>1.0</version>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>%s</groupId>
+                                                    <artifactId>%s</artifactId>
+                                                    <version>%s</version>
+                                                    <scope>provided</scope>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """.formatted(group, artifact, version),
+                                spec -> spec.after(pom -> assertThat(pom)
+                                        .contains("<groupId>jakarta." + namespace + "</groupId>",
+                                                "<artifactId>jakarta." + namespace + "-api</artifactId>", "<scope>provided</scope>")
+                                        .doesNotContain("<artifactId>" + artifact + "</artifactId>", "<scope>compile</scope>").actual())
+                        )
+                )
         );
     }
 }

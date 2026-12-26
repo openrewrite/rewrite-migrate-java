@@ -88,8 +88,8 @@ class UpgradeImpsortForJava25Test implements RewriteTest {
     @Test
     void respectsProfileVersionProperty() {
         String before = pom("${impsort.version}", "").replace("<build>", "<profiles><profile><id>future</id><properties><impsort.version>1.14.0</impsort.version></properties><build>")
-          .replace("</build>", "</build></profile></profiles>")
-          .replace("<profiles>", "<properties><impsort.version>1.13.0</impsort.version></properties><profiles>");
+                .replace("</build>", "</build></profile></profiles>")
+                .replace("<profiles>", "<properties><impsort.version>1.13.0</impsort.version></properties><profiles>");
         rewriteRun(pomXml(before));
     }
 
@@ -102,23 +102,23 @@ class UpgradeImpsortForJava25Test implements RewriteTest {
     void preservesUnrelatedPluginDependencies() {
         String before = pom("1.13.0", "").replace("</plugin>", "<dependencies><dependency><groupId>org.ow2.asm</groupId><artifactId>asm</artifactId><version>9.8</version></dependency></dependencies></plugin>");
         rewriteRun(pomXml(before, spec -> spec.after(after -> assertThat(after).contains("<artifactId>asm</artifactId>").contains("<version>9.8</version>")
-                    .contains("<artifactId>javaparser-core</artifactId>").contains("<version>3.28.2</version>").actual())));
+                .contains("<artifactId>javaparser-core</artifactId>").contains("<version>3.28.2</version>").actual())));
     }
 
     @Test
     void profileParserPropertyDoesNotChangeOtherDeclarations() {
         String before = pom("1.13.0", "${parser.version}")
-          .replace("<build>", "<profiles><profile><id>legacy</id><properties><parser.version>3.28.0</parser.version></properties><build>")
-          .replace("</build>", "</build></profile></profiles>")
-          .replace("<profiles>", "<properties><parser.version>3.29.0</parser.version></properties><profiles>");
+                .replace("<build>", "<profiles><profile><id>legacy</id><properties><parser.version>3.28.0</parser.version></properties><build>")
+                .replace("</build>", "</build></profile></profiles>")
+                .replace("<profiles>", "<properties><parser.version>3.29.0</parser.version></properties><profiles>");
         rewriteRun(pomXml(before, spec -> spec.after(after -> assertThat(after).contains("<parser.version>3.29.0</parser.version>").contains("<parser.version>3.28.0</parser.version>")
-                    .contains("<version>3.28.2</version>").actual())));
+                .contains("<version>3.28.2</version>").actual())));
     }
 
     @Test
     void preservesNewerInheritedPluginDependency() {
         String parent = pom("1.13.0", "3.29.0").replace("<artifactId>impsort</artifactId>", "<artifactId>parent</artifactId><packaging>pom</packaging>")
-          .replace("<build>", "<build><pluginManagement>").replace("</build>", "</pluginManagement></build>");
+                .replace("<build>", "<build><pluginManagement>").replace("</build>", "</pluginManagement></build>");
         String child = pom("1.13.0", "").replace("<groupId>peer</groupId>", "<parent><groupId>peer</groupId><artifactId>parent</artifactId><version>1</version></parent>");
         rewriteRun(mavenProject("parent", pomXml(parent), mavenProject("child", pomXml(child))));
     }
@@ -126,16 +126,16 @@ class UpgradeImpsortForJava25Test implements RewriteTest {
     @Test
     void preservesUnresolvedInheritedParserDependency() {
         String parent = pom("1.13.0", "${external.parser.version}").replace("<artifactId>impsort</artifactId>", "<artifactId>parent</artifactId><packaging>pom</packaging>")
-          .replace("<build>", "<build><pluginManagement>").replace("</build>", "</pluginManagement></build>");
+                .replace("<build>", "<build><pluginManagement>").replace("</build>", "</pluginManagement></build>");
         String child = pom("1.13.0", "").replace("<groupId>peer</groupId>", "<parent><groupId>peer</groupId><artifactId>parent</artifactId><version>1</version></parent>");
         rewriteRun(mavenProject("parent", pomXml(parent), mavenProject("child", pomXml(child))));
     }
 
     private static String pom(String pluginVersion, String parserVersion) {
         String dependency = parserVersion.isEmpty() ? "" : "<dependencies><dependency><groupId>com.github.javaparser</groupId>" +
-          "<artifactId>javaparser-core</artifactId><version>" + parserVersion + "</version></dependency></dependencies>";
+                "<artifactId>javaparser-core</artifactId><version>" + parserVersion + "</version></dependency></dependencies>";
         return "<project><modelVersion>4.0.0</modelVersion><groupId>peer</groupId><artifactId>impsort</artifactId><version>1</version>" +
-          "<build><plugins><plugin><groupId>net.revelc.code</groupId><artifactId>impsort-maven-plugin</artifactId><version>" + pluginVersion +
-          "</version>" + dependency + "</plugin></plugins></build></project>";
+                "<build><plugins><plugin><groupId>net.revelc.code</groupId><artifactId>impsort-maven-plugin</artifactId><version>" + pluginVersion +
+                "</version>" + dependency + "</plugin></plugins></build></project>";
     }
 }

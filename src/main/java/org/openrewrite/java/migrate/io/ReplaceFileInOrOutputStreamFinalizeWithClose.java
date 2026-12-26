@@ -46,7 +46,7 @@ public class ReplaceFileInOrOutputStreamFinalizeWithClose extends Recipe {
 
     String description = "Replace invocations of the deprecated `finalize()` method on `FileInputStream` and `FileOutputStream` with `close()`.";
 
-    Set<String> tags = singleton( "JDK-8212050" );
+    Set<String> tags = singleton("JDK-8212050");
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
@@ -60,7 +60,7 @@ public class ReplaceFileInOrOutputStreamFinalizeWithClose extends Recipe {
                             Expression select = mi.getSelect();
                             JavaType type = select != null ? select.getType() : getCursor().firstEnclosingOrThrow(J.ClassDeclaration.class).getType();
                             if (TypeUtils.isAssignableTo(JAVA_IO_FILE_INPUT_STREAM, type) ||
-                                TypeUtils.isAssignableTo(JAVA_IO_FILE_OUTPUT_STREAM, type)) {
+                                    TypeUtils.isAssignableTo(JAVA_IO_FILE_OUTPUT_STREAM, type)) {
                                 return TypeUtils.findDeclaredMethod(TypeUtils.asFullyQualified(type), "close", emptyList())
                                         .map(close -> mi.withName(mi.getName().withSimpleName("close").withType(close)).withMethodType(close))
                                         .orElse(mi);

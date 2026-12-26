@@ -28,7 +28,7 @@ class AddTransientAnnotationToEntityTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "javax.persistence-api-2.2"))
-          .recipe(new AddTransientAnnotationToEntity());
+                .recipe(new AddTransientAnnotationToEntity());
     }
 
     @DocumentExample
@@ -36,46 +36,46 @@ class AddTransientAnnotationToEntityTest implements RewriteTest {
     void addTransient() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import javax.persistence.Entity;
-              import javax.persistence.Id;
+                java(
+                        """
+                                import javax.persistence.Entity;
+                                import javax.persistence.Id;
 
-              @Entity
-              public class EntityA {
-                  @Id
-                  private int id;
+                                @Entity
+                                public class EntityA {
+                                    @Id
+                                    private int id;
 
-                  private EntityB entityReference;
-              }
-              """,
-            """
-              import javax.persistence.Entity;
-              import javax.persistence.Id;
-              import javax.persistence.Transient;
+                                    private EntityB entityReference;
+                                }
+                                """,
+                        """
+                                import javax.persistence.Entity;
+                                import javax.persistence.Id;
+                                import javax.persistence.Transient;
 
-              @Entity
-              public class EntityA {
-                  @Id
-                  private int id;
+                                @Entity
+                                public class EntityA {
+                                    @Id
+                                    private int id;
 
-                  @Transient
-                  private EntityB entityReference;
-              }
-              """
-          ),
-          java(
-            """
-              import javax.persistence.Entity;
-              import javax.persistence.Id;
+                                    @Transient
+                                    private EntityB entityReference;
+                                }
+                                """
+                ),
+                java(
+                        """
+                                import javax.persistence.Entity;
+                                import javax.persistence.Id;
 
-              @Entity
-              public class EntityB {
-                  @Id
-                  private int id;
-              }
-              """
-          )
+                                @Entity
+                                public class EntityB {
+                                    @Id
+                                    private int id;
+                                }
+                                """
+                )
         );
     }
 
@@ -83,33 +83,33 @@ class AddTransientAnnotationToEntityTest implements RewriteTest {
     void ignoreJpaAnnotatedEntity() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import javax.persistence.Entity;
-              import javax.persistence.Id;
+                java(
+                        """
+                                import javax.persistence.Entity;
+                                import javax.persistence.Id;
 
-              @Entity
-              public class EntityA {
-                  @Id
-                  private int id;
+                                @Entity
+                                public class EntityA {
+                                    @Id
+                                    private int id;
 
-                  @Id
-                  private EntityB entityReference;
-              }
-              """
-          ),
-          java(
-            """
-              import javax.persistence.Entity;
-              import javax.persistence.Id;
+                                    @Id
+                                    private EntityB entityReference;
+                                }
+                                """
+                ),
+                java(
+                        """
+                                import javax.persistence.Entity;
+                                import javax.persistence.Id;
 
-              @Entity
-              public class EntityB {
-                  @Id
-                  private int id;
-              }
-              """
-          )
+                                @Entity
+                                public class EntityB {
+                                    @Id
+                                    private int id;
+                                }
+                                """
+                )
         );
     }
 
@@ -117,52 +117,52 @@ class AddTransientAnnotationToEntityTest implements RewriteTest {
     void addTransientOnNonJpaAnnotatedEntity() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import javax.persistence.Entity;
-              import javax.persistence.Id;
+                java(
+                        """
+                                import javax.persistence.Entity;
+                                import javax.persistence.Id;
 
-              import java.lang.annotation.Documented;
+                                import java.lang.annotation.Documented;
 
-              @Entity
-              public class EntityA {
-                  @Id
-                  private int id;
+                                @Entity
+                                public class EntityA {
+                                    @Id
+                                    private int id;
 
-                  @Documented
-                  private EntityB entityReference;
-              }
-              """,
-            """
-              import javax.persistence.Entity;
-              import javax.persistence.Id;
-              import javax.persistence.Transient;
+                                    @Documented
+                                    private EntityB entityReference;
+                                }
+                                """,
+                        """
+                                import javax.persistence.Entity;
+                                import javax.persistence.Id;
+                                import javax.persistence.Transient;
 
-              import java.lang.annotation.Documented;
+                                import java.lang.annotation.Documented;
 
-              @Entity
-              public class EntityA {
-                  @Id
-                  private int id;
+                                @Entity
+                                public class EntityA {
+                                    @Id
+                                    private int id;
 
-                  @Documented
-                  @Transient
-                  private EntityB entityReference;
-              }
-              """
-          ),
-          java(
-            """
-              import javax.persistence.Entity;
-              import javax.persistence.Id;
+                                    @Documented
+                                    @Transient
+                                    private EntityB entityReference;
+                                }
+                                """
+                ),
+                java(
+                        """
+                                import javax.persistence.Entity;
+                                import javax.persistence.Id;
 
-              @Entity
-              public class EntityB {
-                  @Id
-                  private int id;
-              }
-              """
-          )
+                                @Entity
+                                public class EntityB {
+                                    @Id
+                                    private int id;
+                                }
+                                """
+                )
         );
     }
 
@@ -170,30 +170,30 @@ class AddTransientAnnotationToEntityTest implements RewriteTest {
     void ignoreNonEntity() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import javax.persistence.Entity;
-              import javax.persistence.Id;
+                java(
+                        """
+                                import javax.persistence.Entity;
+                                import javax.persistence.Id;
 
-              @Entity
-              public class EntityA {
-                  @Id
-                  private int id;
+                                @Entity
+                                public class EntityA {
+                                    @Id
+                                    private int id;
 
-                  private NotEntityB entityReference;
-              }
-              """
-          ),
-          java(
-            """
-              import javax.persistence.Id;
+                                    private NotEntityB entityReference;
+                                }
+                                """
+                ),
+                java(
+                        """
+                                import javax.persistence.Id;
 
-              public class NotEntityB {
-                  @Id
-                  private int id;
-              }
-              """
-          )
+                                public class NotEntityB {
+                                    @Id
+                                    private int id;
+                                }
+                                """
+                )
         );
     }
 }

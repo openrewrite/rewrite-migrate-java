@@ -30,7 +30,7 @@ class UseListOfTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new UseListOf())
-          .allSources(s -> s.markers(javaVersion(10)));
+                .allSources(s -> s.markers(javaVersion(10)));
     }
 
     @DocumentExample
@@ -38,26 +38,26 @@ class UseListOfTest implements RewriteTest {
     void anonymousArrayListWithAdd() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.ArrayList;
-              import java.util.List;
+                java(
+                        """
+                                import java.util.ArrayList;
+                                import java.util.List;
 
-              class Test {
-                  List<String> l = new ArrayList<>() {{
-                      add("a");
-                      add("b");
-                  }};
-              }
-              """,
-            """
-              import java.util.List;
+                                class Test {
+                                    List<String> l = new ArrayList<>() {{
+                                        add("a");
+                                        add("b");
+                                    }};
+                                }
+                                """,
+                        """
+                                import java.util.List;
 
-              class Test {
-                  List<String> l = List.of("a", "b");
-              }
-              """
-          )
+                                class Test {
+                                    List<String> l = List.of("a", "b");
+                                }
+                                """
+                )
         );
     }
 
@@ -65,31 +65,31 @@ class UseListOfTest implements RewriteTest {
     void anonymousArrayListInMethod() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.ArrayList;
-              import java.util.List;
+                java(
+                        """
+                                import java.util.ArrayList;
+                                import java.util.List;
 
-              class Test {
-                  void foo() {
-                      List<String> l = new ArrayList<>() {{
-                          add("x");
-                          add("y");
-                          add("z");
-                      }};
-                  }
-              }
-              """,
-            """
-              import java.util.List;
+                                class Test {
+                                    void foo() {
+                                        List<String> l = new ArrayList<>() {{
+                                            add("x");
+                                            add("y");
+                                            add("z");
+                                        }};
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.List;
 
-              class Test {
-                  void foo() {
-                      List<String> l = List.of("x", "y", "z");
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void foo() {
+                                        List<String> l = List.of("x", "y", "z");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -97,34 +97,34 @@ class UseListOfTest implements RewriteTest {
     void anonymousArrayListWithNonStringTypes() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.ArrayList;
-              import java.util.List;
+                java(
+                        """
+                                import java.util.ArrayList;
+                                import java.util.List;
 
-              class Test {
-                  private static final String CONST = "constant";
+                                class Test {
+                                    private static final String CONST = "constant";
 
-                  void foo() {
-                      new ArrayList<>() {{
-                          add(CONST);
-                          add("literal");
-                      }};
-                  }
-              }
-              """,
-            """
-              import java.util.List;
+                                    void foo() {
+                                        new ArrayList<>() {{
+                                            add(CONST);
+                                            add("literal");
+                                        }};
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.List;
 
-              class Test {
-                  private static final String CONST = "constant";
+                                class Test {
+                                    private static final String CONST = "constant";
 
-                  void foo() {
-                      List.of(CONST, "literal");
-                  }
-              }
-              """
-          )
+                                    void foo() {
+                                        List.of(CONST, "literal");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -132,25 +132,25 @@ class UseListOfTest implements RewriteTest {
     void singleElement() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.ArrayList;
-              import java.util.List;
+                java(
+                        """
+                                import java.util.ArrayList;
+                                import java.util.List;
 
-              class Test {
-                  List<Integer> l = new ArrayList<>() {{
-                      add(1);
-                  }};
-              }
-              """,
-            """
-              import java.util.List;
+                                class Test {
+                                    List<Integer> l = new ArrayList<>() {{
+                                        add(1);
+                                    }};
+                                }
+                                """,
+                        """
+                                import java.util.List;
 
-              class Test {
-                  List<Integer> l = List.of(1);
-              }
-              """
-          )
+                                class Test {
+                                    List<Integer> l = List.of(1);
+                                }
+                                """
+                )
         );
     }
 
@@ -158,33 +158,33 @@ class UseListOfTest implements RewriteTest {
     void transformsWhenUsedAsMethodArgument() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.ArrayList;
-              import java.util.List;
+                java(
+                        """
+                                import java.util.ArrayList;
+                                import java.util.List;
 
-              class Test {
-                  void process(List<String> list) {}
+                                class Test {
+                                    void process(List<String> list) {}
 
-                  void foo() {
-                      process(new ArrayList<>() {{
-                          add("a");
-                      }});
-                  }
-              }
-              """,
-            """
-              import java.util.List;
+                                    void foo() {
+                                        process(new ArrayList<>() {{
+                                            add("a");
+                                        }});
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.List;
 
-              class Test {
-                  void process(List<String> list) {}
+                                class Test {
+                                    void process(List<String> list) {}
 
-                  void foo() {
-                      process(List.of("a"));
-                  }
-              }
-              """
-          )
+                                    void foo() {
+                                        process(List.of("a"));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -192,34 +192,34 @@ class UseListOfTest implements RewriteTest {
     void prosePreservesCommentsOnAddStatements() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.ArrayList;
-              import java.util.List;
+                java(
+                        """
+                                import java.util.ArrayList;
+                                import java.util.List;
 
-              class Test {
-                  void m() {
-                      List<String> names = new ArrayList<>();
-                      // the boss
-                      names.add("Bob");
-                      names.add("alice");
-                  }
-              }
-              """,
-            """
-              import java.util.ArrayList;
-              import java.util.List;
+                                class Test {
+                                    void m() {
+                                        List<String> names = new ArrayList<>();
+                                        // the boss
+                                        names.add("Bob");
+                                        names.add("alice");
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.ArrayList;
+                                import java.util.List;
 
-              class Test {
-                  void m() {
-                      List<String> names = new ArrayList<>(List.of(
-                              // the boss
-                              "Bob",
-                              "alice"));
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void m() {
+                                        List<String> names = new ArrayList<>(List.of(
+                                                // the boss
+                                                "Bob",
+                                                "alice"));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -228,36 +228,36 @@ class UseListOfTest implements RewriteTest {
         // The mutable-ArrayList output preserves the ability to .add() / .sort() / etc. afterwards.
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.ArrayList;
-              import java.util.List;
+                java(
+                        """
+                                import java.util.ArrayList;
+                                import java.util.List;
 
-              class Test {
-                  void m() {
-                      List<String> names = new ArrayList<>();
-                      names.add("Bob");
-                      names.add("alice");
-                      names.add("Charlie");
-                      names.sort(null);
-                  }
-              }
-              """,
-            """
-              import java.util.ArrayList;
-              import java.util.List;
+                                class Test {
+                                    void m() {
+                                        List<String> names = new ArrayList<>();
+                                        names.add("Bob");
+                                        names.add("alice");
+                                        names.add("Charlie");
+                                        names.sort(null);
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.ArrayList;
+                                import java.util.List;
 
-              class Test {
-                  void m() {
-                      List<String> names = new ArrayList<>(List.of(
-                              "Bob",
-                              "alice",
-                              "Charlie"));
-                      names.sort(null);
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void m() {
+                                        List<String> names = new ArrayList<>(List.of(
+                                                "Bob",
+                                                "alice",
+                                                "Charlie"));
+                                        names.sort(null);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -266,35 +266,35 @@ class UseListOfTest implements RewriteTest {
     void convertLinkedHashSetToUseListOf() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.LinkedHashSet;
-              import java.util.Set;
+                java(
+                        """
+                                import java.util.LinkedHashSet;
+                                import java.util.Set;
 
-              class Test {
-                  void m() {
-                      Set<String> tags = new LinkedHashSet<>();
-                      tags.add("alpha");
-                      tags.add("beta");
-                      tags.add("gamma");
-                  }
-              }
-              """,
-            """
-              import java.util.LinkedHashSet;
-              import java.util.List;
-              import java.util.Set;
+                                class Test {
+                                    void m() {
+                                        Set<String> tags = new LinkedHashSet<>();
+                                        tags.add("alpha");
+                                        tags.add("beta");
+                                        tags.add("gamma");
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.LinkedHashSet;
+                                import java.util.List;
+                                import java.util.Set;
 
-              class Test {
-                  void m() {
-                      Set<String> tags = new LinkedHashSet<>(List.of(
-                              "alpha",
-                              "beta",
-                              "gamma"));
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void m() {
+                                        Set<String> tags = new LinkedHashSet<>(List.of(
+                                                "alpha",
+                                                "beta",
+                                                "gamma"));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -302,33 +302,33 @@ class UseListOfTest implements RewriteTest {
     void proseAddChainOnCollectionDeclaredType() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.ArrayList;
-              import java.util.Collection;
+                java(
+                        """
+                                import java.util.ArrayList;
+                                import java.util.Collection;
 
-              class Test {
-                  void m() {
-                      Collection<String> names = new ArrayList<>();
-                      names.add("Bob");
-                      names.add("alice");
-                  }
-              }
-              """,
-            """
-              import java.util.ArrayList;
-              import java.util.Collection;
-              import java.util.List;
+                                class Test {
+                                    void m() {
+                                        Collection<String> names = new ArrayList<>();
+                                        names.add("Bob");
+                                        names.add("alice");
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.ArrayList;
+                                import java.util.Collection;
+                                import java.util.List;
 
-              class Test {
-                  void m() {
-                      Collection<String> names = new ArrayList<>(List.of(
-                              "Bob",
-                              "alice"));
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void m() {
+                                        Collection<String> names = new ArrayList<>(List.of(
+                                                "Bob",
+                                                "alice"));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -339,19 +339,19 @@ class UseListOfTest implements RewriteTest {
         void doesNotChangeArrayListWithConstructorArgs() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.util.ArrayList;
-                  import java.util.List;
+                    java(
+                            """
+                                    import java.util.ArrayList;
+                                    import java.util.List;
 
-                  class Test {
-                      List<String> existing = List.of("x");
-                      List<String> l = new ArrayList<>(existing) {{
-                          add("a");
-                      }};
-                  }
-                  """
-              )
+                                    class Test {
+                                        List<String> existing = List.of("x");
+                                        List<String> l = new ArrayList<>(existing) {{
+                                            add("a");
+                                        }};
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -359,20 +359,20 @@ class UseListOfTest implements RewriteTest {
         void doesNotChangeWhenContainsNonAddStatements() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.util.ArrayList;
-                  import java.util.List;
+                    java(
+                            """
+                                    import java.util.ArrayList;
+                                    import java.util.List;
 
-                  class Test {
-                      List<String> l = new ArrayList<>() {{
-                          add("a");
-                          System.out.println("debug");
-                          add("b");
-                      }};
-                  }
-                  """
-              )
+                                    class Test {
+                                        List<String> l = new ArrayList<>() {{
+                                            add("a");
+                                            System.out.println("debug");
+                                            add("b");
+                                        }};
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -381,26 +381,26 @@ class UseListOfTest implements RewriteTest {
         void doNotChangeArrayListSubclass() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.util.ArrayList;
+                    java(
+                            """
+                                    import java.util.ArrayList;
 
-                  class Names extends ArrayList<String> {}
-                  """
-              ),
-              java(
-                """
-                  import java.util.List;
+                                    class Names extends ArrayList<String> {}
+                                    """
+                    ),
+                    java(
+                            """
+                                    import java.util.List;
 
-                  class Test {
-                      void m() {
-                          List<String> names = new Names();
-                          names.add("alpha");
-                          names.add("beta");
-                      }
-                  }
-                  """
-              )
+                                    class Test {
+                                        void m() {
+                                            List<String> names = new Names();
+                                            names.add("alpha");
+                                            names.add("beta");
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -409,26 +409,26 @@ class UseListOfTest implements RewriteTest {
         void doNotChangeLinkedHashSetSubclass() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.util.LinkedHashSet;
+                    java(
+                            """
+                                    import java.util.LinkedHashSet;
 
-                  class Tags extends LinkedHashSet<String> {}
-                  """
-              ),
-              java(
-                """
-                  import java.util.Set;
+                                    class Tags extends LinkedHashSet<String> {}
+                                    """
+                    ),
+                    java(
+                            """
+                                    import java.util.Set;
 
-                  class Test {
-                      void m() {
-                          Set<String> tags = new Tags();
-                          tags.add("alpha");
-                          tags.add("beta");
-                      }
-                  }
-                  """
-              )
+                                    class Test {
+                                        void m() {
+                                            Set<String> tags = new Tags();
+                                            tags.add("alpha");
+                                            tags.add("beta");
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -437,20 +437,20 @@ class UseListOfTest implements RewriteTest {
             // A single add is below the threshold — the rewrite would be more noise than benefit.
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.util.ArrayList;
-                  import java.util.List;
+                    java(
+                            """
+                                    import java.util.ArrayList;
+                                    import java.util.List;
 
-                  class Test {
-                      void m() {
-                          List<String> names = new ArrayList<>();
-                          names.add("Bob");
-                          names.sort(null);
-                      }
-                  }
-                  """
-              )
+                                    class Test {
+                                        void m() {
+                                            List<String> names = new ArrayList<>();
+                                            names.add("Bob");
+                                            names.sort(null);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -459,21 +459,21 @@ class UseListOfTest implements RewriteTest {
             // Anything other than a recognised add(x) between the decl and a later add breaks the chain.
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.util.ArrayList;
-                  import java.util.List;
+                    java(
+                            """
+                                    import java.util.ArrayList;
+                                    import java.util.List;
 
-                  class Test {
-                      void m() {
-                          List<String> names = new ArrayList<>();
-                          names.add("Bob");
-                          System.out.println("debug");
-                          names.add("alice");
-                      }
-                  }
-                  """
-              )
+                                    class Test {
+                                        void m() {
+                                            List<String> names = new ArrayList<>();
+                                            names.add("Bob");
+                                            System.out.println("debug");
+                                            names.add("alice");
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -483,20 +483,20 @@ class UseListOfTest implements RewriteTest {
             // Collapsing into List.of(...) would evaluate all args against the pre-add state and break semantics.
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.util.ArrayList;
-                  import java.util.List;
+                    java(
+                            """
+                                    import java.util.ArrayList;
+                                    import java.util.List;
 
-                  class Test {
-                      void m() {
-                          List<String> names = new ArrayList<>();
-                          names.add("first");
-                          names.add("size:" + names.size());
-                      }
-                  }
-                  """
-              )
+                                    class Test {
+                                        void m() {
+                                            List<String> names = new ArrayList<>();
+                                            names.add("first");
+                                            names.add("size:" + names.size());
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -505,20 +505,20 @@ class UseListOfTest implements RewriteTest {
             // List.of(...) rejects null at runtime.
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.util.ArrayList;
-                  import java.util.List;
+                    java(
+                            """
+                                    import java.util.ArrayList;
+                                    import java.util.List;
 
-                  class Test {
-                      void m() {
-                          List<String> names = new ArrayList<>();
-                          names.add("Bob");
-                          names.add(null);
-                      }
-                  }
-                  """
-              )
+                                    class Test {
+                                        void m() {
+                                            List<String> names = new ArrayList<>();
+                                            names.add("Bob");
+                                            names.add(null);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -527,20 +527,20 @@ class UseListOfTest implements RewriteTest {
             // Raw LHS — ParameterizeRawCollection (or hand-edit) should run first.
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.util.ArrayList;
-                  import java.util.List;
+                    java(
+                            """
+                                    import java.util.ArrayList;
+                                    import java.util.List;
 
-                  class Test {
-                      void m() {
-                          List names = new ArrayList();
-                          names.add("Bob");
-                          names.add("alice");
-                      }
-                  }
-                  """
-              )
+                                    class Test {
+                                        void m() {
+                                            List names = new ArrayList();
+                                            names.add("Bob");
+                                            names.add("alice");
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -549,20 +549,20 @@ class UseListOfTest implements RewriteTest {
             // new ArrayList<>(10) has a capacity hint that we'd be silently dropping.
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.util.ArrayList;
-                  import java.util.List;
+                    java(
+                            """
+                                    import java.util.ArrayList;
+                                    import java.util.List;
 
-                  class Test {
-                      void m() {
-                          List<String> names = new ArrayList<>(10);
-                          names.add("Bob");
-                          names.add("alice");
-                      }
-                  }
-                  """
-              )
+                                    class Test {
+                                        void m() {
+                                            List<String> names = new ArrayList<>(10);
+                                            names.add("Bob");
+                                            names.add("alice");
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

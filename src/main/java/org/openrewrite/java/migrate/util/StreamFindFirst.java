@@ -57,7 +57,7 @@ public class StreamFindFirst extends Recipe {
                 }
                 J.MethodInvocation stream = (J.MethodInvocation) optional.getSelect();
                 if (!COLLECTION_STREAM_MATCHER.matches(stream) ||
-                    !TypeUtils.isOfClassType(stream.getSelect().getType(), "java.util.SequencedCollection")) {
+                        !TypeUtils.isOfClassType(stream.getSelect().getType(), "java.util.SequencedCollection")) {
                     return mi;
                 }
                 JavaType.Method methodType = TypeUtils.findDeclaredMethod(TypeUtils.asFullyQualified(stream.getSelect().getType()), "getFirst", emptyList())

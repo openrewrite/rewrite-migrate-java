@@ -34,39 +34,39 @@ class FindInternalJavaxApisTest implements RewriteTest {
     void returnsJavaxApi() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package org.openrewrite;
+                java(
+                        """
+                                package org.openrewrite;
 
-              interface Api {
-                  javax.xml.stream.StreamFilter test();
-              }
-              """
-          ),
-          java(
-            """
-              package org.openrewrite;
+                                interface Api {
+                                    javax.xml.stream.StreamFilter test();
+                                }
+                                """
+                ),
+                java(
+                        """
+                                package org.openrewrite;
 
-              import javax.xml.stream.StreamFilter;
+                                import javax.xml.stream.StreamFilter;
 
-              class Consumer {
-                  void test(Api api) {
-                      StreamFilter sf = api.test();
-                  }
-              }
-              """,
-            """
-              package org.openrewrite;
+                                class Consumer {
+                                    void test(Api api) {
+                                        StreamFilter sf = api.test();
+                                    }
+                                }
+                                """,
+                        """
+                                package org.openrewrite;
 
-              import javax.xml.stream.StreamFilter;
+                                import javax.xml.stream.StreamFilter;
 
-              class Consumer {
-                  void test(Api api) {
-                      StreamFilter sf = /*~~>*/api.test();
-                  }
-              }
-              """
-          )
+                                class Consumer {
+                                    void test(Api api) {
+                                        StreamFilter sf = /*~~>*/api.test();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -74,39 +74,39 @@ class FindInternalJavaxApisTest implements RewriteTest {
     void usesJavaxApiInParameter() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package org.openrewrite;
+                java(
+                        """
+                                package org.openrewrite;
 
-              interface Api {
-                  void test(javax.xml.stream.StreamFilter sf);
-              }
-              """
-          ),
-          java(
-            """
-              package org.openrewrite;
+                                interface Api {
+                                    void test(javax.xml.stream.StreamFilter sf);
+                                }
+                                """
+                ),
+                java(
+                        """
+                                package org.openrewrite;
 
-              import javax.xml.stream.StreamFilter;
+                                import javax.xml.stream.StreamFilter;
 
-              class Consumer {
-                  void test(Api api, StreamFilter sf) {
-                      api.test(sf);
-                  }
-              }
-              """,
-            """
-              package org.openrewrite;
+                                class Consumer {
+                                    void test(Api api, StreamFilter sf) {
+                                        api.test(sf);
+                                    }
+                                }
+                                """,
+                        """
+                                package org.openrewrite;
 
-              import javax.xml.stream.StreamFilter;
+                                import javax.xml.stream.StreamFilter;
 
-              class Consumer {
-                  void test(Api api, StreamFilter sf) {
-                      /*~~>*/api.test(sf);
-                  }
-              }
-              """
-          )
+                                class Consumer {
+                                    void test(Api api, StreamFilter sf) {
+                                        /*~~>*/api.test(sf);
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

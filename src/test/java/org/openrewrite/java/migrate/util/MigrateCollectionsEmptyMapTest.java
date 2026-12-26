@@ -29,7 +29,7 @@ class MigrateCollectionsEmptyMapTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new MigrateCollectionsEmptyMap())
-          .allSources(s -> s.markers(javaVersion(9)));
+                .allSources(s -> s.markers(javaVersion(9)));
     }
 
     @DocumentExample
@@ -37,23 +37,23 @@ class MigrateCollectionsEmptyMapTest implements RewriteTest {
     @Test
     void emptyList() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.*;
+                //language=java
+                java(
+                        """
+                                import java.util.*;
 
-              class Test {
-                  Map<String, String> map = Collections.emptyMap();
-              }
-              """,
-            """
-              import java.util.Map;
+                                class Test {
+                                    Map<String, String> map = Collections.emptyMap();
+                                }
+                                """,
+                        """
+                                import java.util.Map;
 
-              class Test {
-                  Map<String, String> map = Map.of();
-              }
-              """
-          )
+                                class Test {
+                                    Map<String, String> map = Map.of();
+                                }
+                                """
+                )
         );
     }
 
@@ -61,53 +61,53 @@ class MigrateCollectionsEmptyMapTest implements RewriteTest {
     @Test
     void emptyListStaticImport() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.*;
-              import static java.util.Collections.emptyMap;
+                //language=java
+                java(
+                        """
+                                import java.util.*;
+                                import static java.util.Collections.emptyMap;
 
-              class Test {
-                  Map<String, String> map = emptyMap();
-              }
-              """,
-            """
-              import java.util.Map;
+                                class Test {
+                                    Map<String, String> map = emptyMap();
+                                }
+                                """,
+                        """
+                                import java.util.Map;
 
-              class Test {
-                  Map<String, String> map = Map.of();
-              }
-              """
-          )
+                                class Test {
+                                    Map<String, String> map = Map.of();
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void emptyMapAsArgument() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.*;
+                //language=java
+                java(
+                        """
+                                import java.util.*;
 
-              class Test {
-                  void use(Map<String, String> m) {}
-                  void call() {
-                      use(Collections.emptyMap());
-                  }
-              }
-              """,
-            """
-              import java.util.Map;
+                                class Test {
+                                    void use(Map<String, String> m) {}
+                                    void call() {
+                                        use(Collections.emptyMap());
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.Map;
 
-              class Test {
-                  void use(Map<String, String> m) {}
-                  void call() {
-                      use(Map.of());
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void use(Map<String, String> m) {}
+                                    void call() {
+                                        use(Map.of());
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -115,61 +115,61 @@ class MigrateCollectionsEmptyMapTest implements RewriteTest {
     @Test
     void preserveExplicitTypeArgumentsInTernary() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.Collections;
-              import java.util.Map;
+                //language=java
+                java(
+                        """
+                                import java.util.Collections;
+                                import java.util.Map;
 
-              class Main<K, V> {
-                  Map<K, V> get(final Map<K, V> input) {
-                      return input == null ? Collections.<K, V>emptyMap() : input;
-                  }
-              }
-              """,
-            """
-              import java.util.Map;
+                                class Main<K, V> {
+                                    Map<K, V> get(final Map<K, V> input) {
+                                        return input == null ? Collections.<K, V>emptyMap() : input;
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.Map;
 
-              class Main<K, V> {
-                  Map<K, V> get(final Map<K, V> input) {
-                      return input == null ? Map.<K, V>of() : input;
-                  }
-              }
-              """
-          )
+                                class Main<K, V> {
+                                    Map<K, V> get(final Map<K, V> input) {
+                                        return input == null ? Map.<K, V>of() : input;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void emptyMapInSwitchExpression() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.*;
+                //language=java
+                java(
+                        """
+                                import java.util.*;
 
-              class Test {
-                  Map<String, String> get(int i) {
-                      return switch (i) {
-                          case 0 -> Collections.emptyMap();
-                          default -> null;
-                      };
-                  }
-              }
-              """,
-            """
-              import java.util.Map;
+                                class Test {
+                                    Map<String, String> get(int i) {
+                                        return switch (i) {
+                                            case 0 -> Collections.emptyMap();
+                                            default -> null;
+                                        };
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.Map;
 
-              class Test {
-                  Map<String, String> get(int i) {
-                      return switch (i) {
-                          case 0 -> Map.of();
-                          default -> null;
-                      };
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    Map<String, String> get(int i) {
+                                        return switch (i) {
+                                            case 0 -> Map.of();
+                                            default -> null;
+                                        };
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

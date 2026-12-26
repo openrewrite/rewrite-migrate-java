@@ -29,8 +29,8 @@ class NoGuavaIterablesAllTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipeFromResources("org.openrewrite.java.migrate.guava.NoGuavaIterablesAll")
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"));
+                .recipeFromResources("org.openrewrite.java.migrate.guava.NoGuavaIterablesAll")
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"));
     }
 
     @DocumentExample
@@ -38,31 +38,31 @@ class NoGuavaIterablesAllTest implements RewriteTest {
     void replaceIterablesAll() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.Collection;
+                java(
+                        """
+                                import java.util.Collection;
 
-              import com.google.common.base.Predicate;
-              import com.google.common.collect.Iterables;
+                                import com.google.common.base.Predicate;
+                                import com.google.common.collect.Iterables;
 
-              class Test {
-                  boolean test(Collection<String> collection, Predicate<String> aPredicate) {
-                      return Iterables.all(collection, aPredicate);
-                  }
-              }
-              """,
-            """
-              import java.util.Collection;
+                                class Test {
+                                    boolean test(Collection<String> collection, Predicate<String> aPredicate) {
+                                        return Iterables.all(collection, aPredicate);
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.Collection;
 
-              import com.google.common.base.Predicate;
+                                import com.google.common.base.Predicate;
 
-              class Test {
-                  boolean test(Collection<String> collection, Predicate<String> aPredicate) {
-                      return collection.stream().allMatch(aPredicate);
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    boolean test(Collection<String> collection, Predicate<String> aPredicate) {
+                                        return collection.stream().allMatch(aPredicate);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -70,20 +70,20 @@ class NoGuavaIterablesAllTest implements RewriteTest {
     void iterablesAllWithIterable() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.lang.Iterable;
+                java(
+                        """
+                                import java.lang.Iterable;
 
-              import com.google.common.base.Predicate;
-              import com.google.common.collect.Iterables;
+                                import com.google.common.base.Predicate;
+                                import com.google.common.collect.Iterables;
 
-              class Test {
-                  boolean test(Iterable<String> iterable, Predicate<String> aPredicate) {
-                      return Iterables.all(iterable, aPredicate);
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    boolean test(Iterable<String> iterable, Predicate<String> aPredicate) {
+                                        return Iterables.all(iterable, aPredicate);
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

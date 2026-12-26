@@ -29,7 +29,7 @@ class MigrateClassNewInstanceToGetDeclaredConstructorNewInstanceTest implements 
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new MigrateClassNewInstanceToGetDeclaredConstructorNewInstance())
-          .allSources(s -> s.markers(javaVersion(9)));
+                .allSources(s -> s.markers(javaVersion(9)));
     }
 
     @DocumentExample
@@ -37,28 +37,28 @@ class MigrateClassNewInstanceToGetDeclaredConstructorNewInstanceTest implements 
     void methodThrowsThrowable() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package com.abc;
+                java(
+                        """
+                                package com.abc;
 
-              class A {
-                 public void test() throws Throwable {
-                     Class<?> class_ = Class.forName("org.openrewrite.Test");
-                     class_.newInstance();
-                 }
-              }
-              """,
-            """
-              package com.abc;
+                                class A {
+                                   public void test() throws Throwable {
+                                       Class<?> class_ = Class.forName("org.openrewrite.Test");
+                                       class_.newInstance();
+                                   }
+                                }
+                                """,
+                        """
+                                package com.abc;
 
-              class A {
-                 public void test() throws Throwable {
-                     Class<?> class_ = Class.forName("org.openrewrite.Test");
-                     class_.getDeclaredConstructor().newInstance();
-                 }
-              }
-              """
-          )
+                                class A {
+                                   public void test() throws Throwable {
+                                       Class<?> class_ = Class.forName("org.openrewrite.Test");
+                                       class_.getDeclaredConstructor().newInstance();
+                                   }
+                                }
+                                """
+                )
         );
     }
 
@@ -66,18 +66,18 @@ class MigrateClassNewInstanceToGetDeclaredConstructorNewInstanceTest implements 
     void doesNotThrowExceptionOrThrowable() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package com.abc;
+                java(
+                        """
+                                package com.abc;
 
-              class A {
-                 public void test() throws ClassNotFoundException, InstantiationException, IllegalAccessException {
-                     Class<?> class_ = Class.forName("org.openrewrite.Test");
-                     class_.newInstance();
-                 }
-              }
-              """
-          )
+                                class A {
+                                   public void test() throws ClassNotFoundException, InstantiationException, IllegalAccessException {
+                                       Class<?> class_ = Class.forName("org.openrewrite.Test");
+                                       class_.newInstance();
+                                   }
+                                }
+                                """
+                )
         );
     }
 
@@ -85,36 +85,36 @@ class MigrateClassNewInstanceToGetDeclaredConstructorNewInstanceTest implements 
     void tryBlockCatchesException() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package com.abc;
+                java(
+                        """
+                                package com.abc;
 
-              class A {
-                  public void test() {
-                      try {
-                          Class<?> class_ = Class.forName("org.openrewrite.Test");
-                          class_.newInstance();
-                      } catch (Exception ex) {
-                          System.out.println(ex.getMessage());
-                      }
-                  }
-              }
-              """,
-            """
-              package com.abc;
+                                class A {
+                                    public void test() {
+                                        try {
+                                            Class<?> class_ = Class.forName("org.openrewrite.Test");
+                                            class_.newInstance();
+                                        } catch (Exception ex) {
+                                            System.out.println(ex.getMessage());
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                package com.abc;
 
-              class A {
-                  public void test() {
-                      try {
-                          Class<?> class_ = Class.forName("org.openrewrite.Test");
-                          class_.getDeclaredConstructor().newInstance();
-                      } catch (Exception ex) {
-                          System.out.println(ex.getMessage());
-                      }
-                  }
-              }
-              """
-          )
+                                class A {
+                                    public void test() {
+                                        try {
+                                            Class<?> class_ = Class.forName("org.openrewrite.Test");
+                                            class_.getDeclaredConstructor().newInstance();
+                                        } catch (Exception ex) {
+                                            System.out.println(ex.getMessage());
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -122,22 +122,22 @@ class MigrateClassNewInstanceToGetDeclaredConstructorNewInstanceTest implements 
     void newInstanceInCatch() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package com.abc;
+                java(
+                        """
+                                package com.abc;
 
-              class A {
-                  public void test() throws IllegalAccessException, InstantiationException {
-                      try {
-                          System.out.println();
-                      } catch (Exception ex) {
-                          Class<?> class_ = Class.forName("org.openrewrite.Test");
-                          class_.newInstance();
-                      }
-                  }
-              }
-              """
-          )
+                                class A {
+                                    public void test() throws IllegalAccessException, InstantiationException {
+                                        try {
+                                            System.out.println();
+                                        } catch (Exception ex) {
+                                            Class<?> class_ = Class.forName("org.openrewrite.Test");
+                                            class_.newInstance();
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -145,36 +145,36 @@ class MigrateClassNewInstanceToGetDeclaredConstructorNewInstanceTest implements 
     void newInstanceInCatchMethodDeclarationThrowsException() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package com.abc;
+                java(
+                        """
+                                package com.abc;
 
-              class A {
-                  public void test() throws Exception {
-                      try {
-                          System.out.println();
-                      } catch (Exception ex) {
-                          Class<?> class_ = Class.forName("org.openrewrite.Test");
-                          class_.newInstance();
-                      }
-                  }
-              }
-              """,
-            """
-              package com.abc;
+                                class A {
+                                    public void test() throws Exception {
+                                        try {
+                                            System.out.println();
+                                        } catch (Exception ex) {
+                                            Class<?> class_ = Class.forName("org.openrewrite.Test");
+                                            class_.newInstance();
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                package com.abc;
 
-              class A {
-                  public void test() throws Exception {
-                      try {
-                          System.out.println();
-                      } catch (Exception ex) {
-                          Class<?> class_ = Class.forName("org.openrewrite.Test");
-                          class_.getDeclaredConstructor().newInstance();
-                      }
-                  }
-              }
-              """
-          )
+                                class A {
+                                    public void test() throws Exception {
+                                        try {
+                                            System.out.println();
+                                        } catch (Exception ex) {
+                                            Class<?> class_ = Class.forName("org.openrewrite.Test");
+                                            class_.getDeclaredConstructor().newInstance();
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

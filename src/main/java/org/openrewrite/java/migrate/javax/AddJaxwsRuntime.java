@@ -58,14 +58,14 @@ public class AddJaxwsRuntime extends Recipe {
     String displayName = "Use the latest JAX-WS API and runtime for Jakarta EE 8";
 
     String description = "Update build files to use the latest JAX-WS runtime from Jakarta EE 8 to maintain compatibility with " +
-                "Java version 11 or greater. The recipe will add a JAX-WS run-time, in Gradle " +
-                "`compileOnly`+`testImplementation` and Maven `provided` scope, to any project that has a transitive " +
-                "dependency on the JAX-WS API. **The resulting dependencies still use the `javax` namespace, despite " +
-                "the move to the Jakarta artifact**.";
+            "Java version 11 or greater. The recipe will add a JAX-WS run-time, in Gradle " +
+            "`compileOnly`+`testImplementation` and Maven `provided` scope, to any project that has a transitive " +
+            "dependency on the JAX-WS API. **The resulting dependencies still use the `javax` namespace, despite " +
+            "the move to the Jakarta artifact**.";
 
-    Duration estimatedEffortPerOccurrence = Duration.ofMinutes( 30 );
+    Duration estimatedEffortPerOccurrence = Duration.ofMinutes(30);
 
-    Set<String> tags = new HashSet<>( Arrays.asList( "javax", "jakarta", "javaee", "jaxws", "java11" ) );
+    Set<String> tags = new HashSet<>(Arrays.asList("javax", "jakarta", "javaee", "jaxws", "java11"));
 
     @Override
     public List<Recipe> getRecipeList() {
@@ -78,10 +78,10 @@ public class AddJaxwsRuntime extends Recipe {
         String displayName = "Use the latest JAX-WS API and runtime for Jakarta EE 8";
 
         String description = "Update Gradle build files to use the latest JAX-WS runtime from Jakarta EE 8 to maintain compatibility " +
-                    "with Java version 11 or greater. The recipe will add a JAX-WS run-time, in " +
-                    "`compileOnly`+`testImplementation` configurations, to any project that has a transitive dependency " +
-                    "on the JAX-WS API. **The resulting dependencies still use the `javax` namespace, despite the move " +
-                    "to the Jakarta artifact**.";
+                "with Java version 11 or greater. The recipe will add a JAX-WS run-time, in " +
+                "`compileOnly`+`testImplementation` configurations, to any project that has a transitive dependency " +
+                "on the JAX-WS API. **The resulting dependencies still use the `javax` namespace, despite the move " +
+                "to the Jakarta artifact**.";
 
         @Override
         public TreeVisitor<?, ExecutionContext> getVisitor() {
@@ -116,7 +116,7 @@ public class AddJaxwsRuntime extends Recipe {
 
                 private boolean hasApi(@Nullable GradleDependencyConfiguration configuration) {
                     return configuration != null &&
-                           configuration.findResolvedDependency(JAKARTA_JAXWS_API_GROUP, JAKARTA_JAXWS_API_ARTIFACT) != null;
+                            configuration.findResolvedDependency(JAKARTA_JAXWS_API_GROUP, JAKARTA_JAXWS_API_ARTIFACT) != null;
                 }
 
                 private boolean hasProvider(@Nullable GradleDependencyConfiguration configuration) {
@@ -124,7 +124,7 @@ public class AddJaxwsRuntime extends Recipe {
                         return false;
                     }
                     return isJavaxProvider(configuration.findResolvedDependency(SUN_JAXWS_RUNTIME_GROUP, SUN_JAXWS_RUNTIME_ARTIFACT)) ||
-                           isJavaxProvider(configuration.findResolvedDependency("org.apache.cxf", "cxf-rt-frontend-jaxws"));
+                            isJavaxProvider(configuration.findResolvedDependency("org.apache.cxf", "cxf-rt-frontend-jaxws"));
                 }
 
                 private G.CompilationUnit addCustomProviders(G.CompilationUnit g, GradleProject gp, ExecutionContext ctx) {
@@ -276,9 +276,9 @@ public class AddJaxwsRuntime extends Recipe {
         String displayName = "Use the latest JAX-WS API and runtime for Jakarta EE 8";
 
         String description = "Update maven build files to use the latest JAX-WS runtime from Jakarta EE 8 to maintain compatibility " +
-                    "with Java version 11 or greater. The recipe will add a JAX-WS run-time, in `provided` scope, to any project " +
-                    "that has a transitive dependency on the JAX-WS API. **The resulting dependencies still use the `javax` " +
-                    "namespace, despite the move to the Jakarta artifact**.";
+                "with Java version 11 or greater. The recipe will add a JAX-WS run-time, in `provided` scope, to any project " +
+                "that has a transitive dependency on the JAX-WS API. **The resulting dependencies still use the `javax` " +
+                "namespace, despite the move to the Jakarta artifact**.";
 
         @Override
         public TreeVisitor<?, ExecutionContext> getVisitor() {
@@ -347,14 +347,14 @@ public class AddJaxwsRuntime extends Recipe {
 
     private static boolean isJavaxProvider(@Nullable ResolvedDependency dependency) {
         if (dependency == null || StringUtils.isNotEmpty(dependency.getClassifier()) ||
-            dependency.getType() != null && !"jar".equals(dependency.getType()) && !"bundle".equals(dependency.getType())) {
+                dependency.getType() != null && !"jar".equals(dependency.getType()) && !"bundle".equals(dependency.getType())) {
             return false;
         }
         String major = Semver.majorVersion(dependency.getVersion());
         return SUN_JAXWS_RUNTIME_GROUP.equals(dependency.getGroupId()) &&
-               SUN_JAXWS_RUNTIME_ARTIFACT.equals(dependency.getArtifactId()) && "2".equals(major) ||
-               "org.apache.cxf".equals(dependency.getGroupId()) && "cxf-rt-frontend-jaxws".equals(dependency.getArtifactId()) &&
-               ("2".equals(major) || "3".equals(major));
+                SUN_JAXWS_RUNTIME_ARTIFACT.equals(dependency.getArtifactId()) && "2".equals(major) ||
+                "org.apache.cxf".equals(dependency.getGroupId()) && "cxf-rt-frontend-jaxws".equals(dependency.getArtifactId()) &&
+                        ("2".equals(major) || "3".equals(major));
     }
 
     /**
@@ -369,7 +369,7 @@ public class AddJaxwsRuntime extends Recipe {
             }
             Markers markers = ((SourceFile) tree).getMarkers();
             boolean found = markers.findFirst(MavenResolutionResult.class).map(currentMrr -> MavenExecutionContextView.view(ctx).getResolutionResult(currentMrr)).map(FindJakartaNamespaceApi::usesJakartaNamespaceApi).orElse(false) ||
-                            markers.findFirst(GradleProject.class).map(FindJakartaNamespaceApi::usesJakartaNamespaceApi).orElse(false);
+                    markers.findFirst(GradleProject.class).map(FindJakartaNamespaceApi::usesJakartaNamespaceApi).orElse(false);
             return found ? SearchResult.found(tree) : tree;
         }
 
@@ -377,8 +377,8 @@ public class AddJaxwsRuntime extends Recipe {
             for (List<ResolvedDependency> dependencies : mavenModel.getDependencies().values()) {
                 for (ResolvedDependency dependency : dependencies) {
                     if (JAKARTA_JAXWS_API_GROUP.equals(dependency.getGroupId()) &&
-                        JAKARTA_JAXWS_API_ARTIFACT.equals(dependency.getArtifactId()) &&
-                        JAKARTA_NAMESPACE_API.isValid(null, dependency.getVersion())) {
+                            JAKARTA_JAXWS_API_ARTIFACT.equals(dependency.getArtifactId()) &&
+                            JAKARTA_NAMESPACE_API.isValid(null, dependency.getVersion())) {
                         return true;
                     }
                 }

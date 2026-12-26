@@ -42,7 +42,7 @@ public class UpdateAddAnnotatedTypes extends Recipe {
             @Override
             public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
                 if (ADD_ANNOTATED_TYPE.matches(method)) {
-                    return JavaTemplate.apply( "#{any(jakarta.enterprise.inject.spi.AnnotatedType)}, null", updateCursor( method ), method.getCoordinates().replaceArguments(), method.getArguments().get( 0 ) );
+                    return JavaTemplate.apply("#{any(jakarta.enterprise.inject.spi.AnnotatedType)}, null", updateCursor(method), method.getCoordinates().replaceArguments(), method.getArguments().get(0));
                 }
                 return super.visitMethodInvocation(method, ctx);
             }

@@ -36,10 +36,10 @@ public class AddTransientAnnotationToCollections extends Recipe {
     String displayName = "Add `@Transient` to unannotated collection attributes";
 
     String description = "In OpenJPA, attributes that inherit from the `java.util.Collection<E>` interface are not a default " +
-               "persistent type, so these attributes are not persisted unless they are annotated. EclipseLink has a " +
-               "different default behavior and attempts to persist these attributes to the database. To keep the OpenJPA " +
-               "behavior of ignoring unannotated collection attributes, add the `javax.persistence.Transient` annotation " +
-               "to these attributes in EclipseLink.";
+            "persistent type, so these attributes are not persisted unless they are annotated. EclipseLink has a " +
+            "different default behavior and attempts to persist these attributes to the database. To keep the OpenJPA " +
+            "behavior of ignoring unannotated collection attributes, add the `javax.persistence.Transient` annotation " +
+            "to these attributes in EclipseLink.";
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {

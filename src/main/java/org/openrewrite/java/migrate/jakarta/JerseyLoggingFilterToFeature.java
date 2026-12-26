@@ -53,7 +53,7 @@ public class JerseyLoggingFilterToFeature extends Recipe {
                 }
                 J.MethodInvocation registration = (J.MethodInvocation) parent;
                 if ((!JAVAX_REGISTER.matches(registration) && !JAKARTA_REGISTER.matches(registration)) ||
-                    registration.getArguments().get(0) != newClass) {
+                        registration.getArguments().get(0) != newClass) {
                     return n;
                 }
                 maybeRemoveImport("org.glassfish.jersey.filter.LoggingFilter");
@@ -63,8 +63,8 @@ public class JerseyLoggingFilterToFeature extends Recipe {
                         .imports("org.glassfish.jersey.logging.LoggingFeature", "java.util.logging.Level")
                         .javaParser(JavaParser.fromJavaVersion().dependsOn(
                                 "package org.glassfish.jersey.logging; public class LoggingFeature { " +
-                                "public enum Verbosity { PAYLOAD_ANY, HEADERS_ONLY } " +
-                                "public LoggingFeature(java.util.logging.Logger logger, java.util.logging.Level level, Verbosity verbosity, Integer maxEntitySize) {} }"))
+                                        "public enum Verbosity { PAYLOAD_ANY, HEADERS_ONLY } " +
+                                        "public LoggingFeature(java.util.logging.Logger logger, java.util.logging.Level level, Verbosity verbosity, Integer maxEntitySize) {} }"))
                         .build()
                         .apply(getCursor(), n.getCoordinates().replace(), n.getArguments().get(0), n.getArguments().get(1));
             }

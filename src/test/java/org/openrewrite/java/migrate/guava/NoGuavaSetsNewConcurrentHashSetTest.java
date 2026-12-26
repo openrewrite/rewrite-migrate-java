@@ -29,8 +29,8 @@ class NoGuavaSetsNewConcurrentHashSetTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipeFromResources("org.openrewrite.java.migrate.guava.NoGuavaSetsNewConcurrentHashSet")
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"));
+                .recipeFromResources("org.openrewrite.java.migrate.guava.NoGuavaSetsNewConcurrentHashSet")
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"));
     }
 
     @DocumentExample
@@ -38,26 +38,26 @@ class NoGuavaSetsNewConcurrentHashSetTest implements RewriteTest {
     void replaceWithNewConcurrentHashSet() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.collect.*;
+                java(
+                        """
+                                import com.google.common.collect.*;
 
-              import java.util.Set;
+                                import java.util.Set;
 
-              class Test {
-                  Set<Integer> cardinalsWorldSeries = Sets.newConcurrentHashSet();
-              }
-              """,
-            """
-              import java.util.Collections;
-              import java.util.Set;
-              import java.util.concurrent.ConcurrentHashMap;
+                                class Test {
+                                    Set<Integer> cardinalsWorldSeries = Sets.newConcurrentHashSet();
+                                }
+                                """,
+                        """
+                                import java.util.Collections;
+                                import java.util.Set;
+                                import java.util.concurrent.ConcurrentHashMap;
 
-              class Test {
-                  Set<Integer> cardinalsWorldSeries = Collections.newSetFromMap(new ConcurrentHashMap<>());
-              }
-              """
-          )
+                                class Test {
+                                    Set<Integer> cardinalsWorldSeries = Collections.newSetFromMap(new ConcurrentHashMap<>());
+                                }
+                                """
+                )
         );
     }
 }

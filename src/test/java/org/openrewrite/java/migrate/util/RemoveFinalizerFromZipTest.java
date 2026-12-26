@@ -29,7 +29,7 @@ class RemoveFinalizerFromZipTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new RemoveFinalizerFromZip()).allSources(s -> s.markers(javaVersion(12)))
-          .parser(JavaParser.fromJavaVersion().logCompilationWarningsAndErrors(false));
+                .parser(JavaParser.fromJavaVersion().logCompilationWarningsAndErrors(false));
     }
 
     @DocumentExample
@@ -38,24 +38,24 @@ class RemoveFinalizerFromZipTest implements RewriteTest {
         //language=java
         rewriteRun(java(
                 """
-          import java.util.zip.Inflater;
+                        import java.util.zip.Inflater;
 
-          class FooInflater extends Inflater {
-              public void test() {
-                  FooInflater obj = new FooInflater();
-                  obj.finalize();
-              }
-          }
-          """,
+                        class FooInflater extends Inflater {
+                            public void test() {
+                                FooInflater obj = new FooInflater();
+                                obj.finalize();
+                            }
+                        }
+                        """,
                 """
-          import java.util.zip.Inflater;
+                        import java.util.zip.Inflater;
 
-          class FooInflater extends Inflater {
-              public void test() {
-                  FooInflater obj = new FooInflater();
-              }
-          }
-          """));
+                        class FooInflater extends Inflater {
+                            public void test() {
+                                FooInflater obj = new FooInflater();
+                            }
+                        }
+                        """));
     }
 
     @Test
@@ -63,22 +63,22 @@ class RemoveFinalizerFromZipTest implements RewriteTest {
         //language=java
         rewriteRun(java(
                 """
-          import java.util.zip.Inflater;
+                        import java.util.zip.Inflater;
 
-          class FooBar extends Inflater {
-              public void test() {
-                  finalize();
-              }
-          }
-          """,
+                        class FooBar extends Inflater {
+                            public void test() {
+                                finalize();
+                            }
+                        }
+                        """,
                 """
-          import java.util.zip.Inflater;
+                        import java.util.zip.Inflater;
 
-          class FooBar extends Inflater {
-              public void test() {
-              }
-          }
-          """));
+                        class FooBar extends Inflater {
+                            public void test() {
+                            }
+                        }
+                        """));
     }
 
     @Test
@@ -86,22 +86,22 @@ class RemoveFinalizerFromZipTest implements RewriteTest {
         //language=java
         rewriteRun(java(
                 """
-          import java.util.zip.Inflater;
+                        import java.util.zip.Inflater;
 
-          class FooBar extends Inflater {
-              public void test() {
-                  this.finalize();
-              }
-          }
-          """,
+                        class FooBar extends Inflater {
+                            public void test() {
+                                this.finalize();
+                            }
+                        }
+                        """,
                 """
-          import java.util.zip.Inflater;
+                        import java.util.zip.Inflater;
 
-          class FooBar extends Inflater {
-              public void test() {
-              }
-          }
-          """));
+                        class FooBar extends Inflater {
+                            public void test() {
+                            }
+                        }
+                        """));
     }
 
     @Test
@@ -109,23 +109,23 @@ class RemoveFinalizerFromZipTest implements RewriteTest {
         //language=java
         rewriteRun(java(
                 """
-          import java.util.zip.Inflater;
+                        import java.util.zip.Inflater;
 
-          class FooBar extends Inflater {
-              public void test() {
-                  new FooBar().finalize();
-              }
-          }
-          """,
+                        class FooBar extends Inflater {
+                            public void test() {
+                                new FooBar().finalize();
+                            }
+                        }
+                        """,
                 """
-          import java.util.zip.Inflater;
+                        import java.util.zip.Inflater;
 
-          class FooBar extends Inflater {
-              public void test() {
-                  new FooBar();
-              }
-          }
-          """));
+                        class FooBar extends Inflater {
+                            public void test() {
+                                new FooBar();
+                            }
+                        }
+                        """));
     }
 
     @Test
@@ -133,24 +133,24 @@ class RemoveFinalizerFromZipTest implements RewriteTest {
         //language=java
         rewriteRun(java(
                 """
-          import java.util.zip.Deflater;
+                        import java.util.zip.Deflater;
 
-          class FooBar extends Deflater {
-              public void test() {
-                  FooBar obj = new FooBar();
-                  obj.finalize();
-              }
-          }
-          """,
+                        class FooBar extends Deflater {
+                            public void test() {
+                                FooBar obj = new FooBar();
+                                obj.finalize();
+                            }
+                        }
+                        """,
                 """
-          import java.util.zip.Deflater;
+                        import java.util.zip.Deflater;
 
-          class FooBar extends Deflater {
-              public void test() {
-                  FooBar obj = new FooBar();
-              }
-          }
-          """));
+                        class FooBar extends Deflater {
+                            public void test() {
+                                FooBar obj = new FooBar();
+                            }
+                        }
+                        """));
     }
 
     @Test
@@ -158,30 +158,30 @@ class RemoveFinalizerFromZipTest implements RewriteTest {
         //language=java
         rewriteRun(java(
                 """
-          import java.util.zip.ZipFile;
+                        import java.util.zip.ZipFile;
 
-          class FooBar extends ZipFile {
-              FooBar(){
-                  super("");
-              }
-              public void test() {
-                  FooBar obj = new FooBar();
-                  obj.finalize();
-              }
-          }
-          """,
+                        class FooBar extends ZipFile {
+                            FooBar(){
+                                super("");
+                            }
+                            public void test() {
+                                FooBar obj = new FooBar();
+                                obj.finalize();
+                            }
+                        }
+                        """,
                 """
-          import java.util.zip.ZipFile;
+                        import java.util.zip.ZipFile;
 
-          class FooBar extends ZipFile {
-              FooBar(){
-                  super("");
-              }
-              public void test() {
-                  FooBar obj = new FooBar();
-              }
-          }
-          """));
+                        class FooBar extends ZipFile {
+                            FooBar(){
+                                super("");
+                            }
+                            public void test() {
+                                FooBar obj = new FooBar();
+                            }
+                        }
+                        """));
     }
 
     @Nested
@@ -192,14 +192,14 @@ class RemoveFinalizerFromZipTest implements RewriteTest {
             //language=java
             rewriteRun(java(
                     """
-              import java.util.zip.Inflater;
+                            import java.util.zip.Inflater;
 
-              class FooBar extends Inflater {
-                  public void test() {
-                      new Object().finalize();
-                  }
-              }
-              """));
+                            class FooBar extends Inflater {
+                                public void test() {
+                                    new Object().finalize();
+                                }
+                            }
+                            """));
         }
 
         @Test
@@ -207,14 +207,14 @@ class RemoveFinalizerFromZipTest implements RewriteTest {
             //language=java
             rewriteRun(java(
                     """
-              import java.util.zip.Inflater;
+                            import java.util.zip.Inflater;
 
-              class FooBar extends Inflater {
-                  public void test() {
-                      FooBar obj = new FooBar();
-                  }
-              }
-              """));
+                            class FooBar extends Inflater {
+                                public void test() {
+                                    FooBar obj = new FooBar();
+                                }
+                            }
+                            """));
         }
 
         @Test
@@ -222,14 +222,14 @@ class RemoveFinalizerFromZipTest implements RewriteTest {
             //language=java
             rewriteRun(java(
                     """
-              import java.util.zip.Deflater;
+                            import java.util.zip.Deflater;
 
-              class FooBar extends Deflater {
-                  public void test() {
-                      FooBar obj = new FooBar();
-                  }
-              }
-              """));
+                            class FooBar extends Deflater {
+                                public void test() {
+                                    FooBar obj = new FooBar();
+                                }
+                            }
+                            """));
         }
 
         @Test
@@ -237,17 +237,17 @@ class RemoveFinalizerFromZipTest implements RewriteTest {
             //language=java
             rewriteRun(java(
                     """
-              import java.util.zip.ZipFile;
+                            import java.util.zip.ZipFile;
 
-              class FooBar extends ZipFile {
-                  FooBar(){
-                      super("");
-                  }
-                  public void test() {
-                      FooBar obj = new FooBar();
-                  }
-              }
-              """));
+                            class FooBar extends ZipFile {
+                                FooBar(){
+                                    super("");
+                                }
+                                public void test() {
+                                    FooBar obj = new FooBar();
+                                }
+                            }
+                            """));
         }
 
         @Test
@@ -255,12 +255,12 @@ class RemoveFinalizerFromZipTest implements RewriteTest {
             //language=java
             rewriteRun(java(
                     """
-              class FooBar {
-                  public void test() {
-                      new Object().finalize();
-                  }
-              }
-              """));
+                            class FooBar {
+                                public void test() {
+                                    new Object().finalize();
+                                }
+                            }
+                            """));
         }
 
         @Test
@@ -268,29 +268,29 @@ class RemoveFinalizerFromZipTest implements RewriteTest {
             //language=java
             rewriteRun(java(
                     """
-              class FooBar {
-                  public void test() {
-                      finalize();
-                  }
-              }
-              """));
+                            class FooBar {
+                                public void test() {
+                                    finalize();
+                                }
+                            }
+                            """));
         }
 
         @Test
         void noChangeOnJava11() {
             //language=java
             rewriteRun(version(java("""
-              import java.util.zip.ZipFile;
+                    import java.util.zip.ZipFile;
 
-              class FooBar extends ZipFile {
-                  FooBar(){
-                      super("");
-                  }
-                  public void test() {
-                      finalize();
-                  }
-              }
-              """), 11));
+                    class FooBar extends ZipFile {
+                        FooBar(){
+                            super("");
+                        }
+                        public void test() {
+                            finalize();
+                        }
+                    }
+                    """), 11));
         }
     }
 }

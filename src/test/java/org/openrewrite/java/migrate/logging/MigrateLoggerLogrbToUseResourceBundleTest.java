@@ -35,37 +35,37 @@ class MigrateLoggerLogrbToUseResourceBundleTest implements RewriteTest {
     void logrbToLogrbResourceBundle() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package org.openrewrite.example;
+                java(
+                        """
+                                package org.openrewrite.example;
 
-              import java.util.logging.Level;
-              import java.util.logging.Logger;
+                                import java.util.logging.Level;
+                                import java.util.logging.Logger;
 
-              public class Test {
-                  Logger logger = Logger.getLogger("myLogger");
+                                public class Test {
+                                    Logger logger = Logger.getLogger("myLogger");
 
-                  public void method() {
-                      logger.logrb(Level.parse("0"), "sourceClass", "sourceMethod", "bundleName", "msg");
-                  }
-              }
-              """,
-            """
-              package org.openrewrite.example;
+                                    public void method() {
+                                        logger.logrb(Level.parse("0"), "sourceClass", "sourceMethod", "bundleName", "msg");
+                                    }
+                                }
+                                """,
+                        """
+                                package org.openrewrite.example;
 
-              import java.util.ResourceBundle;
-              import java.util.logging.Level;
-              import java.util.logging.Logger;
+                                import java.util.ResourceBundle;
+                                import java.util.logging.Level;
+                                import java.util.logging.Logger;
 
-              public class Test {
-                  Logger logger = Logger.getLogger("myLogger");
+                                public class Test {
+                                    Logger logger = Logger.getLogger("myLogger");
 
-                  public void method() {
-                      logger.logrb(Level.parse("0"), "sourceClass", "sourceMethod", ResourceBundle.getBundle("bundleName"), "msg");
-                  }
-              }
-              """
-          )
+                                    public void method() {
+                                        logger.logrb(Level.parse("0"), "sourceClass", "sourceMethod", ResourceBundle.getBundle("bundleName"), "msg");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -73,37 +73,37 @@ class MigrateLoggerLogrbToUseResourceBundleTest implements RewriteTest {
     void logrbToLogrbResourceBundleWithTrailingObject() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package org.openrewrite.example;
+                java(
+                        """
+                                package org.openrewrite.example;
 
-              import java.util.logging.Level;
-              import java.util.logging.Logger;
+                                import java.util.logging.Level;
+                                import java.util.logging.Logger;
 
-              public class Test {
-                  Logger logger = Logger.getLogger("myLogger");
+                                public class Test {
+                                    Logger logger = Logger.getLogger("myLogger");
 
-                  public void method() {
-                      logger.logrb(Level.parse("0"), "sourceClass", "sourceMethod", "bundleName", "msg", new Object());
-                  }
-              }
-              """,
-            """
-              package org.openrewrite.example;
+                                    public void method() {
+                                        logger.logrb(Level.parse("0"), "sourceClass", "sourceMethod", "bundleName", "msg", new Object());
+                                    }
+                                }
+                                """,
+                        """
+                                package org.openrewrite.example;
 
-              import java.util.ResourceBundle;
-              import java.util.logging.Level;
-              import java.util.logging.Logger;
+                                import java.util.ResourceBundle;
+                                import java.util.logging.Level;
+                                import java.util.logging.Logger;
 
-              public class Test {
-                  Logger logger = Logger.getLogger("myLogger");
+                                public class Test {
+                                    Logger logger = Logger.getLogger("myLogger");
 
-                  public void method() {
-                      logger.logrb(Level.parse("0"), "sourceClass", "sourceMethod", ResourceBundle.getBundle("bundleName"), "msg", new Object());
-                  }
-              }
-              """
-          )
+                                    public void method() {
+                                        logger.logrb(Level.parse("0"), "sourceClass", "sourceMethod", ResourceBundle.getBundle("bundleName"), "msg", new Object());
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -111,39 +111,39 @@ class MigrateLoggerLogrbToUseResourceBundleTest implements RewriteTest {
     void logrbToLogrbResourceBundleWithTrailingObjectVarargs() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package org.openrewrite.example;
+                java(
+                        """
+                                package org.openrewrite.example;
 
-              import java.util.logging.Level;
-              import java.util.logging.Logger;
+                                import java.util.logging.Level;
+                                import java.util.logging.Logger;
 
-              public class Test {
-                  Logger logger = Logger.getLogger("myLogger");
+                                public class Test {
+                                    Logger logger = Logger.getLogger("myLogger");
 
-                  public void method() {
-                      Object[] objects = new Object[]{};
-                      logger.logrb(Level.parse("0"), "sourceClass", "sourceMethod", "bundleName", "msg", objects);
-                  }
-              }
-              """,
-            """
-              package org.openrewrite.example;
+                                    public void method() {
+                                        Object[] objects = new Object[]{};
+                                        logger.logrb(Level.parse("0"), "sourceClass", "sourceMethod", "bundleName", "msg", objects);
+                                    }
+                                }
+                                """,
+                        """
+                                package org.openrewrite.example;
 
-              import java.util.ResourceBundle;
-              import java.util.logging.Level;
-              import java.util.logging.Logger;
+                                import java.util.ResourceBundle;
+                                import java.util.logging.Level;
+                                import java.util.logging.Logger;
 
-              public class Test {
-                  Logger logger = Logger.getLogger("myLogger");
+                                public class Test {
+                                    Logger logger = Logger.getLogger("myLogger");
 
-                  public void method() {
-                      Object[] objects = new Object[]{};
-                      logger.logrb(Level.parse("0"), "sourceClass", "sourceMethod", ResourceBundle.getBundle("bundleName"), "msg", objects);
-                  }
-              }
-              """
-          )
+                                    public void method() {
+                                        Object[] objects = new Object[]{};
+                                        logger.logrb(Level.parse("0"), "sourceClass", "sourceMethod", ResourceBundle.getBundle("bundleName"), "msg", objects);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -151,37 +151,37 @@ class MigrateLoggerLogrbToUseResourceBundleTest implements RewriteTest {
     void logrbToLogrbResourceBundleWithTrailingThrowable() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package org.openrewrite.example;
+                java(
+                        """
+                                package org.openrewrite.example;
 
-              import java.util.logging.Level;
-              import java.util.logging.Logger;
+                                import java.util.logging.Level;
+                                import java.util.logging.Logger;
 
-              public class Test {
-                  Logger logger = Logger.getLogger("myLogger");
+                                public class Test {
+                                    Logger logger = Logger.getLogger("myLogger");
 
-                  public void method() {
-                      logger.logrb(Level.parse("0"), "sourceClass", "sourceMethod", "bundleName", "msg", new Exception());
-                  }
-              }
-              """,
-            """
-              package org.openrewrite.example;
+                                    public void method() {
+                                        logger.logrb(Level.parse("0"), "sourceClass", "sourceMethod", "bundleName", "msg", new Exception());
+                                    }
+                                }
+                                """,
+                        """
+                                package org.openrewrite.example;
 
-              import java.util.ResourceBundle;
-              import java.util.logging.Level;
-              import java.util.logging.Logger;
+                                import java.util.ResourceBundle;
+                                import java.util.logging.Level;
+                                import java.util.logging.Logger;
 
-              public class Test {
-                  Logger logger = Logger.getLogger("myLogger");
+                                public class Test {
+                                    Logger logger = Logger.getLogger("myLogger");
 
-                  public void method() {
-                      logger.logrb(Level.parse("0"), "sourceClass", "sourceMethod", ResourceBundle.getBundle("bundleName"), "msg", new Exception());
-                  }
-              }
-              """
-          )
+                                    public void method() {
+                                        logger.logrb(Level.parse("0"), "sourceClass", "sourceMethod", ResourceBundle.getBundle("bundleName"), "msg", new Exception());
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

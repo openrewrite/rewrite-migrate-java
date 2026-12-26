@@ -35,16 +35,16 @@ class UpdateXJCBindingsToJakartaEE implements RewriteTest {
     @Test
     void noMigrate() {
         rewriteRun(
-          xml(
-            //language=xml
-            """
-              <?xml version="1.0" encoding="UTF-8"?>
-              <jxb:bindings version="3.0"
-                            xmlns:jxb="https://jakarta.ee/xml/ns/jaxb"
-                            xmlns:xs="http://www.w3.org/2001/XMLSchema">
-              </jxb:bindings>
-              """
-          )
+                xml(
+                        //language=xml
+                        """
+                                <?xml version="1.0" encoding="UTF-8"?>
+                                <jxb:bindings version="3.0"
+                                              xmlns:jxb="https://jakarta.ee/xml/ns/jaxb"
+                                              xmlns:xs="http://www.w3.org/2001/XMLSchema">
+                                </jxb:bindings>
+                                """
+                )
         );
     }
 
@@ -52,17 +52,17 @@ class UpdateXJCBindingsToJakartaEE implements RewriteTest {
     @Test
     void noMigrateIBMFiles() {
         rewriteRun(
-          //language=xml
-          xml(
-            """
-              <?xml version="1.0" encoding="UTF-8"?>
-              <jxb:bindings version="1.0"
-                            xmlns:jxb="http://java.sun.com/xml/ns/jaxb"
-                            xmlns:xs="http://www.w3.org/2001/XMLSchema"
-                            xmlns:ibm="http://websphere.ibm.com/xml/ns/javaee">
-              </jxb:bindings>
-              """
-          )
+                //language=xml
+                xml(
+                        """
+                                <?xml version="1.0" encoding="UTF-8"?>
+                                <jxb:bindings version="1.0"
+                                              xmlns:jxb="http://java.sun.com/xml/ns/jaxb"
+                                              xmlns:xs="http://www.w3.org/2001/XMLSchema"
+                                              xmlns:ibm="http://websphere.ibm.com/xml/ns/javaee">
+                                </jxb:bindings>
+                                """
+                )
         );
     }
 
@@ -73,45 +73,46 @@ class UpdateXJCBindingsToJakartaEE implements RewriteTest {
         @Test
         void both() {
             rewriteRun(
-              //language=xml
-              xml(
-                """
-                  <?xml version="1.0" encoding="UTF-8"?>
-                  <jxb:bindings version="1.0"
-                                xmlns:jxb="http://java.sun.com/xml/ns/jaxb"
-                                xmlns:xs="http://www.w3.org/2001/XMLSchema">
-                  </jxb:bindings>
-                  """,
-                """
-                  <?xml version="1.0" encoding="UTF-8"?>
-                  <jxb:bindings version="3.0"
-                                xmlns:jxb="https://jakarta.ee/xml/ns/jaxb"
-                                xmlns:xs="http://www.w3.org/2001/XMLSchema">
-                  </jxb:bindings>
-                  """
-              )
+                    //language=xml
+                    xml(
+                            """
+                                    <?xml version="1.0" encoding="UTF-8"?>
+                                    <jxb:bindings version="1.0"
+                                                  xmlns:jxb="http://java.sun.com/xml/ns/jaxb"
+                                                  xmlns:xs="http://www.w3.org/2001/XMLSchema">
+                                    </jxb:bindings>
+                                    """,
+                            """
+                                    <?xml version="1.0" encoding="UTF-8"?>
+                                    <jxb:bindings version="3.0"
+                                                  xmlns:jxb="https://jakarta.ee/xml/ns/jaxb"
+                                                  xmlns:xs="http://www.w3.org/2001/XMLSchema">
+                                    </jxb:bindings>
+                                    """
+                    )
             );
         }
+
         @Test
         void version() {
             rewriteRun(
-              //language=xml
-              xml(
-                """
-                  <?xml version="1.0" encoding="UTF-8"?>
-                  <jxb:bindings version="1.0"
-                                xmlns:jxb="https://jakarta.ee/xml/ns/jaxb"
-                                xmlns:xs="http://www.w3.org/2001/XMLSchema">
-                  </jxb:bindings>
-                  """,
-                """
-                  <?xml version="1.0" encoding="UTF-8"?>
-                  <jxb:bindings version="3.0"
-                                xmlns:jxb="https://jakarta.ee/xml/ns/jaxb"
-                                xmlns:xs="http://www.w3.org/2001/XMLSchema">
-                  </jxb:bindings>
-                  """
-              )
+                    //language=xml
+                    xml(
+                            """
+                                    <?xml version="1.0" encoding="UTF-8"?>
+                                    <jxb:bindings version="1.0"
+                                                  xmlns:jxb="https://jakarta.ee/xml/ns/jaxb"
+                                                  xmlns:xs="http://www.w3.org/2001/XMLSchema">
+                                    </jxb:bindings>
+                                    """,
+                            """
+                                    <?xml version="1.0" encoding="UTF-8"?>
+                                    <jxb:bindings version="3.0"
+                                                  xmlns:jxb="https://jakarta.ee/xml/ns/jaxb"
+                                                  xmlns:xs="http://www.w3.org/2001/XMLSchema">
+                                    </jxb:bindings>
+                                    """
+                    )
             );
         }
 
@@ -120,46 +121,46 @@ class UpdateXJCBindingsToJakartaEE implements RewriteTest {
         @ValueSource(strings = {"2.0", "2.1", "2.2"})
         void versionTwoX(String oldVersion) {
             rewriteRun(
-              //language=xml
-              xml(
-                """
-                  <?xml version="1.0" encoding="UTF-8"?>
-                  <jxb:bindings version="%s"
-                                xmlns:jxb="http://java.sun.com/xml/ns/jaxb"
-                                xmlns:xs="http://www.w3.org/2001/XMLSchema">
-                  </jxb:bindings>
-                  """.formatted(oldVersion),
-                """
-                  <?xml version="1.0" encoding="UTF-8"?>
-                  <jxb:bindings version="3.0"
-                                xmlns:jxb="https://jakarta.ee/xml/ns/jaxb"
-                                xmlns:xs="http://www.w3.org/2001/XMLSchema">
-                  </jxb:bindings>
-                  """
-              )
+                    //language=xml
+                    xml(
+                            """
+                                    <?xml version="1.0" encoding="UTF-8"?>
+                                    <jxb:bindings version="%s"
+                                                  xmlns:jxb="http://java.sun.com/xml/ns/jaxb"
+                                                  xmlns:xs="http://www.w3.org/2001/XMLSchema">
+                                    </jxb:bindings>
+                                    """.formatted(oldVersion),
+                            """
+                                    <?xml version="1.0" encoding="UTF-8"?>
+                                    <jxb:bindings version="3.0"
+                                                  xmlns:jxb="https://jakarta.ee/xml/ns/jaxb"
+                                                  xmlns:xs="http://www.w3.org/2001/XMLSchema">
+                                    </jxb:bindings>
+                                    """
+                    )
             );
         }
 
         @Test
         void namespace() {
             rewriteRun(
-              //language=xml
-              xml(
-                """
-                  <?xml version="1.0" encoding="UTF-8"?>
-                  <jxb:bindings version="3.0"
-                                xmlns:jxb="http://java.sun.com/xml/ns/jaxb"
-                                xmlns:xs="http://www.w3.org/2001/XMLSchema">
-                  </jxb:bindings>
-                  """,
-                """
-                  <?xml version="1.0" encoding="UTF-8"?>
-                  <jxb:bindings version="3.0"
-                                xmlns:jxb="https://jakarta.ee/xml/ns/jaxb"
-                                xmlns:xs="http://www.w3.org/2001/XMLSchema">
-                  </jxb:bindings>
-                  """
-              )
+                    //language=xml
+                    xml(
+                            """
+                                    <?xml version="1.0" encoding="UTF-8"?>
+                                    <jxb:bindings version="3.0"
+                                                  xmlns:jxb="http://java.sun.com/xml/ns/jaxb"
+                                                  xmlns:xs="http://www.w3.org/2001/XMLSchema">
+                                    </jxb:bindings>
+                                    """,
+                            """
+                                    <?xml version="1.0" encoding="UTF-8"?>
+                                    <jxb:bindings version="3.0"
+                                                  xmlns:jxb="https://jakarta.ee/xml/ns/jaxb"
+                                                  xmlns:xs="http://www.w3.org/2001/XMLSchema">
+                                    </jxb:bindings>
+                                    """
+                    )
             );
         }
     }

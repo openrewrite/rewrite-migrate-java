@@ -29,8 +29,8 @@ class NoGuavaSetsNewLinkedHashSetTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipeFromResources("org.openrewrite.java.migrate.guava.NoGuavaSetsNewLinkedHashSet")
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"));
+                .recipeFromResources("org.openrewrite.java.migrate.guava.NoGuavaSetsNewLinkedHashSet")
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"));
     }
 
     @DocumentExample
@@ -38,25 +38,25 @@ class NoGuavaSetsNewLinkedHashSetTest implements RewriteTest {
     void replaceWithNewLinkedHashSet() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.collect.*;
+                java(
+                        """
+                                import com.google.common.collect.*;
 
-              import java.util.Set;
+                                import java.util.Set;
 
-              class Test {
-                  Set<Integer> cardinalsWorldSeries = Sets.newLinkedHashSet();
-              }
-              """,
-            """
-              import java.util.LinkedHashSet;
-              import java.util.Set;
+                                class Test {
+                                    Set<Integer> cardinalsWorldSeries = Sets.newLinkedHashSet();
+                                }
+                                """,
+                        """
+                                import java.util.LinkedHashSet;
+                                import java.util.Set;
 
-              class Test {
-                  Set<Integer> cardinalsWorldSeries = new LinkedHashSet<>();
-              }
-              """
-          )
+                                class Test {
+                                    Set<Integer> cardinalsWorldSeries = new LinkedHashSet<>();
+                                }
+                                """
+                )
         );
     }
 
@@ -64,29 +64,29 @@ class NoGuavaSetsNewLinkedHashSetTest implements RewriteTest {
     void replaceWithNewLinkedHashSetCollection() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.collect.*;
+                java(
+                        """
+                                import com.google.common.collect.*;
 
-              import java.util.Collections;
-              import java.util.Set;
+                                import java.util.Collections;
+                                import java.util.Set;
 
-              class Test {
-                  Set<Integer> l = Collections.emptySet();
-                  Set<Integer> cardinalsWorldSeries = Sets.newLinkedHashSet(l);
-              }
-              """,
-            """
-              import java.util.Collections;
-              import java.util.LinkedHashSet;
-              import java.util.Set;
+                                class Test {
+                                    Set<Integer> l = Collections.emptySet();
+                                    Set<Integer> cardinalsWorldSeries = Sets.newLinkedHashSet(l);
+                                }
+                                """,
+                        """
+                                import java.util.Collections;
+                                import java.util.LinkedHashSet;
+                                import java.util.Set;
 
-              class Test {
-                  Set<Integer> l = Collections.emptySet();
-                  Set<Integer> cardinalsWorldSeries = new LinkedHashSet<>(l);
-              }
-              """
-          )
+                                class Test {
+                                    Set<Integer> l = Collections.emptySet();
+                                    Set<Integer> cardinalsWorldSeries = new LinkedHashSet<>(l);
+                                }
+                                """
+                )
         );
     }
 
@@ -94,25 +94,25 @@ class NoGuavaSetsNewLinkedHashSetTest implements RewriteTest {
     void replaceWithNewLinkedHashSetWithCapacity() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.collect.*;
+                java(
+                        """
+                                import com.google.common.collect.*;
 
-              import java.util.Set;
+                                import java.util.Set;
 
-              class Test {
-                  Set<Integer> cardinalsWorldSeries = Sets.newLinkedHashSetWithExpectedSize(2);
-              }
-              """,
-            """
-              import java.util.LinkedHashSet;
-              import java.util.Set;
+                                class Test {
+                                    Set<Integer> cardinalsWorldSeries = Sets.newLinkedHashSetWithExpectedSize(2);
+                                }
+                                """,
+                        """
+                                import java.util.LinkedHashSet;
+                                import java.util.Set;
 
-              class Test {
-                  Set<Integer> cardinalsWorldSeries = new LinkedHashSet<>(2);
-              }
-              """
-          )
+                                class Test {
+                                    Set<Integer> cardinalsWorldSeries = new LinkedHashSet<>(2);
+                                }
+                                """
+                )
         );
     }
 
@@ -120,19 +120,19 @@ class NoGuavaSetsNewLinkedHashSetTest implements RewriteTest {
     void keepNewLinkedHashSetFromIterable() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.collect.Sets;
+                java(
+                        """
+                                import com.google.common.collect.Sets;
 
-              import java.util.Set;
+                                import java.util.Set;
 
-              class Test {
-                  Set<Integer> copy(Iterable<Integer> iterable) {
-                      return Sets.newLinkedHashSet(iterable);
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    Set<Integer> copy(Iterable<Integer> iterable) {
+                                        return Sets.newLinkedHashSet(iterable);
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

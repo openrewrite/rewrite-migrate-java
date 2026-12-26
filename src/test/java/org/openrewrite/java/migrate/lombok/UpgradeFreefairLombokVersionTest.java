@@ -35,145 +35,145 @@ class UpgradeFreefairLombokVersionTest implements RewriteTest {
     @Test
     void upgradesVersionInLombokBlock() {
         rewriteRun(
-          //language=groovy
-          buildGradle(
-            """
-              plugins {
-                  id 'java'
-                  id 'io.freefair.lombok' version '6.3.0'
-              }
+                //language=groovy
+                buildGradle(
+                        """
+                                plugins {
+                                    id 'java'
+                                    id 'io.freefair.lombok' version '6.3.0'
+                                }
 
-              lombok {
-                  version = "1.18.22"
-              }
-              """,
-            """
-              plugins {
-                  id 'java'
-                  id 'io.freefair.lombok' version '6.3.0'
-              }
+                                lombok {
+                                    version = "1.18.22"
+                                }
+                                """,
+                        """
+                                plugins {
+                                    id 'java'
+                                    id 'io.freefair.lombok' version '6.3.0'
+                                }
 
-              lombok {
-                  version = "1.18.48"
-              }
-              """
-          )
+                                lombok {
+                                    version = "1.18.48"
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void upgradesDottedVersion() {
         rewriteRun(
-          //language=groovy
-          buildGradle(
-            """
-              plugins {
-                  id 'java'
-                  id 'io.freefair.lombok' version '6.3.0'
-              }
+                //language=groovy
+                buildGradle(
+                        """
+                                plugins {
+                                    id 'java'
+                                    id 'io.freefair.lombok' version '6.3.0'
+                                }
 
-              lombok.version = '1.18.22'
-              """,
-            """
-              plugins {
-                  id 'java'
-                  id 'io.freefair.lombok' version '6.3.0'
-              }
+                                lombok.version = '1.18.22'
+                                """,
+                        """
+                                plugins {
+                                    id 'java'
+                                    id 'io.freefair.lombok' version '6.3.0'
+                                }
 
-              lombok.version = '1.18.48'
-              """
-          )
+                                lombok.version = '1.18.48'
+                                """
+                )
         );
     }
 
     @Test
     void upgradesVersionInNestedLombokBlock() {
         rewriteRun(
-          //language=groovy
-          buildGradle(
-            """
-              plugins {
-                  id 'java'
-                  id 'io.freefair.lombok' version '6.3.0'
-              }
+                //language=groovy
+                buildGradle(
+                        """
+                                plugins {
+                                    id 'java'
+                                    id 'io.freefair.lombok' version '6.3.0'
+                                }
 
-              allprojects {
-                  lombok {
-                      version = "1.18.22"
-                  }
-              }
-              """,
-            """
-              plugins {
-                  id 'java'
-                  id 'io.freefair.lombok' version '6.3.0'
-              }
+                                allprojects {
+                                    lombok {
+                                        version = "1.18.22"
+                                    }
+                                }
+                                """,
+                        """
+                                plugins {
+                                    id 'java'
+                                    id 'io.freefair.lombok' version '6.3.0'
+                                }
 
-              allprojects {
-                  lombok {
-                      version = "1.18.48"
-                  }
-              }
-              """
-          )
+                                allprojects {
+                                    lombok {
+                                        version = "1.18.48"
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void upgradesVersionSetInKotlinDsl() {
         rewriteRun(
-          //language=kotlin
-          buildGradleKts(
-            """
-              plugins {
-                  java
-                  id("io.freefair.lombok") version "8.14"
-              }
+                //language=kotlin
+                buildGradleKts(
+                        """
+                                plugins {
+                                    java
+                                    id("io.freefair.lombok") version "8.14"
+                                }
 
-              lombok {
-                  version.set("1.18.30")
-              }
-              """,
-            """
-              plugins {
-                  java
-                  id("io.freefair.lombok") version "8.14"
-              }
+                                lombok {
+                                    version.set("1.18.30")
+                                }
+                                """,
+                        """
+                                plugins {
+                                    java
+                                    id("io.freefair.lombok") version "8.14"
+                                }
 
-              lombok {
-                  version.set("1.18.48")
-              }
-              """
-          )
+                                lombok {
+                                    version.set("1.18.48")
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void upgradesVersionAssignmentInKotlinDsl() {
         rewriteRun(
-          //language=kotlin
-          buildGradleKts(
-            """
-              plugins {
-                  java
-                  id("io.freefair.lombok") version "8.14"
-              }
+                //language=kotlin
+                buildGradleKts(
+                        """
+                                plugins {
+                                    java
+                                    id("io.freefair.lombok") version "8.14"
+                                }
 
-              lombok {
-                  version = "1.18.30"
-              }
-              """,
-            """
-              plugins {
-                  java
-                  id("io.freefair.lombok") version "8.14"
-              }
+                                lombok {
+                                    version = "1.18.30"
+                                }
+                                """,
+                        """
+                                plugins {
+                                    java
+                                    id("io.freefair.lombok") version "8.14"
+                                }
 
-              lombok {
-                  version = "1.18.48"
-              }
-              """
-          )
+                                lombok {
+                                    version = "1.18.48"
+                                }
+                                """
+                )
         );
     }
 
@@ -183,59 +183,59 @@ class UpgradeFreefairLombokVersionTest implements RewriteTest {
         @Test
         void withoutFreefairPlugin() {
             rewriteRun(
-              //language=groovy
-              buildGradle(
-                """
-                  plugins {
-                      id 'java'
-                  }
+                    //language=groovy
+                    buildGradle(
+                            """
+                                    plugins {
+                                        id 'java'
+                                    }
 
-                  lombok {
-                      version = "1.18.22"
-                  }
-                  """
-              )
+                                    lombok {
+                                        version = "1.18.22"
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void alreadyNewerVersion() {
             rewriteRun(
-              //language=groovy
-              buildGradle(
-                """
-                  plugins {
-                      id 'java'
-                      id 'io.freefair.lombok' version '6.3.0'
-                  }
+                    //language=groovy
+                    buildGradle(
+                            """
+                                    plugins {
+                                        id 'java'
+                                        id 'io.freefair.lombok' version '6.3.0'
+                                    }
 
-                  lombok {
-                      version = "1.18.50"
-                  }
-                  """
-              )
+                                    lombok {
+                                        version = "1.18.50"
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void projectVersionOrVariable() {
             rewriteRun(
-              //language=groovy
-              buildGradle(
-                """
-                  plugins {
-                      id 'java'
-                      id 'io.freefair.lombok' version '6.3.0'
-                  }
+                    //language=groovy
+                    buildGradle(
+                            """
+                                    plugins {
+                                        id 'java'
+                                        id 'io.freefair.lombok' version '6.3.0'
+                                    }
 
-                  version = "1.0.0"
-                  def lombokVersion = "1.18.22"
+                                    version = "1.0.0"
+                                    def lombokVersion = "1.18.22"
 
-                  lombok {
-                      version = lombokVersion
-                  }
-                  """
-              )
+                                    lombok {
+                                        version = lombokVersion
+                                    }
+                                    """
+                    )
             );
         }
     }

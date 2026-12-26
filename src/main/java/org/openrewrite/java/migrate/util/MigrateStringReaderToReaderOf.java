@@ -41,8 +41,8 @@ public class MigrateStringReaderToReaderOf extends Recipe {
     String displayName = "Use `Reader.of(CharSequence)` for non-synchronized readers";
 
     String description = "Migrate `new StringReader(String)` to `Reader.of(CharSequence)` in Java 25+. " +
-                "This only applies when assigning to `Reader` variables or returning from methods that return `Reader`. " +
-                "The new method creates non-synchronized readers which are more efficient when thread-safety is not required.";
+            "This only applies when assigning to `Reader` variables or returning from methods that return `Reader`. " +
+            "The new method creates non-synchronized readers which are more efficient when thread-safety is not required.";
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {

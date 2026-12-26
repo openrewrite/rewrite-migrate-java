@@ -43,7 +43,7 @@ public class NoGuavaPredicatesEqualTo extends Recipe {
     final String description = "Prefer `Predicate.isEqual(Object)` over `Predicates.equalTo(Object)`.";
 
     @Getter
-    final Set<String> tags = singleton( "guava" );
+    final Set<String> tags = singleton("guava");
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
@@ -58,8 +58,8 @@ public class NoGuavaPredicatesEqualTo extends Recipe {
 
                             String typeArgument = typeArgument(method);
                             J.MethodInvocation isEqual = JavaTemplate.builder("Predicate." +
-                                                                              (typeArgument == null ? "" : "<" + typeArgument + ">") +
-                                                                              "isEqual(#{any(java.lang.Object)})")
+                                    (typeArgument == null ? "" : "<" + typeArgument + ">") +
+                                    "isEqual(#{any(java.lang.Object)})")
                                     .imports("java.util.function.Predicate")
                                     .build()
                                     .apply(getCursor(),

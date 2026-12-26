@@ -29,7 +29,7 @@ class LombokValToFinalVarTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new LombokValToFinalVar())
-          .parser(JavaParser.fromJavaVersion().classpath("lombok"));
+                .parser(JavaParser.fromJavaVersion().classpath("lombok"));
     }
 
     @DocumentExample
@@ -37,26 +37,26 @@ class LombokValToFinalVarTest implements RewriteTest {
     void replaceAssignmentVal() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                import lombok.val;
-                class A {
-                    void bar() {
-                        val foo = "foo";
-                    }
-                }
-                """,
-              """
-                class A {
-                    void bar() {
-                        final var foo = "foo";
-                    }
-                }
-                """
-            ),
-            17
-          )
+                version(
+                        java(
+                                """
+                                        import lombok.val;
+                                        class A {
+                                            void bar() {
+                                                val foo = "foo";
+                                            }
+                                        }
+                                        """,
+                                """
+                                        class A {
+                                            void bar() {
+                                                final var foo = "foo";
+                                            }
+                                        }
+                                        """
+                        ),
+                        17
+                )
         );
     }
 
@@ -64,26 +64,26 @@ class LombokValToFinalVarTest implements RewriteTest {
     void replaceAssignmentVar() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                import lombok.var;
-                class A {
-                    void bar() {
-                        var foo = "foo";
-                    }
-                }
-                """,
-              """
-                class A {
-                    void bar() {
-                        var foo = "foo";
-                    }
-                }
-                """
-            ),
-            17
-          )
+                version(
+                        java(
+                                """
+                                        import lombok.var;
+                                        class A {
+                                            void bar() {
+                                                var foo = "foo";
+                                            }
+                                        }
+                                        """,
+                                """
+                                        class A {
+                                            void bar() {
+                                                var foo = "foo";
+                                            }
+                                        }
+                                        """
+                        ),
+                        17
+                )
         );
     }
 
@@ -91,40 +91,40 @@ class LombokValToFinalVarTest implements RewriteTest {
     void removeValInsideNestedLambda() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                import java.util.function.Function;
-                import lombok.val;
+                version(
+                        java(
+                                """
+                                        import java.util.function.Function;
+                                        import lombok.val;
 
-                class A {
-                    private String apiMetricKey = "helloKey";
+                                        class A {
+                                            private String apiMetricKey = "helloKey";
 
-                    public Function<String, String[]> bar(Function<String, String> keySelector) {
-                        return apiMetricKey -> {
-                            val key = keySelector.apply(apiMetricKey);
-                            return new String[] { "aaa", "bbb" };
-                        };
-                    }
-                }
-                """,
-              """
-                import java.util.function.Function;
+                                            public Function<String, String[]> bar(Function<String, String> keySelector) {
+                                                return apiMetricKey -> {
+                                                    val key = keySelector.apply(apiMetricKey);
+                                                    return new String[] { "aaa", "bbb" };
+                                                };
+                                            }
+                                        }
+                                        """,
+                                """
+                                        import java.util.function.Function;
 
-                class A {
-                    private String apiMetricKey = "helloKey";
+                                        class A {
+                                            private String apiMetricKey = "helloKey";
 
-                    public Function<String, String[]> bar(Function<String, String> keySelector) {
-                        return apiMetricKey -> {
-                            final var key = keySelector.apply(apiMetricKey);
-                            return new String[] { "aaa", "bbb" };
-                        };
-                    }
-                }
-                """
-            ),
-            17
-          )
+                                            public Function<String, String[]> bar(Function<String, String> keySelector) {
+                                                return apiMetricKey -> {
+                                                    final var key = keySelector.apply(apiMetricKey);
+                                                    return new String[] { "aaa", "bbb" };
+                                                };
+                                            }
+                                        }
+                                        """
+                        ),
+                        17
+                )
         );
     }
 
@@ -132,34 +132,34 @@ class LombokValToFinalVarTest implements RewriteTest {
     void doNotUseFinal_TryWithResources_statement() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                import java.io.StringWriter;
-                import lombok.val;
+                version(
+                        java(
+                                """
+                                        import java.io.StringWriter;
+                                        import lombok.val;
 
-                class A {
-                    public void foo(String aaa) {
-                        try (val writer = new StringWriter()) {
-                            writer.append(aaa);
-                        }
-                    }
-                }
-                """,
-              """
-                import java.io.StringWriter;
+                                        class A {
+                                            public void foo(String aaa) {
+                                                try (val writer = new StringWriter()) {
+                                                    writer.append(aaa);
+                                                }
+                                            }
+                                        }
+                                        """,
+                                """
+                                        import java.io.StringWriter;
 
-                class A {
-                    public void foo(String aaa) {
-                        try (var writer = new StringWriter()) {
-                            writer.append(aaa);
-                        }
-                    }
-                }
-                """
-            ),
-            17
-          )
+                                        class A {
+                                            public void foo(String aaa) {
+                                                try (var writer = new StringWriter()) {
+                                                    writer.append(aaa);
+                                                }
+                                            }
+                                        }
+                                        """
+                        ),
+                        17
+                )
         );
     }
 
@@ -167,25 +167,25 @@ class LombokValToFinalVarTest implements RewriteTest {
     void preserveStarImport() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                import lombok.*;
+                version(
+                        java(
+                                """
+                                        import lombok.*;
 
-                @Getter
-                @Setter
-                @NoArgsConstructor
-                @Data
-                @Value
-                class A {
-                    void bar() {
-                        var foo = "foo";
-                    }
-                }
-                """
-            ),
-            17
-          )
+                                        @Getter
+                                        @Setter
+                                        @NoArgsConstructor
+                                        @Data
+                                        @Value
+                                        class A {
+                                            void bar() {
+                                                var foo = "foo";
+                                            }
+                                        }
+                                        """
+                        ),
+                        17
+                )
         );
     }
 
@@ -193,24 +193,24 @@ class LombokValToFinalVarTest implements RewriteTest {
     void preserveStarImportWithoutVarUsage() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                import lombok.*;
+                version(
+                        java(
+                                """
+                                        import lombok.*;
 
-                @AllArgsConstructor
-                @NoArgsConstructor
-                @ToString
-                @Data
-                @EqualsAndHashCode
-                public class AuthHeaders {
-                    String authHeader;
-                    String token;
-                }
-                """
-            ),
-            17
-          )
+                                        @AllArgsConstructor
+                                        @NoArgsConstructor
+                                        @ToString
+                                        @Data
+                                        @EqualsAndHashCode
+                                        public class AuthHeaders {
+                                            String authHeader;
+                                            String token;
+                                        }
+                                        """
+                        ),
+                        17
+                )
         );
     }
 
@@ -218,21 +218,21 @@ class LombokValToFinalVarTest implements RewriteTest {
     void preserveStarImportWithVarUsage() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                import lombok.*;
+                version(
+                        java(
+                                """
+                                        import lombok.*;
 
-                @Data
-                class A {
-                    void bar() {
-                        var foo = "foo";
-                    }
-                }
-                """
-            ),
-            17
-          )
+                                        @Data
+                                        class A {
+                                            void bar() {
+                                                var foo = "foo";
+                                            }
+                                        }
+                                        """
+                        ),
+                        17
+                )
         );
     }
 
@@ -240,26 +240,26 @@ class LombokValToFinalVarTest implements RewriteTest {
     void removeExplicitVarImport() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                import lombok.var;
-                class A {
-                    void bar() {
-                        var foo = "foo";
-                    }
-                }
-                """,
-              """
-                class A {
-                    void bar() {
-                        var foo = "foo";
-                    }
-                }
-                """
-            ),
-            17
-          )
+                version(
+                        java(
+                                """
+                                        import lombok.var;
+                                        class A {
+                                            void bar() {
+                                                var foo = "foo";
+                                            }
+                                        }
+                                        """,
+                                """
+                                        class A {
+                                            void bar() {
+                                                var foo = "foo";
+                                            }
+                                        }
+                                        """
+                        ),
+                        17
+                )
         );
     }
 
@@ -267,26 +267,26 @@ class LombokValToFinalVarTest implements RewriteTest {
     void removeStarImportWhenOnlyValUsed() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                import lombok.*;
-                class A {
-                    void bar() {
-                        val foo = "foo";
-                    }
-                }
-                """,
-              """
-                class A {
-                    void bar() {
-                        final var foo = "foo";
-                    }
-                }
-                """
-            ),
-            17
-          )
+                version(
+                        java(
+                                """
+                                        import lombok.*;
+                                        class A {
+                                            void bar() {
+                                                val foo = "foo";
+                                            }
+                                        }
+                                        """,
+                                """
+                                        class A {
+                                            void bar() {
+                                                final var foo = "foo";
+                                            }
+                                        }
+                                        """
+                        ),
+                        17
+                )
         );
     }
 
@@ -298,19 +298,19 @@ class LombokValToFinalVarTest implements RewriteTest {
         // other lombok types still need. An unused import is preferable to broken code.
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                import lombok.*;
-                class A {
-                    void bar() {
-                        var foo = "foo";
-                    }
-                }
-                """
-            ),
-            17
-          )
+                version(
+                        java(
+                                """
+                                        import lombok.*;
+                                        class A {
+                                            void bar() {
+                                                var foo = "foo";
+                                            }
+                                        }
+                                        """
+                        ),
+                        17
+                )
         );
     }
 
@@ -321,31 +321,31 @@ class LombokValToFinalVarTest implements RewriteTest {
         void list() {
             //language=java
             rewriteRun(
-              version(
-                java(
-                  """
-                    import lombok.val;
+                    version(
+                            java(
+                                    """
+                                            import lombok.val;
 
-                    import java.util.List;
+                                            import java.util.List;
 
-                    class A {
-                        void bar(List<String> lst) {
-                            for (val s : lst) {}
-                        }
-                    }
-                    """,
-                  """
-                    import java.util.List;
+                                            class A {
+                                                void bar(List<String> lst) {
+                                                    for (val s : lst) {}
+                                                }
+                                            }
+                                            """,
+                                    """
+                                            import java.util.List;
 
-                    class A {
-                        void bar(List<String> lst) {
-                            for (var s : lst) {}
-                        }
-                    }
-                    """
-                ),
-                17
-              )
+                                            class A {
+                                                void bar(List<String> lst) {
+                                                    for (var s : lst) {}
+                                                }
+                                            }
+                                            """
+                            ),
+                            17
+                    )
             );
         }
 
@@ -353,32 +353,32 @@ class LombokValToFinalVarTest implements RewriteTest {
         void array() {
             //language=java
             rewriteRun(
-              version(
-                java(
-                  """
-                    import lombok.val;
-                    import java.util.List;
-                    import java.util.ArrayList;
+                    version(
+                            java(
+                                    """
+                                            import lombok.val;
+                                            import java.util.List;
+                                            import java.util.ArrayList;
 
-                    class A {
-                        void bar(String[] lst) {
-                            for (val s : lst) {}
-                        }
-                    }
-                    """,
-                  """
-                    import java.util.List;
-                    import java.util.ArrayList;
+                                            class A {
+                                                void bar(String[] lst) {
+                                                    for (val s : lst) {}
+                                                }
+                                            }
+                                            """,
+                                    """
+                                            import java.util.List;
+                                            import java.util.ArrayList;
 
-                    class A {
-                        void bar(String[] lst) {
-                            for (var s : lst) {}
-                        }
-                    }
-                    """
-                ),
-                17
-              )
+                                            class A {
+                                                void bar(String[] lst) {
+                                                    for (var s : lst) {}
+                                                }
+                                            }
+                                            """
+                            ),
+                            17
+                    )
             );
         }
 
@@ -386,34 +386,34 @@ class LombokValToFinalVarTest implements RewriteTest {
         void valuesFromMethod() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  interface Mapper {
-                      String[] getNamesList();
-                  }
-                  """
-              ),
-              version(
-                java(
-                  """
-                    import lombok.val;
+                    java(
+                            """
+                                    interface Mapper {
+                                        String[] getNamesList();
+                                    }
+                                    """
+                    ),
+                    version(
+                            java(
+                                    """
+                                            import lombok.val;
 
-                    class A {
-                        void bar(Mapper mapper) {
-                            for (val s : mapper.getNamesList()) {}
-                        }
-                    }
-                    """,
-                  """
-                    class A {
-                        void bar(Mapper mapper) {
-                            for (var s : mapper.getNamesList()) {}
-                        }
-                    }
-                    """
-                ),
-                17
-              )
+                                            class A {
+                                                void bar(Mapper mapper) {
+                                                    for (val s : mapper.getNamesList()) {}
+                                                }
+                                            }
+                                            """,
+                                    """
+                                            class A {
+                                                void bar(Mapper mapper) {
+                                                    for (var s : mapper.getNamesList()) {}
+                                                }
+                                            }
+                                            """
+                            ),
+                            17
+                    )
             );
         }
     }
@@ -422,28 +422,28 @@ class LombokValToFinalVarTest implements RewriteTest {
     void retainPrefixComment() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                import lombok.val;
-                class A {
-                    void bar() {
-                        // Prefix
-                        val foo = "foo";
-                    }
-                }
-                """,
-              """
-                class A {
-                    void bar() {
-                        // Prefix
-                        final var foo = "foo";
-                    }
-                }
-                """
-            ),
-            17
-          )
+                version(
+                        java(
+                                """
+                                        import lombok.val;
+                                        class A {
+                                            void bar() {
+                                                // Prefix
+                                                val foo = "foo";
+                                            }
+                                        }
+                                        """,
+                                """
+                                        class A {
+                                            void bar() {
+                                                // Prefix
+                                                final var foo = "foo";
+                                            }
+                                        }
+                                        """
+                        ),
+                        17
+                )
         );
     }
 
@@ -451,30 +451,30 @@ class LombokValToFinalVarTest implements RewriteTest {
     void retainInfixComment() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                import lombok.val;
-                class A {
-                    void bar() {
-                        val foo =
-                        // Infix
-                        "foo";
-                    }
-                }
-                """,
-              """
-                class A {
-                    void bar() {
-                        final var foo =
-                        // Infix
-                        "foo";
-                    }
-                }
-                """
-            ),
-            17
-          )
+                version(
+                        java(
+                                """
+                                        import lombok.val;
+                                        class A {
+                                            void bar() {
+                                                val foo =
+                                                // Infix
+                                                "foo";
+                                            }
+                                        }
+                                        """,
+                                """
+                                        class A {
+                                            void bar() {
+                                                final var foo =
+                                                // Infix
+                                                "foo";
+                                            }
+                                        }
+                                        """
+                        ),
+                        17
+                )
         );
     }
 
@@ -482,28 +482,28 @@ class LombokValToFinalVarTest implements RewriteTest {
     void retainSuffixComment() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                import lombok.val;
-                class A {
-                    void bar() {
-                        val foo = 43;
-                        // Suffix
-                    }
-                }
-                """,
-              """
-                class A {
-                    void bar() {
-                        final var foo = 43;
-                        // Suffix
-                    }
-                }
-                """
-            ),
-            17
-          )
+                version(
+                        java(
+                                """
+                                        import lombok.val;
+                                        class A {
+                                            void bar() {
+                                                val foo = 43;
+                                                // Suffix
+                                            }
+                                        }
+                                        """,
+                                """
+                                        class A {
+                                            void bar() {
+                                                final var foo = 43;
+                                                // Suffix
+                                            }
+                                        }
+                                        """
+                        ),
+                        17
+                )
         );
     }
 
@@ -511,28 +511,28 @@ class LombokValToFinalVarTest implements RewriteTest {
     void retainWhitespace() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                import lombok.val;
-                class A {
-                    void bar() {
-                        val foo =
-                            "foo";
-                    }
-                }
-                """,
-              """
-                class A {
-                    void bar() {
-                        final var foo =
-                            "foo";
-                    }
-                }
-                """
-            ),
-            17
-          )
+                version(
+                        java(
+                                """
+                                        import lombok.val;
+                                        class A {
+                                            void bar() {
+                                                val foo =
+                                                    "foo";
+                                            }
+                                        }
+                                        """,
+                                """
+                                        class A {
+                                            void bar() {
+                                                final var foo =
+                                                    "foo";
+                                            }
+                                        }
+                                        """
+                        ),
+                        17
+                )
         );
     }
 
@@ -540,26 +540,26 @@ class LombokValToFinalVarTest implements RewriteTest {
     void preserveCast() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                import lombok.val;
-                class CastDemo {
-                    void bar() {
-                        val foo = (String) "foo";
-                    }
-                }
-                """,
-              """
-                class CastDemo {
-                    void bar() {
-                        final var foo = (String) "foo";
-                    }
-                }
-                """
-            ),
-            17
-          )
+                version(
+                        java(
+                                """
+                                        import lombok.val;
+                                        class CastDemo {
+                                            void bar() {
+                                                val foo = (String) "foo";
+                                            }
+                                        }
+                                        """,
+                                """
+                                        class CastDemo {
+                                            void bar() {
+                                                final var foo = (String) "foo";
+                                            }
+                                        }
+                                        """
+                        ),
+                        17
+                )
         );
     }
 
@@ -567,26 +567,26 @@ class LombokValToFinalVarTest implements RewriteTest {
     void preserveGenericCast() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                import lombok.val;
-                class GenericCastDemo<T> {
-                    void bar(Object o) {
-                        val foo = (T) o;
-                    }
-                }
-                """,
-              """
-                class GenericCastDemo<T> {
-                    void bar(Object o) {
-                        final var foo = (T) o;
-                    }
-                }
-                """
-            ),
-            17
-          )
+                version(
+                        java(
+                                """
+                                        import lombok.val;
+                                        class GenericCastDemo<T> {
+                                            void bar(Object o) {
+                                                val foo = (T) o;
+                                            }
+                                        }
+                                        """,
+                                """
+                                        class GenericCastDemo<T> {
+                                            void bar(Object o) {
+                                                final var foo = (T) o;
+                                            }
+                                        }
+                                        """
+                        ),
+                        17
+                )
         );
     }
 
@@ -594,28 +594,28 @@ class LombokValToFinalVarTest implements RewriteTest {
     void preserveSuppressWarningsAnnotation() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                import lombok.val;
-                class GenericCastDemo<T> {
-                    void bar(Object o) {
-                        @SuppressWarnings("unchecked")
-                        val foo = (T) o;
-                    }
-                }
-                """,
-              """
-                class GenericCastDemo<T> {
-                    void bar(Object o) {
-                        @SuppressWarnings("unchecked")
-                        final var foo = (T) o;
-                    }
-                }
-                """
-            ),
-            17
-          )
+                version(
+                        java(
+                                """
+                                        import lombok.val;
+                                        class GenericCastDemo<T> {
+                                            void bar(Object o) {
+                                                @SuppressWarnings("unchecked")
+                                                val foo = (T) o;
+                                            }
+                                        }
+                                        """,
+                                """
+                                        class GenericCastDemo<T> {
+                                            void bar(Object o) {
+                                                @SuppressWarnings("unchecked")
+                                                final var foo = (T) o;
+                                            }
+                                        }
+                                        """
+                        ),
+                        17
+                )
         );
     }
 }

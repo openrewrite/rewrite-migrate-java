@@ -30,8 +30,8 @@ class NoGuavaMapsNewLinkedHashMapTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipeFromResources("org.openrewrite.java.migrate.guava.NoGuavaMapsNewLinkedHashMap")
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"));
+                .recipeFromResources("org.openrewrite.java.migrate.guava.NoGuavaMapsNewLinkedHashMap")
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"));
     }
 
     @DocumentExample
@@ -39,25 +39,25 @@ class NoGuavaMapsNewLinkedHashMapTest implements RewriteTest {
     void replaceWithNewLinkedHashMap() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.collect.*;
+                java(
+                        """
+                                import com.google.common.collect.*;
 
-              import java.util.Map;
+                                import java.util.Map;
 
-              class Test {
-                  Map<Integer, Integer> cardinalsWorldSeries = Maps.newLinkedHashMap();
-              }
-              """,
-            """
-              import java.util.LinkedHashMap;
-              import java.util.Map;
+                                class Test {
+                                    Map<Integer, Integer> cardinalsWorldSeries = Maps.newLinkedHashMap();
+                                }
+                                """,
+                        """
+                                import java.util.LinkedHashMap;
+                                import java.util.Map;
 
-              class Test {
-                  Map<Integer, Integer> cardinalsWorldSeries = new LinkedHashMap<>();
-              }
-              """
-          )
+                                class Test {
+                                    Map<Integer, Integer> cardinalsWorldSeries = new LinkedHashMap<>();
+                                }
+                                """
+                )
         );
     }
 
@@ -65,29 +65,29 @@ class NoGuavaMapsNewLinkedHashMapTest implements RewriteTest {
     void replaceWithNewLinkedHashMapWithMap() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.collect.*;
+                java(
+                        """
+                                import com.google.common.collect.*;
 
-              import java.util.Collections;
-              import java.util.Map;
+                                import java.util.Collections;
+                                import java.util.Map;
 
-              class Test {
-                  Map<Integer, Integer> m = Collections.emptyMap();
-                  Map<Integer, Integer> cardinalsWorldSeries = Maps.newLinkedHashMap(m);
-              }
-              """,
-            """
-              import java.util.Collections;
-              import java.util.LinkedHashMap;
-              import java.util.Map;
+                                class Test {
+                                    Map<Integer, Integer> m = Collections.emptyMap();
+                                    Map<Integer, Integer> cardinalsWorldSeries = Maps.newLinkedHashMap(m);
+                                }
+                                """,
+                        """
+                                import java.util.Collections;
+                                import java.util.LinkedHashMap;
+                                import java.util.Map;
 
-              class Test {
-                  Map<Integer, Integer> m = Collections.emptyMap();
-                  Map<Integer, Integer> cardinalsWorldSeries = new LinkedHashMap<>(m);
-              }
-              """
-          )
+                                class Test {
+                                    Map<Integer, Integer> m = Collections.emptyMap();
+                                    Map<Integer, Integer> cardinalsWorldSeries = new LinkedHashMap<>(m);
+                                }
+                                """
+                )
         );
     }
 

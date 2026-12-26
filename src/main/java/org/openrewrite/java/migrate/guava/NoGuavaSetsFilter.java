@@ -46,72 +46,72 @@ public class NoGuavaSetsFilter extends Recipe {
     final String description = "Prefer `Collection.stream().filter(Predicate)` over `Sets.filter(Set, Predicate)`.";
 
     @Getter
-    final Set<String> tags = singleton( "guava" );
+    final Set<String> tags = singleton("guava");
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
         TreeVisitor<?, ExecutionContext> precondition = Preconditions.or(new UsesMethod<>(SETS_FILTER),
                 new UsesMethod<>(SETS_FILTER_SORTED_SET), new UsesMethod<>(SETS_FILTER_NAVIGABLE_SET));
         return Preconditions.check(precondition, new JavaVisitor<ExecutionContext>() {
-                @Override
-                public J visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
-                    if ((SETS_FILTER_SORTED_SET.matches(method) || SETS_FILTER_NAVIGABLE_SET.matches(method)) &&
+            @Override
+            public J visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
+                if ((SETS_FILTER_SORTED_SET.matches(method) || SETS_FILTER_NAVIGABLE_SET.matches(method)) &&
                         canReadTwice(method.getArguments().get(0))) {
-                        maybeRemoveImport("com.google.common.base.Predicate");
-                        maybeRemoveImport("com.google.common.collect.Sets");
-                        maybeAddImport("java.util.TreeSet");
-                        maybeAddImport("java.util.function.Predicate");
-                        maybeAddImport("java.util.stream.Collectors");
+                    maybeRemoveImport("com.google.common.base.Predicate");
+                    maybeRemoveImport("com.google.common.collect.Sets");
+                    maybeAddImport("java.util.TreeSet");
+                    maybeAddImport("java.util.function.Predicate");
+                    maybeAddImport("java.util.stream.Collectors");
 
-                        return JavaTemplate.builder("#{set:any(java.util.SortedSet)}.stream().filter(#{any(java.util.function.Predicate)})" +
-                                                    ".collect(Collectors.toCollection(() -> new TreeSet<>(#{set}.comparator())))")
-                                .imports("java.util.TreeSet")
-                                .imports("java.util.stream.Collectors")
-                                .build()
-                                .apply(getCursor(),
-                                        method.getCoordinates().replace(),
-                                        method.getArguments().get(0),
-                                        method.getArguments().get(1));
-                    }
-                    if (SETS_FILTER.matches(method)) {
-                        maybeRemoveImport("com.google.common.base.Predicate");
-                        maybeRemoveImport("com.google.common.collect.Sets");
-                        maybeAddImport("java.util.LinkedHashSet");
-                        maybeAddImport("java.util.function.Predicate");
-                        maybeAddImport("java.util.stream.Collectors");
-
-                        // A `LinkedHashSet` keeps the iteration order of the filtered set, sorted or not
-                        return JavaTemplate.builder("#{any(java.util.Collection)}.stream().filter(#{any(java.util.function.Predicate)}).collect(Collectors.toCollection(LinkedHashSet::new))")
-                                .imports("java.util.LinkedHashSet")
-                                .imports("java.util.stream.Collectors")
-                                .build()
-                                .apply(getCursor(),
-                                        method.getCoordinates().replace(),
-                                        method.getArguments().get(0),
-                                        method.getArguments().get(1));
-                    }
-                    return super.visitMethodInvocation(method, ctx);
+                    return JavaTemplate.builder("#{set:any(java.util.SortedSet)}.stream().filter(#{any(java.util.function.Predicate)})" +
+                            ".collect(Collectors.toCollection(() -> new TreeSet<>(#{set}.comparator())))")
+                            .imports("java.util.TreeSet")
+                            .imports("java.util.stream.Collectors")
+                            .build()
+                            .apply(getCursor(),
+                                    method.getCoordinates().replace(),
+                                    method.getArguments().get(0),
+                                    method.getArguments().get(1));
                 }
+                if (SETS_FILTER.matches(method)) {
+                    maybeRemoveImport("com.google.common.base.Predicate");
+                    maybeRemoveImport("com.google.common.collect.Sets");
+                    maybeAddImport("java.util.LinkedHashSet");
+                    maybeAddImport("java.util.function.Predicate");
+                    maybeAddImport("java.util.stream.Collectors");
 
-                /**
-                 * The comparator supplier reads the set a second time, from inside a lambda.
-                 * So the set must be {@code this.field}, or a variable the lambda can capture.
-                 * A wildcard element type gives the two reads unrelated capture types.
-                 */
-                private boolean canReadTwice(Expression set) {
-                    JavaType.Parameterized type = TypeUtils.asParameterized(set.getType());
-                    if (type != null && type.getTypeParameters().stream().anyMatch(t ->
-                            t instanceof JavaType.GenericTypeVariable && "?".equals(((JavaType.GenericTypeVariable) t).getName()))) {
-                        return false;
-                    }
-                    if (set instanceof J.FieldAccess && ((J.FieldAccess) set).getTarget() instanceof J.Identifier &&
-                        "this".equals(((J.Identifier) ((J.FieldAccess) set).getTarget()).getSimpleName())) {
-                        return true;
-                    }
-                    return set instanceof J.Identifier && ((J.Identifier) set).getFieldType() != null &&
-                           Scope.lambdaCanCapture(singletonList(Scope.cursorTo(getCursor(), set)));
+                    // A `LinkedHashSet` keeps the iteration order of the filtered set, sorted or not
+                    return JavaTemplate.builder("#{any(java.util.Collection)}.stream().filter(#{any(java.util.function.Predicate)}).collect(Collectors.toCollection(LinkedHashSet::new))")
+                            .imports("java.util.LinkedHashSet")
+                            .imports("java.util.stream.Collectors")
+                            .build()
+                            .apply(getCursor(),
+                                    method.getCoordinates().replace(),
+                                    method.getArguments().get(0),
+                                    method.getArguments().get(1));
                 }
+                return super.visitMethodInvocation(method, ctx);
             }
+
+            /**
+             * The comparator supplier reads the set a second time, from inside a lambda.
+             * So the set must be {@code this.field}, or a variable the lambda can capture.
+             * A wildcard element type gives the two reads unrelated capture types.
+             */
+            private boolean canReadTwice(Expression set) {
+                JavaType.Parameterized type = TypeUtils.asParameterized(set.getType());
+                if (type != null && type.getTypeParameters().stream().anyMatch(t ->
+                        t instanceof JavaType.GenericTypeVariable && "?".equals(((JavaType.GenericTypeVariable) t).getName()))) {
+                    return false;
+                }
+                if (set instanceof J.FieldAccess && ((J.FieldAccess) set).getTarget() instanceof J.Identifier &&
+                        "this".equals(((J.Identifier) ((J.FieldAccess) set).getTarget()).getSimpleName())) {
+                    return true;
+                }
+                return set instanceof J.Identifier && ((J.Identifier) set).getFieldType() != null &&
+                        Scope.lambdaCanCapture(singletonList(Scope.cursorTo(getCursor(), set)));
+            }
+        }
         );
     }
 }

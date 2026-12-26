@@ -119,8 +119,8 @@ public class JREThrowableFinalMethods extends Recipe {
 
                     private boolean declaredOnThrowableSubclass(JavaType.@Nullable Method mt) {
                         return mt != null &&
-                               TypeUtils.isAssignableTo(JAVA_THROWABLE_CLASS, mt.getDeclaringType()) &&
-                               !TypeUtils.isOfClassType(mt.getDeclaringType(), JAVA_THROWABLE_CLASS);
+                                TypeUtils.isAssignableTo(JAVA_THROWABLE_CLASS, mt.getDeclaringType()) &&
+                                !TypeUtils.isOfClassType(mt.getDeclaringType(), JAVA_THROWABLE_CLASS);
                     }
                 }
         );

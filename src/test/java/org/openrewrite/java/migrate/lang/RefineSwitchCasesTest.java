@@ -28,323 +28,323 @@ class RefineSwitchCasesTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipe(new RefineSwitchCases())
-          .allSources(s -> s.markers(javaVersion(21)));
+                .recipe(new RefineSwitchCases())
+                .allSources(s -> s.markers(javaVersion(21)));
     }
 
     @DocumentExample
     @Test
     void refineCases() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class Test {
-                  static void score(Object obj) {
-                      switch (obj) {
-                          case null -> System.out.println("You did not enter the test yet");
-                          case Integer i -> {
-                              if (i >= 5 && i <= 10)
-                                  System.out.println("You got it");
-                              else if (i >= 0 && i < 5)
-                                  System.out.println("Shame");
-                              else
-                                  System.out.println("Sorry?");
-                          }
-                          case String s -> {
-                              if (s.equalsIgnoreCase("YES"))
-                                  System.out.println("You got it");
-                              else if ("NO".equalsIgnoreCase(s))
-                                  System.out.println("Shame");
-                              else
-                                  System.out.println("Sorry?");
-                          }
-                          default -> {
-                              // Comment retained
-                          }
-                      }
-                  }
-              }
-              """,
-            """
-              class Test {
-                  static void score(Object obj) {
-                      switch (obj) {
-                          case null -> System.out.println("You did not enter the test yet");
-                          case Integer i when i >= 5 && i <= 10 ->
-                              System.out.println("You got it");
-                          case Integer i when i >= 0 && i < 5 ->
-                              System.out.println("Shame");
-                          case Integer i ->
-                              System.out.println("Sorry?");
-                          case String s when s.equalsIgnoreCase("YES") ->
-                              System.out.println("You got it");
-                          case String s when "NO".equalsIgnoreCase(s) ->
-                              System.out.println("Shame");
-                          case String s ->
-                              System.out.println("Sorry?");
-                          default -> {
-                              // Comment retained
-                          }
-                      }
-                  }
-              }
-              """
-          )
+                //language=java
+                java(
+                        """
+                                class Test {
+                                    static void score(Object obj) {
+                                        switch (obj) {
+                                            case null -> System.out.println("You did not enter the test yet");
+                                            case Integer i -> {
+                                                if (i >= 5 && i <= 10)
+                                                    System.out.println("You got it");
+                                                else if (i >= 0 && i < 5)
+                                                    System.out.println("Shame");
+                                                else
+                                                    System.out.println("Sorry?");
+                                            }
+                                            case String s -> {
+                                                if (s.equalsIgnoreCase("YES"))
+                                                    System.out.println("You got it");
+                                                else if ("NO".equalsIgnoreCase(s))
+                                                    System.out.println("Shame");
+                                                else
+                                                    System.out.println("Sorry?");
+                                            }
+                                            default -> {
+                                                // Comment retained
+                                            }
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                class Test {
+                                    static void score(Object obj) {
+                                        switch (obj) {
+                                            case null -> System.out.println("You did not enter the test yet");
+                                            case Integer i when i >= 5 && i <= 10 ->
+                                                System.out.println("You got it");
+                                            case Integer i when i >= 0 && i < 5 ->
+                                                System.out.println("Shame");
+                                            case Integer i ->
+                                                System.out.println("Sorry?");
+                                            case String s when s.equalsIgnoreCase("YES") ->
+                                                System.out.println("You got it");
+                                            case String s when "NO".equalsIgnoreCase(s) ->
+                                                System.out.println("Shame");
+                                            case String s ->
+                                                System.out.println("Sorry?");
+                                            default -> {
+                                                // Comment retained
+                                            }
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void preferExpressionUsage() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class Test {
-                  static void score(Object obj) {
-                      switch (obj) {
-                          case null -> System.out.println("You did not enter the test yet");
-                          case Integer i -> {
-                              if (i >= 5 && i <= 10)
-                                  System.out.println("You got it");
-                              else if (i >= 0 && i < 5) {
-                                  System.out.println("Shame");
-                              } else
-                                  System.out.println("Sorry?");
-                          }
-                          case String s -> {
-                              System.out.println("You got it");
-                          }
-                      }
-                  }
-              }
-              """,
-            """
-              class Test {
-                  static void score(Object obj) {
-                      switch (obj) {
-                          case null -> System.out.println("You did not enter the test yet");
-                          case Integer i when i >= 5 && i <= 10 ->
-                              System.out.println("You got it");
-                          case Integer i when i >= 0 && i < 5 ->
-                              System.out.println("Shame");
-                          case Integer i ->
-                              System.out.println("Sorry?");
-                          case String s -> {
-                              System.out.println("You got it");
-                          }
-                      }
-                  }
-              }
-              """
-          )
+                //language=java
+                java(
+                        """
+                                class Test {
+                                    static void score(Object obj) {
+                                        switch (obj) {
+                                            case null -> System.out.println("You did not enter the test yet");
+                                            case Integer i -> {
+                                                if (i >= 5 && i <= 10)
+                                                    System.out.println("You got it");
+                                                else if (i >= 0 && i < 5) {
+                                                    System.out.println("Shame");
+                                                } else
+                                                    System.out.println("Sorry?");
+                                            }
+                                            case String s -> {
+                                                System.out.println("You got it");
+                                            }
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                class Test {
+                                    static void score(Object obj) {
+                                        switch (obj) {
+                                            case null -> System.out.println("You did not enter the test yet");
+                                            case Integer i when i >= 5 && i <= 10 ->
+                                                System.out.println("You got it");
+                                            case Integer i when i >= 0 && i < 5 ->
+                                                System.out.println("Shame");
+                                            case Integer i ->
+                                                System.out.println("Sorry?");
+                                            case String s -> {
+                                                System.out.println("You got it");
+                                            }
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void emptyBlockToAvoidDefault() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class Test {
-                  static void score(Object obj) {
-                      switch (obj) {
-                          case Integer i -> {
-                              if (i >= 5 && i <= 10)
-                                  System.out.println("You got it");
-                              else if (i >= 0 && i < 5) {
-                                  System.out.println("Shame");
-                              }
-                          }
-                          default -> System.out.println("Sorry?");
-                      }
-                  }
-              }
-              """,
-            """
-              class Test {
-                  static void score(Object obj) {
-                      switch (obj) {
-                          case Integer i when i >= 5 && i <= 10 ->
-                              System.out.println("You got it");
-                          case Integer i when i >= 0 && i < 5 ->
-                              System.out.println("Shame");
-                          case Integer i -> {}
-                          default -> System.out.println("Sorry?");
-                      }
-                  }
-              }
-              """
-          )
+                //language=java
+                java(
+                        """
+                                class Test {
+                                    static void score(Object obj) {
+                                        switch (obj) {
+                                            case Integer i -> {
+                                                if (i >= 5 && i <= 10)
+                                                    System.out.println("You got it");
+                                                else if (i >= 0 && i < 5) {
+                                                    System.out.println("Shame");
+                                                }
+                                            }
+                                            default -> System.out.println("Sorry?");
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                class Test {
+                                    static void score(Object obj) {
+                                        switch (obj) {
+                                            case Integer i when i >= 5 && i <= 10 ->
+                                                System.out.println("You got it");
+                                            case Integer i when i >= 0 && i < 5 ->
+                                                System.out.println("Shame");
+                                            case Integer i -> {}
+                                            default -> System.out.println("Sorry?");
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void fieldReference() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class Test {
-                  static void score(Object obj) {
-                      switch (obj) {
-                          case null -> System.out.println("You did not enter the test yet");
-                          case Integer i -> {
-                              if (i >= 5 && i <= 10)
-                                  System.out.println("You got it");
-                              else if (i >= 0 && i < Integer.MAX_VALUE)
-                                  System.out.println("Shame");
-                              else
-                                  System.out.println("Sorry?");
-                          }
-                      }
-                  }
-              }
-              """,
-            """
-              class Test {
-                  static void score(Object obj) {
-                      switch (obj) {
-                          case null -> System.out.println("You did not enter the test yet");
-                          case Integer i when i >= 5 && i <= 10 ->
-                              System.out.println("You got it");
-                          case Integer i when i >= 0 && i < Integer.MAX_VALUE ->
-                              System.out.println("Shame");
-                          case Integer i ->
-                              System.out.println("Sorry?");
-                      }
-                  }
-              }
-              """
-          )
+                //language=java
+                java(
+                        """
+                                class Test {
+                                    static void score(Object obj) {
+                                        switch (obj) {
+                                            case null -> System.out.println("You did not enter the test yet");
+                                            case Integer i -> {
+                                                if (i >= 5 && i <= 10)
+                                                    System.out.println("You got it");
+                                                else if (i >= 0 && i < Integer.MAX_VALUE)
+                                                    System.out.println("Shame");
+                                                else
+                                                    System.out.println("Sorry?");
+                                            }
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                class Test {
+                                    static void score(Object obj) {
+                                        switch (obj) {
+                                            case null -> System.out.println("You did not enter the test yet");
+                                            case Integer i when i >= 5 && i <= 10 ->
+                                                System.out.println("You got it");
+                                            case Integer i when i >= 0 && i < Integer.MAX_VALUE ->
+                                                System.out.println("Shame");
+                                            case Integer i ->
+                                                System.out.println("Sorry?");
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void keepBlockWhenInnerStatementIsIf() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class Test {
-                  void handle(Object value) {
-                      switch (value) {
-                          case String s -> {
-                              if (s.isEmpty()) {
-                                  if (s.hashCode() > 0) {
-                                      use(s);
-                                  }
-                              }
-                          }
-                          default -> {
-                          }
-                      }
-                  }
+                //language=java
+                java(
+                        """
+                                class Test {
+                                    void handle(Object value) {
+                                        switch (value) {
+                                            case String s -> {
+                                                if (s.isEmpty()) {
+                                                    if (s.hashCode() > 0) {
+                                                        use(s);
+                                                    }
+                                                }
+                                            }
+                                            default -> {
+                                            }
+                                        }
+                                    }
 
-                  void use(Object value) {}
-              }
-              """,
-            """
-              class Test {
-                  void handle(Object value) {
-                      switch (value) {
-                          case String s when s.isEmpty() -> {
-                              if (s.hashCode() > 0) {
-                                  use(s);
-                              }
-                          }
-                          case String s -> {}
-                          default -> {}
-                      }
-                  }
+                                    void use(Object value) {}
+                                }
+                                """,
+                        """
+                                class Test {
+                                    void handle(Object value) {
+                                        switch (value) {
+                                            case String s when s.isEmpty() -> {
+                                                if (s.hashCode() > 0) {
+                                                    use(s);
+                                                }
+                                            }
+                                            case String s -> {}
+                                            default -> {}
+                                        }
+                                    }
 
-                  void use(Object value) {}
-              }
-              """
-          )
+                                    void use(Object value) {}
+                                }
+                                """
+                )
         );
     }
 
     @Nested
-    class NoChange{
+    class NoChange {
         @Test
         void noChangeWhenAlreadyGuarded() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  class Test {
-                      static void score(Object obj) {
-                          switch (obj) {
-                              case Integer i when i == 7 -> {
-                                  if (i >= 5 && i <= 10)
-                                      System.out.println("You got it");
-                                  else if (i >= 0 && i < 5)
-                                      System.out.println("Shame");
-                                  else
-                                      System.out.println("Sorry?");
-                              }
-                          }
-                      }
-                  }
-                  """
-              )
+                    //language=java
+                    java(
+                            """
+                                    class Test {
+                                        static void score(Object obj) {
+                                            switch (obj) {
+                                                case Integer i when i == 7 -> {
+                                                    if (i >= 5 && i <= 10)
+                                                        System.out.println("You got it");
+                                                    else if (i >= 0 && i < 5)
+                                                        System.out.println("Shame");
+                                                    else
+                                                        System.out.println("Sorry?");
+                                                }
+                                            }
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void enumConstantLabelWithGuardlessCondition() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  class Reproducer {
-                      enum EnumOptions {
-                          OPTION_ONE,
-                          OPTION_TWO
-                      }
+                    //language=java
+                    java(
+                            """
+                                    class Reproducer {
+                                        enum EnumOptions {
+                                            OPTION_ONE,
+                                            OPTION_TWO
+                                        }
 
-                      boolean checkMethod() {
-                          return true;
-                      }
+                                        boolean checkMethod() {
+                                            return true;
+                                        }
 
-                      void handleOptionOne() {
-                      }
+                                        void handleOptionOne() {
+                                        }
 
-                      void buildMenu(EnumOptions item) {
-                          switch (item) {
-                              case OPTION_ONE -> {
-                                  if (checkMethod()) {
-                                      handleOptionOne();
-                                  }
-                              }
-                              case OPTION_TWO -> {
-                              }
-                          }
-                      }
-                  }
-                  """
-              )
+                                        void buildMenu(EnumOptions item) {
+                                            switch (item) {
+                                                case OPTION_ONE -> {
+                                                    if (checkMethod()) {
+                                                        handleOptionOne();
+                                                    }
+                                                }
+                                                case OPTION_TWO -> {
+                                                }
+                                            }
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void notFormattedWhenNotChanged() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  class Test {
-                      void score(Object obj) {
-                          switch (obj) {
-                              default -> {
-                              }
-                          }
-                      }
-                  }
-                  """
-              )
+                    //language=java
+                    java(
+                            """
+                                    class Test {
+                                        void score(Object obj) {
+                                            switch (obj) {
+                                                default -> {
+                                                }
+                                            }
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

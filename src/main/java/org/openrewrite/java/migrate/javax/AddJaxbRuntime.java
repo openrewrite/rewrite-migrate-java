@@ -65,14 +65,14 @@ public class AddJaxbRuntime extends ScanningRecipe<AddJaxbRuntime.Accumulator> {
     String displayName = "Use latest JAXB API and runtime for Jakarta EE 8";
 
     String description = "Update build files to use the latest JAXB runtime from Jakarta EE 8 to maintain compatibility with " +
-               "Java version 11 or greater. The recipe will add a JAXB run-time, in Gradle " +
-               "`runtimeOnly` and Maven `runtime` scope, to any project that uses `javax.xml.bind` and has a transitive " +
-               "dependency on the JAXB API. **The resulting dependencies still use the `javax` namespace, despite " +
-               "the move to the Jakarta artifact**.";
+            "Java version 11 or greater. The recipe will add a JAXB run-time, in Gradle " +
+            "`runtimeOnly` and Maven `runtime` scope, to any project that uses `javax.xml.bind` and has a transitive " +
+            "dependency on the JAXB API. **The resulting dependencies still use the `javax` namespace, despite " +
+            "the move to the Jakarta artifact**.";
 
-    Duration estimatedEffortPerOccurrence = Duration.ofMinutes( 30 );
+    Duration estimatedEffortPerOccurrence = Duration.ofMinutes(30);
 
-    Set<String> tags = new HashSet<>( Arrays.asList( "javax", "jakarta", "javaee", "jaxb", "glassfish", "java11" ) );
+    Set<String> tags = new HashSet<>(Arrays.asList("javax", "jakarta", "javaee", "jaxb", "glassfish", "java11"));
 
     public static class Accumulator {
         final AtomicBoolean usesJaxb = new AtomicBoolean(false);
@@ -143,7 +143,7 @@ public class AddJaxbRuntime extends ScanningRecipe<AddJaxbRuntime.Accumulator> {
                 GradleProject gp = maybeGp.get();
                 GradleDependencyConfiguration rc = gp.getConfiguration("runtimeClasspath");
                 if (rc == null || rc.findResolvedDependency(JAKARTA_API_GROUP, JAKARTA_API_ARTIFACT) == null ||
-                    rc.findResolvedDependency(JACKSON_GROUP, JACKSON_JAXB_ARTIFACT) != null) {
+                        rc.findResolvedDependency(JACKSON_GROUP, JACKSON_JAXB_ARTIFACT) != null) {
                     return g;
                 }
 
@@ -171,7 +171,7 @@ public class AddJaxbRuntime extends ScanningRecipe<AddJaxbRuntime.Accumulator> {
                 }
                 MavenResolutionResult mavenModel = getResolutionResult();
                 if (!mavenModel.findDependencies(JACKSON_GROUP, JACKSON_JAXB_ARTIFACT, Scope.Runtime).isEmpty() ||
-                    mavenModel.findDependencies(JAKARTA_API_GROUP, JAKARTA_API_ARTIFACT, Scope.Runtime).isEmpty()) {
+                        mavenModel.findDependencies(JAKARTA_API_GROUP, JAKARTA_API_ARTIFACT, Scope.Runtime).isEmpty()) {
                     return d;
                 }
 

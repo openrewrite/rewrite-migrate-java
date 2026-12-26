@@ -28,7 +28,7 @@ class RemoveTemporalAnnotationTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "javax.persistence-api-2.2"))
-          .recipe(new RemoveTemporalAnnotation());
+                .recipe(new RemoveTemporalAnnotation());
     }
 
     @DocumentExample
@@ -36,54 +36,54 @@ class RemoveTemporalAnnotationTest implements RewriteTest {
     void removeTemporalAnnotation() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import javax.persistence.Temporal;
-              import javax.persistence.TemporalType;
-              import java.sql.Date;
-              import java.sql.Time;
-              import java.sql.Timestamp;
+                java(
+                        """
+                                import javax.persistence.Temporal;
+                                import javax.persistence.TemporalType;
+                                import java.sql.Date;
+                                import java.sql.Time;
+                                import java.sql.Timestamp;
 
-              public class TemporalDates {
-                  @Temporal(TemporalType.DATE)
-                  private Date dateDate;
+                                public class TemporalDates {
+                                    @Temporal(TemporalType.DATE)
+                                    private Date dateDate;
 
-                  @Temporal(TemporalType.TIME)
-                  private Date dateTime;
+                                    @Temporal(TemporalType.TIME)
+                                    private Date dateTime;
 
-                  @Temporal(TemporalType.DATE)
-                  private Time timeDate;
+                                    @Temporal(TemporalType.DATE)
+                                    private Time timeDate;
 
-                  @Temporal(TemporalType.TIME)
-                  private java.sql.Time timeTime;
+                                    @Temporal(TemporalType.TIME)
+                                    private java.sql.Time timeTime;
 
-                  @Temporal(TemporalType.TIMESTAMP)
-                  private java.sql.Time timeTimestamp;
+                                    @Temporal(TemporalType.TIMESTAMP)
+                                    private java.sql.Time timeTimestamp;
 
-                  @Temporal(TemporalType.TIMESTAMP)
-                  private java.sql.Timestamp timestampTimestamp;
-              }
-              """,
-            """
-              import java.sql.Date;
-              import java.sql.Time;
-              import java.sql.Timestamp;
+                                    @Temporal(TemporalType.TIMESTAMP)
+                                    private java.sql.Timestamp timestampTimestamp;
+                                }
+                                """,
+                        """
+                                import java.sql.Date;
+                                import java.sql.Time;
+                                import java.sql.Timestamp;
 
-              public class TemporalDates {
-                  private Date dateDate;
+                                public class TemporalDates {
+                                    private Date dateDate;
 
-                  private Date dateTime;
+                                    private Date dateTime;
 
-                  private Time timeDate;
+                                    private Time timeDate;
 
-                  private java.sql.Time timeTime;
+                                    private java.sql.Time timeTime;
 
-                  private java.sql.Time timeTimestamp;
+                                    private java.sql.Time timeTimestamp;
 
-                  private java.sql.Timestamp timestampTimestamp;
-              }
-              """
-          )
+                                    private java.sql.Timestamp timestampTimestamp;
+                                }
+                                """
+                )
         );
     }
 
@@ -92,26 +92,26 @@ class RemoveTemporalAnnotationTest implements RewriteTest {
         // These combinations require a converter
         //language=java
         rewriteRun(
-          java(
-            """
-              import javax.persistence.Temporal;
-              import javax.persistence.TemporalType;
-              import java.sql.Date;
-              import java.sql.Time;
-              import java.sql.Timestamp;
+                java(
+                        """
+                                import javax.persistence.Temporal;
+                                import javax.persistence.TemporalType;
+                                import java.sql.Date;
+                                import java.sql.Time;
+                                import java.sql.Timestamp;
 
-              public class TemporalDates {
-                  @Temporal(TemporalType.TIMESTAMP)
-                  private Date dateDate;
+                                public class TemporalDates {
+                                    @Temporal(TemporalType.TIMESTAMP)
+                                    private Date dateDate;
 
-                  @Temporal(TemporalType.DATE)
-                  private java.sql.Timestamp timestampTimestamp;
+                                    @Temporal(TemporalType.DATE)
+                                    private java.sql.Timestamp timestampTimestamp;
 
-                  @Temporal(TemporalType.TIME)
-                  private java.sql.Timestamp timestampTimestamp;
-              }
-              """
-          )
+                                    @Temporal(TemporalType.TIME)
+                                    private java.sql.Timestamp timestampTimestamp;
+                                }
+                                """
+                )
         );
     }
 
@@ -119,65 +119,66 @@ class RemoveTemporalAnnotationTest implements RewriteTest {
     void allowTemporalOnValidClasses() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import javax.persistence.Temporal;
-              import javax.persistence.TemporalType;
-              import java.util.Date;
-              import java.util.Calendar;
+                java(
+                        """
+                                import javax.persistence.Temporal;
+                                import javax.persistence.TemporalType;
+                                import java.util.Date;
+                                import java.util.Calendar;
 
-              public class TemporalDates {
-                  @Temporal(TemporalType.TIMESTAMP)
-                  private Date dateDate;
+                                public class TemporalDates {
+                                    @Temporal(TemporalType.TIMESTAMP)
+                                    private Date dateDate;
 
-                  @Temporal(TemporalType.DATE)
-                  private Calendar timestampTimestamp;
-              }
-              """
-          )
+                                    @Temporal(TemporalType.DATE)
+                                    private Calendar timestampTimestamp;
+                                }
+                                """
+                )
         );
     }
+
     @Test
     void removeTemporalAnnotationWithStaticallyImportedTemporalType() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import javax.persistence.Temporal;
-              import java.sql.Date;
-              import java.sql.Timestamp;
+                java(
+                        """
+                                import javax.persistence.Temporal;
+                                import java.sql.Date;
+                                import java.sql.Timestamp;
 
-              import static javax.persistence.TemporalType.DATE;
-              import static javax.persistence.TemporalType.TIMESTAMP;
+                                import static javax.persistence.TemporalType.DATE;
+                                import static javax.persistence.TemporalType.TIMESTAMP;
 
-              public class TemporalDates {
-                  @Temporal(DATE)
-                  private Date dateDate;
+                                public class TemporalDates {
+                                    @Temporal(DATE)
+                                    private Date dateDate;
 
-                  @Temporal(value = TIMESTAMP)
-                  private Timestamp timestampTimestamp;
+                                    @Temporal(value = TIMESTAMP)
+                                    private Timestamp timestampTimestamp;
 
-                  @Temporal(TIMESTAMP)
-                  private Date dateTimestamp;
-              }
-              """,
-            """
-              import javax.persistence.Temporal;
-              import java.sql.Date;
-              import java.sql.Timestamp;
+                                    @Temporal(TIMESTAMP)
+                                    private Date dateTimestamp;
+                                }
+                                """,
+                        """
+                                import javax.persistence.Temporal;
+                                import java.sql.Date;
+                                import java.sql.Timestamp;
 
-              import static javax.persistence.TemporalType.TIMESTAMP;
+                                import static javax.persistence.TemporalType.TIMESTAMP;
 
-              public class TemporalDates {
-                  private Date dateDate;
+                                public class TemporalDates {
+                                    private Date dateDate;
 
-                  private Timestamp timestampTimestamp;
+                                    private Timestamp timestampTimestamp;
 
-                  @Temporal(TIMESTAMP)
-                  private Date dateTimestamp;
-              }
-              """
-          )
+                                    @Temporal(TIMESTAMP)
+                                    private Date dateTimestamp;
+                                }
+                                """
+                )
         );
     }
 }

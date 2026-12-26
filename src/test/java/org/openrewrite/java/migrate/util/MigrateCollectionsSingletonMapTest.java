@@ -37,31 +37,31 @@ class MigrateCollectionsSingletonMapTest implements RewriteTest {
     void singletonMapAsArgument() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                import java.util.*;
+                version(
+                        java(
+                                """
+                                        import java.util.*;
 
-                class Test {
-                    void take(Map<String, Object> m) {}
-                    void call(String key, Object value) {
-                        take(Collections.singletonMap(key, value));
-                    }
-                }
-                """,
-              """
-                import java.util.Map;
+                                        class Test {
+                                            void take(Map<String, Object> m) {}
+                                            void call(String key, Object value) {
+                                                take(Collections.singletonMap(key, value));
+                                            }
+                                        }
+                                        """,
+                                """
+                                        import java.util.Map;
 
-                class Test {
-                    void take(Map<String, Object> m) {}
-                    void call(String key, Object value) {
-                        take(Map.of(key, value));
-                    }
-                }
-                """
-            ),
-            9
-          )
+                                        class Test {
+                                            void take(Map<String, Object> m) {}
+                                            void call(String key, Object value) {
+                                                take(Map.of(key, value));
+                                            }
+                                        }
+                                        """
+                        ),
+                        9
+                )
         );
     }
 
@@ -70,25 +70,25 @@ class MigrateCollectionsSingletonMapTest implements RewriteTest {
     void singletonMap() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                import java.util.*;
+                version(
+                        java(
+                                """
+                                        import java.util.*;
 
-                class Test {
-                    Map<String,String> set = Collections.singletonMap("hello", "world");
-                }
-                """,
-              """
-                import java.util.Map;
+                                        class Test {
+                                            Map<String,String> set = Collections.singletonMap("hello", "world");
+                                        }
+                                        """,
+                                """
+                                        import java.util.Map;
 
-                class Test {
-                    Map<String,String> set = Map.of("hello", "world");
-                }
-                """
-            ),
-            9
-          )
+                                        class Test {
+                                            Map<String,String> set = Map.of("hello", "world");
+                                        }
+                                        """
+                        ),
+                        9
+                )
         );
     }
 
@@ -97,27 +97,27 @@ class MigrateCollectionsSingletonMapTest implements RewriteTest {
     void singletonMapCustomType() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                import java.util.*;
-                import java.time.LocalDate;
+                version(
+                        java(
+                                """
+                                        import java.util.*;
+                                        import java.time.LocalDate;
 
-                class Test {
-                    Map<String,LocalDate> map = Collections.singletonMap("date", LocalDate.now());
-                }
-                """,
-              """
-                import java.util.Map;
-                import java.time.LocalDate;
+                                        class Test {
+                                            Map<String,LocalDate> map = Collections.singletonMap("date", LocalDate.now());
+                                        }
+                                        """,
+                                """
+                                        import java.util.Map;
+                                        import java.time.LocalDate;
 
-                class Test {
-                    Map<String,LocalDate> map = Map.of("date", LocalDate.now());
-                }
-                """
-            ),
-            9
-          )
+                                        class Test {
+                                            Map<String,LocalDate> map = Map.of("date", LocalDate.now());
+                                        }
+                                        """
+                        ),
+                        9
+                )
         );
     }
 
@@ -126,19 +126,19 @@ class MigrateCollectionsSingletonMapTest implements RewriteTest {
     void shouldNotConvertLiteralNull() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                import java.util.*;
+                version(
+                        java(
+                                """
+                                        import java.util.*;
 
-                class Test {
-                    Map<String, String> mapWithNullKey = Collections.singletonMap(null, "foo");
-                    Map<String, String> mapWithNullValue = Collections.singletonMap("bar", null);
-                }
-                """
-            ),
-            9
-          )
+                                        class Test {
+                                            Map<String, String> mapWithNullKey = Collections.singletonMap(null, "foo");
+                                            Map<String, String> mapWithNullValue = Collections.singletonMap("bar", null);
+                                        }
+                                        """
+                        ),
+                        9
+                )
         );
     }
 
@@ -146,54 +146,54 @@ class MigrateCollectionsSingletonMapTest implements RewriteTest {
     void singletonMapInSwitchExpression() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                import java.util.*;
+                version(
+                        java(
+                                """
+                                        import java.util.*;
 
-                class Test {
-                    Map<String, Object> get(int i) {
-                        return switch (i) {
-                            case 0 -> Collections.singletonMap("a", "b");
-                            default -> null;
-                        };
-                    }
-                }
-                """,
-              """
-                import java.util.Map;
+                                        class Test {
+                                            Map<String, Object> get(int i) {
+                                                return switch (i) {
+                                                    case 0 -> Collections.singletonMap("a", "b");
+                                                    default -> null;
+                                                };
+                                            }
+                                        }
+                                        """,
+                                """
+                                        import java.util.Map;
 
-                class Test {
-                    Map<String, Object> get(int i) {
-                        return switch (i) {
-                            case 0 -> Map.of("a", "b");
-                            default -> null;
-                        };
-                    }
-                }
-                """
-            ),
-            9
-          )
+                                        class Test {
+                                            Map<String, Object> get(int i) {
+                                                return switch (i) {
+                                                    case 0 -> Map.of("a", "b");
+                                                    default -> null;
+                                                };
+                                            }
+                                        }
+                                        """
+                        ),
+                        9
+                )
         );
     }
 
     @Test
     void doesNotModifyKotlinSources() {
         rewriteRun(
-          version(
-            //language=kotlin
-            kotlin(
-              """
-                import java.util.Collections
+                version(
+                        //language=kotlin
+                        kotlin(
+                                """
+                                        import java.util.Collections
 
-                class Test {
-                    fun make(key: Int, value: Int): Map<Int, Int> = Collections.singletonMap(key, value)
-                }
-                """
-            ),
-            9
-          )
+                                        class Test {
+                                            fun make(key: Int, value: Int): Map<Int, Int> = Collections.singletonMap(key, value)
+                                        }
+                                        """
+                        ),
+                        9
+                )
         );
     }
 
@@ -201,41 +201,41 @@ class MigrateCollectionsSingletonMapTest implements RewriteTest {
     void singletonMapInTernaryWithMethodCallValue() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                import java.util.*;
+                version(
+                        java(
+                                """
+                                        import java.util.*;
 
-                class Converter { String convert(String o) { return "x"; } }
+                                        class Converter { String convert(String o) { return "x"; } }
 
-                class Test {
-                    private final Converter converter = new Converter();
+                                        class Test {
+                                            private final Converter converter = new Converter();
 
-                    public Object beforeBodyWrite(Object body) {
-                        return body instanceof String
-                                ? Collections.singletonMap("alps", converter.convert((String) body))
-                                : body;
-                    }
-                }
-                """,
-              """
-                import java.util.Map;
+                                            public Object beforeBodyWrite(Object body) {
+                                                return body instanceof String
+                                                        ? Collections.singletonMap("alps", converter.convert((String) body))
+                                                        : body;
+                                            }
+                                        }
+                                        """,
+                                """
+                                        import java.util.Map;
 
-                class Converter { String convert(String o) { return "x"; } }
+                                        class Converter { String convert(String o) { return "x"; } }
 
-                class Test {
-                    private final Converter converter = new Converter();
+                                        class Test {
+                                            private final Converter converter = new Converter();
 
-                    public Object beforeBodyWrite(Object body) {
-                        return body instanceof String
-                                ? Map.of("alps", converter.convert((String) body))
-                                : body;
-                    }
-                }
-                """
-            ),
-            9
-          )
+                                            public Object beforeBodyWrite(Object body) {
+                                                return body instanceof String
+                                                        ? Map.of("alps", converter.convert((String) body))
+                                                        : body;
+                                            }
+                                        }
+                                        """
+                        ),
+                        9
+                )
         );
     }
 }

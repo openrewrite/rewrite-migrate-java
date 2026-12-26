@@ -35,32 +35,32 @@ class MigrateMulticastSocketSetTTLToSetTimeToLiveTest implements RewriteTest {
     void multicastSocketSetTTLToSetTimeToLive() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package org.openrewrite.example;
+                java(
+                        """
+                                package org.openrewrite.example;
 
-              import java.net.MulticastSocket;
+                                import java.net.MulticastSocket;
 
-              public class Test {
-                  public static void method() {
-                      MulticastSocket s = new MulticastSocket(0);
-                      s.setTTL((byte) 1);
-                  }
-              }
-              """,
-            """
-              package org.openrewrite.example;
+                                public class Test {
+                                    public static void method() {
+                                        MulticastSocket s = new MulticastSocket(0);
+                                        s.setTTL((byte) 1);
+                                    }
+                                }
+                                """,
+                        """
+                                package org.openrewrite.example;
 
-              import java.net.MulticastSocket;
+                                import java.net.MulticastSocket;
 
-              public class Test {
-                  public static void method() {
-                      MulticastSocket s = new MulticastSocket(0);
-                      s.setTimeToLive(Byte.toUnsignedInt((byte) 1));
-                  }
-              }
-              """
-          )
+                                public class Test {
+                                    public static void method() {
+                                        MulticastSocket s = new MulticastSocket(0);
+                                        s.setTimeToLive(Byte.toUnsignedInt((byte) 1));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -68,26 +68,26 @@ class MigrateMulticastSocketSetTTLToSetTimeToLiveTest implements RewriteTest {
     void ttlAbove127IsReadAsUnsigned() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.net.MulticastSocket;
+                java(
+                        """
+                                import java.net.MulticastSocket;
 
-              class Test {
-                  void method(MulticastSocket s) throws Exception {
-                      s.setTTL((byte) 200);
-                  }
-              }
-              """,
-            """
-              import java.net.MulticastSocket;
+                                class Test {
+                                    void method(MulticastSocket s) throws Exception {
+                                        s.setTTL((byte) 200);
+                                    }
+                                }
+                                """,
+                        """
+                                import java.net.MulticastSocket;
 
-              class Test {
-                  void method(MulticastSocket s) throws Exception {
-                      s.setTimeToLive(Byte.toUnsignedInt((byte) 200));
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void method(MulticastSocket s) throws Exception {
+                                        s.setTimeToLive(Byte.toUnsignedInt((byte) 200));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -95,40 +95,40 @@ class MigrateMulticastSocketSetTTLToSetTimeToLiveTest implements RewriteTest {
     void multicastSocketSetTTLToSetTimeToLiveFromOtherMethod() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package org.openrewrite.example;
+                java(
+                        """
+                                package org.openrewrite.example;
 
-              import java.net.MulticastSocket;
+                                import java.net.MulticastSocket;
 
-              public class Test {
-                  public static byte takeByte() {
-                      return 127;
-                  }
+                                public class Test {
+                                    public static byte takeByte() {
+                                        return 127;
+                                    }
 
-                  public static void method() {
-                      MulticastSocket s = new MulticastSocket(0);
-                      s.setTTL(takeByte());
-                  }
-              }
-              """,
-            """
-              package org.openrewrite.example;
+                                    public static void method() {
+                                        MulticastSocket s = new MulticastSocket(0);
+                                        s.setTTL(takeByte());
+                                    }
+                                }
+                                """,
+                        """
+                                package org.openrewrite.example;
 
-              import java.net.MulticastSocket;
+                                import java.net.MulticastSocket;
 
-              public class Test {
-                  public static byte takeByte() {
-                      return 127;
-                  }
+                                public class Test {
+                                    public static byte takeByte() {
+                                        return 127;
+                                    }
 
-                  public static void method() {
-                      MulticastSocket s = new MulticastSocket(0);
-                      s.setTimeToLive(Byte.toUnsignedInt(takeByte()));
-                  }
-              }
-              """
-          )
+                                    public static void method() {
+                                        MulticastSocket s = new MulticastSocket(0);
+                                        s.setTimeToLive(Byte.toUnsignedInt(takeByte()));
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

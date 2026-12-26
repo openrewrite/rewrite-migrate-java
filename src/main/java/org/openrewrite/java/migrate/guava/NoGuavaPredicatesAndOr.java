@@ -46,7 +46,7 @@ public class NoGuavaPredicatesAndOr extends Recipe {
     final String description = "Prefer `Predicate.and(Predicate)` over `Predicates.and(Predicate, Predicate)`.";
 
     @Getter
-    final Set<String> tags = singleton( "guava" );
+    final Set<String> tags = singleton("guava");
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {

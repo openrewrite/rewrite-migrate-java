@@ -36,47 +36,47 @@ class DeprecatedCountStackFramesMethodTest implements RewriteTest {
     @Test
     void deprecatedCountStackFrameRemoveMethod() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.lang.Thread;
+                //language=java
+                java(
+                        """
+                                import java.lang.Thread;
 
-              public class Test {
-                  public static void main(String args[]) {
-                      Thread t1,t2 = new Thread();
-                      t1.countStackFrames();
-                  }
-              }
-              """,
-            """
-              import java.lang.Thread;
+                                public class Test {
+                                    public static void main(String args[]) {
+                                        Thread t1,t2 = new Thread();
+                                        t1.countStackFrames();
+                                    }
+                                }
+                                """,
+                        """
+                                import java.lang.Thread;
 
-              public class Test {
-                  public static void main(String args[]) {
-                      Thread t1,t2 = new Thread();
-                  }
-              }
-              """
-          )
+                                public class Test {
+                                    public static void main(String args[]) {
+                                        Thread t1,t2 = new Thread();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void deprecatedCountStackFrameNoRemoval() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.lang.Thread;
+                //language=java
+                java(
+                        """
+                                import java.lang.Thread;
 
-              public class Test {
-                  public static void main(String args[]) {
-                      Thread t1,t2 = new Thread();
-                     int i = t1.countStackFrames();
-                  }
-              }
-              """
-          )
+                                public class Test {
+                                    public static void main(String args[]) {
+                                        Thread t1,t2 = new Thread();
+                                       int i = t1.countStackFrames();
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

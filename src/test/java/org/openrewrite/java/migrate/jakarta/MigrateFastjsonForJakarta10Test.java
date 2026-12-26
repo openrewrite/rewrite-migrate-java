@@ -29,123 +29,123 @@ class MigrateFastjsonForJakarta10Test implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipeFromResources("org.openrewrite.java.migrate.jakarta.MigrateFastjsonForJakarta10")
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "fastjson"));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "fastjson"));
     }
 
     @DocumentExample
     @Test
     void serializerFeatureBecomesWriterFeature() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import com.alibaba.fastjson.JSON;
-              import com.alibaba.fastjson.serializer.SerializerFeature;
+                //language=java
+                java(
+                        """
+                                import com.alibaba.fastjson.JSON;
+                                import com.alibaba.fastjson.serializer.SerializerFeature;
 
-              class A {
-                  String toJson(Object o) {
-                      return JSON.toJSONString(o, SerializerFeature.PrettyFormat, SerializerFeature.WriteMapNullValue);
-                  }
-              }
-              """,
-            """
-              import com.alibaba.fastjson2.JSON;
-              import com.alibaba.fastjson2.JSONWriter;
+                                class A {
+                                    String toJson(Object o) {
+                                        return JSON.toJSONString(o, SerializerFeature.PrettyFormat, SerializerFeature.WriteMapNullValue);
+                                    }
+                                }
+                                """,
+                        """
+                                import com.alibaba.fastjson2.JSON;
+                                import com.alibaba.fastjson2.JSONWriter;
 
-              class A {
-                  String toJson(Object o) {
-                      return JSON.toJSONString(o, JSONWriter.Feature.PrettyFormat, JSONWriter.Feature.WriteMapNullValue);
-                  }
-              }
-              """
-          )
+                                class A {
+                                    String toJson(Object o) {
+                                        return JSON.toJSONString(o, JSONWriter.Feature.PrettyFormat, JSONWriter.Feature.WriteMapNullValue);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void parserFeatureBecomesReaderFeature() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import com.alibaba.fastjson.JSON;
-              import com.alibaba.fastjson.parser.Feature;
+                //language=java
+                java(
+                        """
+                                import com.alibaba.fastjson.JSON;
+                                import com.alibaba.fastjson.parser.Feature;
 
-              class A {
-                  <T> T fromJson(String json, Class<T> type) {
-                      return JSON.parseObject(json, type, Feature.AllowUnQuotedFieldNames);
-                  }
-              }
-              """,
-            """
-              import com.alibaba.fastjson2.JSON;
-              import com.alibaba.fastjson2.JSONReader;
+                                class A {
+                                    <T> T fromJson(String json, Class<T> type) {
+                                        return JSON.parseObject(json, type, Feature.AllowUnQuotedFieldNames);
+                                    }
+                                }
+                                """,
+                        """
+                                import com.alibaba.fastjson2.JSON;
+                                import com.alibaba.fastjson2.JSONReader;
 
-              class A {
-                  <T> T fromJson(String json, Class<T> type) {
-                      return JSON.parseObject(json, type, JSONReader.Feature.AllowUnQuotedFieldNames);
-                  }
-              }
-              """
-          )
+                                class A {
+                                    <T> T fromJson(String json, Class<T> type) {
+                                        return JSON.parseObject(json, type, JSONReader.Feature.AllowUnQuotedFieldNames);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void readerAndWriterFeatureInOneFile() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import com.alibaba.fastjson.JSON;
-              import com.alibaba.fastjson.parser.Feature;
-              import com.alibaba.fastjson.serializer.SerializerFeature;
+                //language=java
+                java(
+                        """
+                                import com.alibaba.fastjson.JSON;
+                                import com.alibaba.fastjson.parser.Feature;
+                                import com.alibaba.fastjson.serializer.SerializerFeature;
 
-              class A {
-                  String roundTrip(String json) {
-                      Object o = JSON.parseObject(json, Object.class, Feature.AllowUnQuotedFieldNames);
-                      return JSON.toJSONString(o, SerializerFeature.PrettyFormat);
-                  }
-              }
-              """,
-            """
-              import com.alibaba.fastjson2.JSON;
-              import com.alibaba.fastjson2.JSONReader;
-              import com.alibaba.fastjson2.JSONWriter;
+                                class A {
+                                    String roundTrip(String json) {
+                                        Object o = JSON.parseObject(json, Object.class, Feature.AllowUnQuotedFieldNames);
+                                        return JSON.toJSONString(o, SerializerFeature.PrettyFormat);
+                                    }
+                                }
+                                """,
+                        """
+                                import com.alibaba.fastjson2.JSON;
+                                import com.alibaba.fastjson2.JSONReader;
+                                import com.alibaba.fastjson2.JSONWriter;
 
-              class A {
-                  String roundTrip(String json) {
-                      Object o = JSON.parseObject(json, Object.class, JSONReader.Feature.AllowUnQuotedFieldNames);
-                      return JSON.toJSONString(o, JSONWriter.Feature.PrettyFormat);
-                  }
-              }
-              """
-          )
+                                class A {
+                                    String roundTrip(String json) {
+                                        Object o = JSON.parseObject(json, Object.class, JSONReader.Feature.AllowUnQuotedFieldNames);
+                                        return JSON.toJSONString(o, JSONWriter.Feature.PrettyFormat);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void jsonFieldAnnotation() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import com.alibaba.fastjson.annotation.JSONField;
+                //language=java
+                java(
+                        """
+                                import com.alibaba.fastjson.annotation.JSONField;
 
-              class User {
-                  @JSONField(name = "user_name")
-                  String name;
-              }
-              """,
-            """
-              import com.alibaba.fastjson2.annotation.JSONField;
+                                class User {
+                                    @JSONField(name = "user_name")
+                                    String name;
+                                }
+                                """,
+                        """
+                                import com.alibaba.fastjson2.annotation.JSONField;
 
-              class User {
-                  @JSONField(name = "user_name")
-                  String name;
-              }
-              """
-          )
+                                class User {
+                                    @JSONField(name = "user_name")
+                                    String name;
+                                }
+                                """
+                )
         );
     }
 }

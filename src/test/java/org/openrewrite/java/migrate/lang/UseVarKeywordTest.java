@@ -28,7 +28,7 @@ class UseVarKeywordTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipeFromResources("org.openrewrite.java.migrate.lang.UseVar")
-          .allSources(s -> s.markers(javaVersion(10)));
+                .allSources(s -> s.markers(javaVersion(10)));
     }
 
     @Nested
@@ -38,17 +38,17 @@ class UseVarKeywordTest implements RewriteTest {
         void assignNull() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  package com.example.app;
+                    java(
+                            """
+                                    package com.example.app;
 
-                  class A {
-                    void m() {
-                      String str = null;
-                    }
-                  }
-                  """
-              )
+                                    class A {
+                                      void m() {
+                                        String str = null;
+                                      }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -56,17 +56,17 @@ class UseVarKeywordTest implements RewriteTest {
         void assignNothing() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  package com.example.app;
+                    java(
+                            """
+                                    package com.example.app;
 
-                  class A {
-                    void m() {
-                        String str;
-                    }
-                  }
-                  """
-              )
+                                    class A {
+                                      void m() {
+                                          String str;
+                                      }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -74,17 +74,17 @@ class UseVarKeywordTest implements RewriteTest {
         void multipleVariables() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  package com.example.app;
+                    java(
+                            """
+                                    package com.example.app;
 
-                  class A {
-                    void m() {
-                      String str1, str2 = "Hello World!";
-                    }
-                  }
-                  """
-              )
+                                    class A {
+                                      void m() {
+                                        String str1, str2 = "Hello World!";
+                                      }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -92,18 +92,18 @@ class UseVarKeywordTest implements RewriteTest {
         void simpleAssigment() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  package com.example.app;
+                    java(
+                            """
+                                    package com.example.app;
 
-                  class A {
-                    void m() {
-                        String str1;
-                        str1 = "Hello World!";
-                    }
-                  }
-                  """
-              )
+                                    class A {
+                                      void m() {
+                                          String str1;
+                                          str1 = "Hello World!";
+                                      }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -111,17 +111,17 @@ class UseVarKeywordTest implements RewriteTest {
         void varUsage() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  package com.example.app;
+                    java(
+                            """
+                                    package com.example.app;
 
-                  class A {
-                    void m() {
-                        var str1 = "Hello World!";
-                    }
-                  }
-                  """
-              )
+                                    class A {
+                                      void m() {
+                                          var str1 = "Hello World!";
+                                      }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -129,17 +129,17 @@ class UseVarKeywordTest implements RewriteTest {
         void withTernary() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  package com.example.app;
+                    java(
+                            """
+                                    package com.example.app;
 
-                  class A {
-                    void m() {
-                        String o = true ? "isTrue" : "Test";
-                    }
-                  }
-                  """
-              )
+                                    class A {
+                                      void m() {
+                                          String o = true ? "isTrue" : "Test";
+                                      }
+                                    }
+                                    """
+                    )
             );
         }
     }
@@ -153,26 +153,26 @@ class UseVarKeywordTest implements RewriteTest {
             void inMethodBody() {
                 //language=java
                 rewriteRun(
-                  java(
-                    """
-                      package com.example.app;
+                        java(
+                                """
+                                        package com.example.app;
 
-                      class A {
-                        void m() {
-                            Object o = new Object();
-                        }
-                      }
-                      """,
-                    """
-                      package com.example.app;
+                                        class A {
+                                          void m() {
+                                              Object o = new Object();
+                                          }
+                                        }
+                                        """,
+                                """
+                                        package com.example.app;
 
-                      class A {
-                        void m() {
-                            var o = new Object();
-                        }
-                      }
-                      """
-                  )
+                                        class A {
+                                          void m() {
+                                              var o = new Object();
+                                          }
+                                        }
+                                        """
+                        )
                 );
             }
 
@@ -180,28 +180,28 @@ class UseVarKeywordTest implements RewriteTest {
             void reassignment() {
                 //language=java
                 rewriteRun(
-                  java(
-                    """
-                      package com.example.app;
+                        java(
+                                """
+                                        package com.example.app;
 
-                      class A {
-                        Object o = new Object();
-                        void m() {
-                            Object innerO = o;
-                        }
-                      }
-                      """,
-                    """
-                      package com.example.app;
+                                        class A {
+                                          Object o = new Object();
+                                          void m() {
+                                              Object innerO = o;
+                                          }
+                                        }
+                                        """,
+                                """
+                                        package com.example.app;
 
-                      class A {
-                        Object o = new Object();
-                        void m() {
-                            var innerO = o;
-                        }
-                      }
-                      """
-                  )
+                                        class A {
+                                          Object o = new Object();
+                                          void m() {
+                                              var innerO = o;
+                                          }
+                                        }
+                                        """
+                        )
                 );
             }
 
@@ -209,26 +209,26 @@ class UseVarKeywordTest implements RewriteTest {
             void inStaticInitializer() {
                 //language=java
                 rewriteRun(
-                  java(
-                    """
-                      package com.example.app;
+                        java(
+                                """
+                                        package com.example.app;
 
-                      class A {
-                        static {
-                            Object o = new Object();
-                        }
-                      }
-                      """,
-                    """
-                      package com.example.app;
+                                        class A {
+                                          static {
+                                              Object o = new Object();
+                                          }
+                                        }
+                                        """,
+                                """
+                                        package com.example.app;
 
-                      class A {
-                        static {
-                            var o = new Object();
-                        }
-                      }
-                      """
-                  )
+                                        class A {
+                                          static {
+                                              var o = new Object();
+                                          }
+                                        }
+                                        """
+                        )
                 );
             }
 
@@ -236,26 +236,26 @@ class UseVarKeywordTest implements RewriteTest {
             void inInstanceInitializer() {
                 //language=java
                 rewriteRun(
-                  java(
-                    """
-                      package com.example.app;
+                        java(
+                                """
+                                        package com.example.app;
 
-                      class A {
-                        {
-                            Object o = new Object();
-                        }
-                      }
-                      """,
-                    """
-                      package com.example.app;
+                                        class A {
+                                          {
+                                              Object o = new Object();
+                                          }
+                                        }
+                                        """,
+                                """
+                                        package com.example.app;
 
-                      class A {
-                        {
-                            var o = new Object();
-                        }
-                      }
-                      """
-                  )
+                                        class A {
+                                          {
+                                              var o = new Object();
+                                          }
+                                        }
+                                        """
+                        )
                 );
             }
         }
@@ -266,17 +266,17 @@ class UseVarKeywordTest implements RewriteTest {
             void asParameter() {
                 //language=java
                 rewriteRun(
-                  java(
-                    """
-                      package com.example.app;
+                        java(
+                                """
+                                        package com.example.app;
 
-                      class A {
-                        Object m(Object o) {
-                            return o;
-                        }
-                      }
-                      """
-                  )
+                                        class A {
+                                          Object m(Object o) {
+                                              return o;
+                                          }
+                                        }
+                                        """
+                        )
                 );
             }
 
@@ -284,18 +284,18 @@ class UseVarKeywordTest implements RewriteTest {
             void asField() {
                 //language=java
                 rewriteRun(
-                  java(
-                    """
-                      package com.example.app;
+                        java(
+                                """
+                                        package com.example.app;
 
-                      class A {
-                        Object o = new Object();
-                        Object m() {
-                            return o;
-                        }
-                      }
-                      """
-                  )
+                                        class A {
+                                          Object o = new Object();
+                                          Object m() {
+                                              return o;
+                                          }
+                                        }
+                                        """
+                        )
                 );
             }
 
@@ -303,17 +303,17 @@ class UseVarKeywordTest implements RewriteTest {
             void withTernary() {
                 //language=java
                 rewriteRun(
-                  java(
-                    """
-                      package com.example.app;
+                        java(
+                                """
+                                        package com.example.app;
 
-                      class A {
-                        void m() {
-                            String o = true ? "isTrue" : "Test";
-                        }
-                      }
-                      """
-                  )
+                                        class A {
+                                          void m() {
+                                              String o = true ? "isTrue" : "Test";
+                                          }
+                                        }
+                                        """
+                        )
                 );
             }
         }
@@ -327,17 +327,17 @@ class UseVarKeywordTest implements RewriteTest {
             void forShort() {
                 //language=java
                 rewriteRun(
-                  java(
-                    """
-                      package com.example.app;
+                        java(
+                                """
+                                        package com.example.app;
 
-                      class A {
-                        void m() {
-                            short mask = 0x7fff;
-                        }
-                      }
-                      """
-                  )
+                                        class A {
+                                          void m() {
+                                              short mask = 0x7fff;
+                                          }
+                                        }
+                                        """
+                        )
                 );
             }
 
@@ -345,17 +345,17 @@ class UseVarKeywordTest implements RewriteTest {
             void forByte() {
                 //language=java
                 rewriteRun(
-                  java(
-                    """
-                      package com.example.app;
+                        java(
+                                """
+                                        package com.example.app;
 
-                      class A {
-                        void m() {
-                            byte flags = 0;
-                        }
-                      }
-                      """
-                  )
+                                        class A {
+                                          void m() {
+                                              byte flags = 0;
+                                          }
+                                        }
+                                        """
+                        )
                 );
             }
         }
@@ -367,26 +367,26 @@ class UseVarKeywordTest implements RewriteTest {
             void forString() {
                 //language=java
                 rewriteRun(
-                  java(
-                    """
-                      package com.example.app;
+                        java(
+                                """
+                                        package com.example.app;
 
-                      class A {
-                        void m() {
-                            String str = "I am a value";
-                        }
-                      }
-                      """,
-                    """
-                      package com.example.app;
+                                        class A {
+                                          void m() {
+                                              String str = "I am a value";
+                                          }
+                                        }
+                                        """,
+                                """
+                                        package com.example.app;
 
-                      class A {
-                        void m() {
-                            var str = "I am a value";
-                        }
-                      }
-                      """
-                  )
+                                        class A {
+                                          void m() {
+                                              var str = "I am a value";
+                                          }
+                                        }
+                                        """
+                        )
                 );
             }
 
@@ -394,26 +394,26 @@ class UseVarKeywordTest implements RewriteTest {
             void forBoolean() {
                 //language=java
                 rewriteRun(
-                  java(
-                    """
-                      package com.example.app;
+                        java(
+                                """
+                                        package com.example.app;
 
-                      class A {
-                        void m() {
-                            boolean b = true;
-                        }
-                      }
-                      """,
-                    """
-                      package com.example.app;
+                                        class A {
+                                          void m() {
+                                              boolean b = true;
+                                          }
+                                        }
+                                        """,
+                                """
+                                        package com.example.app;
 
-                      class A {
-                        void m() {
-                            var b = true;
-                        }
-                      }
-                      """
-                  )
+                                        class A {
+                                          void m() {
+                                              var b = true;
+                                          }
+                                        }
+                                        """
+                        )
                 );
             }
 
@@ -421,26 +421,26 @@ class UseVarKeywordTest implements RewriteTest {
             void forChar() {
                 //language=java
                 rewriteRun(
-                  java(
-                    """
-                      package com.example.app;
+                        java(
+                                """
+                                        package com.example.app;
 
-                      class A {
-                        void m() {
-                            char ch = '\ufffd';
-                        }
-                      }
-                      """,
-                    """
-                      package com.example.app;
+                                        class A {
+                                          void m() {
+                                              char ch = '\ufffd';
+                                          }
+                                        }
+                                        """,
+                                """
+                                        package com.example.app;
 
-                      class A {
-                        void m() {
-                            var ch = '\ufffd';
-                        }
-                      }
-                      """
-                  )
+                                        class A {
+                                          void m() {
+                                              var ch = '\ufffd';
+                                          }
+                                        }
+                                        """
+                        )
                 );
             }
 
@@ -448,26 +448,26 @@ class UseVarKeywordTest implements RewriteTest {
             void forDouble() {
                 //language=java
                 rewriteRun(
-                  java(
-                    """
-                      package com.example.app;
+                        java(
+                                """
+                                        package com.example.app;
 
-                      class A {
-                        void m() {
-                            double d = 2.0;
-                        }
-                      }
-                      """,
-                    """
-                      package com.example.app;
+                                        class A {
+                                          void m() {
+                                              double d = 2.0;
+                                          }
+                                        }
+                                        """,
+                                """
+                                        package com.example.app;
 
-                      class A {
-                        void m() {
-                            var d = 2.0;
-                        }
-                      }
-                      """
-                  )
+                                        class A {
+                                          void m() {
+                                              var d = 2.0;
+                                          }
+                                        }
+                                        """
+                        )
                 );
             }
 
@@ -475,26 +475,26 @@ class UseVarKeywordTest implements RewriteTest {
             void forFloat() {
                 //language=java
                 rewriteRun(
-                  java(
-                    """
-                      package com.example.app;
+                        java(
+                                """
+                                        package com.example.app;
 
-                      class A {
-                        void m() {
-                            float f = 2.0F;
-                        }
-                      }
-                      """,
-                    """
-                      package com.example.app;
+                                        class A {
+                                          void m() {
+                                              float f = 2.0F;
+                                          }
+                                        }
+                                        """,
+                                """
+                                        package com.example.app;
 
-                      class A {
-                        void m() {
-                            var f = 2.0F;
-                        }
-                      }
-                      """
-                  )
+                                        class A {
+                                          void m() {
+                                              var f = 2.0F;
+                                          }
+                                        }
+                                        """
+                        )
                 );
             }
 
@@ -502,27 +502,27 @@ class UseVarKeywordTest implements RewriteTest {
             void forLong() {
                 //language=java
                 rewriteRun(
-                  version(
-                    java("""
-                        package com.example.app;
+                        version(
+                                java("""
+                                        package com.example.app;
 
-                        class A {
-                          void m() {
-                              long l = 2;
-                          }
-                        }
-                        """,
-                      """
-                        package com.example.app;
+                                        class A {
+                                          void m() {
+                                              long l = 2;
+                                          }
+                                        }
+                                        """,
+                                        """
+                                                package com.example.app;
 
-                        class A {
-                          void m() {
-                              var l = 2L;
-                          }
-                        }
-                        """),
-                    10
-                  )
+                                                class A {
+                                                  void m() {
+                                                      var l = 2L;
+                                                  }
+                                                }
+                                                """),
+                                10
+                        )
                 );
             }
 
@@ -530,26 +530,26 @@ class UseVarKeywordTest implements RewriteTest {
             void forDoubleWithTypNotation() {
                 //language=java
                 rewriteRun(
-                  java(
-                    """
-                      package com.example.app;
+                        java(
+                                """
+                                        package com.example.app;
 
-                      class A {
-                        void m() {
-                            double d = 2.0D;
-                        }
-                      }
-                      """,
-                    """
-                      package com.example.app;
+                                        class A {
+                                          void m() {
+                                              double d = 2.0D;
+                                          }
+                                        }
+                                        """,
+                                """
+                                        package com.example.app;
 
-                      class A {
-                        void m() {
-                            var d = 2.0D;
-                        }
-                      }
-                      """
-                  )
+                                        class A {
+                                          void m() {
+                                              var d = 2.0D;
+                                          }
+                                        }
+                                        """
+                        )
                 );
             }
 
@@ -557,26 +557,26 @@ class UseVarKeywordTest implements RewriteTest {
             void forFloatWithTypNotation() {
                 //language=java
                 rewriteRun(
-                  java(
-                    """
-                      package com.example.app;
+                        java(
+                                """
+                                        package com.example.app;
 
-                      class A {
-                        void m() {
-                            float f = 2.0F;
-                        }
-                      }
-                      """,
-                    """
-                      package com.example.app;
+                                        class A {
+                                          void m() {
+                                              float f = 2.0F;
+                                          }
+                                        }
+                                        """,
+                                """
+                                        package com.example.app;
 
-                      class A {
-                        void m() {
-                            var f = 2.0F;
-                        }
-                      }
-                      """
-                  )
+                                        class A {
+                                          void m() {
+                                              var f = 2.0F;
+                                          }
+                                        }
+                                        """
+                        )
                 );
             }
 
@@ -584,26 +584,26 @@ class UseVarKeywordTest implements RewriteTest {
             void forLongWithTypNotation() {
                 //language=java
                 rewriteRun(
-                  java(
-                    """
-                      package com.example.app;
+                        java(
+                                """
+                                        package com.example.app;
 
-                      class A {
-                        void m() {
-                            long l = 2L;
-                        }
-                      }
-                      """,
-                    """
-                      package com.example.app;
+                                        class A {
+                                          void m() {
+                                              long l = 2L;
+                                          }
+                                        }
+                                        """,
+                                """
+                                        package com.example.app;
 
-                      class A {
-                        void m() {
-                            var l = 2L;
-                        }
-                      }
-                      """
-                  )
+                                        class A {
+                                          void m() {
+                                              var l = 2L;
+                                          }
+                                        }
+                                        """
+                        )
                 );
             }
         }
@@ -617,19 +617,19 @@ class UseVarKeywordTest implements RewriteTest {
             void forEmptyFactoryMethod() {
                 //language=java
                 rewriteRun(
-                  java(
-                    """
-                      package com.example.app;
+                        java(
+                                """
+                                        package com.example.app;
 
-                      import java.util.List;
+                                        import java.util.List;
 
-                      class A {
-                        void m() {
-                            List<String> strs = List.of();
-                        }
-                      }
-                      """
-                  )
+                                        class A {
+                                          void m() {
+                                              List<String> strs = List.of();
+                                          }
+                                        }
+                                        """
+                        )
                 );
             }
 
@@ -637,20 +637,20 @@ class UseVarKeywordTest implements RewriteTest {
             void forEmptyDiamondOperators() {
                 //language=java
                 rewriteRun(
-                  java(
-                    """
-                      package com.example.app;
+                        java(
+                                """
+                                        package com.example.app;
 
-                      import java.util.ArrayList;
-                      import java.util.List;
+                                        import java.util.ArrayList;
+                                        import java.util.List;
 
-                      class A {
-                        void m() {
-                            List strs = new ArrayList<>();
-                        }
-                      }
-                      """
-                  )
+                                        class A {
+                                          void m() {
+                                              List strs = new ArrayList<>();
+                                          }
+                                        }
+                                        """
+                        )
                 );
             }
 
@@ -658,20 +658,20 @@ class UseVarKeywordTest implements RewriteTest {
             void withDiamondOperatorOnRaw() {
                 //language=java
                 rewriteRun(
-                  java(
-                    """
-                      package com.example.app;
+                        java(
+                                """
+                                        package com.example.app;
 
-                      import java.util.List;
-                      import java.util.ArrayList;
+                                        import java.util.List;
+                                        import java.util.ArrayList;
 
-                      class A {
-                        void m() {
-                            List<String> strs = new ArrayList();
-                        }
-                      }
-                      """
-                  )
+                                        class A {
+                                          void m() {
+                                              List<String> strs = new ArrayList();
+                                          }
+                                        }
+                                        """
+                        )
                 );
             }
         }
@@ -684,62 +684,63 @@ class UseVarKeywordTest implements RewriteTest {
             void withDiamondOperator() {
                 //language=java
                 rewriteRun(
-                  java(
-                    """
-                      package com.example.app;
+                        java(
+                                """
+                                        package com.example.app;
 
-                      import java.util.List;
-                      import java.util.ArrayList;
+                                        import java.util.List;
+                                        import java.util.ArrayList;
 
-                      class A {
-                        void m() {
-                            List<String> strs = new ArrayList<>();
-                        }
-                      }
-                      """,
-                    """
-                      package com.example.app;
+                                        class A {
+                                          void m() {
+                                              List<String> strs = new ArrayList<>();
+                                          }
+                                        }
+                                        """,
+                                """
+                                        package com.example.app;
 
-                      import java.util.ArrayList;
+                                        import java.util.ArrayList;
 
-                      class A {
-                        void m() {
-                            var strs = new ArrayList<String>();
-                        }
-                      }
-                      """
-                  )
+                                        class A {
+                                          void m() {
+                                              var strs = new ArrayList<String>();
+                                          }
+                                        }
+                                        """
+                        )
                 );
             }
+
             @Test
             void ifWelldefined() {
                 //language=java
                 rewriteRun(
-                  java(
-                    """
-                      package com.example.app;
+                        java(
+                                """
+                                        package com.example.app;
 
-                      import java.util.List;
-                      import java.util.ArrayList;
+                                        import java.util.List;
+                                        import java.util.ArrayList;
 
-                      class A {
-                        void m() {
-                            List<String> strs = new ArrayList<String>();
-                        }
-                      }
-                      """,
-                    """
-                      package com.example.app;
+                                        class A {
+                                          void m() {
+                                              List<String> strs = new ArrayList<String>();
+                                          }
+                                        }
+                                        """,
+                                """
+                                        package com.example.app;
 
-                      import java.util.ArrayList;
+                                        import java.util.ArrayList;
 
-                      class A {
-                        void m() {
-                            var strs = new ArrayList<String>();
-                        }
-                      }
-                      """
-                  )
+                                        class A {
+                                          void m() {
+                                              var strs = new ArrayList<String>();
+                                          }
+                                        }
+                                        """
+                        )
                 );
             }
 
@@ -747,31 +748,31 @@ class UseVarKeywordTest implements RewriteTest {
             void forNoDiamondOperators() {
                 //language=java
                 rewriteRun(
-                  java(
-                    """
-                      package com.example.app;
+                        java(
+                                """
+                                        package com.example.app;
 
-                      import java.util.ArrayList;
-                      import java.util.List;
+                                        import java.util.ArrayList;
+                                        import java.util.List;
 
-                      class A {
-                        void m() {
-                            List strs = new ArrayList();
-                        }
-                      }
-                      """,
-                    """
-                      package com.example.app;
+                                        class A {
+                                          void m() {
+                                              List strs = new ArrayList();
+                                          }
+                                        }
+                                        """,
+                                """
+                                        package com.example.app;
 
-                      import java.util.ArrayList;
+                                        import java.util.ArrayList;
 
-                      class A {
-                        void m() {
-                            var strs = new ArrayList();
-                        }
-                      }
-                      """
-                  )
+                                        class A {
+                                          void m() {
+                                              var strs = new ArrayList();
+                                          }
+                                        }
+                                        """
+                        )
                 );
             }
 
@@ -779,30 +780,30 @@ class UseVarKeywordTest implements RewriteTest {
             void withFactoryMethods() {
                 //language=java
                 rewriteRun(
-                  java(
-                    """
-                      package com.example.app;
+                        java(
+                                """
+                                        package com.example.app;
 
-                      import java.util.List;
+                                        import java.util.List;
 
-                      class A {
-                        void m() {
-                            List<String> strs = List.of("one", "two");
-                        }
-                      }
-                      """,
-                    """
-                      package com.example.app;
+                                        class A {
+                                          void m() {
+                                              List<String> strs = List.of("one", "two");
+                                          }
+                                        }
+                                        """,
+                                """
+                                        package com.example.app;
 
-                      import java.util.List;
+                                        import java.util.List;
 
-                      class A {
-                        void m() {
-                            var strs = List.of("one", "two");
-                        }
-                      }
-                      """
-                  )
+                                        class A {
+                                          void m() {
+                                              var strs = List.of("one", "two");
+                                          }
+                                        }
+                                        """
+                        )
                 );
             }
         }

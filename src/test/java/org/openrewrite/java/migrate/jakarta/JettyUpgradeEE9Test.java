@@ -36,75 +36,75 @@ class JettyUpgradeEE9Test implements RewriteTest {
     @Test
     void alignsServerServletAndJavaVersion() {
         rewriteRun(
-          pomXml(
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>com.example</groupId>
-                  <artifactId>demo</artifactId>
-                  <version>1.0</version>
-                  <properties>
-                      <maven.compiler.source>11</maven.compiler.source>
-                      <maven.compiler.target>11</maven.compiler.target>
-                  </properties>
-                  <dependencies>
-                      <dependency>
-                          <groupId>org.eclipse.jetty</groupId>
-                          <artifactId>jetty-server</artifactId>
-                          <version>9.4.58.v20250814</version>
-                      </dependency>
-                      <dependency>
-                          <groupId>org.eclipse.jetty</groupId>
-                          <artifactId>jetty-servlet</artifactId>
-                          <version>9.4.58.v20250814</version>
-                      </dependency>
-                  </dependencies>
-              </project>
-              """,
-            spec -> spec.after(pom -> assertThat(pom)
-              .doesNotContain("9.4.58.v20250814", ">11</maven.compiler.")
-              .contains("jetty-ee9-servlet", ">17</maven.compiler.")
-              .containsPattern("<version>12\\.0\\.\\d+</version>")
-              .actual())
-          )
+                pomXml(
+                        """
+                                <project>
+                                    <modelVersion>4.0.0</modelVersion>
+                                    <groupId>com.example</groupId>
+                                    <artifactId>demo</artifactId>
+                                    <version>1.0</version>
+                                    <properties>
+                                        <maven.compiler.source>11</maven.compiler.source>
+                                        <maven.compiler.target>11</maven.compiler.target>
+                                    </properties>
+                                    <dependencies>
+                                        <dependency>
+                                            <groupId>org.eclipse.jetty</groupId>
+                                            <artifactId>jetty-server</artifactId>
+                                            <version>9.4.58.v20250814</version>
+                                        </dependency>
+                                        <dependency>
+                                            <groupId>org.eclipse.jetty</groupId>
+                                            <artifactId>jetty-servlet</artifactId>
+                                            <version>9.4.58.v20250814</version>
+                                        </dependency>
+                                    </dependencies>
+                                </project>
+                                """,
+                        spec -> spec.after(pom -> assertThat(pom)
+                                .doesNotContain("9.4.58.v20250814", ">11</maven.compiler.")
+                                .contains("jetty-ee9-servlet", ">17</maven.compiler.")
+                                .containsPattern("<version>12\\.0\\.\\d+</version>")
+                                .actual())
+                )
         );
     }
 
     @Test
     void relocatesServletTypes() {
         rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(
-            "package org.eclipse.jetty.servlet; public class ServletContextHandler {}")),
-          java(
-            """
-              import org.eclipse.jetty.servlet.ServletContextHandler;
-              class ServerTest { ServletContextHandler context; }
-              """,
-            """
-              import org.eclipse.jetty.ee9.servlet.ServletContextHandler;
-              class ServerTest { ServletContextHandler context; }
-              """
-          )
+                spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(
+                        "package org.eclipse.jetty.servlet; public class ServletContextHandler {}")),
+                java(
+                        """
+                                import org.eclipse.jetty.servlet.ServletContextHandler;
+                                class ServerTest { ServletContextHandler context; }
+                                """,
+                        """
+                                import org.eclipse.jetty.ee9.servlet.ServletContextHandler;
+                                class ServerTest { ServletContextHandler context; }
+                                """
+                )
         );
     }
 
     @Test
     void castsLegacyConnectorPortAccess() {
         rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(
-            "package org.eclipse.jetty.server; public interface Connector { int getPort(); }")),
-          java(
-            """
-              import org.eclipse.jetty.server.Connector;
-              class ServerTest { int port(Connector connector) { return connector.getPort(); } }
-              """,
-            """
-              import org.eclipse.jetty.server.Connector;
-              import org.eclipse.jetty.server.NetworkConnector;
+                spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(
+                        "package org.eclipse.jetty.server; public interface Connector { int getPort(); }")),
+                java(
+                        """
+                                import org.eclipse.jetty.server.Connector;
+                                class ServerTest { int port(Connector connector) { return connector.getPort(); } }
+                                """,
+                        """
+                                import org.eclipse.jetty.server.Connector;
+                                import org.eclipse.jetty.server.NetworkConnector;
 
-              class ServerTest { int port(Connector connector) { return ((NetworkConnector) connector).getPort(); } }
-              """
-          )
+                                class ServerTest { int port(Connector connector) { return ((NetworkConnector) connector).getPort(); } }
+                                """
+                )
         );
     }
 
@@ -114,113 +114,115 @@ class JettyUpgradeEE9Test implements RewriteTest {
         @Test
         void retainsSharedJettySecurityTypes() {
             rewriteRun(
-              spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(
-                "package org.eclipse.jetty.security; public class HashLoginService {}")),
-              java(
-                """
-                  import org.eclipse.jetty.security.HashLoginService;
-                  class ServerTest { HashLoginService login; }
-                  """
-              )
+                    spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(
+                            "package org.eclipse.jetty.security; public class HashLoginService {}")),
+                    java(
+                            """
+                                    import org.eclipse.jetty.security.HashLoginService;
+                                    class ServerTest { HashLoginService login; }
+                                    """
+                    )
             );
         }
 
         @Test
         void doesNotChangeJavaVersionWithoutJetty() {
             rewriteRun(
-              pomXml(
-                """
-                  <project>
-                      <modelVersion>4.0.0</modelVersion>
-                      <groupId>com.example</groupId>
-                      <artifactId>demo</artifactId>
-                      <version>1.0</version>
-                      <properties>
-                          <maven.compiler.source>8</maven.compiler.source>
-                          <maven.compiler.target>8</maven.compiler.target>
-                      </properties>
-                  </project>
-                  """
-              )
+                    pomXml(
+                            """
+                                    <project>
+                                        <modelVersion>4.0.0</modelVersion>
+                                        <groupId>com.example</groupId>
+                                        <artifactId>demo</artifactId>
+                                        <version>1.0</version>
+                                        <properties>
+                                            <maven.compiler.source>8</maven.compiler.source>
+                                            <maven.compiler.target>8</maven.compiler.target>
+                                        </properties>
+                                    </project>
+                                    """
+                    )
             );
         }
 
         @Test
         void doesNotDowngradeNewerJetty() {
             rewriteRun(
-              pomXml(
-                """
-                  <project>
-                      <modelVersion>4.0.0</modelVersion>
-                      <groupId>com.example</groupId>
-                      <artifactId>demo</artifactId>
-                      <version>1.0</version>
-                      <properties>
-                          <maven.compiler.source>21</maven.compiler.source>
-                          <maven.compiler.target>21</maven.compiler.target>
-                      </properties>
-                      <dependencies>
-                          <dependency>
-                              <groupId>org.eclipse.jetty</groupId>
-                              <artifactId>jetty-server</artifactId>
-                              <version>12.1.0</version>
-                          </dependency>
-                      </dependencies>
-                  </project>
-                  """
-              )
+                    pomXml(
+                            """
+                                    <project>
+                                        <modelVersion>4.0.0</modelVersion>
+                                        <groupId>com.example</groupId>
+                                        <artifactId>demo</artifactId>
+                                        <version>1.0</version>
+                                        <properties>
+                                            <maven.compiler.source>21</maven.compiler.source>
+                                            <maven.compiler.target>21</maven.compiler.target>
+                                        </properties>
+                                        <dependencies>
+                                            <dependency>
+                                                <groupId>org.eclipse.jetty</groupId>
+                                                <artifactId>jetty-server</artifactId>
+                                                <version>12.1.0</version>
+                                            </dependency>
+                                        </dependencies>
+                                    </project>
+                                    """
+                    )
             );
         }
+
         @Test
         void leavesStandaloneJettyCoreAlone() {
             rewriteRun(
-              pomXml(
-                """
-                  <project>
-                      <modelVersion>4.0.0</modelVersion>
-                      <groupId>com.example</groupId>
-                      <artifactId>demo</artifactId>
-                      <version>1.0</version>
-                      <properties>
-                          <maven.compiler.source>8</maven.compiler.source>
-                          <maven.compiler.target>8</maven.compiler.target>
-                      </properties>
-                      <dependencies>
-                          <dependency>
-                              <groupId>org.eclipse.jetty</groupId>
-                              <artifactId>jetty-util</artifactId>
-                              <version>9.4.58.v20250814</version>
-                          </dependency>
-                      </dependencies>
-                  </project>
-                  """
-              )
+                    pomXml(
+                            """
+                                    <project>
+                                        <modelVersion>4.0.0</modelVersion>
+                                        <groupId>com.example</groupId>
+                                        <artifactId>demo</artifactId>
+                                        <version>1.0</version>
+                                        <properties>
+                                            <maven.compiler.source>8</maven.compiler.source>
+                                            <maven.compiler.target>8</maven.compiler.target>
+                                        </properties>
+                                        <dependencies>
+                                            <dependency>
+                                                <groupId>org.eclipse.jetty</groupId>
+                                                <artifactId>jetty-util</artifactId>
+                                                <version>9.4.58.v20250814</version>
+                                            </dependency>
+                                        </dependencies>
+                                    </project>
+                                    """
+                    )
             );
         }
+
         @Test
         void leavesTransitiveServletDependenciesAlone() {
             rewriteRun(
-              pomXml(
-                """
-                  <project>
-                      <modelVersion>4.0.0</modelVersion>
-                      <groupId>com.example</groupId>
-                      <artifactId>demo</artifactId>
-                      <version>1.0</version>
-                      <properties>
-                          <maven.compiler.source>8</maven.compiler.source>
-                          <maven.compiler.target>8</maven.compiler.target>
-                      </properties>
-                      <dependencies>
-                          <dependency>
-                              <groupId>org.eclipse.jetty</groupId>
-                              <artifactId>jetty-deploy</artifactId>
-                              <version>9.4.58.v20250814</version>
-                          </dependency>
-                      </dependencies>
-                  </project>
-                  """
-              )
+                    pomXml(
+                            """
+                                    <project>
+                                        <modelVersion>4.0.0</modelVersion>
+                                        <groupId>com.example</groupId>
+                                        <artifactId>demo</artifactId>
+                                        <version>1.0</version>
+                                        <properties>
+                                            <maven.compiler.source>8</maven.compiler.source>
+                                            <maven.compiler.target>8</maven.compiler.target>
+                                        </properties>
+                                        <dependencies>
+                                            <dependency>
+                                                <groupId>org.eclipse.jetty</groupId>
+                                                <artifactId>jetty-deploy</artifactId>
+                                                <version>9.4.58.v20250814</version>
+                                            </dependency>
+                                        </dependencies>
+                                    </project>
+                                    """
+                    )
             );
         }
     }

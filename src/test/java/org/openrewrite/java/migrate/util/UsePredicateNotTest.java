@@ -29,136 +29,136 @@ class UsePredicateNotTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new UsePredicateNot())
-          .parser(JavaParser.fromJavaVersion());
+                .parser(JavaParser.fromJavaVersion());
     }
 
     @DocumentExample
     @Test
     void castOfMethodReference() {
         rewriteRun(
-          //language=java
-          version(
-            java(
-              """
-                import java.util.function.Predicate;
+                //language=java
+                version(
+                        java(
+                                """
+                                        import java.util.function.Predicate;
 
-                class A {
-                    Predicate<String> notEmpty = ((Predicate<String>) String::isEmpty).negate();
-                }
-                """,
-              """
-                import java.util.function.Predicate;
+                                        class A {
+                                            Predicate<String> notEmpty = ((Predicate<String>) String::isEmpty).negate();
+                                        }
+                                        """,
+                                """
+                                        import java.util.function.Predicate;
 
-                class A {
-                    Predicate<String> notEmpty = Predicate.not(String::isEmpty);
-                }
-                """
-            ),
-            11
-          )
+                                        class A {
+                                            Predicate<String> notEmpty = Predicate.not(String::isEmpty);
+                                        }
+                                        """
+                        ),
+                        11
+                )
         );
     }
 
     @Test
     void castOfLambda() {
         rewriteRun(
-          //language=java
-          version(
-            java(
-              """
-                import java.util.function.Predicate;
+                //language=java
+                version(
+                        java(
+                                """
+                                        import java.util.function.Predicate;
 
-                class A {
-                    Predicate<String> notEmpty = ((Predicate<String>) s -> s.isEmpty()).negate();
-                }
-                """,
-              """
-                import java.util.function.Predicate;
+                                        class A {
+                                            Predicate<String> notEmpty = ((Predicate<String>) s -> s.isEmpty()).negate();
+                                        }
+                                        """,
+                                """
+                                        import java.util.function.Predicate;
 
-                class A {
-                    Predicate<String> notEmpty = Predicate.not(s -> s.isEmpty());
-                }
-                """
-            ),
-            11
-          )
+                                        class A {
+                                            Predicate<String> notEmpty = Predicate.not(s -> s.isEmpty());
+                                        }
+                                        """
+                        ),
+                        11
+                )
         );
     }
 
     @Test
     void insideStreamFilter() {
         rewriteRun(
-          //language=java
-          version(
-            java(
-              """
-                import java.util.List;
-                import java.util.function.Predicate;
-                import java.util.stream.Collectors;
+                //language=java
+                version(
+                        java(
+                                """
+                                        import java.util.List;
+                                        import java.util.function.Predicate;
+                                        import java.util.stream.Collectors;
 
-                class A {
-                    List<String> nonEmpty(List<String> in) {
-                        return in.stream()
-                            .filter(((Predicate<String>) String::isEmpty).negate())
-                            .collect(Collectors.toList());
-                    }
-                }
-                """,
-              """
-                import java.util.List;
-                import java.util.function.Predicate;
-                import java.util.stream.Collectors;
+                                        class A {
+                                            List<String> nonEmpty(List<String> in) {
+                                                return in.stream()
+                                                    .filter(((Predicate<String>) String::isEmpty).negate())
+                                                    .collect(Collectors.toList());
+                                            }
+                                        }
+                                        """,
+                                """
+                                        import java.util.List;
+                                        import java.util.function.Predicate;
+                                        import java.util.stream.Collectors;
 
-                class A {
-                    List<String> nonEmpty(List<String> in) {
-                        return in.stream()
-                            .filter(Predicate.not(String::isEmpty))
-                            .collect(Collectors.toList());
-                    }
-                }
-                """
-            ),
-            11
-          )
+                                        class A {
+                                            List<String> nonEmpty(List<String> in) {
+                                                return in.stream()
+                                                    .filter(Predicate.not(String::isEmpty))
+                                                    .collect(Collectors.toList());
+                                            }
+                                        }
+                                        """
+                        ),
+                        11
+                )
         );
     }
 
     @Test
     void unchangedWhenNoCast() {
         rewriteRun(
-          //language=java
-          version(
-            java(
-              """
-                import java.util.function.Predicate;
+                //language=java
+                version(
+                        java(
+                                """
+                                        import java.util.function.Predicate;
 
-                class A {
-                    Predicate<String> p = String::isEmpty;
-                    Predicate<String> notEmpty = p.negate();
-                }
-                """
-            ),
-            11
-          )
+                                        class A {
+                                            Predicate<String> p = String::isEmpty;
+                                            Predicate<String> notEmpty = p.negate();
+                                        }
+                                        """
+                        ),
+                        11
+                )
         );
     }
 
     @Test
     void unchangedOnJava8() {
         rewriteRun(
-          //language=java
-          version(
-            java(
-              """
-                import java.util.function.Predicate;
+                //language=java
+                version(
+                        java(
+                                """
+                                        import java.util.function.Predicate;
 
-                class A {
-                    Predicate<String> notEmpty = ((Predicate<String>) String::isEmpty).negate();
-                }
-                """
-            ),
-            8
-          )
+                                        class A {
+                                            Predicate<String> notEmpty = ((Predicate<String>) String::isEmpty).negate();
+                                        }
+                                        """
+                        ),
+                        8
+                )
         );
     }
 }

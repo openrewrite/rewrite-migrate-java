@@ -51,7 +51,7 @@ public class UseEnumSetOf extends Recipe {
 
     String description = "Prefer `EnumSet.of(..)` instead of using `Set.of(..)` when the arguments are enums in Java 9 or higher.";
 
-    Duration estimatedEffortPerOccurrence = Duration.ofMinutes( 2 );
+    Duration estimatedEffortPerOccurrence = Duration.ofMinutes(2);
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {

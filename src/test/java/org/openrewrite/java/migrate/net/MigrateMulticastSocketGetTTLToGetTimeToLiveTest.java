@@ -35,28 +35,28 @@ class MigrateMulticastSocketGetTTLToGetTimeToLiveTest implements RewriteTest {
     void castBackToByteWhenResultIsUsed() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.net.MulticastSocket;
+                java(
+                        """
+                                import java.net.MulticastSocket;
 
-              class Test {
-                  byte read(MulticastSocket s) throws Exception {
-                      byte ttl = s.getTTL();
-                      return ttl;
-                  }
-              }
-              """,
-            """
-              import java.net.MulticastSocket;
+                                class Test {
+                                    byte read(MulticastSocket s) throws Exception {
+                                        byte ttl = s.getTTL();
+                                        return ttl;
+                                    }
+                                }
+                                """,
+                        """
+                                import java.net.MulticastSocket;
 
-              class Test {
-                  byte read(MulticastSocket s) throws Exception {
-                      byte ttl = (byte) s.getTimeToLive();
-                      return ttl;
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    byte read(MulticastSocket s) throws Exception {
+                                        byte ttl = (byte) s.getTimeToLive();
+                                        return ttl;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -64,26 +64,26 @@ class MigrateMulticastSocketGetTTLToGetTimeToLiveTest implements RewriteTest {
     void castBackToByteWhenPassedAsArgument() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.net.MulticastSocket;
+                java(
+                        """
+                                import java.net.MulticastSocket;
 
-              class Test {
-                  void copy(MulticastSocket from, MulticastSocket to) throws Exception {
-                      to.setTTL(from.getTTL());
-                  }
-              }
-              """,
-            """
-              import java.net.MulticastSocket;
+                                class Test {
+                                    void copy(MulticastSocket from, MulticastSocket to) throws Exception {
+                                        to.setTTL(from.getTTL());
+                                    }
+                                }
+                                """,
+                        """
+                                import java.net.MulticastSocket;
 
-              class Test {
-                  void copy(MulticastSocket from, MulticastSocket to) throws Exception {
-                      to.setTTL((byte) from.getTimeToLive());
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void copy(MulticastSocket from, MulticastSocket to) throws Exception {
+                                        to.setTTL((byte) from.getTimeToLive());
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -91,26 +91,26 @@ class MigrateMulticastSocketGetTTLToGetTimeToLiveTest implements RewriteTest {
     void keepSignExtensionWhenWidenedToInt() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.net.MulticastSocket;
+                java(
+                        """
+                                import java.net.MulticastSocket;
 
-              class Test {
-                  int read(MulticastSocket s) throws Exception {
-                      return s.getTTL();
-                  }
-              }
-              """,
-            """
-              import java.net.MulticastSocket;
+                                class Test {
+                                    int read(MulticastSocket s) throws Exception {
+                                        return s.getTTL();
+                                    }
+                                }
+                                """,
+                        """
+                                import java.net.MulticastSocket;
 
-              class Test {
-                  int read(MulticastSocket s) throws Exception {
-                      return (byte) s.getTimeToLive();
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    int read(MulticastSocket s) throws Exception {
+                                        return (byte) s.getTimeToLive();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -118,28 +118,28 @@ class MigrateMulticastSocketGetTTLToGetTimeToLiveTest implements RewriteTest {
     void renameOnlyWhenResultIsDiscarded() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.net.MulticastSocket;
+                java(
+                        """
+                                import java.net.MulticastSocket;
 
-              class Test {
-                  void read(MulticastSocket s, boolean b) throws Exception {
-                      s.getTTL();
-                      if (b) s.getTTL();
-                  }
-              }
-              """,
-            """
-              import java.net.MulticastSocket;
+                                class Test {
+                                    void read(MulticastSocket s, boolean b) throws Exception {
+                                        s.getTTL();
+                                        if (b) s.getTTL();
+                                    }
+                                }
+                                """,
+                        """
+                                import java.net.MulticastSocket;
 
-              class Test {
-                  void read(MulticastSocket s, boolean b) throws Exception {
-                      s.getTimeToLive();
-                      if (b) s.getTimeToLive();
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void read(MulticastSocket s, boolean b) throws Exception {
+                                        s.getTimeToLive();
+                                        if (b) s.getTimeToLive();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -150,18 +150,18 @@ class MigrateMulticastSocketGetTTLToGetTimeToLiveTest implements RewriteTest {
         void lambdaBody() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.net.MulticastSocket;
-                  import java.util.concurrent.Callable;
+                    java(
+                            """
+                                    import java.net.MulticastSocket;
+                                    import java.util.concurrent.Callable;
 
-                  class Test {
-                      Callable<Byte> reader(MulticastSocket s) {
-                          return () -> s.getTTL();
-                      }
-                  }
-                  """
-              )
+                                    class Test {
+                                        Callable<Byte> reader(MulticastSocket s) {
+                                            return () -> s.getTTL();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -169,22 +169,22 @@ class MigrateMulticastSocketGetTTLToGetTimeToLiveTest implements RewriteTest {
         void methodReference() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.io.IOException;
-                  import java.net.MulticastSocket;
+                    java(
+                            """
+                                    import java.io.IOException;
+                                    import java.net.MulticastSocket;
 
-                  class Test {
-                      interface TtlReader {
-                          byte read(MulticastSocket s) throws IOException;
-                      }
+                                    class Test {
+                                        interface TtlReader {
+                                            byte read(MulticastSocket s) throws IOException;
+                                        }
 
-                      TtlReader reader() {
-                          return MulticastSocket::getTTL;
-                      }
-                  }
-                  """
-              )
+                                        TtlReader reader() {
+                                            return MulticastSocket::getTTL;
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

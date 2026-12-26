@@ -29,8 +29,8 @@ class NoGuavaPrimitiveAsListTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipe(new NoGuavaPrimitiveAsList())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"));
+                .recipe(new NoGuavaPrimitiveAsList())
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"));
     }
 
     @DocumentExample
@@ -38,24 +38,24 @@ class NoGuavaPrimitiveAsListTest implements RewriteTest {
     void replaceBoolean() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.primitives.Booleans;
-              import java.util.List;
+                java(
+                        """
+                                import com.google.common.primitives.Booleans;
+                                import java.util.List;
 
-              class Test {
-                  List<Boolean> bools = Booleans.asList(true, false);
-              }
-              """,
-            """
-              import java.util.Arrays;
-              import java.util.List;
+                                class Test {
+                                    List<Boolean> bools = Booleans.asList(true, false);
+                                }
+                                """,
+                        """
+                                import java.util.Arrays;
+                                import java.util.List;
 
-              class Test {
-                  List<Boolean> bools = Arrays.asList(true, false);
-              }
-              """
-          )
+                                class Test {
+                                    List<Boolean> bools = Arrays.asList(true, false);
+                                }
+                                """
+                )
         );
     }
 
@@ -63,24 +63,24 @@ class NoGuavaPrimitiveAsListTest implements RewriteTest {
     void replaceChar() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.primitives.Chars;
-              import java.util.List;
+                java(
+                        """
+                                import com.google.common.primitives.Chars;
+                                import java.util.List;
 
-              class Test {
-                  List<Character> chars = Chars.asList('a', 'b');
-              }
-              """,
-            """
-              import java.util.Arrays;
-              import java.util.List;
+                                class Test {
+                                    List<Character> chars = Chars.asList('a', 'b');
+                                }
+                                """,
+                        """
+                                import java.util.Arrays;
+                                import java.util.List;
 
-              class Test {
-                  List<Character> chars = Arrays.asList('a', 'b');
-              }
-              """
-          )
+                                class Test {
+                                    List<Character> chars = Arrays.asList('a', 'b');
+                                }
+                                """
+                )
         );
     }
 
@@ -88,24 +88,24 @@ class NoGuavaPrimitiveAsListTest implements RewriteTest {
     void replaceDouble() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.primitives.Doubles;
-              import java.util.List;
+                java(
+                        """
+                                import com.google.common.primitives.Doubles;
+                                import java.util.List;
 
-              class Test {
-                  List<Double> doubles = Doubles.asList(1d, 2d);
-              }
-              """,
-            """
-              import java.util.Arrays;
-              import java.util.List;
+                                class Test {
+                                    List<Double> doubles = Doubles.asList(1d, 2d);
+                                }
+                                """,
+                        """
+                                import java.util.Arrays;
+                                import java.util.List;
 
-              class Test {
-                  List<Double> doubles = Arrays.asList(1d, 2d);
-              }
-              """
-          )
+                                class Test {
+                                    List<Double> doubles = Arrays.asList(1d, 2d);
+                                }
+                                """
+                )
         );
     }
 
@@ -113,24 +113,24 @@ class NoGuavaPrimitiveAsListTest implements RewriteTest {
     void replaceFloat() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.primitives.Floats;
-              import java.util.List;
+                java(
+                        """
+                                import com.google.common.primitives.Floats;
+                                import java.util.List;
 
-              class Test {
-                  List<Float> floats = Floats.asList(1f, 2f);
-              }
-              """,
-            """
-              import java.util.Arrays;
-              import java.util.List;
+                                class Test {
+                                    List<Float> floats = Floats.asList(1f, 2f);
+                                }
+                                """,
+                        """
+                                import java.util.Arrays;
+                                import java.util.List;
 
-              class Test {
-                  List<Float> floats = Arrays.asList(1f, 2f);
-              }
-              """
-          )
+                                class Test {
+                                    List<Float> floats = Arrays.asList(1f, 2f);
+                                }
+                                """
+                )
         );
     }
 
@@ -138,24 +138,24 @@ class NoGuavaPrimitiveAsListTest implements RewriteTest {
     void replaceLong() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.primitives.Longs;
-              import java.util.List;
+                java(
+                        """
+                                import com.google.common.primitives.Longs;
+                                import java.util.List;
 
-              class Test {
-                  List<Long> longs = Longs.asList(1L, 2L);
-              }
-              """,
-            """
-              import java.util.Arrays;
-              import java.util.List;
+                                class Test {
+                                    List<Long> longs = Longs.asList(1L, 2L);
+                                }
+                                """,
+                        """
+                                import java.util.Arrays;
+                                import java.util.List;
 
-              class Test {
-                  List<Long> longs = Arrays.asList(1L, 2L);
-              }
-              """
-          )
+                                class Test {
+                                    List<Long> longs = Arrays.asList(1L, 2L);
+                                }
+                                """
+                )
         );
     }
 
@@ -163,24 +163,24 @@ class NoGuavaPrimitiveAsListTest implements RewriteTest {
     void replaceInt() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.primitives.Ints;
-              import java.util.List;
+                java(
+                        """
+                                import com.google.common.primitives.Ints;
+                                import java.util.List;
 
-              class Test {
-                  List<Integer> ints = Ints.asList(1, 2);
-              }
-              """,
-            """
-              import java.util.Arrays;
-              import java.util.List;
+                                class Test {
+                                    List<Integer> ints = Ints.asList(1, 2);
+                                }
+                                """,
+                        """
+                                import java.util.Arrays;
+                                import java.util.List;
 
-              class Test {
-                  List<Integer> ints = Arrays.asList(1, 2);
-              }
-              """
-          )
+                                class Test {
+                                    List<Integer> ints = Arrays.asList(1, 2);
+                                }
+                                """
+                )
         );
     }
 
@@ -188,24 +188,24 @@ class NoGuavaPrimitiveAsListTest implements RewriteTest {
     void replaceShort() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.primitives.Shorts;
-              import java.util.List;
+                java(
+                        """
+                                import com.google.common.primitives.Shorts;
+                                import java.util.List;
 
-              class Test {
-                  List<Short> shorts = Shorts.asList((short) 1, (short) 2);
-              }
-              """,
-            """
-              import java.util.Arrays;
-              import java.util.List;
+                                class Test {
+                                    List<Short> shorts = Shorts.asList((short) 1, (short) 2);
+                                }
+                                """,
+                        """
+                                import java.util.Arrays;
+                                import java.util.List;
 
-              class Test {
-                  List<Short> shorts = Arrays.asList((short) 1, (short) 2);
-              }
-              """
-          )
+                                class Test {
+                                    List<Short> shorts = Arrays.asList((short) 1, (short) 2);
+                                }
+                                """
+                )
         );
     }
 
@@ -213,24 +213,24 @@ class NoGuavaPrimitiveAsListTest implements RewriteTest {
     void replaceByte() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.primitives.Bytes;
-              import java.util.List;
+                java(
+                        """
+                                import com.google.common.primitives.Bytes;
+                                import java.util.List;
 
-              class Test {
-                  List<Byte> shorts = Bytes.asList((byte) 1, (byte) 2);
-              }
-              """,
-            """
-              import java.util.Arrays;
-              import java.util.List;
+                                class Test {
+                                    List<Byte> shorts = Bytes.asList((byte) 1, (byte) 2);
+                                }
+                                """,
+                        """
+                                import java.util.Arrays;
+                                import java.util.List;
 
-              class Test {
-                  List<Byte> shorts = Arrays.asList((byte) 1, (byte) 2);
-              }
-              """
-          )
+                                class Test {
+                                    List<Byte> shorts = Arrays.asList((byte) 1, (byte) 2);
+                                }
+                                """
+                )
         );
     }
 
@@ -238,29 +238,29 @@ class NoGuavaPrimitiveAsListTest implements RewriteTest {
     void doNotChangeArgumentsOfAnotherType() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.primitives.Ints;
-              import java.util.List;
+                java(
+                        """
+                                import com.google.common.primitives.Ints;
+                                import java.util.List;
 
-              class Test {
-                  List<Integer> wrap(int[] array) {
-                      return Ints.asList(array);
-                  }
-              }
-              """
-          ),
+                                class Test {
+                                    List<Integer> wrap(int[] array) {
+                                        return Ints.asList(array);
+                                    }
+                                }
+                                """
+                ),
 
-          java(
-            """
-              import com.google.common.primitives.Longs;
-              import java.util.List;
+                java(
+                        """
+                                import com.google.common.primitives.Longs;
+                                import java.util.List;
 
-              class Widened {
-                  List<Long> longs = Longs.asList(1L, 2);
-              }
-              """
-          )
+                                class Widened {
+                                    List<Long> longs = Longs.asList(1L, 2);
+                                }
+                                """
+                )
         );
     }
 
@@ -268,28 +268,28 @@ class NoGuavaPrimitiveAsListTest implements RewriteTest {
     void replaceBoxedArguments() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.primitives.Ints;
-              import java.util.List;
+                java(
+                        """
+                                import com.google.common.primitives.Ints;
+                                import java.util.List;
 
-              class Test {
-                  List<Integer> wrap(Integer boxed) {
-                      return Ints.asList(boxed, 2);
-                  }
-              }
-              """,
-            """
-              import java.util.Arrays;
-              import java.util.List;
+                                class Test {
+                                    List<Integer> wrap(Integer boxed) {
+                                        return Ints.asList(boxed, 2);
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.Arrays;
+                                import java.util.List;
 
-              class Test {
-                  List<Integer> wrap(Integer boxed) {
-                      return Arrays.asList(boxed, 2);
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    List<Integer> wrap(Integer boxed) {
+                                        return Arrays.asList(boxed, 2);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -297,18 +297,18 @@ class NoGuavaPrimitiveAsListTest implements RewriteTest {
     void doNotChangeImmutableArrayAsList() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.primitives.ImmutableIntArray;
-              import java.util.List;
+                java(
+                        """
+                                import com.google.common.primitives.ImmutableIntArray;
+                                import java.util.List;
 
-              class Test {
-                  List<Integer> view(ImmutableIntArray array) {
-                      return array.asList();
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    List<Integer> view(ImmutableIntArray array) {
+                                        return array.asList();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -316,24 +316,24 @@ class NoGuavaPrimitiveAsListTest implements RewriteTest {
     void replaceWithoutArguments() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.primitives.Ints;
-              import java.util.List;
+                java(
+                        """
+                                import com.google.common.primitives.Ints;
+                                import java.util.List;
 
-              class Test {
-                  List<Integer> none = Ints.asList();
-              }
-              """,
-            """
-              import java.util.Arrays;
-              import java.util.List;
+                                class Test {
+                                    List<Integer> none = Ints.asList();
+                                }
+                                """,
+                        """
+                                import java.util.Arrays;
+                                import java.util.List;
 
-              class Test {
-                  List<Integer> none = Arrays.asList();
-              }
-              """
-          )
+                                class Test {
+                                    List<Integer> none = Arrays.asList();
+                                }
+                                """
+                )
         );
     }
 }

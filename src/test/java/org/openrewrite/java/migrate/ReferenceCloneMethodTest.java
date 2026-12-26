@@ -33,90 +33,90 @@ class ReferenceCloneMethodTest implements RewriteTest {
     @Test
     void referenceCloneRemoval() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.lang.ref.WeakReference;
-              import java.lang.ref.SoftReference;
-              import java.lang.ref.PhantomReference;
+                //language=java
+                java(
+                        """
+                                import java.lang.ref.WeakReference;
+                                import java.lang.ref.SoftReference;
+                                import java.lang.ref.PhantomReference;
 
-              class Foo {
-                  void foo() throws Exception{
-                      WeakReference<Object> ref = new WeakReference<Object>(null);
-                      WeakReference<Object> ref1 = (WeakReference<Object>) ref.clone();
-                      SoftReference<Object> ref3 = new SoftReference<Object>(null);
-                      SoftReference<Object> ref4 = (SoftReference<Object>) ref3.clone();
-                      PhantomReference<Object> ref5 = new PhantomReference<Object>(null,null);
-                      PhantomReference<Object> ref6 = (PhantomReference<Object>) ref5.clone();
-                  }
-               }
-              """,
-            """
-              import java.lang.ref.WeakReference;
-              import java.lang.ref.ReferenceQueue;
-              import java.lang.ref.SoftReference;
-              import java.lang.ref.PhantomReference;
+                                class Foo {
+                                    void foo() throws Exception{
+                                        WeakReference<Object> ref = new WeakReference<Object>(null);
+                                        WeakReference<Object> ref1 = (WeakReference<Object>) ref.clone();
+                                        SoftReference<Object> ref3 = new SoftReference<Object>(null);
+                                        SoftReference<Object> ref4 = (SoftReference<Object>) ref3.clone();
+                                        PhantomReference<Object> ref5 = new PhantomReference<Object>(null,null);
+                                        PhantomReference<Object> ref6 = (PhantomReference<Object>) ref5.clone();
+                                    }
+                                 }
+                                """,
+                        """
+                                import java.lang.ref.WeakReference;
+                                import java.lang.ref.ReferenceQueue;
+                                import java.lang.ref.SoftReference;
+                                import java.lang.ref.PhantomReference;
 
-              class Foo {
-                  void foo() throws Exception{
-                      WeakReference<Object> ref = new WeakReference<Object>(null);
-                      WeakReference<Object> ref1 = new WeakReference<Object>(ref.get(), new ReferenceQueue<>());
-                      SoftReference<Object> ref3 = new SoftReference<Object>(null);
-                      SoftReference<Object> ref4 = new SoftReference<Object>(ref3.get(), new ReferenceQueue<>());
-                      PhantomReference<Object> ref5 = new PhantomReference<Object>(null,null);
-                      PhantomReference<Object> ref6 = new PhantomReference<Object>(ref5.get(), new ReferenceQueue<>());
-                  }
-               }
-              """
-          )
+                                class Foo {
+                                    void foo() throws Exception{
+                                        WeakReference<Object> ref = new WeakReference<Object>(null);
+                                        WeakReference<Object> ref1 = new WeakReference<Object>(ref.get(), new ReferenceQueue<>());
+                                        SoftReference<Object> ref3 = new SoftReference<Object>(null);
+                                        SoftReference<Object> ref4 = new SoftReference<Object>(ref3.get(), new ReferenceQueue<>());
+                                        PhantomReference<Object> ref5 = new PhantomReference<Object>(null,null);
+                                        PhantomReference<Object> ref6 = new PhantomReference<Object>(ref5.get(), new ReferenceQueue<>());
+                                    }
+                                 }
+                                """
+                )
         );
     }
 
     @Test
     void passReferentOfTypedReference() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.lang.ref.WeakReference;
+                //language=java
+                java(
+                        """
+                                import java.lang.ref.WeakReference;
 
-              class Foo {
-                  void foo(WeakReference<String> ref) throws Exception {
-                      WeakReference<String> copy = (WeakReference<String>) ref.clone();
-                  }
-              }
-              """,
-            """
-              import java.lang.ref.ReferenceQueue;
-              import java.lang.ref.WeakReference;
+                                class Foo {
+                                    void foo(WeakReference<String> ref) throws Exception {
+                                        WeakReference<String> copy = (WeakReference<String>) ref.clone();
+                                    }
+                                }
+                                """,
+                        """
+                                import java.lang.ref.ReferenceQueue;
+                                import java.lang.ref.WeakReference;
 
-              class Foo {
-                  void foo(WeakReference<String> ref) throws Exception {
-                      WeakReference<String> copy = new WeakReference<String>(ref.get(), new ReferenceQueue<>());
-                  }
-              }
-              """
-          )
+                                class Foo {
+                                    void foo(WeakReference<String> ref) throws Exception {
+                                        WeakReference<String> copy = new WeakReference<String>(ref.get(), new ReferenceQueue<>());
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void noCloneRemoval() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class ClonableClass implements Cloneable {
-                public ClonableClass(int id) {
-                }
+                //language=java
+                java(
+                        """
+                                class ClonableClass implements Cloneable {
+                                  public ClonableClass(int id) {
+                                  }
 
-                @Override
-                public Object clone() throws CloneNotSupportedException {
-                  return super.clone();
-                }
-              }
-              """
-          )
+                                  @Override
+                                  public Object clone() throws CloneNotSupportedException {
+                                    return super.clone();
+                                  }
+                                }
+                                """
+                )
         );
     }
 }

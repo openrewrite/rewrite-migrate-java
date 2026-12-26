@@ -29,8 +29,8 @@ class NoGuavaFunctionsComposeTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipe(new NoGuavaFunctionsCompose())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"));
+                .recipe(new NoGuavaFunctionsCompose())
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"));
     }
 
     @DocumentExample
@@ -38,47 +38,47 @@ class NoGuavaFunctionsComposeTest implements RewriteTest {
     void replaceFunctionsCompose() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.base.Function;
-              import com.google.common.base.Functions;
+                java(
+                        """
+                                import com.google.common.base.Function;
+                                import com.google.common.base.Functions;
 
-              class Test {
-                  public static void test() {
-                      Function<Object, Integer> composed = Functions.compose(new Function<String, Integer>() {
-                          @Override
-                          public Integer apply(String input) {
-                              return input.length();
-                          }
-                      }, new Function<Object, String>() {
-                          @Override
-                          public String apply(Object input) {
-                              return input.toString();
-                          }
-                      });
-                  }
-              }
-              """,
-            """
-              import com.google.common.base.Function;
+                                class Test {
+                                    public static void test() {
+                                        Function<Object, Integer> composed = Functions.compose(new Function<String, Integer>() {
+                                            @Override
+                                            public Integer apply(String input) {
+                                                return input.length();
+                                            }
+                                        }, new Function<Object, String>() {
+                                            @Override
+                                            public String apply(Object input) {
+                                                return input.toString();
+                                            }
+                                        });
+                                    }
+                                }
+                                """,
+                        """
+                                import com.google.common.base.Function;
 
-              class Test {
-                  public static void test() {
-                      Function<Object, Integer> composed = new Function<String, Integer>() {
-                          @Override
-                          public Integer apply(String input) {
-                              return input.length();
-                          }
-                      }.compose(new Function<Object, String>() {
-                          @Override
-                          public String apply(Object input) {
-                              return input.toString();
-                          }
-                      });
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    public static void test() {
+                                        Function<Object, Integer> composed = new Function<String, Integer>() {
+                                            @Override
+                                            public Integer apply(String input) {
+                                                return input.length();
+                                            }
+                                        }.compose(new Function<Object, String>() {
+                                            @Override
+                                            public String apply(Object input) {
+                                                return input.toString();
+                                            }
+                                        });
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

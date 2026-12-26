@@ -38,76 +38,76 @@ class ThreadStopUnsupportedTest implements RewriteTest {
     @Test
     void addCommentPreJava21() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class Foo {
-                  void bar() {
-                      Thread.currentThread().stop();
-                  }
-              }
-              """,
-            """
-              class Foo {
-                  void bar() {
-                      /*
-                       * `Thread.stop()` always throws a `new UnsupportedOperationException()` in Java 21+.
-                       * For detailed migration instructions see the migration guide available at
-                       * https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/doc-files/threadPrimitiveDeprecation.html
-                       */
-                      Thread.currentThread().stop();
-                  }
-              }
-              """,
-            src -> src.markers(javaVersion(17))
-          )
+                //language=java
+                java(
+                        """
+                                class Foo {
+                                    void bar() {
+                                        Thread.currentThread().stop();
+                                    }
+                                }
+                                """,
+                        """
+                                class Foo {
+                                    void bar() {
+                                        /*
+                                         * `Thread.stop()` always throws a `new UnsupportedOperationException()` in Java 21+.
+                                         * For detailed migration instructions see the migration guide available at
+                                         * https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/doc-files/threadPrimitiveDeprecation.html
+                                         */
+                                        Thread.currentThread().stop();
+                                    }
+                                }
+                                """,
+                        src -> src.markers(javaVersion(17))
+                )
         );
     }
 
     @Test
     void retainCommentIfPresent() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class Foo {
-                  void bar() {
-                      // I know, I know, but it's a legacy codebase and we're not ready to migrate yet
-                      Thread.currentThread().stop();
-                  }
-              }
-              """,
-            src -> src.markers(javaVersion(8))
-          )
+                //language=java
+                java(
+                        """
+                                class Foo {
+                                    void bar() {
+                                        // I know, I know, but it's a legacy codebase and we're not ready to migrate yet
+                                        Thread.currentThread().stop();
+                                    }
+                                }
+                                """,
+                        src -> src.markers(javaVersion(8))
+                )
         );
     }
 
     @Test
     void replaceStopWithThrowsOnJava21() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class Foo {
-                  void bar() {
-                      Thread.currentThread().stop();
-                  }
-              }
-              """,
-            """
-              class Foo {
-                  void bar() {
-                      /*
-                       * `Thread.stop()` always throws a `new UnsupportedOperationException()` in Java 21+.
-                       * For detailed migration instructions see the migration guide available at
-                       * https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/doc-files/threadPrimitiveDeprecation.html
-                       */
-                      throw new UnsupportedOperationException();
-                  }
-              }
-              """,
-            src -> src.markers(javaVersion(21))
-          )
+                //language=java
+                java(
+                        """
+                                class Foo {
+                                    void bar() {
+                                        Thread.currentThread().stop();
+                                    }
+                                }
+                                """,
+                        """
+                                class Foo {
+                                    void bar() {
+                                        /*
+                                         * `Thread.stop()` always throws a `new UnsupportedOperationException()` in Java 21+.
+                                         * For detailed migration instructions see the migration guide available at
+                                         * https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/doc-files/threadPrimitiveDeprecation.html
+                                         */
+                                        throw new UnsupportedOperationException();
+                                    }
+                                }
+                                """,
+                        src -> src.markers(javaVersion(21))
+                )
         );
     }
 
@@ -116,29 +116,29 @@ class ThreadStopUnsupportedTest implements RewriteTest {
     @Test
     void replaceResumeWithThrowsOnJava21() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class Foo {
-                  void bar() {
-                      Thread.currentThread().resume();
-                  }
-              }
-              """,
-            """
-              class Foo {
-                  void bar() {
-                      /*
-                       * `Thread.resume()` always throws a `new UnsupportedOperationException()` in Java 21+.
-                       * For detailed migration instructions see the migration guide available at
-                       * https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/doc-files/threadPrimitiveDeprecation.html
-                       */
-                      throw new UnsupportedOperationException();
-                  }
-              }
-              """,
-            src -> src.markers(javaVersion(21))
-          )
+                //language=java
+                java(
+                        """
+                                class Foo {
+                                    void bar() {
+                                        Thread.currentThread().resume();
+                                    }
+                                }
+                                """,
+                        """
+                                class Foo {
+                                    void bar() {
+                                        /*
+                                         * `Thread.resume()` always throws a `new UnsupportedOperationException()` in Java 21+.
+                                         * For detailed migration instructions see the migration guide available at
+                                         * https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/doc-files/threadPrimitiveDeprecation.html
+                                         */
+                                        throw new UnsupportedOperationException();
+                                    }
+                                }
+                                """,
+                        src -> src.markers(javaVersion(21))
+                )
         );
     }
 
@@ -147,29 +147,29 @@ class ThreadStopUnsupportedTest implements RewriteTest {
     @Test
     void replaceSuspendWithThrowsOnJava21() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class Foo {
-                  void bar() {
-                      Thread.currentThread().suspend();
-                  }
-              }
-              """,
-            """
-              class Foo {
-                  void bar() {
-                      /*
-                       * `Thread.suspend()` always throws a `new UnsupportedOperationException()` in Java 21+.
-                       * For detailed migration instructions see the migration guide available at
-                       * https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/doc-files/threadPrimitiveDeprecation.html
-                       */
-                      throw new UnsupportedOperationException();
-                  }
-              }
-              """,
-            src -> src.markers(javaVersion(21))
-          )
+                //language=java
+                java(
+                        """
+                                class Foo {
+                                    void bar() {
+                                        Thread.currentThread().suspend();
+                                    }
+                                }
+                                """,
+                        """
+                                class Foo {
+                                    void bar() {
+                                        /*
+                                         * `Thread.suspend()` always throws a `new UnsupportedOperationException()` in Java 21+.
+                                         * For detailed migration instructions see the migration guide available at
+                                         * https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/doc-files/threadPrimitiveDeprecation.html
+                                         */
+                                        throw new UnsupportedOperationException();
+                                    }
+                                }
+                                """,
+                        src -> src.markers(javaVersion(21))
+                )
         );
     }
 }

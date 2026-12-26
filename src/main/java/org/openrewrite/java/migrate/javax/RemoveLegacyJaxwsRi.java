@@ -69,7 +69,7 @@ public class RemoveLegacyJaxwsRi extends Recipe {
                         public Xml.Tag visitTag(Xml.Tag tag, ExecutionContext ctx) {
                             Xml.Tag t = super.visitTag(tag, ctx);
                             if (isDependencyTag("com.sun.xml.ws", "jaxws-ri") ||
-                                isManagedDependencyTag("com.sun.xml.ws", "jaxws-ri")) {
+                                    isManagedDependencyTag("com.sun.xml.ws", "jaxws-ri")) {
                                 String version = tag.getChildValue("version").map(getResolutionResult().getPom()::getValue).orElse(null);
                                 if (version == null) {
                                     ResolvedDependency dependency = findDependency(tag);
@@ -106,7 +106,7 @@ public class RemoveLegacyJaxwsRi extends Recipe {
                             }
                             if (ResolvedDependencyGraph.anyMatch(classpath.getDirectResolved(), d ->
                                     "com.sun.xml.ws".equals(d.getGroupId()) && "jaxws-ri".equals(d.getArtifactId()) &&
-                                    !isLegacy(d.getVersion()))) {
+                                            !isLegacy(d.getVersion()))) {
                                 preserve = true;
                             }
                         }

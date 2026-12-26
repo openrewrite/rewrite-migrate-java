@@ -41,9 +41,9 @@ public class AddTransientAnnotationToPrivateAccessor extends Recipe {
     String displayName = "Add `@Transient` to private accessor methods";
 
     String description = "According to the JPA 2.1 specification, when property access is used, the property accessor methods " +
-               "must be public or protected. OpenJPA ignores any private accessor methods, whereas EclipseLink persists " +
-               "those attributes. To ignore private accessor methods in EclipseLink, the methods must have a " +
-               "`@Transient` annotation.";
+            "must be public or protected. OpenJPA ignores any private accessor methods, whereas EclipseLink persists " +
+            "those attributes. To ignore private accessor methods in EclipseLink, the methods must have a " +
+            "`@Transient` annotation.";
 
 
     @Override
@@ -52,6 +52,7 @@ public class AddTransientAnnotationToPrivateAccessor extends Recipe {
                 new UsesType<>("javax.persistence.Entity", true),
                 new JavaIsoVisitor<ExecutionContext>() {
                     List<JavaType.Variable> classVars = new ArrayList<>();
+
                     @Override
                     public J.ClassDeclaration visitClassDeclaration(J.ClassDeclaration classDecl, ExecutionContext ctx) {
                         // Collect all class variables
@@ -83,10 +84,10 @@ public class AddTransientAnnotationToPrivateAccessor extends Recipe {
 
                     private boolean isPrivateAccessorMethodWithoutTransientAnnotation(J.MethodDeclaration method) {
                         return method.hasModifier(J.Modifier.Type.Private) &&
-                               method.getParameters().get(0) instanceof J.Empty &&
-                               method.getReturnTypeExpression().getType() != JavaType.Primitive.Void &&
-                               FindAnnotations.find(method, "javax.persistence.Transient").isEmpty() &&
-                               methodReturnsFieldFromClass(method);
+                                method.getParameters().get(0) instanceof J.Empty &&
+                                method.getReturnTypeExpression().getType() != JavaType.Primitive.Void &&
+                                FindAnnotations.find(method, "javax.persistence.Transient").isEmpty() &&
+                                methodReturnsFieldFromClass(method);
                     }
 
                     /**
@@ -110,7 +111,7 @@ public class AddTransientAnnotationToPrivateAccessor extends Recipe {
                                 return super.visitReturn(ret, returnedVars);
                             }
                         };
-                        returnValueCollector.visit( method.getBody(), returns, getCursor().getParentTreeCursor() );
+                        returnValueCollector.visit(method.getBody(), returns, getCursor().getParentTreeCursor());
 
                         // Check if any return values are a class field
                         return returns.stream().anyMatch(r -> classVars.stream().anyMatch(v -> TypeUtils.isOfType(v, r)));

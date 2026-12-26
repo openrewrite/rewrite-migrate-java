@@ -259,7 +259,7 @@ public class UseSetOf extends Recipe {
                             return null;
                         }
                         Expression arg = mi.getArguments().get(0);
-                        if (J.Literal.isLiteralValue( arg, null )) {
+                        if (J.Literal.isLiteralValue(arg, null)) {
                             return null;
                         }
                         return arg;

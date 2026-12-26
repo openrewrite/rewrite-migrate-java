@@ -53,15 +53,15 @@ public class UseTextBlocks extends Recipe {
 
     @Option(displayName = "Convert strings without newlines",
             description = "Whether strings without newlines should be converted to text blocks. " +
-                          "The default value is true.",
+                    "The default value is true.",
             example = "true",
             required = false)
     boolean convertStringsWithoutNewlines;
 
     @Option(displayName = "Avoid line continuation escape sequences",
             description = "When enabled, the recipe avoids using `\\` line continuation escapes in text blocks " +
-                          "where the content contains newlines. Non-newline-joined strings are placed on the same " +
-                          "text block line instead. The default value is false.",
+                    "where the content contains newlines. Non-newline-joined strings are placed on the same " +
+                    "text block line instead. The default value is false.",
             example = "true",
             required = false)
     boolean avoidLineContinuations;
@@ -87,7 +87,7 @@ public class UseTextBlocks extends Recipe {
 
     Set<String> tags = singleton("RSPEC-S6126");
 
-    Duration estimatedEffortPerOccurrence = Duration.ofMinutes( 3 );
+    Duration estimatedEffortPerOccurrence = Duration.ofMinutes(3);
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
@@ -132,7 +132,7 @@ public class UseTextBlocks extends Recipe {
 
                 String content = contentSb.toString();
                 if (containsNonTextCharacters(content) || endsLineWithStrippedWhitespace(content) ||
-                    stringLiterals.stream().anyMatch(UseTextBlocks::hasOctalEscape)) {
+                        stringLiterals.stream().anyMatch(UseTextBlocks::hasOctalEscape)) {
                     // A decoded octal newline can occur inside an encoded table. Keep the entire
                     // concatenation intact so a nested prefix isn't converted on its own.
                     return binary;
@@ -220,9 +220,9 @@ public class UseTextBlocks extends Recipe {
 
             private boolean isEndsWithSpecialCharacters(String content) {
                 return content.endsWith("\"") ||
-                       content.endsWith("=") ||
-                       content.endsWith("}") ||
-                       content.endsWith(";");
+                        content.endsWith("=") ||
+                        content.endsWith("}") ||
+                        content.endsWith(";");
             }
         });
     }
@@ -231,9 +231,9 @@ public class UseTextBlocks extends Recipe {
         return content.codePoints().anyMatch(c -> {
             int type = Character.getType(c);
             return (Character.isISOControl(c) && c != '\n' && c != '\t' && c != '\f') ||
-                   type == Character.FORMAT || type == Character.LINE_SEPARATOR ||
-                   type == Character.PARAGRAPH_SEPARATOR || type == Character.PRIVATE_USE ||
-                   type == Character.UNASSIGNED || type == Character.SURROGATE;
+                    type == Character.FORMAT || type == Character.LINE_SEPARATOR ||
+                    type == Character.PARAGRAPH_SEPARATOR || type == Character.PRIVATE_USE ||
+                    type == Character.UNASSIGNED || type == Character.SURROGATE;
         });
     }
 
@@ -266,7 +266,7 @@ public class UseTextBlocks extends Recipe {
         if (expression instanceof J.Binary) {
             J.Binary b = (J.Binary) expression;
             if (!b.getPrefix().getComments().isEmpty() ||
-                !b.getPadding().getOperator().getBefore().getComments().isEmpty()) {
+                    !b.getPadding().getOperator().getBefore().getComments().isEmpty()) {
                 return true;
             }
             return containsComments(b.getLeft()) || containsComments(b.getRight());
@@ -276,8 +276,8 @@ public class UseTextBlocks extends Recipe {
 
     private static boolean allLiterals(Expression exp) {
         return isRegularStringLiteral(exp) || exp instanceof J.Binary &&
-                                              ((J.Binary) exp).getOperator() == J.Binary.Type.Addition &&
-                                              allLiterals(((J.Binary) exp).getLeft()) && allLiterals(((J.Binary) exp).getRight());
+                ((J.Binary) exp).getOperator() == J.Binary.Type.Addition &&
+                allLiterals(((J.Binary) exp).getLeft()) && allLiterals(((J.Binary) exp).getRight());
     }
 
     private static boolean flatAdditiveStringLiterals(Expression expression,
@@ -309,12 +309,12 @@ public class UseTextBlocks extends Recipe {
         if (expr instanceof J.Literal) {
             J.Literal l = (J.Literal) expr;
             return TypeUtils.isString(l.getType()) &&
-                   l.getValueSource() != null &&
-                   !l.getValueSource().startsWith("\"\"\"") &&
-                   // Defend against literals whose value still looks like the source (e.g. parser failed to
-                   // decode supplementary characters encoded as surrogate pairs); skipping prevents emitting
-                   // a broken text block that drops or re-escapes content.
-                   !l.getValueSource().equals(l.getValue());
+                    l.getValueSource() != null &&
+                    !l.getValueSource().startsWith("\"\"\"") &&
+                    // Defend against literals whose value still looks like the source (e.g. parser failed to
+                    // decode supplementary characters encoded as surrogate pairs); skipping prevents emitting
+                    // a broken text block that drops or re-escapes content.
+                    !l.getValueSource().equals(l.getValue());
         }
         return false;
     }

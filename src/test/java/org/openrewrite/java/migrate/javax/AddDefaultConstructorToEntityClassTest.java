@@ -28,7 +28,7 @@ class AddDefaultConstructorToEntityClassTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "javax.persistence-api-2.2"))
-          .recipe(new AddDefaultConstructorToEntityClass());
+                .recipe(new AddDefaultConstructorToEntityClass());
     }
 
     @DocumentExample
@@ -36,39 +36,39 @@ class AddDefaultConstructorToEntityClassTest implements RewriteTest {
     void addMissingDefaultConstructorToEntity() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import javax.persistence.Entity;
-              import javax.persistence.Id;
+                java(
+                        """
+                                import javax.persistence.Entity;
+                                import javax.persistence.Id;
 
-              @Entity
-              public class MissingNoArgConstructorEntity {
-                  @Id
-                  private int id;
+                                @Entity
+                                public class MissingNoArgConstructorEntity {
+                                    @Id
+                                    private int id;
 
-                  public MissingNoArgConstructorEntity(int id) {
-                      this.id = id;
-                  }
-              }
-              """,
-            """
-              import javax.persistence.Entity;
-              import javax.persistence.Id;
+                                    public MissingNoArgConstructorEntity(int id) {
+                                        this.id = id;
+                                    }
+                                }
+                                """,
+                        """
+                                import javax.persistence.Entity;
+                                import javax.persistence.Id;
 
-              @Entity
-              public class MissingNoArgConstructorEntity {
+                                @Entity
+                                public class MissingNoArgConstructorEntity {
 
-                  public MissingNoArgConstructorEntity() {
-                  }
-                  @Id
-                  private int id;
+                                    public MissingNoArgConstructorEntity() {
+                                    }
+                                    @Id
+                                    private int id;
 
-                  public MissingNoArgConstructorEntity(int id) {
-                      this.id = id;
-                  }
-              }
-              """
-          )
+                                    public MissingNoArgConstructorEntity(int id) {
+                                        this.id = id;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -76,39 +76,39 @@ class AddDefaultConstructorToEntityClassTest implements RewriteTest {
     void addMissingDefaultConstructorToMappedSuperclass() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import javax.persistence.MappedSuperclass;
-              import javax.persistence.Id;
+                java(
+                        """
+                                import javax.persistence.MappedSuperclass;
+                                import javax.persistence.Id;
 
-              @MappedSuperclass
-              public class MissingNoArgConstructorEntity {
-                  @Id
-                  private int id;
+                                @MappedSuperclass
+                                public class MissingNoArgConstructorEntity {
+                                    @Id
+                                    private int id;
 
-                  public MissingNoArgConstructorEntity(int id) {
-                      this.id = id;
-                  }
-              }
-              """,
-                """
-              import javax.persistence.MappedSuperclass;
-              import javax.persistence.Id;
+                                    public MissingNoArgConstructorEntity(int id) {
+                                        this.id = id;
+                                    }
+                                }
+                                """,
+                        """
+                                import javax.persistence.MappedSuperclass;
+                                import javax.persistence.Id;
 
-              @MappedSuperclass
-              public class MissingNoArgConstructorEntity {
+                                @MappedSuperclass
+                                public class MissingNoArgConstructorEntity {
 
-                  public MissingNoArgConstructorEntity() {
-                  }
-                  @Id
-                  private int id;
+                                    public MissingNoArgConstructorEntity() {
+                                    }
+                                    @Id
+                                    private int id;
 
-                  public MissingNoArgConstructorEntity(int id) {
-                      this.id = id;
-                  }
-              }
-              """
-          )
+                                    public MissingNoArgConstructorEntity(int id) {
+                                        this.id = id;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -116,25 +116,25 @@ class AddDefaultConstructorToEntityClassTest implements RewriteTest {
     void alreadyHasDefaultConstructor() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import javax.persistence.Entity;
-              import javax.persistence.Id;
+                java(
+                        """
+                                import javax.persistence.Entity;
+                                import javax.persistence.Id;
 
-              @Entity
-              public class MissingNoArgConstructorEntity {
-                  @Id
-                  private int id;
+                                @Entity
+                                public class MissingNoArgConstructorEntity {
+                                    @Id
+                                    private int id;
 
-                  public MissingNoArgConstructorEntity() {
-                  }
+                                    public MissingNoArgConstructorEntity() {
+                                    }
 
-                  public MissingNoArgConstructorEntity(int id) {
-                      this.id = id;
-                  }
-              }
-              """
-          )
+                                    public MissingNoArgConstructorEntity(int id) {
+                                        this.id = id;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -142,21 +142,21 @@ class AddDefaultConstructorToEntityClassTest implements RewriteTest {
     void classIsNotEntity() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import javax.persistence.Entity;
-              import javax.persistence.Id;
+                java(
+                        """
+                                import javax.persistence.Entity;
+                                import javax.persistence.Id;
 
-              public class MissingNoArgConstructorEntity {
-                  @Id
-                  private int id;
+                                public class MissingNoArgConstructorEntity {
+                                    @Id
+                                    private int id;
 
-                  public MissingNoArgConstructorEntity(int id) {
-                      this.id = id;
-                  }
-              }
-              """
-          )
+                                    public MissingNoArgConstructorEntity(int id) {
+                                        this.id = id;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -164,45 +164,45 @@ class AddDefaultConstructorToEntityClassTest implements RewriteTest {
     void hasNoArgMethodAndNoDefaultConstructor() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import javax.persistence.Entity;
-              import javax.persistence.Id;
+                java(
+                        """
+                                import javax.persistence.Entity;
+                                import javax.persistence.Id;
 
-              @Entity
-              public class MissingNoArgConstructorEntity {
-                  @Id
-                  private int id;
+                                @Entity
+                                public class MissingNoArgConstructorEntity {
+                                    @Id
+                                    private int id;
 
-                  public MissingNoArgConstructorEntity(int id) {
-                      this.id = id;
-                  }
+                                    public MissingNoArgConstructorEntity(int id) {
+                                        this.id = id;
+                                    }
 
-                  public void doNothing() {
-                  }
-              }
-              """,
-            """
-              import javax.persistence.Entity;
-              import javax.persistence.Id;
+                                    public void doNothing() {
+                                    }
+                                }
+                                """,
+                        """
+                                import javax.persistence.Entity;
+                                import javax.persistence.Id;
 
-              @Entity
-              public class MissingNoArgConstructorEntity {
+                                @Entity
+                                public class MissingNoArgConstructorEntity {
 
-                  public MissingNoArgConstructorEntity() {
-                  }
-                  @Id
-                  private int id;
+                                    public MissingNoArgConstructorEntity() {
+                                    }
+                                    @Id
+                                    private int id;
 
-                  public MissingNoArgConstructorEntity(int id) {
-                      this.id = id;
-                  }
+                                    public MissingNoArgConstructorEntity(int id) {
+                                        this.id = id;
+                                    }
 
-                  public void doNothing() {
-                  }
-              }
-              """
-          )
+                                    public void doNothing() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

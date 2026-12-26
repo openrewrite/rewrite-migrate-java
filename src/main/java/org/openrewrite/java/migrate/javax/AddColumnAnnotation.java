@@ -37,9 +37,9 @@ public class AddColumnAnnotation extends Recipe {
     String displayName = "Set `@Column(name = \"element\")` on `@ElementCollection` attributes";
 
     String description = "When an attribute is annotated with `@ElementCollection`, a separate table is created for the attribute that includes the attribute " +
-               "ID and value. In OpenJPA, the column for the annotated attribute is named `element`, whereas EclipseLink names the column based on " +
-               "the name of the attribute. To remain compatible with tables that were created with OpenJPA, add a `@Column` annotation with the `name` " +
-               "attribute set to `element`.";
+            "ID and value. In OpenJPA, the column for the annotated attribute is named `element`, whereas EclipseLink names the column based on " +
+            "the name of the attribute. To remain compatible with tables that were created with OpenJPA, add a `@Column` annotation with the `name` " +
+            "attribute set to `element`.";
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
@@ -64,7 +64,7 @@ public class AddColumnAnnotation extends Recipe {
                     @Override
                     public J.VariableDeclarations visitVariableDeclarations(J.VariableDeclarations multiVariable, ExecutionContext ctx) {
                         if (FindAnnotations.find(multiVariable, "@javax.persistence.ElementCollection").isEmpty() ||
-                            !FindAnnotations.find(multiVariable, "@javax.persistence.Transient").isEmpty()) {
+                                !FindAnnotations.find(multiVariable, "@javax.persistence.Transient").isEmpty()) {
                             return multiVariable;
                         }
 

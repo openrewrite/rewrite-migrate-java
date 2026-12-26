@@ -35,264 +35,264 @@ class AdoptLombokSetterMethodNamesTest implements RewriteTest {
     @Test
     void renameInSingleClass() {
         rewriteRun(// language=java
-          java(
-            """
-              class A {
-                  int foo = 9;
-                  public void storeFoo(int foo) {
-                      this.foo = foo;
-                  }
-              }
-              """,
-            """
-              class A {
-                  int foo = 9;
-                  public void setFoo(int foo) {
-                      this.foo = foo;
-                  }
-              }
-              """
-          )
+                java(
+                        """
+                                class A {
+                                    int foo = 9;
+                                    public void storeFoo(int foo) {
+                                        this.foo = foo;
+                                    }
+                                }
+                                """,
+                        """
+                                class A {
+                                    int foo = 9;
+                                    public void setFoo(int foo) {
+                                        this.foo = foo;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void renameWithoutFieldAccess() {
         rewriteRun(// language=java
-          java(
-            """
-              class A {
-                  int foo = 9;
-                  public void storeFoo(int newfoo) {
-                      foo = newfoo;
-                  }
-              }
-              """,
-            """
-              class A {
-                  int foo = 9;
-                  public void setFoo(int newfoo) {
-                      foo = newfoo;
-                  }
-              }
-              """
-          )
+                java(
+                        """
+                                class A {
+                                    int foo = 9;
+                                    public void storeFoo(int newfoo) {
+                                        foo = newfoo;
+                                    }
+                                }
+                                """,
+                        """
+                                class A {
+                                    int foo = 9;
+                                    public void setFoo(int newfoo) {
+                                        foo = newfoo;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void renameInSingleClassWhitespace() {
         rewriteRun(// language=java
-          java(
-            """
-              class A {
-                  int foo = 9;
-                  public void storeFoo( int  foo ) {
-                      this .foo  =  foo;
-                  }
-              }
-              """,
-            """
-              class A {
-                  int foo = 9;
-                  public void setFoo( int  foo ) {
-                      this .foo  =  foo;
-                  }
-              }
-              """
-          )
+                java(
+                        """
+                                class A {
+                                    int foo = 9;
+                                    public void storeFoo( int  foo ) {
+                                        this .foo  =  foo;
+                                    }
+                                }
+                                """,
+                        """
+                                class A {
+                                    int foo = 9;
+                                    public void setFoo( int  foo ) {
+                                        this .foo  =  foo;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void renamePrimitiveBooleanInSingleClass() {
         rewriteRun(// language=java
-          java(
-            """
-              class A {
-                  boolean foo;
-                  void storeFoo(boolean foo) { this.foo = foo; }
-              }
-              """,
-            """
-              class A {
-                  boolean foo;
-                  void setFoo(boolean foo) { this.foo = foo; }
-              }
-              """
-          )
+                java(
+                        """
+                                class A {
+                                    boolean foo;
+                                    void storeFoo(boolean foo) { this.foo = foo; }
+                                }
+                                """,
+                        """
+                                class A {
+                                    boolean foo;
+                                    void setFoo(boolean foo) { this.foo = foo; }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void renamePrimitiveBooleanWithIsPrefix() {
         rewriteRun(// language=java
-          java(
-            """
-              class A {
-                  boolean isFoo;
-                  void storeFoo(boolean isFoo) { this.isFoo = isFoo; }
-              }
-              """,
-            """
-              class A {
-                  boolean isFoo;
-                  void setFoo(boolean isFoo) { this.isFoo = isFoo; }
-              }
-              """
-          )
+                java(
+                        """
+                                class A {
+                                    boolean isFoo;
+                                    void storeFoo(boolean isFoo) { this.isFoo = isFoo; }
+                                }
+                                """,
+                        """
+                                class A {
+                                    boolean isFoo;
+                                    void setFoo(boolean isFoo) { this.isFoo = isFoo; }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void renameBoxedBooleanWithIsPrefix() {
         rewriteRun(// language=java
-          java(
-            """
-              class A {
-                  Boolean isFoo;
-                  void storeFoo(Boolean isFoo) { this.isFoo = isFoo; }
-              }
-              """,
-            """
-              class A {
-                  Boolean isFoo;
-                  void setIsFoo(Boolean isFoo) { this.isFoo = isFoo; }
-              }
-              """
-          )
+                java(
+                        """
+                                class A {
+                                    Boolean isFoo;
+                                    void storeFoo(Boolean isFoo) { this.isFoo = isFoo; }
+                                }
+                                """,
+                        """
+                                class A {
+                                    Boolean isFoo;
+                                    void setIsFoo(Boolean isFoo) { this.isFoo = isFoo; }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void renameClassBooleanInSingleClass() {
         rewriteRun(// language=java
-          java(
-            """
-              class A {
-                  Boolean foo;
-                  void storeFoo(Boolean foo) { this.foo = foo; }
-              }
-              """,
-            """
-              class A {
-                  Boolean foo;
-                  void setFoo(Boolean foo) { this.foo = foo; }
-              }
-              """
-          )
+                java(
+                        """
+                                class A {
+                                    Boolean foo;
+                                    void storeFoo(Boolean foo) { this.foo = foo; }
+                                }
+                                """,
+                        """
+                                class A {
+                                    Boolean foo;
+                                    void setFoo(Boolean foo) { this.foo = foo; }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void renameAcrossClasses() {
         rewriteRun(// language=java
-          java(
-            """
-              class A {
-                  int foo = 9;
-                  void storeFoo(int foo) { this.foo = foo; }
-              }
-              """,
-            """
-              class A {
-                  int foo = 9;
-                  void setFoo(int foo) { this.foo = foo; }
-              }
-              """
-          ),// language=java
-          java(
-            """
-              class B {
-                  void useIt() {
-                      var a = new A();
-                      a.storeFoo(4);
-                  }
-              }
-              """,
-            """
-              class B {
-                  void useIt() {
-                      var a = new A();
-                      a.setFoo(4);
-                  }
-              }
-              """
-          )
+                java(
+                        """
+                                class A {
+                                    int foo = 9;
+                                    void storeFoo(int foo) { this.foo = foo; }
+                                }
+                                """,
+                        """
+                                class A {
+                                    int foo = 9;
+                                    void setFoo(int foo) { this.foo = foo; }
+                                }
+                                """
+                ),// language=java
+                java(
+                        """
+                                class B {
+                                    void useIt() {
+                                        var a = new A();
+                                        a.storeFoo(4);
+                                    }
+                                }
+                                """,
+                        """
+                                class B {
+                                    void useIt() {
+                                        var a = new A();
+                                        a.setFoo(4);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void withoutPackage() {
         rewriteRun(// language=java
-          java(
-            """
-              class A {
+                java(
+                        """
+                                class A {
 
-                  private long foo;
+                                    private long foo;
 
-                  public void setTime(long foo) {
-                      this.foo = foo;
-                  }
-              }
-              """,
-            """
-              class A {
+                                    public void setTime(long foo) {
+                                        this.foo = foo;
+                                    }
+                                }
+                                """,
+                        """
+                                class A {
 
-                  private long foo;
+                                    private long foo;
 
-                  public void setFoo(long foo) {
-                      this.foo = foo;
-                  }
-              }
-              """
-          )
+                                    public void setFoo(long foo) {
+                                        this.foo = foo;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void shouldChangeOverridesOfInternalMethods() {
         rewriteRun(// language=java
-          java(
-            """
-              class A {
+                java(
+                        """
+                                class A {
 
-                  private long foo;
+                                    private long foo;
 
-                  public void setTime(long foo) {
-                      this.foo = foo;
-                  }
-              }
-              """,
-            """
-              class A {
+                                    public void setTime(long foo) {
+                                        this.foo = foo;
+                                    }
+                                }
+                                """,
+                        """
+                                class A {
 
-                  private long foo;
+                                    private long foo;
 
-                  public void setFoo(long foo) {
-                      this.foo = foo;
-                  }
-              }
-              """
-          ),// language=java
-          java(
-            """
-              class B extends A {
+                                    public void setFoo(long foo) {
+                                        this.foo = foo;
+                                    }
+                                }
+                                """
+                ),// language=java
+                java(
+                        """
+                                class B extends A {
 
-                  @Override
-                  public void setTime(long foo) {
-                  }
-              }
-              """,
-            """
-              class B extends A {
+                                    @Override
+                                    public void setTime(long foo) {
+                                    }
+                                }
+                                """,
+                        """
+                                class B extends A {
 
-                  @Override
-                  public void setFoo(long foo) {
-                  }
-              }
-              """
-          )
+                                    @Override
+                                    public void setFoo(long foo) {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -304,36 +304,36 @@ class AdoptLombokSetterMethodNamesTest implements RewriteTest {
     @Test
     void shouldNotRenameTwoToTheSame() {
         rewriteRun(// language=java
-          java(
-            """
-              class A {
+                java(
+                        """
+                                class A {
 
-                  private long foo;
+                                    private long foo;
 
-                  public void firstToBeRenamed(long foo) {
-                      this.foo = foo;
-                  }
+                                    public void firstToBeRenamed(long foo) {
+                                        this.foo = foo;
+                                    }
 
-                  public void secondToBeRenamed(long foo) {
-                      this.foo = foo;
-                  }
-              }
-              """,
-            """
-              class A {
+                                    public void secondToBeRenamed(long foo) {
+                                        this.foo = foo;
+                                    }
+                                }
+                                """,
+                        """
+                                class A {
 
-                  private long foo;
+                                    private long foo;
 
-                  public void setFoo(long foo) {
-                      this.foo = foo;
-                  }
+                                    public void setFoo(long foo) {
+                                        this.foo = foo;
+                                    }
 
-                  public void secondToBeRenamed(long foo) {
-                      this.foo = foo;
-                  }
-              }
-              """
-          )
+                                    public void secondToBeRenamed(long foo) {
+                                        this.foo = foo;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -341,72 +341,72 @@ class AdoptLombokSetterMethodNamesTest implements RewriteTest {
     @Test
     void shouldWorkOnInnerClasses() {
         rewriteRun(// language=java
-          java(
-            """
-              class A {
+                java(
+                        """
+                                class A {
 
-                  class B {
+                                    class B {
 
-                      private long foo;
+                                        private long foo;
 
-                      public void storeFoo(long foo) {
-                          this.foo = foo;
-                      }
-                  }
-              }
-              """,
-            """
-              class A {
+                                        public void storeFoo(long foo) {
+                                            this.foo = foo;
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                class A {
 
-                  class B {
+                                    class B {
 
-                      private long foo;
+                                        private long foo;
 
-                      public void setFoo(long foo) {
-                          this.foo = foo;
-                      }
-                  }
-              }
-              """
-          )
+                                        public void setFoo(long foo) {
+                                            this.foo = foo;
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void shouldWorkOnInnerClasses2() {
         rewriteRun(// language=java
-          java(
-            """
-              class A {
+                java(
+                        """
+                                class A {
 
-                  class B {
+                                    class B {
 
-                  class C {
+                                    class C {
 
-                      private long foo;
+                                        private long foo;
 
-                      public void giveFoo(long foo) {
-                          this.foo = foo;
-                      }
-                  }}
-              }
-              """,
-            """
-              class A {
+                                        public void giveFoo(long foo) {
+                                            this.foo = foo;
+                                        }
+                                    }}
+                                }
+                                """,
+                        """
+                                class A {
 
-                  class B {
+                                    class B {
 
-                  class C {
+                                    class C {
 
-                      private long foo;
+                                        private long foo;
 
-                      public void setFoo(long foo) {
-                          this.foo = foo;
-                      }
-                  }}
-              }
-              """
-          )
+                                        public void setFoo(long foo) {
+                                            this.foo = foo;
+                                        }
+                                    }}
+                                }
+                                """
+                )
         );
     }
 
@@ -415,46 +415,46 @@ class AdoptLombokSetterMethodNamesTest implements RewriteTest {
     @Test
     void shouldWorkDespiteInnerClassesSameNameMethods() {
         rewriteRun(// language=java
-          java(
-            """
-              class A {
+                java(
+                        """
+                                class A {
 
-                  private long foo;
+                                    private long foo;
 
-                  public void storeFoo(long foo) {
-                      this.foo = foo;
-                  }
+                                    public void storeFoo(long foo) {
+                                        this.foo = foo;
+                                    }
 
-                  class B {
+                                    class B {
 
-                      private long foo;
+                                        private long foo;
 
-                      public void storeFoo(long foo) {
-                          this.foo = foo;
-                      }
-                  }
-              }
-              """,
-            """
-              class A {
+                                        public void storeFoo(long foo) {
+                                            this.foo = foo;
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                class A {
 
-                  private long foo;
+                                    private long foo;
 
-                  public void setFoo(long foo) {
-                      this.foo = foo;
-                  }
+                                    public void setFoo(long foo) {
+                                        this.foo = foo;
+                                    }
 
-                  class B {
+                                    class B {
 
-                      private long foo;
+                                        private long foo;
 
-                      public void setFoo(long foo) {
-                          this.foo = foo;
-                      }
-                  }
-              }
-              """
-          )
+                                        public void setFoo(long foo) {
+                                            this.foo = foo;
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -462,46 +462,46 @@ class AdoptLombokSetterMethodNamesTest implements RewriteTest {
     @Test
     void shouldWorkDespiteInnerClassesDifferentNameMethods() {
         rewriteRun(// language=java
-          java(
-            """
-              class A {
+                java(
+                        """
+                                class A {
 
-                  private long foo;
+                                    private long foo;
 
-                  public void storeFoo(long foo) {
-                      this.foo = foo;
-                  }
+                                    public void storeFoo(long foo) {
+                                        this.foo = foo;
+                                    }
 
-                  class B {
+                                    class B {
 
-                      private long ba;
+                                        private long ba;
 
-                      public void storeBa(long ba) {
-                          this.ba = ba;
-                      }
-                  }
-              }
-              """,
-            """
-              class A {
+                                        public void storeBa(long ba) {
+                                            this.ba = ba;
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                class A {
 
-                  private long foo;
+                                    private long foo;
 
-                  public void setFoo(long foo) {
-                      this.foo = foo;
-                  }
+                                    public void setFoo(long foo) {
+                                        this.foo = foo;
+                                    }
 
-                  class B {
+                                    class B {
 
-                      private long ba;
+                                        private long ba;
 
-                      public void setBa(long ba) {
-                          this.ba = ba;
-                      }
-                  }
-              }
-              """
-          )
+                                        public void setBa(long ba) {
+                                            this.ba = ba;
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -511,40 +511,40 @@ class AdoptLombokSetterMethodNamesTest implements RewriteTest {
     @Test
     void shouldWorkOnCircleCasesButDoesntYet() {
         rewriteRun(// language=java
-          java(
-            """
-              class A {
+                java(
+                        """
+                                class A {
 
-                  int foo;
-                  int bar;
+                                    int foo;
+                                    int bar;
 
-                  public void setBar(int bar) {
-                      this.foo = bar;
-                  }
+                                    public void setBar(int bar) {
+                                        this.foo = bar;
+                                    }
 
-                  public void setFoo(int foo) {
-                      this.bar = foo;
-                  }
+                                    public void setFoo(int foo) {
+                                        this.bar = foo;
+                                    }
 
-              }
-              """,
-            """
-              class A {
+                                }
+                                """,
+                        """
+                                class A {
 
-                  int foo;
-                  int bar;
+                                    int foo;
+                                    int bar;
 
-                  public void setFoo(int foo) {
-                      this.foo = foo;
-                  }
+                                    public void setFoo(int foo) {
+                                        this.foo = foo;
+                                    }
 
-                  public void setBar(int bar) {
-                      this.bar = bar;
-                  }
+                                    public void setBar(int bar) {
+                                        this.bar = bar;
+                                    }
 
-              }
-              """
-          )
+                                }
+                                """
+                )
         );
     }
 
@@ -554,70 +554,70 @@ class AdoptLombokSetterMethodNamesTest implements RewriteTest {
         @Test
         void noBoxing1() {
             rewriteRun(// language=java
-              java(
-                """
-                  class A {
-                      Boolean foo;
-                      void storeFoo(boolean foo) { this.foo = foo; }
-                  }
-                  """
-              )
+                    java(
+                            """
+                                    class A {
+                                        Boolean foo;
+                                        void storeFoo(boolean foo) { this.foo = foo; }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void noBoxing2() {
             rewriteRun(// language=java
-              java(
-                """
-                  class A {
-                      boolean foo;
-                      void storeFoo(Boolean foo) { this.foo = foo; }
-                  }
-                  """
-              )
+                    java(
+                            """
+                                    class A {
+                                        boolean foo;
+                                        void storeFoo(Boolean foo) { this.foo = foo; }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void shouldNotChangeOverridesOfExternalMethods() {
             rewriteRun(// language=java
-              java(
-                """
-                  import java.util.Date;
+                    java(
+                            """
+                                    import java.util.Date;
 
-                  class A extends Date {
+                                    class A extends Date {
 
-                      private long foo;
+                                        private long foo;
 
-                      @Override
-                      public long setTime(long time) {
-                          this.foo = time;
-                      }
-                  }
-                  """
-              )
+                                        @Override
+                                        public long setTime(long time) {
+                                            this.foo = time;
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void shouldNotRenameToExistingMethods() {
             rewriteRun(// language=java
-              java(
-                """
-                  class A {
+                    java(
+                            """
+                                    class A {
 
-                      private long foo;
+                                        private long foo;
 
-                      public void setTime(long foo) {
-                          this.foo = foo;
-                      }
+                                        public void setTime(long foo) {
+                                            this.foo = foo;
+                                        }
 
-                      public void setFoo(long foo) {
-                      }
-                  }
-                  """
-              )
+                                        public void setFoo(long foo) {
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

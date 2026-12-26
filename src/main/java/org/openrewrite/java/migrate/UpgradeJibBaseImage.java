@@ -114,7 +114,7 @@ public class UpgradeJibBaseImage extends Recipe {
 
             private boolean isImageProperty(Xml.Tag tag) {
                 return (isPropertyTag() || isProfilePropertyTag()) &&
-                       getCursor().<Set<String>>getNearestMessage(IMAGE_PROPERTIES, emptySet()).contains(tag.getName());
+                        getCursor().<Set<String>>getNearestMessage(IMAGE_PROPERTIES, emptySet()).contains(tag.getName());
             }
         };
     }

@@ -87,7 +87,7 @@ public class AddMissingMethodImplementation extends Recipe {
                 return classDecl;
             }
 
-            return classDecl.withBody(JavaTemplate.apply( methodTemplateString, new Cursor( getCursor(), classDecl.getBody() ), classDecl.getBody().getCoordinates().lastStatement() ));
+            return classDecl.withBody(JavaTemplate.apply(methodTemplateString, new Cursor(getCursor(), classDecl.getBody()), classDecl.getBody().getCoordinates().lastStatement()));
         }
 
         @Override
@@ -95,7 +95,7 @@ public class AddMissingMethodImplementation extends Recipe {
             J.NewClass nc = super.visitNewClass(newClass, ctx);
             J.Block body = nc.getBody();
             if (body == null || nc.getClazz() == null ||
-                !TypeUtils.isAssignableTo(fullyQualifiedClassName, nc.getClazz().getType())) {
+                    !TypeUtils.isAssignableTo(fullyQualifiedClassName, nc.getClazz().getType())) {
                 return nc;
             }
             if (body.getStatements().stream()

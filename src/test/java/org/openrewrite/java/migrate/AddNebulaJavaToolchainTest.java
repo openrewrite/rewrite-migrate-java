@@ -38,96 +38,96 @@ class AddNebulaJavaToolchainTest implements RewriteTest {
 
     private static GradleProject nebula(String id) {
         return GradleProject.builder().id(Tree.randomId())
-          .plugins(List.of(new GradlePluginDescriptor("nebula.plugin.netflixossproject.NetflixOssProjectPlugin", id)))
-          .build();
+                .plugins(List.of(new GradlePluginDescriptor("nebula.plugin.netflixossproject.NetflixOssProjectPlugin", id)))
+                .build();
     }
 
     @DocumentExample
     @Test
     void overrideImplicitJava8() {
         rewriteRun(
-          buildGradle(
-            """
-              plugins { id 'java' }
-              """,
-            """
-              plugins { id 'java' }
+                buildGradle(
+                        """
+                                plugins { id 'java' }
+                                """,
+                        """
+                                plugins { id 'java' }
 
-              java {
-                  toolchain {
-                      languageVersion = JavaLanguageVersion.of(25)
-                  }
-              }
-              """,
-            spec -> spec.markers(nebula("nebula.netflixoss"))
-          )
+                                java {
+                                    toolchain {
+                                        languageVersion = JavaLanguageVersion.of(25)
+                                    }
+                                }
+                                """,
+                        spec -> spec.markers(nebula("nebula.netflixoss"))
+                )
         );
     }
 
     @Test
     void overrideImplicitJava8InKotlinDsl() {
         rewriteRun(
-          buildGradleKts(
-            """
-              plugins { java }
-              """,
-            """
-              plugins { java }
+                buildGradleKts(
+                        """
+                                plugins { java }
+                                """,
+                        """
+                                plugins { java }
 
-              java {
-                  toolchain {
-                      languageVersion.set(JavaLanguageVersion.of(25))
-                  }
-              }
-              """,
-            spec -> spec.markers(nebula("com.netflix.nebula.netflixoss"))
-          )
+                                java {
+                                    toolchain {
+                                        languageVersion.set(JavaLanguageVersion.of(25))
+                                    }
+                                }
+                                """,
+                        spec -> spec.markers(nebula("com.netflix.nebula.netflixoss"))
+                )
         );
     }
 
     @Test
     void releaseExtensionIsNotCompilerConfiguration() {
         rewriteRun(
-          buildGradle(
-            """
-              plugins { id 'java' }
-              release { failOnCommitNeeded = false }
-              """,
-            """
-              plugins { id 'java' }
-              release { failOnCommitNeeded = false }
+                buildGradle(
+                        """
+                                plugins { id 'java' }
+                                release { failOnCommitNeeded = false }
+                                """,
+                        """
+                                plugins { id 'java' }
+                                release { failOnCommitNeeded = false }
 
-              java {
-                  toolchain {
-                      languageVersion = JavaLanguageVersion.of(25)
-                  }
-              }
-              """,
-            spec -> spec.markers(nebula("nebula.netflixoss"))
-          )
+                                java {
+                                    toolchain {
+                                        languageVersion = JavaLanguageVersion.of(25)
+                                    }
+                                }
+                                """,
+                        spec -> spec.markers(nebula("nebula.netflixoss"))
+                )
         );
     }
 
     @Test
     void vendorOnlyToolchainStillNeedsLanguageVersion() {
         rewriteRun(
-          buildGradle(
-            """
-              plugins { id 'java' }
-              java { toolchain { vendor = JvmVendorSpec.ADOPTIUM } }
-              """,
-            """
-              plugins { id 'java' }
-              java { toolchain { vendor = JvmVendorSpec.ADOPTIUM } }
+                buildGradle(
+                        """
+                                plugins { id 'java' }
+                                java { toolchain { vendor = JvmVendorSpec.ADOPTIUM } }
+                                """,
+                        """
+                                plugins { id 'java' }
+                                java { toolchain { vendor = JvmVendorSpec.ADOPTIUM } }
 
-              java {
-                  toolchain {
-                      languageVersion = JavaLanguageVersion.of(25)
-                  }
-              }
-              """,
-            spec -> spec.markers(nebula("nebula.netflixoss"))
-          )
+                                java {
+                                    toolchain {
+                                        languageVersion = JavaLanguageVersion.of(25)
+                                    }
+                                }
+                                """,
+                        spec -> spec.markers(nebula("nebula.netflixoss"))
+                )
         );
     }
 
@@ -135,11 +135,11 @@ class AddNebulaJavaToolchainTest implements RewriteTest {
     void leaveKotlinModulesToTheirVersionGatedMigration() {
         var module = new JavaProject(Tree.randomId(), "kotlin-module", null);
         rewriteRun(
-          buildGradle(
-            "plugins { id 'java' }",
-            spec -> spec.markers(module, nebula("nebula.netflixoss"))
-          ),
-          kotlin("class Example", spec -> spec.markers(module))
+                buildGradle(
+                        "plugins { id 'java' }",
+                        spec -> spec.markers(module, nebula("nebula.netflixoss"))
+                ),
+                kotlin("class Example", spec -> spec.markers(module))
         );
     }
 
@@ -149,66 +149,66 @@ class AddNebulaJavaToolchainTest implements RewriteTest {
         @Test
         void preserveExplicitConfiguration() {
             rewriteRun(
-              buildGradle(
-                """
-                  plugins { id 'java' }
-                  java {
-                      toolchain { languageVersion = JavaLanguageVersion.of(26) }
-                  }
-                  """,
-                spec -> spec.markers(nebula("nebula.netflixoss"))
-              ),
-              buildGradle(
-                """
-                  plugins { id 'java' }
-                  java {
-                      sourceCompatibility = 26
-                      targetCompatibility = 26
-                  }
-                  """,
-                spec -> spec.path("explicit/build.gradle").markers(nebula("nebula.netflixoss"))
-              )
+                    buildGradle(
+                            """
+                                    plugins { id 'java' }
+                                    java {
+                                        toolchain { languageVersion = JavaLanguageVersion.of(26) }
+                                    }
+                                    """,
+                            spec -> spec.markers(nebula("nebula.netflixoss"))
+                    ),
+                    buildGradle(
+                            """
+                                    plugins { id 'java' }
+                                    java {
+                                        sourceCompatibility = 26
+                                        targetCompatibility = 26
+                                    }
+                                    """,
+                            spec -> spec.path("explicit/build.gradle").markers(nebula("nebula.netflixoss"))
+                    )
             );
         }
 
         @Test
         void preserveExplicitSetters() {
             rewriteRun(
-              buildGradle(
-                """
-                  plugins { id 'java' }
-                  java.setSourceCompatibility(JavaVersion.VERSION_26)
-                  java.setTargetCompatibility(JavaVersion.VERSION_26)
-                  """,
-                spec -> spec.markers(nebula("nebula.netflixoss"))
-              )
+                    buildGradle(
+                            """
+                                    plugins { id 'java' }
+                                    java.setSourceCompatibility(JavaVersion.VERSION_26)
+                                    java.setTargetCompatibility(JavaVersion.VERSION_26)
+                                    """,
+                            spec -> spec.markers(nebula("nebula.netflixoss"))
+                    )
             );
         }
 
         @Test
         void preserveCompilerRelease() {
             rewriteRun(
-              buildGradle(
-                """
-                  plugins { id 'java' }
-                  tasks.withType(JavaCompile).configureEach {
-                      options.release.set(26)
-                  }
-                  """,
-                spec -> spec.markers(nebula("nebula.netflixoss"))
-              )
+                    buildGradle(
+                            """
+                                    plugins { id 'java' }
+                                    tasks.withType(JavaCompile).configureEach {
+                                        options.release.set(26)
+                                    }
+                                    """,
+                            spec -> spec.markers(nebula("nebula.netflixoss"))
+                    )
             );
         }
 
         @Test
         void leaveOtherBuildsAlone() {
             rewriteRun(
-              buildGradle("plugins { id 'java' }"),
-              buildGradle(
-                "plugins { id 'base' }",
-                spec -> spec.path("base/build.gradle").markers(GradleProject.builder().id(Tree.randomId())
-                  .plugins(List.of(new GradlePluginDescriptor("org.gradle.api.plugins.BasePlugin", "base"))).build())
-              )
+                    buildGradle("plugins { id 'java' }"),
+                    buildGradle(
+                            "plugins { id 'base' }",
+                            spec -> spec.path("base/build.gradle").markers(GradleProject.builder().id(Tree.randomId())
+                                    .plugins(List.of(new GradlePluginDescriptor("org.gradle.api.plugins.BasePlugin", "base"))).build())
+                    )
             );
         }
     }

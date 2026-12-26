@@ -29,8 +29,8 @@ class NoGuavaListsNewArrayListTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipeFromResources("org.openrewrite.java.migrate.guava.NoGuavaListsNewArrayList")
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"));
+                .recipeFromResources("org.openrewrite.java.migrate.guava.NoGuavaListsNewArrayList")
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"));
     }
 
     @DocumentExample
@@ -38,25 +38,25 @@ class NoGuavaListsNewArrayListTest implements RewriteTest {
     void replaceWithNewArrayList() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.collect.*;
+                java(
+                        """
+                                import com.google.common.collect.*;
 
-              import java.util.List;
+                                import java.util.List;
 
-              class Test {
-                  List<Integer> cardinalsWorldSeries = Lists.newArrayList();
-              }
-              """,
-            """
-              import java.util.ArrayList;
-              import java.util.List;
+                                class Test {
+                                    List<Integer> cardinalsWorldSeries = Lists.newArrayList();
+                                }
+                                """,
+                        """
+                                import java.util.ArrayList;
+                                import java.util.List;
 
-              class Test {
-                  List<Integer> cardinalsWorldSeries = new ArrayList<>();
-              }
-              """
-          )
+                                class Test {
+                                    List<Integer> cardinalsWorldSeries = new ArrayList<>();
+                                }
+                                """
+                )
         );
     }
 
@@ -64,29 +64,29 @@ class NoGuavaListsNewArrayListTest implements RewriteTest {
     void replaceWithNewArrayListCollection() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.collect.*;
+                java(
+                        """
+                                import com.google.common.collect.*;
 
-              import java.util.Collections;
-              import java.util.List;
+                                import java.util.Collections;
+                                import java.util.List;
 
-              class Test {
-                  List<Integer> l = Collections.emptyList();
-                  List<Integer> cardinalsWorldSeries = Lists.newArrayList(l);
-              }
-              """,
-            """
-              import java.util.ArrayList;
-              import java.util.Collections;
-              import java.util.List;
+                                class Test {
+                                    List<Integer> l = Collections.emptyList();
+                                    List<Integer> cardinalsWorldSeries = Lists.newArrayList(l);
+                                }
+                                """,
+                        """
+                                import java.util.ArrayList;
+                                import java.util.Collections;
+                                import java.util.List;
 
-              class Test {
-                  List<Integer> l = Collections.emptyList();
-                  List<Integer> cardinalsWorldSeries = new ArrayList<>(l);
-              }
-              """
-          )
+                                class Test {
+                                    List<Integer> l = Collections.emptyList();
+                                    List<Integer> cardinalsWorldSeries = new ArrayList<>(l);
+                                }
+                                """
+                )
         );
     }
 
@@ -94,26 +94,26 @@ class NoGuavaListsNewArrayListTest implements RewriteTest {
     void replaceWithNewArrayListWithCapacity() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.collect.*;
+                java(
+                        """
+                                import com.google.common.collect.*;
 
-              import java.util.ArrayList;
-              import java.util.List;
+                                import java.util.ArrayList;
+                                import java.util.List;
 
-              class Test {
-                  List<Integer> cardinalsWorldSeries = Lists.newArrayListWithCapacity(2);
-              }
-              """,
-            """
-              import java.util.ArrayList;
-              import java.util.List;
+                                class Test {
+                                    List<Integer> cardinalsWorldSeries = Lists.newArrayListWithCapacity(2);
+                                }
+                                """,
+                        """
+                                import java.util.ArrayList;
+                                import java.util.List;
 
-              class Test {
-                  List<Integer> cardinalsWorldSeries = new ArrayList<>(2);
-              }
-              """
-          )
+                                class Test {
+                                    List<Integer> cardinalsWorldSeries = new ArrayList<>(2);
+                                }
+                                """
+                )
         );
     }
 
@@ -121,19 +121,19 @@ class NoGuavaListsNewArrayListTest implements RewriteTest {
     void keepNewArrayListFromIterable() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.collect.Lists;
+                java(
+                        """
+                                import com.google.common.collect.Lists;
 
-              import java.util.List;
+                                import java.util.List;
 
-              class Test {
-                  List<Integer> copy(Iterable<Integer> iterable) {
-                      return Lists.newArrayList(iterable);
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    List<Integer> copy(Iterable<Integer> iterable) {
+                                        return Lists.newArrayList(iterable);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -141,26 +141,26 @@ class NoGuavaListsNewArrayListTest implements RewriteTest {
     void replaceWithNewArrayListWithElements() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.collect.Lists;
+                java(
+                        """
+                                import com.google.common.collect.Lists;
 
-              import java.util.List;
+                                import java.util.List;
 
-              class Test {
-                  List<Integer> cardinalsWorldSeries = Lists.newArrayList(2006, 2011);
-              }
-              """,
-            """
-              import java.util.ArrayList;
-              import java.util.Arrays;
-              import java.util.List;
+                                class Test {
+                                    List<Integer> cardinalsWorldSeries = Lists.newArrayList(2006, 2011);
+                                }
+                                """,
+                        """
+                                import java.util.ArrayList;
+                                import java.util.Arrays;
+                                import java.util.List;
 
-              class Test {
-                  List<Integer> cardinalsWorldSeries = new ArrayList<>(Arrays.asList(2006, 2011));
-              }
-              """
-          )
+                                class Test {
+                                    List<Integer> cardinalsWorldSeries = new ArrayList<>(Arrays.asList(2006, 2011));
+                                }
+                                """
+                )
         );
     }
 
@@ -168,30 +168,30 @@ class NoGuavaListsNewArrayListTest implements RewriteTest {
     void keepElementsOnTheirLines() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.collect.Lists;
+                java(
+                        """
+                                import com.google.common.collect.Lists;
 
-              import java.util.List;
+                                import java.util.List;
 
-              class Test {
-                  List<String> names = Lists.newArrayList(
-                    "a",
-                    "b");
-              }
-              """,
-            """
-              import java.util.ArrayList;
-              import java.util.Arrays;
-              import java.util.List;
+                                class Test {
+                                    List<String> names = Lists.newArrayList(
+                                      "a",
+                                      "b");
+                                }
+                                """,
+                        """
+                                import java.util.ArrayList;
+                                import java.util.Arrays;
+                                import java.util.List;
 
-              class Test {
-                  List<String> names = new ArrayList<>(Arrays.asList(
-                    "a",
-                    "b"));
-              }
-              """
-          )
+                                class Test {
+                                    List<String> names = new ArrayList<>(Arrays.asList(
+                                      "a",
+                                      "b"));
+                                }
+                                """
+                )
         );
     }
 
@@ -199,17 +199,17 @@ class NoGuavaListsNewArrayListTest implements RewriteTest {
     void keepNewArrayListWithElementsAndTypeArguments() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.collect.Lists;
+                java(
+                        """
+                                import com.google.common.collect.Lists;
 
-              import java.util.Iterator;
+                                import java.util.Iterator;
 
-              class Test {
-                  Iterator<Object> values = Lists.<Object>newArrayList("a", 1).iterator();
-              }
-              """
-          )
+                                class Test {
+                                    Iterator<Object> values = Lists.<Object>newArrayList("a", 1).iterator();
+                                }
+                                """
+                )
         );
     }
 }

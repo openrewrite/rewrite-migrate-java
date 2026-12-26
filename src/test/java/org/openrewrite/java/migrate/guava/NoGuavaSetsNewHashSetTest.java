@@ -30,8 +30,8 @@ class NoGuavaSetsNewHashSetTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipe(new NoGuavaSetsNewHashSet())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"));
+                .recipe(new NoGuavaSetsNewHashSet())
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"));
     }
 
     @DocumentExample
@@ -39,25 +39,25 @@ class NoGuavaSetsNewHashSetTest implements RewriteTest {
     void replaceWithNewHashSet() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.collect.*;
+                java(
+                        """
+                                import com.google.common.collect.*;
 
-              import java.util.Set;
+                                import java.util.Set;
 
-              class Test {
-                  Set<Integer> cardinalsWorldSeries = Sets.newHashSet();
-              }
-              """,
-            """
-              import java.util.HashSet;
-              import java.util.Set;
+                                class Test {
+                                    Set<Integer> cardinalsWorldSeries = Sets.newHashSet();
+                                }
+                                """,
+                        """
+                                import java.util.HashSet;
+                                import java.util.Set;
 
-              class Test {
-                  Set<Integer> cardinalsWorldSeries = new HashSet<>();
-              }
-              """
-          )
+                                class Test {
+                                    Set<Integer> cardinalsWorldSeries = new HashSet<>();
+                                }
+                                """
+                )
         );
     }
 
@@ -65,31 +65,31 @@ class NoGuavaSetsNewHashSetTest implements RewriteTest {
     void replaceWithNewHashSetCollection() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.collect.*;
+                java(
+                        """
+                                import com.google.common.collect.*;
 
-              import java.util.Collections;
-              import java.util.List;
-              import java.util.Set;
+                                import java.util.Collections;
+                                import java.util.List;
+                                import java.util.Set;
 
-              class Test {
-                  List<Integer> l = Collections.emptyList();
-                  Set<Integer> cardinalsWorldSeries = Sets.newHashSet(l);
-              }
-              """,
-            """
-              import java.util.Collections;
-              import java.util.HashSet;
-              import java.util.List;
-              import java.util.Set;
+                                class Test {
+                                    List<Integer> l = Collections.emptyList();
+                                    Set<Integer> cardinalsWorldSeries = Sets.newHashSet(l);
+                                }
+                                """,
+                        """
+                                import java.util.Collections;
+                                import java.util.HashSet;
+                                import java.util.List;
+                                import java.util.Set;
 
-              class Test {
-                  List<Integer> l = Collections.emptyList();
-                  Set<Integer> cardinalsWorldSeries = new HashSet<>(l);
-              }
-              """
-          )
+                                class Test {
+                                    List<Integer> l = Collections.emptyList();
+                                    Set<Integer> cardinalsWorldSeries = new HashSet<>(l);
+                                }
+                                """
+                )
         );
     }
 
@@ -97,26 +97,26 @@ class NoGuavaSetsNewHashSetTest implements RewriteTest {
     void replaceWithNewHashSetVarargs() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.collect.*;
+                java(
+                        """
+                                import com.google.common.collect.*;
 
-              import java.util.Set;
+                                import java.util.Set;
 
-              class Test {
-                  Set<Integer> cardinalsWorldSeries = Sets.newHashSet(2006, 2011);
-              }
-              """,
-            """
-              import java.util.Arrays;
-              import java.util.HashSet;
-              import java.util.Set;
+                                class Test {
+                                    Set<Integer> cardinalsWorldSeries = Sets.newHashSet(2006, 2011);
+                                }
+                                """,
+                        """
+                                import java.util.Arrays;
+                                import java.util.HashSet;
+                                import java.util.Set;
 
-              class Test {
-                  Set<Integer> cardinalsWorldSeries = new HashSet<>(Arrays.asList(2006, 2011));
-              }
-              """
-          )
+                                class Test {
+                                    Set<Integer> cardinalsWorldSeries = new HashSet<>(Arrays.asList(2006, 2011));
+                                }
+                                """
+                )
         );
     }
 
@@ -124,31 +124,31 @@ class NoGuavaSetsNewHashSetTest implements RewriteTest {
     void setsNewHashSetWithCollectionStillWorks() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.google.common.collect.Sets;
+                java(
+                        """
+                                import com.google.common.collect.Sets;
 
-              import java.util.List;
-              import java.util.Set;
+                                import java.util.List;
+                                import java.util.Set;
 
-              class Test {
-                  public static void test(List<String> myList) {
-                      Set<String> result = Sets.newHashSet(myList);
-                  }
-              }
-              """,
-            """
-              import java.util.HashSet;
-              import java.util.List;
-              import java.util.Set;
+                                class Test {
+                                    public static void test(List<String> myList) {
+                                        Set<String> result = Sets.newHashSet(myList);
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.HashSet;
+                                import java.util.List;
+                                import java.util.Set;
 
-              class Test {
-                  public static void test(List<String> myList) {
-                      Set<String> result = new HashSet<>(myList);
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    public static void test(List<String> myList) {
+                                        Set<String> result = new HashSet<>(myList);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -159,23 +159,23 @@ class NoGuavaSetsNewHashSetTest implements RewriteTest {
         void setsNewHashSetWithIterablesFilter() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.util.ArrayList;
-                  import java.util.List;
+                    java(
+                            """
+                                    import java.util.ArrayList;
+                                    import java.util.List;
 
-                  import com.google.common.collect.Iterables;
-                  import com.google.common.collect.Sets;
+                                    import com.google.common.collect.Iterables;
+                                    import com.google.common.collect.Sets;
 
-                  class Test {
-                      void test() {
-                          final List<ClassCastException> result = new ArrayList<ClassCastException>();
-                          List<Exception> myExceptions = new ArrayList<Exception>();
-                          result.addAll(Sets.newHashSet(Iterables.filter(myExceptions, ClassCastException.class)));
-                      }
-                  }
-                  """
-              )
+                                    class Test {
+                                        void test() {
+                                            final List<ClassCastException> result = new ArrayList<ClassCastException>();
+                                            List<Exception> myExceptions = new ArrayList<Exception>();
+                                            result.addAll(Sets.newHashSet(Iterables.filter(myExceptions, ClassCastException.class)));
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -183,21 +183,21 @@ class NoGuavaSetsNewHashSetTest implements RewriteTest {
         void setsNewHashSetWithIteratorsFilter() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.util.Collection;
-                  import java.util.Iterator;
+                    java(
+                            """
+                                    import java.util.Collection;
+                                    import java.util.Iterator;
 
-                  import com.google.common.collect.Iterators;
-                  import com.google.common.collect.Sets;
+                                    import com.google.common.collect.Iterators;
+                                    import com.google.common.collect.Sets;
 
-                  class Test {
-                      public Collection<String> collectExistingRepresentations(Iterator<Object> iterator) {
-                          return Sets.newHashSet(Iterators.filter(iterator, String.class));
-                      }
-                  }
-                  """
-              )
+                                    class Test {
+                                        public Collection<String> collectExistingRepresentations(Iterator<Object> iterator) {
+                                            return Sets.newHashSet(Iterators.filter(iterator, String.class));
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -205,17 +205,17 @@ class NoGuavaSetsNewHashSetTest implements RewriteTest {
         void setsNewHashSetWithCustomIterable() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import com.google.common.collect.Sets;
+                    java(
+                            """
+                                    import com.google.common.collect.Sets;
 
-                  class Test {
-                      void test(Iterable<String> myIterable) {
-                          var result = Sets.newHashSet(myIterable);
-                      }
-                  }
-                  """
-              )
+                                    class Test {
+                                        void test(Iterable<String> myIterable) {
+                                            var result = Sets.newHashSet(myIterable);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

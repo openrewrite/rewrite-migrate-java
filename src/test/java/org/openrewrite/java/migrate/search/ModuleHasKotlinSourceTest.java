@@ -36,13 +36,13 @@ class ModuleHasKotlinSourceTest implements RewriteTest {
     @Test
     void partialBuildModelsKeepExistingNonKotlinBehavior() {
         rewriteRun(
-          spec -> spec.recipe(new ModuleHasKotlinSource(true)),
-          text("plugins {}", "~~(No module, so vacuously has no Kotlin source)~~>plugins {}",
-            spec -> spec.path("gradle-model/build.gradle.kts")
-              .markers(GradleProject.builder().id(Tree.randomId()).build())),
-          text("plugins {}", "~~(No module, so vacuously has no Kotlin source)~~>plugins {}",
-            spec -> spec.path("version-model/build.gradle.kts")
-              .markers(new JavaVersion(Tree.randomId(), "", "", "17", "17")))
+                spec -> spec.recipe(new ModuleHasKotlinSource(true)),
+                text("plugins {}", "~~(No module, so vacuously has no Kotlin source)~~>plugins {}",
+                        spec -> spec.path("gradle-model/build.gradle.kts")
+                                .markers(GradleProject.builder().id(Tree.randomId()).build())),
+                text("plugins {}", "~~(No module, so vacuously has no Kotlin source)~~>plugins {}",
+                        spec -> spec.path("version-model/build.gradle.kts")
+                                .markers(new JavaVersion(Tree.randomId(), "", "", "17", "17")))
         );
     }
 
@@ -50,21 +50,21 @@ class ModuleHasKotlinSourceTest implements RewriteTest {
     void modeledKotlinModuleDoesNotEnterNonKotlinUpgrade() {
         var module = new JavaProject(Tree.randomId(), "modern-kotlin", null);
         rewriteRun(
-          spec -> spec.recipe(new ModuleHasKotlinSource(true)),
-          text("plugins {}", spec -> spec.path("build.gradle.kts").markers(module)),
-          text("class Example", spec -> spec.path("src/main/kotlin/Example.kt").markers(module))
+                spec -> spec.recipe(new ModuleHasKotlinSource(true)),
+                text("plugins {}", spec -> spec.path("build.gradle.kts").markers(module)),
+                text("class Example", spec -> spec.path("src/main/kotlin/Example.kt").markers(module))
         );
     }
 
     @Test
     void unmodeledKotlinDslIsNotKnownToBeNonKotlin() {
         rewriteRun(
-          spec -> spec.recipe(new ModuleHasKotlinSource(true)),
-          text("plugins {}", spec -> spec.path("integration-test/buildSrc/build.gradle.kts")),
-          text("plugins {}", spec -> spec.path("integration-test/buildSrc/src/main/kotlin/example.gradle.kts")),
-          text("plugins {}", spec -> spec.path("build.gradle.kts")),
-          text("plugins {}", "~~(No module, so vacuously has no Kotlin source)~~>plugins {}",
-            spec -> spec.path("build.gradle"))
+                spec -> spec.recipe(new ModuleHasKotlinSource(true)),
+                text("plugins {}", spec -> spec.path("integration-test/buildSrc/build.gradle.kts")),
+                text("plugins {}", spec -> spec.path("integration-test/buildSrc/src/main/kotlin/example.gradle.kts")),
+                text("plugins {}", spec -> spec.path("build.gradle.kts")),
+                text("plugins {}", "~~(No module, so vacuously has no Kotlin source)~~>plugins {}",
+                        spec -> spec.path("build.gradle"))
         );
     }
 
@@ -72,8 +72,8 @@ class ModuleHasKotlinSourceTest implements RewriteTest {
     void precompiledGradleScriptsAreKotlinSources() {
         var module = new JavaProject(Tree.randomId(), "buildSrc", null);
         rewriteRun(
-          text("plugins {}", "~~(Module has Kotlin source)~~>plugins {}", spec -> spec.path("integration-test/buildSrc/build.gradle.kts").markers(module)),
-          text("plugins {}", "~~(Module has Kotlin source)~~>plugins {}", spec -> spec.path("integration-test/buildSrc/src/main/kotlin/example.gradle.kts").markers(module))
+                text("plugins {}", "~~(Module has Kotlin source)~~>plugins {}", spec -> spec.path("integration-test/buildSrc/build.gradle.kts").markers(module)),
+                text("plugins {}", "~~(Module has Kotlin source)~~>plugins {}", spec -> spec.path("integration-test/buildSrc/src/main/kotlin/example.gradle.kts").markers(module))
         );
     }
 
@@ -81,8 +81,8 @@ class ModuleHasKotlinSourceTest implements RewriteTest {
     void buildAndSettingsScriptsDoNotMakeJavaProjectsKotlinModules() {
         var module = new JavaProject(Tree.randomId(), "app", null);
         rewriteRun(
-          text("plugins {}", spec -> spec.path("build.gradle.kts").markers(module)),
-          text("rootProject.name = \"app\"", spec -> spec.path("settings.gradle.kts").markers(module))
+                text("plugins {}", spec -> spec.path("build.gradle.kts").markers(module)),
+                text("rootProject.name = \"app\"", spec -> spec.path("settings.gradle.kts").markers(module))
         );
     }
 
@@ -90,8 +90,8 @@ class ModuleHasKotlinSourceTest implements RewriteTest {
     void resourceFixturesAreNotCompiledKotlinSources() {
         var module = new JavaProject(Tree.randomId(), "app", null);
         rewriteRun(
-          text("plugins {}", spec -> spec.path("build.gradle.kts").markers(module)),
-          text("plugins {}", spec -> spec.path("src/test/resources/project/src/main/kotlin/example.gradle.kts").markers(module))
+                text("plugins {}", spec -> spec.path("build.gradle.kts").markers(module)),
+                text("plugins {}", spec -> spec.path("src/test/resources/project/src/main/kotlin/example.gradle.kts").markers(module))
         );
     }
 }

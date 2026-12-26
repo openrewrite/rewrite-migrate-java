@@ -45,7 +45,7 @@ public class NoGuavaCreateTempDir extends Recipe {
             "A call in a lambda, or in a class body outside a method, stays.";
 
     @Getter
-    final Set<String> tags = new HashSet<>( Arrays.asList( "RSPEC-S4738", "guava" ) );
+    final Set<String> tags = new HashSet<>(Arrays.asList("RSPEC-S4738", "guava"));
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
@@ -84,7 +84,7 @@ public class NoGuavaCreateTempDir extends Recipe {
                     continue;
                 }
                 if (value instanceof J.Lambda || value instanceof J.ClassDeclaration ||
-                    value instanceof J.NewClass && ((J.NewClass) value).getBody() == child) {
+                        value instanceof J.NewClass && ((J.NewClass) value).getBody() == child) {
                     return false;
                 }
                 if (value instanceof J.MethodDeclaration) {
@@ -94,7 +94,7 @@ public class NoGuavaCreateTempDir extends Recipe {
                 if (value instanceof J.Try) {
                     J.Try tr = (J.Try) value;
                     if ((tr.getBody() == child || child instanceof J.Try.Resource) &&
-                        tr.getCatches().stream().anyMatch(c -> coversIOException(c.getParameter().getType()))) {
+                            tr.getCatches().stream().anyMatch(c -> coversIOException(c.getParameter().getType()))) {
                         return true;
                     }
                 }
@@ -108,8 +108,8 @@ public class NoGuavaCreateTempDir extends Recipe {
                 return ((JavaType.MultiCatch) type).getThrowableTypes().stream().anyMatch(this::coversIOException);
             }
             return TypeUtils.isOfClassType(type, "java.io.IOException") ||
-                   TypeUtils.isOfClassType(type, "java.lang.Exception") ||
-                   TypeUtils.isOfClassType(type, "java.lang.Throwable");
+                    TypeUtils.isOfClassType(type, "java.lang.Exception") ||
+                    TypeUtils.isOfClassType(type, "java.lang.Throwable");
         }
 
         private J.MethodInvocation toFilesCreateTempDir(J.MethodInvocation methodInvocation) {

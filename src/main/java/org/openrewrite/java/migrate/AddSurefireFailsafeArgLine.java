@@ -39,7 +39,7 @@ public class AddSurefireFailsafeArgLine extends Recipe {
 
     @Option(displayName = "Arg line",
             description = "The arguments to add to the Maven Surefire and Failsafe plugin `argLine` configuration. " +
-                          "Individual arguments are space-separated. Arguments already present in the existing `argLine` are not duplicated.",
+                    "Individual arguments are space-separated. Arguments already present in the existing `argLine` are not duplicated.",
             example = "--add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED")
     String argLine;
 
@@ -75,43 +75,43 @@ public class AddSurefireFailsafeArgLine extends Recipe {
                     Xml.Tag config = configTag.get();
                     Optional<Xml.Tag> argLineTag = config.getChild("argLine");
                     if (argLineTag.isPresent()) {
-                        if (holdsMoreThanText( argLineTag.get() )) {
+                        if (holdsMoreThanText(argLineTag.get())) {
                             return t;
                         }
-                        String existingValue = argLineTag.get().getValue().orElse( "" );
-                        String merged = mergeArgLine( existingValue, argLine );
-                        if (merged.equals( existingValue )) {
+                        String existingValue = argLineTag.get().getValue().orElse("");
+                        String merged = mergeArgLine(existingValue, argLine);
+                        if (merged.equals(existingValue)) {
                             return t;
                         }
                         // Update argLine value in-place to preserve formatting
-                        return withText( t, argLineTag.get(), merged, ctx );
+                        return withText(t, argLineTag.get(), merged, ctx);
                     }
                     Xml.Tag updatedConfig = config.withContent(
-                            ListUtils.concat( newArgLine( ctx ), (List<Content>) config.getContent() ) );
-                    t = t.withContent( ListUtils.map( (List<Content>) t.getContent(), c ->
-                            c == config ? updatedConfig : c ) );
-                    return autoFormat( t, ctx );
+                            ListUtils.concat(newArgLine(ctx), (List<Content>) config.getContent()));
+                    t = t.withContent(ListUtils.map((List<Content>) t.getContent(), c ->
+                            c == config ? updatedConfig : c));
+                    return autoFormat(t, ctx);
                 }
-                Xml.Tag newConfig = Xml.Tag.build( "<configuration/>" ).withContent( singletonList( newArgLine( ctx ) ) );
-                t = t.withContent( ListUtils.concat( (List<Content>) t.getContent(), newConfig ) );
-                return autoFormat( t, ctx );
+                Xml.Tag newConfig = Xml.Tag.build("<configuration/>").withContent(singletonList(newArgLine(ctx)));
+                t = t.withContent(ListUtils.concat((List<Content>) t.getContent(), newConfig));
+                return autoFormat(t, ctx);
             }
 
             // A freshly created argLine: prepend the `@{argLine}` reference unless one is already present.
             private Xml.Tag newArgLine(ExecutionContext ctx) {
                 String value = argLine.contains("{argLine}") ? argLine : ARG_LINE_REFERENCE + " " + argLine;
-                Xml.Tag tag = Xml.Tag.build( "<argLine/>" );
-                return withText( tag, tag, value, ctx );
+                Xml.Tag tag = Xml.Tag.build("<argLine/>");
+                return withText(tag, tag, value, ctx);
             }
 
             private Xml.Tag withText(Xml.Tag root, Xml.Tag tag, String text, ExecutionContext ctx) {
-                return (Xml.Tag) ChangeTagValueVisitor.<ExecutionContext>escaping( tag, text ).visitNonNull( root, ctx );
+                return (Xml.Tag) ChangeTagValueVisitor.<ExecutionContext>escaping(tag, text).visitNonNull(root, ctx);
             }
 
             private boolean isPluginTag(Xml.Tag tag) {
                 return "plugin".equals(tag.getName()) &&
-                       getCursor().getParentTreeCursor().getValue() instanceof Xml.Tag &&
-                       "plugins".equals(((Xml.Tag) getCursor().getParentTreeCursor().getValue()).getName());
+                        getCursor().getParentTreeCursor().getValue() instanceof Xml.Tag &&
+                        "plugins".equals(((Xml.Tag) getCursor().getParentTreeCursor().getValue()).getName());
             }
         };
     }

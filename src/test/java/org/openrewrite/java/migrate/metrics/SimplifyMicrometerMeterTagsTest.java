@@ -28,8 +28,8 @@ class SimplifyMicrometerMeterTagsTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipe(new SimplifyMicrometerMeterTags())
-          .parser(JavaParser.fromJavaVersion().classpath("micrometer-core"));
+                .recipe(new SimplifyMicrometerMeterTags())
+                .parser(JavaParser.fromJavaVersion().classpath("micrometer-core"));
     }
 
     @DocumentExample
@@ -37,24 +37,24 @@ class SimplifyMicrometerMeterTagsTest implements RewriteTest {
     void simplifyNewArray() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import io.micrometer.core.instrument.*;
-              class Test {
-                  Counter c = Counter.builder("counter")
-                      .tags(new String[] { "key", "value" })
-                      .register(Metrics.globalRegistry);
-              }
-              """,
-            """
-              import io.micrometer.core.instrument.*;
-              class Test {
-                  Counter c = Counter.builder("counter")
-                      .tag("key", "value")
-                      .register(Metrics.globalRegistry);
-              }
-              """
-          )
+                java(
+                        """
+                                import io.micrometer.core.instrument.*;
+                                class Test {
+                                    Counter c = Counter.builder("counter")
+                                        .tags(new String[] { "key", "value" })
+                                        .register(Metrics.globalRegistry);
+                                }
+                                """,
+                        """
+                                import io.micrometer.core.instrument.*;
+                                class Test {
+                                    Counter c = Counter.builder("counter")
+                                        .tag("key", "value")
+                                        .register(Metrics.globalRegistry);
+                                }
+                                """
+                )
         );
     }
 
@@ -62,26 +62,26 @@ class SimplifyMicrometerMeterTagsTest implements RewriteTest {
     void simplifyExistingArray() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import io.micrometer.core.instrument.*;
-              class Test {
-                  String[] tags = new String[] { "key", "value" };
-                  Counter c = Counter.builder("counter")
-                      .tags(tags)
-                      .register(Metrics.globalRegistry);
-              }
-              """,
-            """
-              import io.micrometer.core.instrument.*;
-              class Test {
-                  String[] tags = new String[] { "key", "value" };
-                  Counter c = Counter.builder("counter")
-                      .tag(tags[0], tags[1])
-                      .register(Metrics.globalRegistry);
-              }
-              """
-          )
+                java(
+                        """
+                                import io.micrometer.core.instrument.*;
+                                class Test {
+                                    String[] tags = new String[] { "key", "value" };
+                                    Counter c = Counter.builder("counter")
+                                        .tags(tags)
+                                        .register(Metrics.globalRegistry);
+                                }
+                                """,
+                        """
+                                import io.micrometer.core.instrument.*;
+                                class Test {
+                                    String[] tags = new String[] { "key", "value" };
+                                    Counter c = Counter.builder("counter")
+                                        .tag(tags[0], tags[1])
+                                        .register(Metrics.globalRegistry);
+                                }
+                                """
+                )
         );
     }
 }

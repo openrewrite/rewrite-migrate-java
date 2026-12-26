@@ -29,243 +29,243 @@ class AddColumnAnnotationTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "javax.persistence-api-2.2"))
-          .recipe(new AddColumnAnnotation());
+                .recipe(new AddColumnAnnotation());
     }
 
     @DocumentExample
     @Test
     void addColumnAnnotationAlongElementCollection() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.List;
+                //language=java
+                java(
+                        """
+                                import java.util.List;
 
-              import javax.persistence.ElementCollection;
-              import javax.persistence.Entity;
-              import javax.persistence.Id;
+                                import javax.persistence.ElementCollection;
+                                import javax.persistence.Entity;
+                                import javax.persistence.Id;
 
-              @Entity
-              public class ElementCollectionEntity {
-                  @Id
-                  private int id;
+                                @Entity
+                                public class ElementCollectionEntity {
+                                    @Id
+                                    private int id;
 
-                  @ElementCollection
-                  private List<String> listofStrings;
-              }
-              """,
-            """
-              import java.util.List;
+                                    @ElementCollection
+                                    private List<String> listofStrings;
+                                }
+                                """,
+                        """
+                                import java.util.List;
 
-              import javax.persistence.Column;
-              import javax.persistence.ElementCollection;
-              import javax.persistence.Entity;
-              import javax.persistence.Id;
+                                import javax.persistence.Column;
+                                import javax.persistence.ElementCollection;
+                                import javax.persistence.Entity;
+                                import javax.persistence.Id;
 
-              @Entity
-              public class ElementCollectionEntity {
-                  @Id
-                  private int id;
+                                @Entity
+                                public class ElementCollectionEntity {
+                                    @Id
+                                    private int id;
 
-                  @Column(name = "element")
-                  @ElementCollection
-                  private List<String> listofStrings;
-              }
-              """
-          )
+                                    @Column(name = "element")
+                                    @ElementCollection
+                                    private List<String> listofStrings;
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void updateColumnAnnotationWithoutExistingAttributes() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.List;
-              import javax.persistence.ElementCollection;
-              import javax.persistence.Entity;
-              import javax.persistence.Id;
-              import javax.persistence.Column;
+                //language=java
+                java(
+                        """
+                                import java.util.List;
+                                import javax.persistence.ElementCollection;
+                                import javax.persistence.Entity;
+                                import javax.persistence.Id;
+                                import javax.persistence.Column;
 
-              @Entity
-              public class ElementCollectionEntity {
-                  @Id
-                  private int id;
+                                @Entity
+                                public class ElementCollectionEntity {
+                                    @Id
+                                    private int id;
 
-                  @ElementCollection
-                  @Column
-                  private List<String> listofStrings;
-              }
-              """,
-                """
-              import java.util.List;
-              import javax.persistence.ElementCollection;
-              import javax.persistence.Entity;
-              import javax.persistence.Id;
-              import javax.persistence.Column;
+                                    @ElementCollection
+                                    @Column
+                                    private List<String> listofStrings;
+                                }
+                                """,
+                        """
+                                import java.util.List;
+                                import javax.persistence.ElementCollection;
+                                import javax.persistence.Entity;
+                                import javax.persistence.Id;
+                                import javax.persistence.Column;
 
-              @Entity
-              public class ElementCollectionEntity {
-                  @Id
-                  private int id;
+                                @Entity
+                                public class ElementCollectionEntity {
+                                    @Id
+                                    private int id;
 
-                  @ElementCollection
-                  @Column(name = "element")
-                  private List<String> listofStrings;
-              }
-              """
-          )
+                                    @ElementCollection
+                                    @Column(name = "element")
+                                    private List<String> listofStrings;
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void updateColumnAnnotationWithExistingAttributes() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.List;
-              import javax.persistence.ElementCollection;
-              import javax.persistence.Entity;
-              import javax.persistence.Id;
-              import javax.persistence.Column;
+                //language=java
+                java(
+                        """
+                                import java.util.List;
+                                import javax.persistence.ElementCollection;
+                                import javax.persistence.Entity;
+                                import javax.persistence.Id;
+                                import javax.persistence.Column;
 
-              @Entity
-              public class ElementCollectionEntity {
-                  @Id
-                  private int id;
+                                @Entity
+                                public class ElementCollectionEntity {
+                                    @Id
+                                    private int id;
 
-                  @Column(nullable = false, length = 512)
-                  @ElementCollection
-                  private List<String> listofStrings;
-              }
-              """,
-            """
-              import java.util.List;
-              import javax.persistence.ElementCollection;
-              import javax.persistence.Entity;
-              import javax.persistence.Id;
-              import javax.persistence.Column;
+                                    @Column(nullable = false, length = 512)
+                                    @ElementCollection
+                                    private List<String> listofStrings;
+                                }
+                                """,
+                        """
+                                import java.util.List;
+                                import javax.persistence.ElementCollection;
+                                import javax.persistence.Entity;
+                                import javax.persistence.Id;
+                                import javax.persistence.Column;
 
-              @Entity
-              public class ElementCollectionEntity {
-                  @Id
-                  private int id;
+                                @Entity
+                                public class ElementCollectionEntity {
+                                    @Id
+                                    private int id;
 
-                  @Column(name = "element", nullable = false, length = 512)
-                  @ElementCollection
-                  private List<String> listofStrings;
-              }
-              """
-          )
+                                    @Column(name = "element", nullable = false, length = 512)
+                                    @ElementCollection
+                                    private List<String> listofStrings;
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void addColumnToApplicableFieldWhileAvoidingOthers() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.List;
-              import javax.persistence.ElementCollection;
-              import javax.persistence.Entity;
-              import javax.persistence.Id;
-              import javax.persistence.Column;
+                //language=java
+                java(
+                        """
+                                import java.util.List;
+                                import javax.persistence.ElementCollection;
+                                import javax.persistence.Entity;
+                                import javax.persistence.Id;
+                                import javax.persistence.Column;
 
-              @Entity
-              public class ElementCollectionEntity {
-                  @Id
-                  private int id;
+                                @Entity
+                                public class ElementCollectionEntity {
+                                    @Id
+                                    private int id;
 
-                  @Column
-                  private List<Integer> listOfInts;
+                                    @Column
+                                    private List<Integer> listOfInts;
 
-                  @ElementCollection
-                  private List<String> listofStrings;
-              }
-              """,
-            """
-              import java.util.List;
-              import javax.persistence.ElementCollection;
-              import javax.persistence.Entity;
-              import javax.persistence.Id;
-              import javax.persistence.Column;
+                                    @ElementCollection
+                                    private List<String> listofStrings;
+                                }
+                                """,
+                        """
+                                import java.util.List;
+                                import javax.persistence.ElementCollection;
+                                import javax.persistence.Entity;
+                                import javax.persistence.Id;
+                                import javax.persistence.Column;
 
-              @Entity
-              public class ElementCollectionEntity {
-                  @Id
-                  private int id;
+                                @Entity
+                                public class ElementCollectionEntity {
+                                    @Id
+                                    private int id;
 
-                  @Column
-                  private List<Integer> listOfInts;
+                                    @Column
+                                    private List<Integer> listOfInts;
 
-                  @Column(name = "element")
-                  @ElementCollection
-                  private List<String> listofStrings;
-              }
-              """
-          )
+                                    @Column(name = "element")
+                                    @ElementCollection
+                                    private List<String> listofStrings;
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void handleInnerClass() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.List;
-              import javax.persistence.ElementCollection;
-              import javax.persistence.Entity;
-              import javax.persistence.Id;
+                //language=java
+                java(
+                        """
+                                import java.util.List;
+                                import javax.persistence.ElementCollection;
+                                import javax.persistence.Entity;
+                                import javax.persistence.Id;
 
-              @Entity
-              public class ElementCollectionEntity {
-                  @Id
-                  private int id;
+                                @Entity
+                                public class ElementCollectionEntity {
+                                    @Id
+                                    private int id;
 
-                  @ElementCollection
-                  private List<String> listofStrings;
+                                    @ElementCollection
+                                    private List<String> listofStrings;
 
-                  class InnerClass {
-                      @Id
-                      private int id2;
+                                    class InnerClass {
+                                        @Id
+                                        private int id2;
 
-                      @ElementCollection
-                      private List<String> listofStrings2;
-                  }
-              }
-              """,
-            """
-              import java.util.List;
+                                        @ElementCollection
+                                        private List<String> listofStrings2;
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.List;
 
-              import javax.persistence.Column;
-              import javax.persistence.ElementCollection;
-              import javax.persistence.Entity;
-              import javax.persistence.Id;
+                                import javax.persistence.Column;
+                                import javax.persistence.ElementCollection;
+                                import javax.persistence.Entity;
+                                import javax.persistence.Id;
 
-              @Entity
-              public class ElementCollectionEntity {
-                  @Id
-                  private int id;
+                                @Entity
+                                public class ElementCollectionEntity {
+                                    @Id
+                                    private int id;
 
-                  @Column(name = "element")
-                  @ElementCollection
-                  private List<String> listofStrings;
+                                    @Column(name = "element")
+                                    @ElementCollection
+                                    private List<String> listofStrings;
 
-                  class InnerClass {
-                      @Id
-                      private int id2;
+                                    class InnerClass {
+                                        @Id
+                                        private int id2;
 
-                      @Column(name = "element")
-                      @ElementCollection
-                      private List<String> listofStrings2;
-                  }
-              }
-              """
-          )
+                                        @Column(name = "element")
+                                        @ElementCollection
+                                        private List<String> listofStrings2;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -275,101 +275,101 @@ class AddColumnAnnotationTest implements RewriteTest {
         @Test
         void doNotChangeColumnWithoutSiblingElementCollection() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import java.util.List;
-                  import javax.persistence.ElementCollection;
-                  import javax.persistence.Entity;
-                  import javax.persistence.Id;
-                  import javax.persistence.Column;
+                    //language=java
+                    java(
+                            """
+                                    import java.util.List;
+                                    import javax.persistence.ElementCollection;
+                                    import javax.persistence.Entity;
+                                    import javax.persistence.Id;
+                                    import javax.persistence.Column;
 
-                  @Entity
-                  public class ElementCollectionEntity {
-                      @Id
-                      private int id;
+                                    @Entity
+                                    public class ElementCollectionEntity {
+                                        @Id
+                                        private int id;
 
-                      @Column
-                      private List<String> listofStrings;
-                  }
-                  """
-              )
+                                        @Column
+                                        private List<String> listofStrings;
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void doNotChangeColumnWithExistingNameAttribute() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import java.util.List;
-                  import javax.persistence.ElementCollection;
-                  import javax.persistence.Entity;
-                  import javax.persistence.Id;
-                  import javax.persistence.Column;
+                    //language=java
+                    java(
+                            """
+                                    import java.util.List;
+                                    import javax.persistence.ElementCollection;
+                                    import javax.persistence.Entity;
+                                    import javax.persistence.Id;
+                                    import javax.persistence.Column;
 
-                  @Entity
-                  public class ElementCollectionEntity {
-                      @Id
-                      private int id;
+                                    @Entity
+                                    public class ElementCollectionEntity {
+                                        @Id
+                                        private int id;
 
-                      @ElementCollection
-                      @Column(name = "test")
-                      private List<String> listofStrings;
-                  }
-                  """
-              )
+                                        @ElementCollection
+                                        @Column(name = "test")
+                                        private List<String> listofStrings;
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void doNotAddColumnMappingToTransient() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import java.util.List;
-                  import javax.persistence.ElementCollection;
-                  import javax.persistence.Entity;
-                  import javax.persistence.Id;
-                  import javax.persistence.Column;
-                  import javax.persistence.Transient;
+                    //language=java
+                    java(
+                            """
+                                    import java.util.List;
+                                    import javax.persistence.ElementCollection;
+                                    import javax.persistence.Entity;
+                                    import javax.persistence.Id;
+                                    import javax.persistence.Column;
+                                    import javax.persistence.Transient;
 
-                  @Entity
-                  public class ElementCollectionEntity {
-                      @Id
-                      private int id;
+                                    @Entity
+                                    public class ElementCollectionEntity {
+                                        @Id
+                                        private int id;
 
-                      @Transient
-                      @ElementCollection
-                      private List<String> listofStrings;
-                  }
-                  """
-              )
+                                        @Transient
+                                        @ElementCollection
+                                        private List<String> listofStrings;
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void doNotAddColumnMappingIfClassNotEntity() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import java.util.List;
-                  import javax.persistence.ElementCollection;
-                  import javax.persistence.Id;
-                  import javax.persistence.Column;
+                    //language=java
+                    java(
+                            """
+                                    import java.util.List;
+                                    import javax.persistence.ElementCollection;
+                                    import javax.persistence.Id;
+                                    import javax.persistence.Column;
 
-                  public class ElementCollectionEntity {
-                      @Id
-                      private int id;
+                                    public class ElementCollectionEntity {
+                                        @Id
+                                        private int id;
 
-                      @ElementCollection
-                      private List<String> listofStrings;
-                  }
-                  """
-              )
+                                        @ElementCollection
+                                        private List<String> listofStrings;
+                                    }
+                                    """
+                    )
             );
         }
     }

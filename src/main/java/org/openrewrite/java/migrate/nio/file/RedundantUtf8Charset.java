@@ -52,7 +52,7 @@ public class RedundantUtf8Charset extends Recipe {
 
     @Getter
     final String description = "The character based `java.nio.file.Files` methods always default to UTF-8, so passing " +
-                               "`StandardCharsets.UTF_8` explicitly is redundant and can be removed.";
+            "`StandardCharsets.UTF_8` explicitly is redundant and can be removed.";
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
@@ -93,13 +93,13 @@ public class RedundantUtf8Charset extends Recipe {
                 if (argument instanceof J.FieldAccess) {
                     J.FieldAccess fieldAccess = (J.FieldAccess) argument;
                     return "UTF_8".equals(fieldAccess.getSimpleName()) &&
-                           TypeUtils.isOfClassType(fieldAccess.getTarget().getType(), "java.nio.charset.StandardCharsets");
+                            TypeUtils.isOfClassType(fieldAccess.getTarget().getType(), "java.nio.charset.StandardCharsets");
                 }
                 if (argument instanceof J.Identifier) {
                     J.Identifier identifier = (J.Identifier) argument;
                     JavaType.Variable fieldType = identifier.getFieldType();
                     return "UTF_8".equals(identifier.getSimpleName()) && fieldType != null &&
-                           TypeUtils.isOfClassType(fieldType.getOwner(), "java.nio.charset.StandardCharsets");
+                            TypeUtils.isOfClassType(fieldType.getOwner(), "java.nio.charset.StandardCharsets");
                 }
                 return false;
             }

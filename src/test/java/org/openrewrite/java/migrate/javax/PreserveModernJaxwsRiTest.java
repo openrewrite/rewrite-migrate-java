@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 package org.openrewrite.java.migrate.javax;
+
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -37,69 +38,69 @@ class PreserveModernJaxwsRiTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipeFromResource("/META-INF/rewrite/java-version-11.yml",
-          "org.openrewrite.java.migrate.javax.AddJaxwsDependencies");
+                "org.openrewrite.java.migrate.javax.AddJaxwsDependencies");
     }
 
     @DocumentExample
     @Test
     void stillRemoveLegacyManagedPom() {
         rewriteRun(pomXml(
-          """
-          <project>
-            <modelVersion>4.0.0</modelVersion>
-            <groupId>org.sample</groupId>
-            <artifactId>sample</artifactId>
-            <version>1</version>
-            <properties><metro.version>2.3.2</metro.version></properties>
-            <dependencyManagement>
-              <dependencies>
-                <dependency>
-                  <groupId>com.sun.xml.ws</groupId>
-                  <artifactId>jaxws-ri</artifactId>
-                  <version>${metro.version}</version>
-                  <type>pom</type>
-                </dependency>
-              </dependencies>
-            </dependencyManagement>
-          </project>
-          """,
-          """
-          <project>
-            <modelVersion>4.0.0</modelVersion>
-            <groupId>org.sample</groupId>
-            <artifactId>sample</artifactId>
-            <version>1</version>
-            <properties><metro.version>2.3.2</metro.version></properties>
-          </project>
-          """));
+                """
+                        <project>
+                          <modelVersion>4.0.0</modelVersion>
+                          <groupId>org.sample</groupId>
+                          <artifactId>sample</artifactId>
+                          <version>1</version>
+                          <properties><metro.version>2.3.2</metro.version></properties>
+                          <dependencyManagement>
+                            <dependencies>
+                              <dependency>
+                                <groupId>com.sun.xml.ws</groupId>
+                                <artifactId>jaxws-ri</artifactId>
+                                <version>${metro.version}</version>
+                                <type>pom</type>
+                              </dependency>
+                            </dependencies>
+                          </dependencyManagement>
+                        </project>
+                        """,
+                """
+                        <project>
+                          <modelVersion>4.0.0</modelVersion>
+                          <groupId>org.sample</groupId>
+                          <artifactId>sample</artifactId>
+                          <version>1</version>
+                          <properties><metro.version>2.3.2</metro.version></properties>
+                        </project>
+                        """));
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"2.3.2", "3.0.0", "4.0.5"})
     void removeOnlyLegacyGradleDeclarations(String version) {
         ResolvedDependency dependency = ResolvedDependency.builder()
-          .gav(new ResolvedGroupArtifactVersion(null, "com.sun.xml.ws", "jaxws-ri", version, null))
-          .requested(Dependency.builder().gav(new GroupArtifactVersion("com.sun.xml.ws", "jaxws-ri", version)).build())
-          .type("pom").build();
+                .gav(new ResolvedGroupArtifactVersion(null, "com.sun.xml.ws", "jaxws-ri", version, null))
+                .requested(Dependency.builder().gav(new GroupArtifactVersion("com.sun.xml.ws", "jaxws-ri", version)).build())
+                .type("pom").build();
         var configuration = GradleDependencyConfiguration.builder().name("implementation")
-          .isTransitive(true).isCanBeResolved(true)
-          .extendsFrom(List.of()).requested(List.of(dependency.getRequested())).directResolved(List.of(dependency)).build();
+                .isTransitive(true).isCanBeResolved(true)
+                .extendsFrom(List.of()).requested(List.of(dependency.getRequested())).directResolved(List.of(dependency)).build();
         String script = """
-          plugins { id 'java' }
-          repositories { mavenCentral() }
-          dependencies {
-              implementation 'com.sun.xml.ws:jaxws-ri:%s'
-          }
-          """.formatted(version);
+                plugins { id 'java' }
+                repositories { mavenCentral() }
+                dependencies {
+                    implementation 'com.sun.xml.ws:jaxws-ri:%s'
+                }
+                """.formatted(version);
         rewriteRun(
-          spec -> spec.recipe(new RemoveLegacyJaxwsRi()),
-          buildGradle(script, spec -> {
-              spec.markers(GradleProject.builder().name("sample").path(":sample")
-                .nameToConfiguration(Map.of("implementation", configuration)).build());
-              if (version.startsWith("2.")) {
-                  spec.after(after -> assertThat(after).doesNotContain("jaxws-ri").actual());
-              }
-          })
+                spec -> spec.recipe(new RemoveLegacyJaxwsRi()),
+                buildGradle(script, spec -> {
+                    spec.markers(GradleProject.builder().name("sample").path(":sample")
+                            .nameToConfiguration(Map.of("implementation", configuration)).build());
+                    if (version.startsWith("2.")) {
+                        spec.after(after -> assertThat(after).doesNotContain("jaxws-ri").actual());
+                    }
+                })
         );
     }
 
@@ -107,97 +108,98 @@ class PreserveModernJaxwsRiTest implements RewriteTest {
     @ValueSource(strings = {"3.0.0", "4.0.5"})
     void preserveManagedPomWithPropertyVersion(String version) {
         rewriteRun(pomXml("""
-          <project>
-            <modelVersion>4.0.0</modelVersion>
-            <groupId>org.sample</groupId>
-            <artifactId>sample</artifactId>
-            <version>1</version>
-            <properties><metro.version>%s</metro.version></properties>
-            <dependencyManagement>
-              <dependencies>
-                <dependency>
-                  <groupId>com.sun.xml.ws</groupId>
-                  <artifactId>jaxws-ri</artifactId>
-                  <version>${metro.version}</version>
-                  <type>pom</type>
-                </dependency>
-              </dependencies>
-            </dependencyManagement>
-          </project>
-          """.formatted(version)));
+                <project>
+                  <modelVersion>4.0.0</modelVersion>
+                  <groupId>org.sample</groupId>
+                  <artifactId>sample</artifactId>
+                  <version>1</version>
+                  <properties><metro.version>%s</metro.version></properties>
+                  <dependencyManagement>
+                    <dependencies>
+                      <dependency>
+                        <groupId>com.sun.xml.ws</groupId>
+                        <artifactId>jaxws-ri</artifactId>
+                        <version>${metro.version}</version>
+                        <type>pom</type>
+                      </dependency>
+                    </dependencies>
+                  </dependencyManagement>
+                </project>
+                """.formatted(version)));
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"3.0.0", "4.0.5"})
     void preserveDirectPomWithPropertyVersion(String version) {
         rewriteRun(pomXml("""
-          <project>
-            <modelVersion>4.0.0</modelVersion>
-            <groupId>org.sample</groupId>
-            <artifactId>sample</artifactId>
-            <version>1</version>
-            <properties><metro.version>%s</metro.version></properties>
-            <dependencies>
-              <dependency>
-                <groupId>com.sun.xml.ws</groupId>
-                <artifactId>jaxws-ri</artifactId>
-                <version>${metro.version}</version>
-                <type>pom</type>
-              </dependency>
-            </dependencies>
-          </project>
-          """.formatted(version)));
+                <project>
+                  <modelVersion>4.0.0</modelVersion>
+                  <groupId>org.sample</groupId>
+                  <artifactId>sample</artifactId>
+                  <version>1</version>
+                  <properties><metro.version>%s</metro.version></properties>
+                  <dependencies>
+                    <dependency>
+                      <groupId>com.sun.xml.ws</groupId>
+                      <artifactId>jaxws-ri</artifactId>
+                      <version>${metro.version}</version>
+                      <type>pom</type>
+                    </dependency>
+                  </dependencies>
+                </project>
+                """.formatted(version)));
     }
+
     @ParameterizedTest
     @ValueSource(booleans = {true, false})
     void managedLegacyDirectPom(boolean standalone) {
         rewriteRun(
-          spec -> {
-              if (standalone) {
-                  spec.recipe(new RemoveLegacyJaxwsRi());
-              }
-          },
-          pomXml(
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>sample</groupId>
-                  <artifactId>sample</artifactId>
-                  <version>1</version>
-                  <properties>
-                      <metro.version>2.3.2</metro.version>
-                  </properties>
-                  <dependencyManagement>
-                      <dependencies>
-                          <dependency>
-                              <groupId>com.sun.xml.ws</groupId>
-                              <artifactId>jaxws-ri</artifactId>
-                              <version>${metro.version}</version>
-                              <type>pom</type>
-                          </dependency>
-                      </dependencies>
-                  </dependencyManagement>
-                  <dependencies>
-                      <dependency>
-                          <groupId>com.sun.xml.ws</groupId>
-                          <artifactId>jaxws-ri</artifactId>
-                          <type>pom</type>
-                      </dependency>
-                  </dependencies>
-              </project>
-              """,
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>sample</groupId>
-                  <artifactId>sample</artifactId>
-                  <version>1</version>
-                  <properties>
-                      <metro.version>2.3.2</metro.version>
-                  </properties>
-              </project>
-              """
-          )
+                spec -> {
+                    if (standalone) {
+                        spec.recipe(new RemoveLegacyJaxwsRi());
+                    }
+                },
+                pomXml(
+                        """
+                                <project>
+                                    <modelVersion>4.0.0</modelVersion>
+                                    <groupId>sample</groupId>
+                                    <artifactId>sample</artifactId>
+                                    <version>1</version>
+                                    <properties>
+                                        <metro.version>2.3.2</metro.version>
+                                    </properties>
+                                    <dependencyManagement>
+                                        <dependencies>
+                                            <dependency>
+                                                <groupId>com.sun.xml.ws</groupId>
+                                                <artifactId>jaxws-ri</artifactId>
+                                                <version>${metro.version}</version>
+                                                <type>pom</type>
+                                            </dependency>
+                                        </dependencies>
+                                    </dependencyManagement>
+                                    <dependencies>
+                                        <dependency>
+                                            <groupId>com.sun.xml.ws</groupId>
+                                            <artifactId>jaxws-ri</artifactId>
+                                            <type>pom</type>
+                                        </dependency>
+                                    </dependencies>
+                                </project>
+                                """,
+                        """
+                                <project>
+                                    <modelVersion>4.0.0</modelVersion>
+                                    <groupId>sample</groupId>
+                                    <artifactId>sample</artifactId>
+                                    <version>1</version>
+                                    <properties>
+                                        <metro.version>2.3.2</metro.version>
+                                    </properties>
+                                </project>
+                                """
+                )
         );
     }
 }

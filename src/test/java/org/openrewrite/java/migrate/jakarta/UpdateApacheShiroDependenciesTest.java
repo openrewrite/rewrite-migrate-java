@@ -36,57 +36,57 @@ class UpdateApacheShiroDependenciesTest implements RewriteTest {
     @Test
     void migrateShiroDependenciesMaven() {
         rewriteRun(
-          //language=xml
-          pomXml(
-            """
-              <project>
-                  <groupId>com.example.shiro</groupId>
-                  <artifactId>shiro-legacy</artifactId>
-                  <version>1.0.0</version>
-                  <dependencies>
-                      <dependency>
-                          <groupId>org.apache.shiro</groupId>
-                          <artifactId>shiro-core</artifactId>
-                          <version>1.13.0</version>
-                      </dependency>
-                      <dependency>
-                          <groupId>org.apache.shiro</groupId>
-                          <artifactId>shiro-web</artifactId>
-                          <version>1.13.0</version>
-                      </dependency>
-                  </dependencies>
-              </project>
-              """,
-            spec -> spec.after(pom -> assertThat(pom)
-              .containsPattern("<version>2.0.\\d+</version>")
-              .contains("<classifier>jakarta</classifier>")
-              .actual())
-          )
+                //language=xml
+                pomXml(
+                        """
+                                <project>
+                                    <groupId>com.example.shiro</groupId>
+                                    <artifactId>shiro-legacy</artifactId>
+                                    <version>1.0.0</version>
+                                    <dependencies>
+                                        <dependency>
+                                            <groupId>org.apache.shiro</groupId>
+                                            <artifactId>shiro-core</artifactId>
+                                            <version>1.13.0</version>
+                                        </dependency>
+                                        <dependency>
+                                            <groupId>org.apache.shiro</groupId>
+                                            <artifactId>shiro-web</artifactId>
+                                            <version>1.13.0</version>
+                                        </dependency>
+                                    </dependencies>
+                                </project>
+                                """,
+                        spec -> spec.after(pom -> assertThat(pom)
+                                .containsPattern("<version>2.0.\\d+</version>")
+                                .contains("<classifier>jakarta</classifier>")
+                                .actual())
+                )
         );
     }
 
     @Test
     void migrateShiroDependenciesGradle() {
         rewriteRun(
-          spec -> spec.beforeRecipe(withToolingApi()),
-          buildGradle(
-            //language=groovy
-            """
-              plugins {
-                  id("java-library")
-              }
-              repositories {
-                  mavenCentral()
-              }
-              dependencies {
-                  implementation 'org.apache.shiro:shiro-core:1.13.0'
-                  implementation 'org.apache.shiro:shiro-web:1.13.0'
-              }
-              """,
-            spec -> spec.after(gradle -> assertThat(gradle)
-              .containsPattern("2.0.\\d+:jakarta")
-              .actual())
-          )
+                spec -> spec.beforeRecipe(withToolingApi()),
+                buildGradle(
+                        //language=groovy
+                        """
+                                plugins {
+                                    id("java-library")
+                                }
+                                repositories {
+                                    mavenCentral()
+                                }
+                                dependencies {
+                                    implementation 'org.apache.shiro:shiro-core:1.13.0'
+                                    implementation 'org.apache.shiro:shiro-web:1.13.0'
+                                }
+                                """,
+                        spec -> spec.after(gradle -> assertThat(gradle)
+                                .containsPattern("2.0.\\d+:jakarta")
+                                .actual())
+                )
         );
     }
 }

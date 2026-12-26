@@ -64,7 +64,7 @@ public class MigrateCollectionsSingletonList extends Recipe {
                         return m.withSelect(((J.Identifier) m.getSelect()).withSimpleName("List").withType(classType));
                     }
                     return m.withSelect(new J.Identifier(
-                                    Tree.randomId(), m.getPrefix(), m.getMarkers(), emptyList(), "List", classType, null))
+                            Tree.randomId(), m.getPrefix(), m.getMarkers(), emptyList(), "List", classType, null))
                             .withPrefix(Space.EMPTY);
                 }
                 return m;

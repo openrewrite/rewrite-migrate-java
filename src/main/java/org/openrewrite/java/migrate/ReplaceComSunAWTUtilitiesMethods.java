@@ -34,7 +34,7 @@ public class ReplaceComSunAWTUtilitiesMethods extends Recipe {
 
     @Option(displayName = "`isTranslucencySupported` method pattern",
             description = "A method pattern matching the `AWTUtilities.isTranslucencySupported(Translucency)` method to replace. " +
-                          "Defaults to the method on `com.sun.awt.AWTUtilities`.",
+                    "Defaults to the method on `com.sun.awt.AWTUtilities`.",
             example = "com.sun.awt.AWTUtilities isTranslucencySupported(com.sun.awt.AWTUtilities.Translucency)",
             required = false)
     String getAWTIsWindowsTranslucencyPattern;
@@ -42,42 +42,42 @@ public class ReplaceComSunAWTUtilitiesMethods extends Recipe {
 
     @Option(displayName = "`isWindowOpaque` method pattern",
             description = "A method pattern matching the `AWTUtilities.isWindowOpaque(Window)` method to replace. " +
-                          "Defaults to the method on `com.sun.awt.AWTUtilities`.",
+                    "Defaults to the method on `com.sun.awt.AWTUtilities`.",
             example = "com.test.AWTUtilities isWindowOpaque(java.awt.Window)",
             required = false)
     String isWindowOpaquePattern;
 
     @Option(displayName = "`isTranslucencyCapable` method pattern",
             description = "A method pattern matching the `AWTUtilities.isTranslucencyCapable(GraphicsConfiguration)` method to replace. " +
-                          "Defaults to the method on `com.sun.awt.AWTUtilities`.",
+                    "Defaults to the method on `com.sun.awt.AWTUtilities`.",
             example = "com.test.AWTUtilities isTranslucencyCapable(java.awt.GraphicsConfiguration)",
             required = false)
     String isTranslucencyCapablePattern;
 
     @Option(displayName = "`setWindowOpacity` method pattern",
             description = "A method pattern matching the `AWTUtilities.setWindowOpacity(Window, float)` method to replace. " +
-                          "Defaults to the method on `com.sun.awt.AWTUtilities`.",
+                    "Defaults to the method on `com.sun.awt.AWTUtilities`.",
             example = "com.test.AWTUtilities setWindowOpacity(java.awt.Window, float)",
             required = false)
     String setWindowOpacityPattern;
 
     @Option(displayName = "`getWindowOpacity` method pattern",
             description = "A method pattern matching the `AWTUtilities.getWindowOpacity(Window)` method to replace. " +
-                          "Defaults to the method on `com.sun.awt.AWTUtilities`.",
+                    "Defaults to the method on `com.sun.awt.AWTUtilities`.",
             example = "com.test.AWTUtilities getWindowOpacity(java.awt.Window)",
             required = false)
     String getWindowOpacityPattern;
 
     @Option(displayName = "`getWindowShape` method pattern",
             description = "A method pattern matching the `AWTUtilities.getWindowShape(Window)` method to replace. " +
-                          "Defaults to the method on `com.sun.awt.AWTUtilities`.",
+                    "Defaults to the method on `com.sun.awt.AWTUtilities`.",
             example = "com.test.AWTUtilitiesTest getWindowShape(java.awt.Window)",
             required = false)
     String getWindowShapePattern;
 
     @Option(displayName = "`setComponentMixingCutoutShape` method pattern",
             description = "A method pattern matching the `AWTUtilities.setComponentMixingCutoutShape(Component, Shape)` method to replace. " +
-                          "Defaults to the method on `com.sun.awt.AWTUtilities`.",
+                    "Defaults to the method on `com.sun.awt.AWTUtilities`.",
             example = "com.test.AWTUtilities setComponentMixingCutoutShape(java.awt.Component,java.awt.Shape)",
             required = false)
     String setComponentMixingCutoutShapePattern;
@@ -110,8 +110,8 @@ public class ReplaceComSunAWTUtilitiesMethods extends Recipe {
     String displayName = "Replace `com.sun.awt.AWTUtilities` static method invocations";
 
     String description = "This recipe replaces several static calls in `com.sun.awt.AWTUtilities` with the JavaSE 11 equivalent. " +
-               "The methods replaced are `AWTUtilities.isTranslucencySupported()`, `AWTUtilities.setWindowOpacity()`, `AWTUtilities.getWindowOpacity()`, " +
-               "`AWTUtilities.getWindowShape()`, `AWTUtilities.isWindowOpaque()`, `AWTUtilities.isTranslucencyCapable()` and `AWTUtilities.setComponentMixingCutoutShape()`.";
+            "The methods replaced are `AWTUtilities.isTranslucencySupported()`, `AWTUtilities.setWindowOpacity()`, `AWTUtilities.getWindowOpacity()`, " +
+            "`AWTUtilities.getWindowShape()`, `AWTUtilities.isWindowOpaque()`, `AWTUtilities.isTranslucencyCapable()` and `AWTUtilities.setComponentMixingCutoutShape()`.";
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
@@ -150,42 +150,42 @@ public class ReplaceComSunAWTUtilitiesMethods extends Recipe {
                     maybeAddImport("java.awt.GraphicsEnvironment");
                     maybeAddImport("java.awt.GraphicsDevice.WindowTranslucency");
                     String templateString = "GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice().isWindowTranslucencySupported(WindowTranslucency." +
-                                            constant + ")";
+                            constant + ")";
                     return JavaTemplate.builder(templateString).
                             imports("java.awt.GraphicsEnvironment",
-                                    "java.awt.GraphicsDevice.WindowTranslucency")
+                            "java.awt.GraphicsDevice.WindowTranslucency")
                             .build()
                             .apply(getCursor(), mi.getCoordinates().replace())
                             .withPrefix(mi.getPrefix());
                 }
                 if (isWindowOpaquePatternMethod.matches(mi)) {
                     maybeRemoveImport(mi.getMethodType().getDeclaringType().getFullyQualifiedName());
-                    return JavaTemplate.apply( "#{any()}.isOpaque()", getCursor(), mi.getCoordinates().replace(), mi.getArguments().get( 0 ) )
+                    return JavaTemplate.apply("#{any()}.isOpaque()", getCursor(), mi.getCoordinates().replace(), mi.getArguments().get(0))
                             .withPrefix(mi.getPrefix());
                 }
                 if (isTranslucencyCapablePatternMethod.matches(mi)) {
                     maybeRemoveImport(mi.getMethodType().getDeclaringType().getFullyQualifiedName());
-                    return JavaTemplate.apply( "#{any()}.isTranslucencyCapable()", getCursor(), mi.getCoordinates().replace(), mi.getArguments().get( 0 ) )
+                    return JavaTemplate.apply("#{any()}.isTranslucencyCapable()", getCursor(), mi.getCoordinates().replace(), mi.getArguments().get(0))
                             .withPrefix(mi.getPrefix());
                 }
                 if (setWindowOpacityPatternMethod.matches(mi)) {
                     maybeRemoveImport(mi.getMethodType().getDeclaringType().getFullyQualifiedName());
-                    return JavaTemplate.apply( "#{any()}.setOpacity(#{any()})", getCursor(), mi.getCoordinates().replace(), mi.getArguments().get( 0 ), mi.getArguments().get( 1 ) )
+                    return JavaTemplate.apply("#{any()}.setOpacity(#{any()})", getCursor(), mi.getCoordinates().replace(), mi.getArguments().get(0), mi.getArguments().get(1))
                             .withPrefix(mi.getPrefix());
                 }
                 if (getWindowOpacityPatternMethod.matches(mi)) {
                     maybeRemoveImport(mi.getMethodType().getDeclaringType().getFullyQualifiedName());
-                    return JavaTemplate.apply( "#{any()}.getOpacity()", getCursor(), mi.getCoordinates().replace(), mi.getArguments().get( 0 ) )
+                    return JavaTemplate.apply("#{any()}.getOpacity()", getCursor(), mi.getCoordinates().replace(), mi.getArguments().get(0))
                             .withPrefix(mi.getPrefix());
                 }
                 if (getWindowShapePatternMethod.matches(mi)) {
                     maybeRemoveImport(mi.getMethodType().getDeclaringType().getFullyQualifiedName());
-                    return JavaTemplate.apply( "#{any()}.getShape()", getCursor(), mi.getCoordinates().replace(), mi.getArguments().get( 0 ) )
+                    return JavaTemplate.apply("#{any()}.getShape()", getCursor(), mi.getCoordinates().replace(), mi.getArguments().get(0))
                             .withPrefix(mi.getPrefix());
                 }
                 if (setComponentMixingCutoutShapePatternMethod.matches(mi)) {
                     maybeRemoveImport(mi.getMethodType().getDeclaringType().getFullyQualifiedName());
-                    return JavaTemplate.apply( "#{any()}.setMixingCutoutShape(#{any()})", getCursor(), mi.getCoordinates().replace(), mi.getArguments().get( 0 ), mi.getArguments().get( 1 ) )
+                    return JavaTemplate.apply("#{any()}.setMixingCutoutShape(#{any()})", getCursor(), mi.getCoordinates().replace(), mi.getArguments().get(0), mi.getArguments().get(1))
                             .withPrefix(mi.getPrefix());
                 }
                 return mi;
@@ -195,7 +195,7 @@ public class ReplaceComSunAWTUtilitiesMethods extends Recipe {
                 J.Identifier name = expression instanceof J.FieldAccess ? ((J.FieldAccess) expression).getName() :
                         expression instanceof J.Identifier ? (J.Identifier) expression : null;
                 if (name == null || name.getFieldType() == null ||
-                    !TypeUtils.isOfType(name.getFieldType().getOwner(), expression.getType())) {
+                        !TypeUtils.isOfType(name.getFieldType().getOwner(), expression.getType())) {
                     return null;
                 }
                 return name.getSimpleName();

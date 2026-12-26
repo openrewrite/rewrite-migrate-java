@@ -29,34 +29,34 @@ class ServletIsRequestedSessionIdFromURLTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "javax.servlet-3.0"))
-          .recipe(Environment.builder().scanRuntimeClasspath("org.openrewrite.java.migrate.javaee8")
-            .build().activateRecipes("org.openrewrite.java.migrate.javaee8.ServletIsRequestedSessionIdFromURL"));
+                .classpathFromResources(new InMemoryExecutionContext(), "javax.servlet-3.0"))
+                .recipe(Environment.builder().scanRuntimeClasspath("org.openrewrite.java.migrate.javaee8")
+                        .build().activateRecipes("org.openrewrite.java.migrate.javaee8.ServletIsRequestedSessionIdFromURL"));
     }
 
     @DocumentExample
     @Test
     void servletIsRequestedSessionIdFromURL() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import javax.servlet.http.HttpServletRequestWrapper;
-              class Foo {
-                  void bar(HttpServletRequestWrapper foo) {
-                      foo.isRequestedSessionIdFromUrl();
-                  }
-              }
-              """,
-                """
-              import javax.servlet.http.HttpServletRequestWrapper;
-              class Foo {
-                  void bar(HttpServletRequestWrapper foo) {
-                      foo.isRequestedSessionIdFromURL();
-                  }
-              }
-              """
-          )
+                //language=java
+                java(
+                        """
+                                import javax.servlet.http.HttpServletRequestWrapper;
+                                class Foo {
+                                    void bar(HttpServletRequestWrapper foo) {
+                                        foo.isRequestedSessionIdFromUrl();
+                                    }
+                                }
+                                """,
+                        """
+                                import javax.servlet.http.HttpServletRequestWrapper;
+                                class Foo {
+                                    void bar(HttpServletRequestWrapper foo) {
+                                        foo.isRequestedSessionIdFromURL();
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

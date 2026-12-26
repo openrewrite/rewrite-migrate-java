@@ -42,14 +42,14 @@ public final class MavenPluginDependencyCompatibility {
     }
 
     public static TreeVisitor<?, ExecutionContext> visitor(String pluginGroup, String pluginArtifact, String affectedVersion,
-                                                          String dependencyGroup, String dependencyArtifact, String minimumVersion,
-                                                          boolean resolveManagedVersion) {
+                                                           String dependencyGroup, String dependencyArtifact, String minimumVersion,
+                                                           boolean resolveManagedVersion) {
         return Preconditions.check(new FindPlugin(pluginGroup, pluginArtifact), new MavenIsoVisitor<ExecutionContext>() {
             @Override
             public Xml.Tag visitTag(Xml.Tag tag, ExecutionContext ctx) {
                 Xml.Tag plugin = super.visitTag(tag, ctx);
                 if (!isPluginTag(pluginGroup, pluginArtifact) ||
-                    !resolveManagedVersion && !plugin.getChild("version").isPresent()) {
+                        !resolveManagedVersion && !plugin.getChild("version").isPresent()) {
                     return plugin;
                 }
                 ResolvedPom pom;
@@ -59,8 +59,8 @@ public final class MavenPluginDependencyCompatibility {
                     return e.warn(plugin);
                 }
                 if (!pluginGroup.equals(pom.getValue(plugin.getChildValue("groupId").orElse("org.apache.maven.plugins"))) ||
-                    !pluginArtifact.equals(pom.getValue(plugin.getChildValue("artifactId").orElse(null))) ||
-                    !affectedVersion.equals(pluginVersion(plugin, pom))) {
+                        !pluginArtifact.equals(pom.getValue(plugin.getChildValue("artifactId").orElse(null))) ||
+                        !affectedVersion.equals(pluginVersion(plugin, pom))) {
                     return plugin;
                 }
                 Optional<Xml.Tag> dependencies = plugin.getChild("dependencies");
@@ -78,7 +78,7 @@ public final class MavenPluginDependencyCompatibility {
                         Optional<Xml.Tag> version = dependency.getChild("version");
                         String current = pom.getValue(version.flatMap(Xml.Tag::getValue).orElse(null));
                         if (current == null || !Semver.isVersion(current) ||
-                            new LatestRelease(null).compare(null, current, minimumVersion) >= 0) {
+                                new LatestRelease(null).compare(null, current, minimumVersion) >= 0) {
                             return plugin;
                         }
                         // This fix belongs to this plugin's dependency, not every use of a shared property.
@@ -87,7 +87,7 @@ public final class MavenPluginDependencyCompatibility {
                     }
                 }
                 if (hasOpaqueInheritedDependency(pom.getPlugins(), pom) ||
-                    hasOpaqueInheritedDependency(pom.getPluginManagement(), pom)) {
+                        hasOpaqueInheritedDependency(pom.getPluginManagement(), pom)) {
                     return plugin;
                 }
                 return (Xml.Tag) new AddPluginDependency(pluginGroup, pluginArtifact,
@@ -110,7 +110,7 @@ public final class MavenPluginDependencyCompatibility {
             private @Nullable String findVersion(List<Plugin> plugins, ResolvedPom pom) {
                 for (Plugin plugin : plugins) {
                     if (pluginGroup.equals(pom.getValue(plugin.getGroupId())) &&
-                        pluginArtifact.equals(pom.getValue(plugin.getArtifactId()))) {
+                            pluginArtifact.equals(pom.getValue(plugin.getArtifactId()))) {
                         String version = pom.getValue(plugin.getVersion());
                         if (version != null) {
                             return version;
@@ -123,7 +123,7 @@ public final class MavenPluginDependencyCompatibility {
             private boolean hasOpaqueInheritedDependency(List<Plugin> plugins, ResolvedPom pom) {
                 for (Plugin plugin : plugins) {
                     if (!pluginGroup.equals(pom.getValue(plugin.getGroupId())) ||
-                        !pluginArtifact.equals(pom.getValue(plugin.getArtifactId()))) {
+                            !pluginArtifact.equals(pom.getValue(plugin.getArtifactId()))) {
                         continue;
                     }
                     for (Dependency dependency : plugin.getDependencies()) {

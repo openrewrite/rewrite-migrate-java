@@ -36,120 +36,120 @@ class UpgradeDataNucleus_5_0Test implements RewriteTest {
     @Test
     void renamePropertyKeys() {
         rewriteRun(
-          properties(
-            """
-            datanucleus.query.compileOptimiser=true
-            datanucleus.rdbms.adapter.informixUseSerialForIdentity=true
-            datanucleus.rdbms.oracleNlsSortOrder=BINARY
-            datanucleus.schema.autoCreateSchema=true
-            """,
-            """
-            datanucleus.query.compileOptimiseVarThis=true
-            datanucleus.rdbms.informix.useSerialForIdentity=true
-            datanucleus.rdbms.oracle.nlsSortOrder=BINARY
-            datanucleus.schema.autoCreateDatabase=true
-            """
-          )
+                properties(
+                        """
+                                datanucleus.query.compileOptimiser=true
+                                datanucleus.rdbms.adapter.informixUseSerialForIdentity=true
+                                datanucleus.rdbms.oracleNlsSortOrder=BINARY
+                                datanucleus.schema.autoCreateSchema=true
+                                """,
+                        """
+                                datanucleus.query.compileOptimiseVarThis=true
+                                datanucleus.rdbms.informix.useSerialForIdentity=true
+                                datanucleus.rdbms.oracle.nlsSortOrder=BINARY
+                                datanucleus.schema.autoCreateDatabase=true
+                                """
+                )
         );
     }
 
     @Test
     void renamePropertyKeysInXml() {
         rewriteRun(
-          xml(
-            """
-            <?xml version="1.0" encoding="UTF-8"?>
-            <persistence>
-              <persistence-unit name="test">
-                <properties>
-                  <property name="datanucleus.schema.autoCreateSchema" value="true"/>
-                </properties>
-              </persistence-unit>
-            </persistence>
-            """,
-            """
-            <?xml version="1.0" encoding="UTF-8"?>
-            <persistence>
-              <persistence-unit name="test">
-                <properties>
-                  <property name="datanucleus.schema.autoCreateDatabase" value="true"/>
-                </properties>
-              </persistence-unit>
-            </persistence>
-            """
-          )
+                xml(
+                        """
+                                <?xml version="1.0" encoding="UTF-8"?>
+                                <persistence>
+                                  <persistence-unit name="test">
+                                    <properties>
+                                      <property name="datanucleus.schema.autoCreateSchema" value="true"/>
+                                    </properties>
+                                  </persistence-unit>
+                                </persistence>
+                                """,
+                        """
+                                <?xml version="1.0" encoding="UTF-8"?>
+                                <persistence>
+                                  <persistence-unit name="test">
+                                    <properties>
+                                      <property name="datanucleus.schema.autoCreateDatabase" value="true"/>
+                                    </properties>
+                                  </persistence-unit>
+                                </persistence>
+                                """
+                )
         );
     }
 
     @Test
     void changeType() {
         rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion()
-            .dependsOn(
-              //language=java
-              """
-              package org.datanucleus.store.rdbms.adapter;
-              public class MSSQLServerAdapter {}
-              """,
-              //language=java
-              """
-              package org.datanucleus.store.rdbms.adapter;
-              public class SQLServerAdapter {}
-              """
-            )),
-          //language=java
-          java(
-            """
-            import org.datanucleus.store.rdbms.adapter.MSSQLServerAdapter;
+                spec -> spec.parser(JavaParser.fromJavaVersion()
+                        .dependsOn(
+                                //language=java
+                                """
+                                        package org.datanucleus.store.rdbms.adapter;
+                                        public class MSSQLServerAdapter {}
+                                        """,
+                                //language=java
+                                """
+                                        package org.datanucleus.store.rdbms.adapter;
+                                        public class SQLServerAdapter {}
+                                        """
+                        )),
+                //language=java
+                java(
+                        """
+                                import org.datanucleus.store.rdbms.adapter.MSSQLServerAdapter;
 
-            class A {
-                MSSQLServerAdapter adapter;
-            }
-            """,
-            """
-            import org.datanucleus.store.rdbms.adapter.SQLServerAdapter;
+                                class A {
+                                    MSSQLServerAdapter adapter;
+                                }
+                                """,
+                        """
+                                import org.datanucleus.store.rdbms.adapter.SQLServerAdapter;
 
-            class A {
-                SQLServerAdapter adapter;
-            }
-            """
-          )
+                                class A {
+                                    SQLServerAdapter adapter;
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void changePackage() {
         rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion()
-            .dependsOn(
-              //language=java
-              """
-              package org.datanucleus.store.exceptions;
-              public class SomeStoreException extends RuntimeException {}
-              """,
-              //language=java
-              """
-              package org.datanucleus.exceptions;
-              public class SomeStoreException extends RuntimeException {}
-              """
-            )),
-          //language=java
-          java(
-            """
-            import org.datanucleus.store.exceptions.SomeStoreException;
+                spec -> spec.parser(JavaParser.fromJavaVersion()
+                        .dependsOn(
+                                //language=java
+                                """
+                                        package org.datanucleus.store.exceptions;
+                                        public class SomeStoreException extends RuntimeException {}
+                                        """,
+                                //language=java
+                                """
+                                        package org.datanucleus.exceptions;
+                                        public class SomeStoreException extends RuntimeException {}
+                                        """
+                        )),
+                //language=java
+                java(
+                        """
+                                import org.datanucleus.store.exceptions.SomeStoreException;
 
-            class A {
-                void test() throws SomeStoreException {}
-            }
-            """,
-            """
-            import org.datanucleus.exceptions.SomeStoreException;
+                                class A {
+                                    void test() throws SomeStoreException {}
+                                }
+                                """,
+                        """
+                                import org.datanucleus.exceptions.SomeStoreException;
 
-            class A {
-                void test() throws SomeStoreException {}
-            }
-            """
-          )
+                                class A {
+                                    void test() throws SomeStoreException {}
+                                }
+                                """
+                )
         );
     }
 }

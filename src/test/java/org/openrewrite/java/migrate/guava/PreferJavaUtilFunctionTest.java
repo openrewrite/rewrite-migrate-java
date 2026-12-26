@@ -29,37 +29,37 @@ class PreferJavaUtilFunctionTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipeFromResources("org.openrewrite.java.migrate.guava.PreferJavaUtilFunction")
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"));
+                .recipeFromResources("org.openrewrite.java.migrate.guava.PreferJavaUtilFunction")
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "guava"));
     }
 
     @DocumentExample
     @Test
     void changeFunction() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import com.google.common.base.Function;
+                //language=java
+                java(
+                        """
+                                import com.google.common.base.Function;
 
-              class A {
-                  Integer length(String s) {
-                      Function<String, Integer> length = String::length;
-                      return length.apply(s);
-                  }
-              }
-              """,
-            """
-              import java.util.function.Function;
+                                class A {
+                                    Integer length(String s) {
+                                        Function<String, Integer> length = String::length;
+                                        return length.apply(s);
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.function.Function;
 
-              class A {
-                  Integer length(String s) {
-                      Function<String, Integer> length = String::length;
-                      return length.apply(s);
-                  }
-              }
-              """
-          )
+                                class A {
+                                    Integer length(String s) {
+                                        Function<String, Integer> length = String::length;
+                                        return length.apply(s);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -67,70 +67,70 @@ class PreferJavaUtilFunctionTest implements RewriteTest {
     @Test
     void doNotChangeFunctionPassedToGuava() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import com.google.common.base.Function;
-              import com.google.common.collect.Lists;
-              import java.util.List;
+                //language=java
+                java(
+                        """
+                                import com.google.common.base.Function;
+                                import com.google.common.collect.Lists;
+                                import java.util.List;
 
-              class A {
-                  List<Integer> lengths(List<String> strings) {
-                      Function<String, Integer> length = String::length;
-                      return Lists.transform(strings, length);
-                  }
-              }
-              """
-          )
+                                class A {
+                                    List<Integer> lengths(List<String> strings) {
+                                        Function<String, Integer> length = String::length;
+                                        return Lists.transform(strings, length);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void composeFunctions() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import com.google.common.base.Function;
-              import com.google.common.base.Functions;
+                //language=java
+                java(
+                        """
+                                import com.google.common.base.Function;
+                                import com.google.common.base.Functions;
 
-              class A {
-                  Function<String, Integer> nameLength(Function<String, String> name, Function<String, Integer> length) {
-                      return Functions.compose(length, name);
-                  }
-              }
-              """,
-            """
-              import java.util.function.Function;
+                                class A {
+                                    Function<String, Integer> nameLength(Function<String, String> name, Function<String, Integer> length) {
+                                        return Functions.compose(length, name);
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.function.Function;
 
-              class A {
-                  Function<String, Integer> nameLength(Function<String, String> name, Function<String, Integer> length) {
-                      return length.compose(name);
-                  }
-              }
-              """
-          )
+                                class A {
+                                    Function<String, Integer> nameLength(Function<String, String> name, Function<String, Integer> length) {
+                                        return length.compose(name);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void doNotComposeFunctionsPassedToGuava() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import com.google.common.base.Function;
-              import com.google.common.base.Functions;
-              import com.google.common.collect.Lists;
-              import java.util.List;
+                //language=java
+                java(
+                        """
+                                import com.google.common.base.Function;
+                                import com.google.common.base.Functions;
+                                import com.google.common.collect.Lists;
+                                import java.util.List;
 
-              class A {
-                  List<Integer> nameLengths(List<String> strings, Function<String, String> name, Function<String, Integer> length) {
-                      return Lists.transform(strings, Functions.compose(length, name));
-                  }
-              }
-              """
-          )
+                                class A {
+                                    List<Integer> nameLengths(List<String> strings, Function<String, String> name, Function<String, Integer> length) {
+                                        return Lists.transform(strings, Functions.compose(length, name));
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

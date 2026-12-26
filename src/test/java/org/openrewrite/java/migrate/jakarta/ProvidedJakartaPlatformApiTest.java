@@ -25,42 +25,42 @@ import static org.openrewrite.maven.Assertions.pomXml;
 
 class ProvidedJakartaPlatformApiTest implements RewriteTest {
     @CsvSource({
-      "JavaxEnterpriseToJakartaEnterprise, javax.enterprise.event.Event, javax, javaee-api, 7.0",
-      "JavaxEnterpriseToJakartaEnterprise, javax.enterprise.event.Event, jakarta.platform, jakarta.jakartaee-api, 9.1.0",
-      "JavaxEjbToJakartaEjb, javax.ejb.EJBContext, javax, javaee-api, 7.0",
-      "JavaxEjbToJakartaEjb, javax.ejb.EJBContext, jakarta.platform, jakarta.jakartaee-api, 9.1.0",
-      "JavaxInjectMigrationToJakartaInject, javax.inject.Provider, javax, javaee-api, 7.0",
-      "JavaxInjectMigrationToJakartaInject, javax.inject.Provider, jakarta.platform, jakarta.jakartaee-api, 9.1.0",
-      "JavaxWsToJakartaWs, javax.ws.rs.core.Response, javax, javaee-api, 7.0",
-      "JavaxWsToJakartaWs, javax.ws.rs.core.Response, jakarta.platform, jakarta.jakartaee-api, 9.1.0"
+            "JavaxEnterpriseToJakartaEnterprise, javax.enterprise.event.Event, javax, javaee-api, 7.0",
+            "JavaxEnterpriseToJakartaEnterprise, javax.enterprise.event.Event, jakarta.platform, jakarta.jakartaee-api, 9.1.0",
+            "JavaxEjbToJakartaEjb, javax.ejb.EJBContext, javax, javaee-api, 7.0",
+            "JavaxEjbToJakartaEjb, javax.ejb.EJBContext, jakarta.platform, jakarta.jakartaee-api, 9.1.0",
+            "JavaxInjectMigrationToJakartaInject, javax.inject.Provider, javax, javaee-api, 7.0",
+            "JavaxInjectMigrationToJakartaInject, javax.inject.Provider, jakarta.platform, jakarta.jakartaee-api, 9.1.0",
+            "JavaxWsToJakartaWs, javax.ws.rs.core.Response, javax, javaee-api, 7.0",
+            "JavaxWsToJakartaWs, javax.ws.rs.core.Response, jakarta.platform, jakarta.jakartaee-api, 9.1.0"
     })
     @ParameterizedTest
     void platformAlreadySuppliesApi(String recipe, String type, String group, String artifact, String version) {
         var dot = type.lastIndexOf('.');
         rewriteRun(
-          spec -> spec.recipeFromResource("/META-INF/rewrite/jakarta-ee-9.yml", "org.openrewrite.java.migrate.jakarta." + recipe)
-            .parser(JavaParser.fromJavaVersion().dependsOn("package " + type.substring(0, dot) + "; public interface " + type.substring(dot + 1) + " {}")),
-          mavenProject("app",
-            srcMainJava(java("class A { " + type + " value; }", "class A { " + type.replace("javax.", "jakarta.") + " value; }")),
-            pomXml(
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>com.example</groupId>
-                    <artifactId>app</artifactId>
-                    <version>1</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>%s</groupId>
-                            <artifactId>%s</artifactId>
-                            <version>%s</version>
-                            <scope>provided</scope>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """.formatted(group, artifact, version)
-            )
-          )
+                spec -> spec.recipeFromResource("/META-INF/rewrite/jakarta-ee-9.yml", "org.openrewrite.java.migrate.jakarta." + recipe)
+                        .parser(JavaParser.fromJavaVersion().dependsOn("package " + type.substring(0, dot) + "; public interface " + type.substring(dot + 1) + " {}")),
+                mavenProject("app",
+                        srcMainJava(java("class A { " + type + " value; }", "class A { " + type.replace("javax.", "jakarta.") + " value; }")),
+                        pomXml(
+                                """
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>app</artifactId>
+                                            <version>1</version>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>%s</groupId>
+                                                    <artifactId>%s</artifactId>
+                                                    <version>%s</version>
+                                                    <scope>provided</scope>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """.formatted(group, artifact, version)
+                        )
+                )
         );
     }
 }

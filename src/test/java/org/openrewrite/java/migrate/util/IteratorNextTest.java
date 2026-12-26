@@ -33,166 +33,166 @@ class IteratorNextTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new IteratorNext())
-          .allSources(src -> src.markers(javaVersion(21)));
+                .allSources(src -> src.markers(javaVersion(21)));
     }
 
     @DocumentExample
     @Test
     void listIteratorNextToGetFirst() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.*;
+                //language=java
+                java(
+                        """
+                                import java.util.*;
 
-              class Foo {
-                  String bar(List<String> collection) {
-                      return collection.iterator().next();
-                  }
-              }
-              """,
-            """
-              import java.util.*;
+                                class Foo {
+                                    String bar(List<String> collection) {
+                                        return collection.iterator().next();
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.*;
 
-              class Foo {
-                  String bar(List<String> collection) {
-                      return collection.getFirst();
-                  }
-              }
-              """,
-            spec -> spec.afterRecipe(cu -> assertThat(FindMethods.find(cu, "java.util.List getFirst()"))
-              .singleElement()
-              .satisfies(getFirst -> assertThat(TypeUtils.isString(((J.MethodInvocation) getFirst).getType())).isTrue()))
-          )
+                                class Foo {
+                                    String bar(List<String> collection) {
+                                        return collection.getFirst();
+                                    }
+                                }
+                                """,
+                        spec -> spec.afterRecipe(cu -> assertThat(FindMethods.find(cu, "java.util.List getFirst()"))
+                                .singleElement()
+                                .satisfies(getFirst -> assertThat(TypeUtils.isString(((J.MethodInvocation) getFirst).getType())).isTrue()))
+                )
         );
     }
 
     @Test
     void linkedHashSetIteratorNextToGetFirst() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.*;
+                //language=java
+                java(
+                        """
+                                import java.util.*;
 
-              class Foo {
-                  String bar(LinkedHashSet<String> collection) {
-                      return collection.iterator().next();
-                  }
-              }
-              """,
-            """
-              import java.util.*;
+                                class Foo {
+                                    String bar(LinkedHashSet<String> collection) {
+                                        return collection.iterator().next();
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.*;
 
-              class Foo {
-                  String bar(LinkedHashSet<String> collection) {
-                      return collection.getFirst();
-                  }
-              }
-              """,
-            spec -> spec.afterRecipe(cu -> assertThat(FindMethods.find(cu, "java.util.LinkedHashSet getFirst()"))
-              .singleElement()
-              .satisfies(getFirst -> assertThat(TypeUtils.isString(((J.MethodInvocation) getFirst).getType())).isTrue()))
-          )
+                                class Foo {
+                                    String bar(LinkedHashSet<String> collection) {
+                                        return collection.getFirst();
+                                    }
+                                }
+                                """,
+                        spec -> spec.afterRecipe(cu -> assertThat(FindMethods.find(cu, "java.util.LinkedHashSet getFirst()"))
+                                .singleElement()
+                                .satisfies(getFirst -> assertThat(TypeUtils.isString(((J.MethodInvocation) getFirst).getType())).isTrue()))
+                )
         );
     }
 
     @Test
     void nonSequencedCollectionUnchanged() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.*;
+                //language=java
+                java(
+                        """
+                                import java.util.*;
 
-              class Foo {
-                  void bar(Collection<String> collection) {
-                      String first = collection.iterator().next();
-                  }
-              }
-              """
-          )
+                                class Foo {
+                                    void bar(Collection<String> collection) {
+                                        String first = collection.iterator().next();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void nextCommentLost() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.*;
+                //language=java
+                java(
+                        """
+                                import java.util.*;
 
-              class Foo {
-                  void bar(List<String> collection) {
-                      String first = collection
-                        .iterator()
-                        // Next comment
-                        .next();
-                  }
-              }
-              """,
-            """
-              import java.util.*;
+                                class Foo {
+                                    void bar(List<String> collection) {
+                                        String first = collection
+                                          .iterator()
+                                          // Next comment
+                                          .next();
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.*;
 
-              class Foo {
-                  void bar(List<String> collection) {
-                      String first = collection
-                        .getFirst();
-                  }
-              }
-              """
-          )
+                                class Foo {
+                                    void bar(List<String> collection) {
+                                        String first = collection
+                                          .getFirst();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void iteratorCommentRetained() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.*;
+                //language=java
+                java(
+                        """
+                                import java.util.*;
 
-              class Foo {
-                  void bar(List<String> collection) {
-                      String first = collection
-                        // Iterator comment
-                        .iterator()
-                        .next();
-                  }
-              }
-              """,
-            """
-              import java.util.*;
+                                class Foo {
+                                    void bar(List<String> collection) {
+                                        String first = collection
+                                          // Iterator comment
+                                          .iterator()
+                                          .next();
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.*;
 
-              class Foo {
-                  void bar(List<String> collection) {
-                      String first = collection
-                        // Iterator comment
-                        .getFirst();
-                  }
-              }
-              """
-          )
+                                class Foo {
+                                    void bar(List<String> collection) {
+                                        String first = collection
+                                          // Iterator comment
+                                          .getFirst();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void implicitThisIteratorNextUnchanged() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.*;
+                //language=java
+                java(
+                        """
+                                import java.util.*;
 
-              class Foo extends ArrayList<String> {
-                  void bar() {
-                      String first = iterator().next();
-                  }
-              }
-              """
-          )
+                                class Foo extends ArrayList<String> {
+                                    void bar() {
+                                        String first = iterator().next();
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

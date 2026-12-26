@@ -33,35 +33,35 @@ import static org.openrewrite.maven.Assertions.pomXml;
 class JavaxTransactionMigrationToJakartaTransactionTest implements RewriteTest {
     @Language("java")
     private static final String javax_transaction =
-      """
-        package javax.transaction;
-        public @interface Transactional {}
-        """;
+            """
+                    package javax.transaction;
+                    public @interface Transactional {}
+                    """;
 
     @Language("java")
     private static final String javax_transaction_xa =
-      """
-        package javax.transaction.xa;
-        public class XAResource {
-            public static void stat() {}
-            public void foo() {}
-        }
-        """;
+            """
+                    package javax.transaction.xa;
+                    public class XAResource {
+                        public static void stat() {}
+                        public void foo() {}
+                    }
+                    """;
 
     @Language("java")
     private static final String jakarta_transaction =
-      """
-        package jakarta.transaction;
-        public @interface Transactional {}
-        """;
+            """
+                    package jakarta.transaction;
+                    public @interface Transactional {}
+                    """;
 
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(
-          Environment.builder()
-            .scanRuntimeClasspath("org.openrewrite.java.migrate.jakarta")
-            .build()
-            .activateRecipes("org.openrewrite.java.migrate.jakarta.JavaxTransactionMigrationToJakartaTransaction")
+                Environment.builder()
+                        .scanRuntimeClasspath("org.openrewrite.java.migrate.jakarta")
+                        .build()
+                        .activateRecipes("org.openrewrite.java.migrate.jakarta.JavaxTransactionMigrationToJakartaTransaction")
         );
     }
 
@@ -69,92 +69,92 @@ class JavaxTransactionMigrationToJakartaTransactionTest implements RewriteTest {
     @Test
     void changeImportWhenPackageFromJakartaTransaction() {
         rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(javax_transaction, jakarta_transaction)),
-          //language=java
-          java(
-            """
-              import javax.transaction.Transactional;
-              @Transactional
-              public class A {
-                  public void foo() {}
-              }
-              """,
-            """
-              import jakarta.transaction.Transactional;
-              @Transactional
-              public class A {
-                  public void foo() {}
-              }
-              """
-          )
+                spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(javax_transaction, jakarta_transaction)),
+                //language=java
+                java(
+                        """
+                                import javax.transaction.Transactional;
+                                @Transactional
+                                public class A {
+                                    public void foo() {}
+                                }
+                                """,
+                        """
+                                import jakarta.transaction.Transactional;
+                                @Transactional
+                                public class A {
+                                    public void foo() {}
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void doNotChangeImportWhenPackageFromJavaSE() {
         rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(javax_transaction_xa)),
-          //language=java
-          java(
-            """
-              import javax.transaction.xa.*;
-              public class A {
-                  XAResource xa;
-              }
-              """
-          )
+                spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(javax_transaction_xa)),
+                //language=java
+                java(
+                        """
+                                import javax.transaction.xa.*;
+                                public class A {
+                                    XAResource xa;
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void addsJakartaTransactionApiDependencyWhenNoExplicitTransactionDependencyDeclared() {
         rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "javax.transaction-api-1.3")),
-          mavenProject(
-            "Sample",
-            srcMainJava(
-              //language=java
-              java(
-                """
-                  import javax.transaction.Transactional;
-                  @Transactional
-                  public class TestApplication {
-                  }
-                  """,
-                """
-                  import jakarta.transaction.Transactional;
-                  @Transactional
-                  public class TestApplication {
-                  }
-                  """
-              )
-            ),
-            //language=xml
-            pomXml(
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>com.example</groupId>
-                    <artifactId>demo</artifactId>
-                    <version>0.0.1-SNAPSHOT</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>org.springframework.boot</groupId>
-                            <artifactId>spring-boot</artifactId>
-                            <version>2.1.9.RELEASE</version>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """,
-              spec -> spec.after(pom -> assertThat( pom )
-                          .containsPattern(
-                                  """
-                                  <groupId>jakarta\\.transaction</groupId>\\s*\
-                                  <artifactId>jakarta\\.transaction-api</artifactId>\\s*\
-                                  <version>2\\.0\\.\\d+</version>""" ).actual())
-            )
-          )
+                spec -> spec.parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "javax.transaction-api-1.3")),
+                mavenProject(
+                        "Sample",
+                        srcMainJava(
+                                //language=java
+                                java(
+                                        """
+                                                import javax.transaction.Transactional;
+                                                @Transactional
+                                                public class TestApplication {
+                                                }
+                                                """,
+                                        """
+                                                import jakarta.transaction.Transactional;
+                                                @Transactional
+                                                public class TestApplication {
+                                                }
+                                                """
+                                )
+                        ),
+                        //language=xml
+                        pomXml(
+                                """
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>demo</artifactId>
+                                            <version>0.0.1-SNAPSHOT</version>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>org.springframework.boot</groupId>
+                                                    <artifactId>spring-boot</artifactId>
+                                                    <version>2.1.9.RELEASE</version>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """,
+                                spec -> spec.after(pom -> assertThat(pom)
+                                        .containsPattern(
+                                                """
+                                                        <groupId>jakarta\\.transaction</groupId>\\s*\
+                                                        <artifactId>jakarta\\.transaction-api</artifactId>\\s*\
+                                                        <version>2\\.0\\.\\d+</version>""").actual())
+                        )
+                )
         );
     }
 }

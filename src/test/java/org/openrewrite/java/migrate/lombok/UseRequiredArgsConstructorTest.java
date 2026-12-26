@@ -34,246 +34,246 @@ class UseRequiredArgsConstructorTest implements RewriteTest {
     @Test
     void singleFinalField() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class A {
-                  private final int foo;
+                //language=java
+                java(
+                        """
+                                class A {
+                                    private final int foo;
 
-                  public A(int foo) {
-                      this.foo = foo;
-                  }
-              }
-              """,
-            """
-              import lombok.RequiredArgsConstructor;
+                                    public A(int foo) {
+                                        this.foo = foo;
+                                    }
+                                }
+                                """,
+                        """
+                                import lombok.RequiredArgsConstructor;
 
-              @RequiredArgsConstructor
-              class A {
-                  private final int foo;
-              }
-              """
-          )
+                                @RequiredArgsConstructor
+                                class A {
+                                    private final int foo;
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void multipleFinalFields() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class A {
-                  private final String name;
-                  private final int age;
+                //language=java
+                java(
+                        """
+                                class A {
+                                    private final String name;
+                                    private final int age;
 
-                  public A(String name, int age) {
-                      this.name = name;
-                      this.age = age;
-                  }
-              }
-              """,
-            """
-              import lombok.RequiredArgsConstructor;
+                                    public A(String name, int age) {
+                                        this.name = name;
+                                        this.age = age;
+                                    }
+                                }
+                                """,
+                        """
+                                import lombok.RequiredArgsConstructor;
 
-              @RequiredArgsConstructor
-              class A {
-                  private final String name;
-                  private final int age;
-              }
-              """
-          )
+                                @RequiredArgsConstructor
+                                class A {
+                                    private final String name;
+                                    private final int age;
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void protectedAccessLevel() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class A {
-                  private final int foo;
+                //language=java
+                java(
+                        """
+                                class A {
+                                    private final int foo;
 
-                  protected A(int foo) {
-                      this.foo = foo;
-                  }
-              }
-              """,
-            """
-              import lombok.AccessLevel;
-              import lombok.RequiredArgsConstructor;
+                                    protected A(int foo) {
+                                        this.foo = foo;
+                                    }
+                                }
+                                """,
+                        """
+                                import lombok.AccessLevel;
+                                import lombok.RequiredArgsConstructor;
 
-              @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
-              class A {
-                  private final int foo;
-              }
-              """
-          )
+                                @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
+                                class A {
+                                    private final int foo;
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void privateAccessLevel() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class A {
-                  private final int foo;
+                //language=java
+                java(
+                        """
+                                class A {
+                                    private final int foo;
 
-                  private A(int foo) {
-                      this.foo = foo;
-                  }
-              }
-              """,
-            """
-              import lombok.AccessLevel;
-              import lombok.RequiredArgsConstructor;
+                                    private A(int foo) {
+                                        this.foo = foo;
+                                    }
+                                }
+                                """,
+                        """
+                                import lombok.AccessLevel;
+                                import lombok.RequiredArgsConstructor;
 
-              @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
-              class A {
-                  private final int foo;
-              }
-              """
-          )
+                                @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
+                                class A {
+                                    private final int foo;
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void packagePrivateAccessLevel() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class A {
-                  private final int foo;
+                //language=java
+                java(
+                        """
+                                class A {
+                                    private final int foo;
 
-                  A(int foo) {
-                      this.foo = foo;
-                  }
-              }
-              """,
-            """
-              import lombok.AccessLevel;
-              import lombok.RequiredArgsConstructor;
+                                    A(int foo) {
+                                        this.foo = foo;
+                                    }
+                                }
+                                """,
+                        """
+                                import lombok.AccessLevel;
+                                import lombok.RequiredArgsConstructor;
 
-              @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
-              class A {
-                  private final int foo;
-              }
-              """
-          )
+                                @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
+                                class A {
+                                    private final int foo;
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void assignmentWithoutThis() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class A {
-                  private final int foo;
+                //language=java
+                java(
+                        """
+                                class A {
+                                    private final int foo;
 
-                  public A(int value) {
-                      foo = value;
-                  }
-              }
-              """,
-            """
-              import lombok.RequiredArgsConstructor;
+                                    public A(int value) {
+                                        foo = value;
+                                    }
+                                }
+                                """,
+                        """
+                                import lombok.RequiredArgsConstructor;
 
-              @RequiredArgsConstructor
-              class A {
-                  private final int foo;
-              }
-              """
-          )
+                                @RequiredArgsConstructor
+                                class A {
+                                    private final int foo;
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void staticFinalFieldExcluded() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class A {
-                  private static final String DEFAULT = "x";
-                  private final String name;
+                //language=java
+                java(
+                        """
+                                class A {
+                                    private static final String DEFAULT = "x";
+                                    private final String name;
 
-                  public A(String name) {
-                      this.name = name;
-                  }
-              }
-              """,
-            """
-              import lombok.RequiredArgsConstructor;
+                                    public A(String name) {
+                                        this.name = name;
+                                    }
+                                }
+                                """,
+                        """
+                                import lombok.RequiredArgsConstructor;
 
-              @RequiredArgsConstructor
-              class A {
-                  private static final String DEFAULT = "x";
-                  private final String name;
-              }
-              """
-          )
+                                @RequiredArgsConstructor
+                                class A {
+                                    private static final String DEFAULT = "x";
+                                    private final String name;
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void finalFieldWithInitializerExcluded() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class A {
-                  private final String defaultName = "default";
-                  private final String name;
+                //language=java
+                java(
+                        """
+                                class A {
+                                    private final String defaultName = "default";
+                                    private final String name;
 
-                  public A(String name) {
-                      this.name = name;
-                  }
-              }
-              """,
-            """
-              import lombok.RequiredArgsConstructor;
+                                    public A(String name) {
+                                        this.name = name;
+                                    }
+                                }
+                                """,
+                        """
+                                import lombok.RequiredArgsConstructor;
 
-              @RequiredArgsConstructor
-              class A {
-                  private final String defaultName = "default";
-                  private final String name;
-              }
-              """
-          )
+                                @RequiredArgsConstructor
+                                class A {
+                                    private final String defaultName = "default";
+                                    private final String name;
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void mixOfFinalAndNonFinalFields() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class A {
-                  private final String name;
-                  private int age;
+                //language=java
+                java(
+                        """
+                                class A {
+                                    private final String name;
+                                    private int age;
 
-                  public A(String name) {
-                      this.name = name;
-                  }
-              }
-              """,
-            """
-              import lombok.RequiredArgsConstructor;
+                                    public A(String name) {
+                                        this.name = name;
+                                    }
+                                }
+                                """,
+                        """
+                                import lombok.RequiredArgsConstructor;
 
-              @RequiredArgsConstructor
-              class A {
-                  private final String name;
-                  private int age;
-              }
-              """
-          )
+                                @RequiredArgsConstructor
+                                class A {
+                                    private final String name;
+                                    private int age;
+                                }
+                                """
+                )
         );
     }
 
@@ -283,133 +283,133 @@ class UseRequiredArgsConstructorTest implements RewriteTest {
         @Test
         void keepConstructorWithExtraStatements() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  class A {
-                      private final int foo;
+                    //language=java
+                    java(
+                            """
+                                    class A {
+                                        private final int foo;
 
-                      public A(int foo) {
-                          this.foo = foo;
-                          System.out.println("created");
-                      }
-                  }
-                  """
-              )
+                                        public A(int foo) {
+                                            this.foo = foo;
+                                            System.out.println("created");
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void keepConstructorWithValidation() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  class A {
-                      private final int foo;
+                    //language=java
+                    java(
+                            """
+                                    class A {
+                                        private final int foo;
 
-                      public A(int foo) {
-                          if (foo < 0) throw new IllegalArgumentException();
-                          this.foo = foo;
-                      }
-                  }
-                  """
-              )
+                                        public A(int foo) {
+                                            if (foo < 0) throw new IllegalArgumentException();
+                                            this.foo = foo;
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void keepConstructorWithWrongParameterOrder() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  class A {
-                      private final String name;
-                      private final int age;
+                    //language=java
+                    java(
+                            """
+                                    class A {
+                                        private final String name;
+                                        private final int age;
 
-                      public A(int age, String name) {
-                          this.name = name;
-                          this.age = age;
-                      }
-                  }
-                  """
-              )
+                                        public A(int age, String name) {
+                                            this.name = name;
+                                            this.age = age;
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void keepWhenAlreadyAnnotated() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import lombok.RequiredArgsConstructor;
+                    //language=java
+                    java(
+                            """
+                                    import lombok.RequiredArgsConstructor;
 
-                  @RequiredArgsConstructor
-                  class A {
-                      private final int foo;
+                                    @RequiredArgsConstructor
+                                    class A {
+                                        private final int foo;
 
-                      public A(int foo) {
-                          this.foo = foo;
-                      }
-                  }
-                  """
-              )
+                                        public A(int foo) {
+                                            this.foo = foo;
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void keepWhenNoFinalFields() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  class A {
-                      private int foo;
+                    //language=java
+                    java(
+                            """
+                                    class A {
+                                        private int foo;
 
-                      public A(int foo) {
-                          this.foo = foo;
-                      }
-                  }
-                  """
-              )
+                                        public A(int foo) {
+                                            this.foo = foo;
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void keepCompactConstructor() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  public record Foo(String id) {
-                      public Foo {
-                          if (id == null || id.isBlank()) {
-                              throw new IllegalArgumentException("ID cannot be null or blank");
-                          }
-                      }
-                  }
-                  """
-              )
+                    //language=java
+                    java(
+                            """
+                                    public record Foo(String id) {
+                                        public Foo {
+                                            if (id == null || id.isBlank()) {
+                                                throw new IllegalArgumentException("ID cannot be null or blank");
+                                            }
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void keepConstructorWithExtraParameters() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  class A {
-                      private final int foo;
+                    //language=java
+                    java(
+                            """
+                                    class A {
+                                        private final int foo;
 
-                      public A(int foo, int bar) {
-                          this.foo = foo;
-                      }
-                  }
-                  """
-              )
+                                        public A(int foo, int bar) {
+                                            this.foo = foo;
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

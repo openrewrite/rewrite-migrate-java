@@ -37,94 +37,94 @@ class LombokBestPracticesTest implements RewriteTest {
     @Test
     void providedScope() {
         rewriteRun(
-          mavenProject("project",
-            pomXml(
-              //language=xml
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>com.example</groupId>
-                    <artifactId>example</artifactId>
-                    <version>1.0.0</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>org.projectlombok</groupId>
-                            <artifactId>lombok</artifactId>
-                            <version>1.18.6</version>
-                        </dependency>
-                        <dependency>
-                            <groupId>org.projectlombok</groupId>
-                            <artifactId>lombok-mapstruct-binding</artifactId>
-                            <version>0.2.0</version>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """,
-              spec -> spec.after(pom ->
-                assertThat(pom)
-                  .containsPattern("1.[1-9]\\d+(.\\d+)?")
-                  .containsPattern("<annotationProcessorPaths>(.|\\n)*<path>(.|\\n)*<groupId>org.projectlombok")
-                  .containsPattern("<annotationProcessorPaths>(.|\\n)*<path>(.|\\n)*<artifactId>lombok")
-                  .actual()
-              )
-            )
-          )
+                mavenProject("project",
+                        pomXml(
+                                //language=xml
+                                """
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>example</artifactId>
+                                            <version>1.0.0</version>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>org.projectlombok</groupId>
+                                                    <artifactId>lombok</artifactId>
+                                                    <version>1.18.6</version>
+                                                </dependency>
+                                                <dependency>
+                                                    <groupId>org.projectlombok</groupId>
+                                                    <artifactId>lombok-mapstruct-binding</artifactId>
+                                                    <version>0.2.0</version>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """,
+                                spec -> spec.after(pom ->
+                                        assertThat(pom)
+                                                .containsPattern("1.[1-9]\\d+(.\\d+)?")
+                                                .containsPattern("<annotationProcessorPaths>(.|\\n)*<path>(.|\\n)*<groupId>org.projectlombok")
+                                                .containsPattern("<annotationProcessorPaths>(.|\\n)*<path>(.|\\n)*<artifactId>lombok")
+                                                .actual()
+                                )
+                        )
+                )
         );
     }
 
     @Test
     void addCheckReturnValueAnnotationToLombokConfig() {
         rewriteRun(
-          text(
-            """
-              config.stopBubbling = true
-              lombok.val.flagUsage = error
-              lombok.var.flagUsage = error
-              """,
-            """
-              config.stopBubbling = true
-              lombok.val.flagUsage = error
-              lombok.var.flagUsage = error
-              lombok.checkReturnValueAnnotation += lombok
-              """,
-            spec -> spec.path("lombok.config").noTrim()
-          )
+                text(
+                        """
+                                config.stopBubbling = true
+                                lombok.val.flagUsage = error
+                                lombok.var.flagUsage = error
+                                """,
+                        """
+                                config.stopBubbling = true
+                                lombok.val.flagUsage = error
+                                lombok.var.flagUsage = error
+                                lombok.checkReturnValueAnnotation += lombok
+                                """,
+                        spec -> spec.path("lombok.config").noTrim()
+                )
         );
     }
 
     @Test
     void addFlagUsageToLombokConfig() {
         rewriteRun(
-          text(
-            """
-              config.stopBubbling = true
-              lombok.checkReturnValueAnnotation += lombok
-              """,
-            """
-              config.stopBubbling = true
-              lombok.checkReturnValueAnnotation += lombok
-              lombok.val.flagUsage = error
-              lombok.var.flagUsage = error
-              """,
-            spec -> spec.path("lombok.config").noTrim()
-          )
+                text(
+                        """
+                                config.stopBubbling = true
+                                lombok.checkReturnValueAnnotation += lombok
+                                """,
+                        """
+                                config.stopBubbling = true
+                                lombok.checkReturnValueAnnotation += lombok
+                                lombok.val.flagUsage = error
+                                lombok.var.flagUsage = error
+                                """,
+                        spec -> spec.path("lombok.config").noTrim()
+                )
         );
     }
 
     @Test
     void retainExistingCheckReturnValueAnnotation() {
         rewriteRun(
-          text(
-            """
-              lombok.checkReturnValueAnnotation += lombok
-              """,
-            """
-              lombok.checkReturnValueAnnotation += lombok
-              lombok.val.flagUsage = error
-              lombok.var.flagUsage = error
-              """,
-            spec -> spec.path("lombok.config").noTrim()
-          )
+                text(
+                        """
+                                lombok.checkReturnValueAnnotation += lombok
+                                """,
+                        """
+                                lombok.checkReturnValueAnnotation += lombok
+                                lombok.val.flagUsage = error
+                                lombok.var.flagUsage = error
+                                """,
+                        spec -> spec.path("lombok.config").noTrim()
+                )
         );
     }
 
@@ -132,93 +132,93 @@ class LombokBestPracticesTest implements RewriteTest {
     void excludeTransitiveLombok() {
         //language=xml
         rewriteRun(
-          mavenProject(
-            "parent",
-            pomXml(
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>com.example</groupId>
-                    <artifactId>parent</artifactId>
-                    <version>1.0.0</version>
-                    <packaging>pom</packaging>
-                    <modules>
-                        <module>library</module>
-                        <module>project</module>
-                    </modules>
-                </project>
-                """
-            ),
-            mavenProject("library",
-              pomXml(
-                """
-                  <project>
-                      <modelVersion>4.0.0</modelVersion>
-                      <parent>
-                        <groupId>com.example</groupId>
-                        <artifactId>parent</artifactId>
-                        <version>1.0.0</version>
-                      </parent>
-                      <artifactId>library</artifactId>
-                      <dependencies>
-                          <dependency>
-                              <groupId>org.projectlombok</groupId>
-                              <artifactId>lombok</artifactId>
-                              <version>1.18.6</version>
-                          </dependency>
-                      </dependencies>
-                  </project>
-                  """,
-                SourceSpec::skip // Keep as is, such that we trigger exclude below
-              )
-            ),
-            mavenProject("project",
-              pomXml(
-                """
-                  <project>
-                      <modelVersion>4.0.0</modelVersion>
-                      <parent>
-                        <groupId>com.example</groupId>
-                        <artifactId>parent</artifactId>
-                        <version>1.0.0</version>
-                      </parent>
-                      <artifactId>project</artifactId>
-                      <dependencies>
-                          <dependency>
-                              <groupId>com.example</groupId>
-                              <artifactId>library</artifactId>
-                              <version>1.0.0</version>
-                          </dependency>
-                      </dependencies>
-                  </project>
-                  """,
-                """
-                  <project>
-                      <modelVersion>4.0.0</modelVersion>
-                      <parent>
-                        <groupId>com.example</groupId>
-                        <artifactId>parent</artifactId>
-                        <version>1.0.0</version>
-                      </parent>
-                      <artifactId>project</artifactId>
-                      <dependencies>
-                          <dependency>
-                              <groupId>com.example</groupId>
-                              <artifactId>library</artifactId>
-                              <version>1.0.0</version>
-                              <exclusions>
-                                  <exclusion>
-                                      <groupId>org.projectlombok</groupId>
-                                      <artifactId>lombok</artifactId>
-                                  </exclusion>
-                              </exclusions>
-                          </dependency>
-                      </dependencies>
-                  </project>
-                  """
-              )
-            )
-          )
+                mavenProject(
+                        "parent",
+                        pomXml(
+                                """
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>parent</artifactId>
+                                            <version>1.0.0</version>
+                                            <packaging>pom</packaging>
+                                            <modules>
+                                                <module>library</module>
+                                                <module>project</module>
+                                            </modules>
+                                        </project>
+                                        """
+                        ),
+                        mavenProject("library",
+                                pomXml(
+                                        """
+                                                <project>
+                                                    <modelVersion>4.0.0</modelVersion>
+                                                    <parent>
+                                                      <groupId>com.example</groupId>
+                                                      <artifactId>parent</artifactId>
+                                                      <version>1.0.0</version>
+                                                    </parent>
+                                                    <artifactId>library</artifactId>
+                                                    <dependencies>
+                                                        <dependency>
+                                                            <groupId>org.projectlombok</groupId>
+                                                            <artifactId>lombok</artifactId>
+                                                            <version>1.18.6</version>
+                                                        </dependency>
+                                                    </dependencies>
+                                                </project>
+                                                """,
+                                        SourceSpec::skip // Keep as is, such that we trigger exclude below
+                                )
+                        ),
+                        mavenProject("project",
+                                pomXml(
+                                        """
+                                                <project>
+                                                    <modelVersion>4.0.0</modelVersion>
+                                                    <parent>
+                                                      <groupId>com.example</groupId>
+                                                      <artifactId>parent</artifactId>
+                                                      <version>1.0.0</version>
+                                                    </parent>
+                                                    <artifactId>project</artifactId>
+                                                    <dependencies>
+                                                        <dependency>
+                                                            <groupId>com.example</groupId>
+                                                            <artifactId>library</artifactId>
+                                                            <version>1.0.0</version>
+                                                        </dependency>
+                                                    </dependencies>
+                                                </project>
+                                                """,
+                                        """
+                                                <project>
+                                                    <modelVersion>4.0.0</modelVersion>
+                                                    <parent>
+                                                      <groupId>com.example</groupId>
+                                                      <artifactId>parent</artifactId>
+                                                      <version>1.0.0</version>
+                                                    </parent>
+                                                    <artifactId>project</artifactId>
+                                                    <dependencies>
+                                                        <dependency>
+                                                            <groupId>com.example</groupId>
+                                                            <artifactId>library</artifactId>
+                                                            <version>1.0.0</version>
+                                                            <exclusions>
+                                                                <exclusion>
+                                                                    <groupId>org.projectlombok</groupId>
+                                                                    <artifactId>lombok</artifactId>
+                                                                </exclusion>
+                                                            </exclusions>
+                                                        </dependency>
+                                                    </dependencies>
+                                                </project>
+                                                """
+                                )
+                        )
+                )
         );
     }
 }
