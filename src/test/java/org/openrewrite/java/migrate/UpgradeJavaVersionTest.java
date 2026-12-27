@@ -765,7 +765,7 @@ class UpgradeJavaVersionTest implements RewriteTest {
                   """,
                 //language=java
                 """
-                  /*~~(Java version: 17)~~>*/class Test {
+                  /*~~(This source is written for Java 17.)~~>*/class Test {
                   }
                   """,
                 spec -> spec.markers(new JavaVersion(UUID.randomUUID(), "", "", "11.0.15+10", "11.0.15+10"))
@@ -785,7 +785,7 @@ class UpgradeJavaVersionTest implements RewriteTest {
                   """,
                 //language=java
                 """
-                  /*~~(Java version: 11)~~>*/class Test {
+                  /*~~(This source is written for Java 11.)~~>*/class Test {
                   }
                   """,
                 spec -> spec.markers(new JavaVersion(UUID.randomUUID(), "", "", "1.8.0+x", ""))
@@ -806,7 +806,7 @@ class UpgradeJavaVersionTest implements RewriteTest {
                     """,
                   //language=java
                   """
-                    /*~~(Java version: 11)~~>*/class Test {
+                    /*~~(This source is written for Java 11.)~~>*/class Test {
                     }
                     """
                 ),
@@ -820,7 +820,7 @@ class UpgradeJavaVersionTest implements RewriteTest {
                     }
                     """,
                   """
-                    /*~~(Java version: 11)~~>*/class Test2 {
+                    /*~~(This source is written for Java 11.)~~>*/class Test2 {
                     }
                     """
                 ),
@@ -835,7 +835,7 @@ class UpgradeJavaVersionTest implements RewriteTest {
                     """,
                   //language=java
                   """
-                    /*~~(Java version: 17)~~>*/class Test3 {
+                    /*~~(This source is written for Java 17.)~~>*/class Test3 {
                     }
                     """
                 ),
@@ -857,7 +857,7 @@ class UpgradeJavaVersionTest implements RewriteTest {
                     """,
                   //language=java
                   """
-                    /*~~(Java version: 17)~~>*/class Test {
+                    /*~~(This source is written for Java 17.)~~>*/class Test {
                     }
                     """
                 ),
@@ -871,7 +871,7 @@ class UpgradeJavaVersionTest implements RewriteTest {
                     }
                     """,
                   """
-                    /*~~(Java version: 11)~~>*/class Test2 {
+                    /*~~(This source is written for Java 11.)~~>*/class Test2 {
                     }
                     """
                 ),
@@ -886,7 +886,7 @@ class UpgradeJavaVersionTest implements RewriteTest {
                     """,
                   //language=java
                   """
-                    /*~~(Java version: 11)~~>*/class Test3 {
+                    /*~~(This source is written for Java 11.)~~>*/class Test3 {
                     }
                     """
                 ),

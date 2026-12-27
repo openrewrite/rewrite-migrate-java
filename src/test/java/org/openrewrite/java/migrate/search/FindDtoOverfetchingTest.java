@@ -57,7 +57,7 @@ class FindDtoOverfetchingTest implements RewriteTest {
                         date.getDayOfYear();
                   }
 
-                  /*~~(dayOfMonth)~~>*/void test2(LocalDate date) {
+                  /*~~(The only value this method reads from the DTO is `dayOfMonth`. Pass just that value if nothing else here needs the DTO.)~~>*/void test2(LocalDate date) {
                         date.getDayOfMonth();
                   }
               }

@@ -83,7 +83,7 @@ public class AboutJavaVersion extends ScanningRecipe<Set<AboutJavaVersion.Projec
                                         version.getTargetCompatibility()
                                 ));
                             }
-                            return SearchResult.found(cu, "Java version: " + version.getMajorVersion());
+                            return SearchResult.found(cu, "This source is written for Java " + version.getMajorVersion() + ".");
                         })
                         .orElse(cu);
             }

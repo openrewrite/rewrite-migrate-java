@@ -46,7 +46,7 @@ class RepositoryUsesTypeTest implements RewriteTest {
                 }
                 """,
               """
-                /*~~(Repository uses type: java.util.BitSet)~~>*/import java.util.BitSet;
+                /*~~(This repository uses `java.util.BitSet`.)~~>*/import java.util.BitSet;
 
                 class Uses {
                     BitSet bits;
@@ -62,12 +62,12 @@ class RepositoryUsesTypeTest implements RewriteTest {
                 }
                 """,
               """
-                /*~~(Repository uses type: java.util.BitSet)~~>*/class Other {
+                /*~~(This repository uses `java.util.BitSet`.)~~>*/class Other {
                 }
                 """
             )
           ),
-          text("readme", "~~(Repository uses type: java.util.BitSet)~~>readme")
+          text("readme", "~~(This repository uses `java.util.BitSet`.)~~>readme")
         );
     }
 

@@ -78,7 +78,8 @@ public class FindLocaleDateTimeFormats extends Recipe {
                         J.MethodInvocation mi = super.visitMethodInvocation(method, ctx);
                         for (MethodMatcher matcher : ALL_MATCHERS) {
                             if (matcher.matches(mi)) {
-                                return SearchResult.found(mi, "JDK 20+ CLDR: may use NNBSP before AM/PM");
+                                return SearchResult.found(mi, "From JDK 20, this may put a narrow no-break space before AM or PM instead of a regular space. " +
+                                        "Check code that parses or compares the result.");
                             }
                         }
                         return mi;

@@ -68,11 +68,13 @@ public class FindCompletableFutureDefaultExecutor extends Recipe {
                         }
                         List<JavaType> parameterTypes = mi.getMethodType().getParameterTypes();
                         if (parameterTypes.isEmpty() || !TypeUtils.isAssignableTo("java.util.concurrent.Executor", parameterTypes.get(parameterTypes.size() - 1))) {
-                            return SearchResult.found(mi, mi.getSimpleName() + " without an Executor runs on ForkJoinPool.commonPool(), which can lead to performance degradation for blocking tasks");
+                            return SearchResult.found(mi, "Without an `Executor`, `" + mi.getSimpleName() +
+                                    "` runs on `ForkJoinPool.commonPool()`. If the task blocks, pass a dedicated `Executor`.");
                         }
                         List<Expression> args = mi.getArguments();
                         if (COMMON_POOL.matches(args.get(args.size() - 1))) {
-                            return SearchResult.found(mi, mi.getSimpleName() + " with ForkJoinPool.commonPool() has no thread-per-task fallback from JDK 25, which can lead to performance degradation for blocking tasks");
+                            return SearchResult.found(mi, "From JDK 25, `ForkJoinPool.commonPool()` no longer falls back to one thread per task on small hosts. " +
+                                    "If the task blocks, pass a dedicated `Executor`.");
                         }
                         return mi;
                     }

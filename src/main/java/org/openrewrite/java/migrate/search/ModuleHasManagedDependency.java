@@ -164,15 +164,19 @@ public class ModuleHasManagedDependency extends ScanningRecipe<Set<JavaProject>>
                 String ga = groupId + ":" + artifactId;
                 Optional<JavaProject> maybeJp = tree.getMarkers().findFirst(JavaProject.class);
                 if (!maybeJp.isPresent()) {
-                    return shouldInvert ? SearchResult.found(tree, "No module, so vacuously does not manage " + ga) : tree;
+                    return shouldInvert ? SearchResult.found(tree, "This file isn't part of a module, so nothing manages the version of `" + ga + "` for it.") : tree;
                 }
                 boolean managed = acc.contains(maybeJp.get());
-                String what = Boolean.TRUE.equals(orOnRuntimeClasspath) ? "manage or resolve at runtime " : "manage ";
+                boolean orRuntime = Boolean.TRUE.equals(orOnRuntimeClasspath);
                 if (shouldInvert && !managed) {
-                    return SearchResult.found(tree, "Module does not " + what + ga);
+                    return SearchResult.found(tree, orRuntime ?
+                            "This module neither manages the version of `" + ga + "` nor has it on its runtime classpath." :
+                            "This module doesn't manage the version of `" + ga + "`.");
                 }
                 if (!shouldInvert && managed) {
-                    return SearchResult.found(tree, "Module does " + what + ga);
+                    return SearchResult.found(tree, orRuntime ?
+                            "This module manages the version of `" + ga + "` or has it on its runtime classpath." :
+                            "This module manages the version of `" + ga + "`.");
                 }
                 return tree;
             }

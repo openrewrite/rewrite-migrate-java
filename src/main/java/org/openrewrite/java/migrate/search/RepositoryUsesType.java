@@ -70,7 +70,7 @@ public class RepositoryUsesType extends ScanningRecipe<AtomicBoolean> {
             @Override
             public @Nullable Tree visit(@Nullable Tree tree, ExecutionContext ctx) {
                 if (tree instanceof SourceFile) {
-                    return SearchResult.mergingFound(tree, "Repository uses type: " + fullyQualifiedTypeName);
+                    return SearchResult.mergingFound(tree, "This repository uses `" + fullyQualifiedTypeName + "`.", " ");
                 }
                 return tree;
             }
