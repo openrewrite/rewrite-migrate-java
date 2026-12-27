@@ -44,7 +44,7 @@ class AboutJavaVersionTest implements RewriteTest {
               """,
             //language=java
             """
-              /*~~(Java version: 11)~~>*/class Test {
+              /*~~(This source is written for Java 11.)~~>*/class Test {
               }
               """,
             spec -> spec.markers(jv)
@@ -57,7 +57,7 @@ class AboutJavaVersionTest implements RewriteTest {
               """,
             //language=java
             """
-              /*~~(Java version: 11)~~>*/class Test2 {
+              /*~~(This source is written for Java 11.)~~>*/class Test2 {
               }
               """,
             spec -> spec.markers(jv.withId(randomId()))
@@ -80,7 +80,7 @@ class AboutJavaVersionTest implements RewriteTest {
               """,
             //language=java
             """
-              /*~~(Java version: 11)~~>*/class Test {
+              /*~~(This source is written for Java 11.)~~>*/class Test {
               }
               """,
             spec -> spec.markers(jv)
@@ -105,7 +105,7 @@ class AboutJavaVersionTest implements RewriteTest {
                   """,
                 //language=java
                 """
-                  /*~~(Java version: 17)~~>*/class Test {
+                  /*~~(This source is written for Java 17.)~~>*/class Test {
                   }
                   """,
                 spec -> spec.markers(jv)

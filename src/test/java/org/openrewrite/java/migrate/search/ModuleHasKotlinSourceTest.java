@@ -37,10 +37,10 @@ class ModuleHasKotlinSourceTest implements RewriteTest {
     void partialBuildModelsKeepExistingNonKotlinBehavior() {
         rewriteRun(
           spec -> spec.recipe(new ModuleHasKotlinSource(true)),
-          text("plugins {}", "~~(No module, so vacuously has no Kotlin source)~~>plugins {}",
+          text("plugins {}", "~~(This file isn't part of a module, so no Kotlin source is compiled with it.)~~>plugins {}",
             spec -> spec.path("gradle-model/build.gradle.kts")
               .markers(GradleProject.builder().id(Tree.randomId()).build())),
-          text("plugins {}", "~~(No module, so vacuously has no Kotlin source)~~>plugins {}",
+          text("plugins {}", "~~(This file isn't part of a module, so no Kotlin source is compiled with it.)~~>plugins {}",
             spec -> spec.path("version-model/build.gradle.kts")
               .markers(new JavaVersion(Tree.randomId(), "", "", "17", "17")))
         );
@@ -63,7 +63,7 @@ class ModuleHasKotlinSourceTest implements RewriteTest {
           text("plugins {}", spec -> spec.path("integration-test/buildSrc/build.gradle.kts")),
           text("plugins {}", spec -> spec.path("integration-test/buildSrc/src/main/kotlin/example.gradle.kts")),
           text("plugins {}", spec -> spec.path("build.gradle.kts")),
-          text("plugins {}", "~~(No module, so vacuously has no Kotlin source)~~>plugins {}",
+          text("plugins {}", "~~(This file isn't part of a module, so no Kotlin source is compiled with it.)~~>plugins {}",
             spec -> spec.path("build.gradle"))
         );
     }
@@ -72,8 +72,8 @@ class ModuleHasKotlinSourceTest implements RewriteTest {
     void precompiledGradleScriptsAreKotlinSources() {
         var module = new JavaProject(Tree.randomId(), "buildSrc", null);
         rewriteRun(
-          text("plugins {}", "~~(Module has Kotlin source)~~>plugins {}", spec -> spec.path("integration-test/buildSrc/build.gradle.kts").markers(module)),
-          text("plugins {}", "~~(Module has Kotlin source)~~>plugins {}", spec -> spec.path("integration-test/buildSrc/src/main/kotlin/example.gradle.kts").markers(module))
+          text("plugins {}", "~~(This module has Kotlin source files.)~~>plugins {}", spec -> spec.path("integration-test/buildSrc/build.gradle.kts").markers(module)),
+          text("plugins {}", "~~(This module has Kotlin source files.)~~>plugins {}", spec -> spec.path("integration-test/buildSrc/src/main/kotlin/example.gradle.kts").markers(module))
         );
     }
 

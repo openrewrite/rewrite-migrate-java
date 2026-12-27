@@ -56,7 +56,7 @@ class FindLocaleDateTimeFormatsTest implements RewriteTest {
 
               class Test {
                   void test() {
-                      DateFormat df = /*~~(JDK 20+ CLDR: may use NNBSP before AM/PM)~~>*/DateFormat.getTimeInstance();
+                      DateFormat df = /*~~(From JDK 20, this may put a narrow no-break space before AM or PM instead of a regular space. Check code that parses or compares the result.)~~>*/DateFormat.getTimeInstance();
                       String formatted = df.format(new Date());
                   }
               }
@@ -87,7 +87,7 @@ class FindLocaleDateTimeFormatsTest implements RewriteTest {
 
               class Test {
                   void test() {
-                      DateFormat df = /*~~(JDK 20+ CLDR: may use NNBSP before AM/PM)~~>*/%s;
+                      DateFormat df = /*~~(From JDK 20, this may put a narrow no-break space before AM or PM instead of a regular space. Check code that parses or compares the result.)~~>*/%s;
                       String formatted = df.format(new Date());
                   }
               }
@@ -126,7 +126,7 @@ class FindLocaleDateTimeFormatsTest implements RewriteTest {
 
               class Test {
                   void test() {
-                      DateTimeFormatter dtf = /*~~(JDK 20+ CLDR: may use NNBSP before AM/PM)~~>*/%s;
+                      DateTimeFormatter dtf = /*~~(From JDK 20, this may put a narrow no-break space before AM or PM instead of a regular space. Check code that parses or compares the result.)~~>*/%s;
                       String formatted = dtf.format(%s);
                   }
               }
@@ -164,9 +164,9 @@ class FindLocaleDateTimeFormatsTest implements RewriteTest {
 
               class Test {
                   void test() {
-                      DateFormat df1 = /*~~(JDK 20+ CLDR: may use NNBSP before AM/PM)~~>*/DateFormat.getTimeInstance();
-                      DateFormat df2 = /*~~(JDK 20+ CLDR: may use NNBSP before AM/PM)~~>*/DateFormat.getDateTimeInstance();
-                      DateTimeFormatter dtf = /*~~(JDK 20+ CLDR: may use NNBSP before AM/PM)~~>*/DateTimeFormatter.ofLocalizedTime(FormatStyle.MEDIUM);
+                      DateFormat df1 = /*~~(From JDK 20, this may put a narrow no-break space before AM or PM instead of a regular space. Check code that parses or compares the result.)~~>*/DateFormat.getTimeInstance();
+                      DateFormat df2 = /*~~(From JDK 20, this may put a narrow no-break space before AM or PM instead of a regular space. Check code that parses or compares the result.)~~>*/DateFormat.getDateTimeInstance();
+                      DateTimeFormatter dtf = /*~~(From JDK 20, this may put a narrow no-break space before AM or PM instead of a regular space. Check code that parses or compares the result.)~~>*/DateTimeFormatter.ofLocalizedTime(FormatStyle.MEDIUM);
                   }
               }
               """

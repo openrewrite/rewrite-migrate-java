@@ -52,7 +52,7 @@ class FindThreadStartInConstructorTest implements RewriteTest {
 
                   Worker(Runnable r) {
                       thread = new Thread(r);
-                      /*~~(`Thread.start()` called during construction of a non-final class. The new thread can observe a partially-initialised object, and any subclass' fields are guaranteed unset. Move the call to a separate method or declare the class `final`.)~~>*/thread.start();
+                      /*~~(This thread starts before the object is fully constructed, so it can see fields that aren't set yet, including a subclass's. Start it from a separate method, or make the class `final`.)~~>*/thread.start();
                   }
               }
               """
@@ -77,7 +77,7 @@ class FindThreadStartInConstructorTest implements RewriteTest {
               class Worker {
                   private final Thread t = new Thread();
                   {
-                      /*~~(`Thread.start()` called during construction of a non-final class. The new thread can observe a partially-initialised object, and any subclass' fields are guaranteed unset. Move the call to a separate method or declare the class `final`.)~~>*/t.start();
+                      /*~~(This thread starts before the object is fully constructed, so it can see fields that aren't set yet, including a subclass's. Start it from a separate method, or make the class `final`.)~~>*/t.start();
                   }
               }
               """
@@ -110,7 +110,7 @@ class FindThreadStartInConstructorTest implements RewriteTest {
 
                   Worker() {
                       t = new MyThread();
-                      /*~~(`Thread.start()` called during construction of a non-final class. The new thread can observe a partially-initialised object, and any subclass' fields are guaranteed unset. Move the call to a separate method or declare the class `final`.)~~>*/t.start();
+                      /*~~(This thread starts before the object is fully constructed, so it can see fields that aren't set yet, including a subclass's. Start it from a separate method, or make the class `final`.)~~>*/t.start();
                   }
               }
               """

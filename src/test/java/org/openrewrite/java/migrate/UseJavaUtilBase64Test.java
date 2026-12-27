@@ -236,7 +236,7 @@ class UseJavaUtilBase64Test implements RewriteTest {
               }
               """,
             """
-              /*~~(Already using a class named Base64 other than java.util.Base64. Manual intervention required.)~~>*/package test.sun.misc;
+              /*~~(This file already has a different `Base64` class, so it was not migrated to `java.util.Base64`. Migrate it by hand.)~~>*/package test.sun.misc;
 
               public class App {
                   public static void main(String[] args) {

@@ -105,16 +105,16 @@ public class ModuleHasKotlinSource extends ScanningRecipe<Set<JavaProject>> {
                         return tree;
                     }
                     if (shouldInvert) {
-                        return SearchResult.found(tree, "No module, so vacuously has no Kotlin source");
+                        return SearchResult.found(tree, "This file isn't part of a module, so no Kotlin source is compiled with it.");
                     }
                     return tree;
                 }
                 JavaProject jp = maybeJp.get();
                 if (shouldInvert && !acc.contains(jp)) {
-                    return SearchResult.found(tree, "Module does not have Kotlin source");
+                    return SearchResult.found(tree, "This module has no Kotlin source files.");
                 }
                 if (!shouldInvert && acc.contains(jp)) {
-                    return SearchResult.found(tree, "Module has Kotlin source");
+                    return SearchResult.found(tree, "This module has Kotlin source files.");
                 }
                 return tree;
             }

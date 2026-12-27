@@ -129,7 +129,7 @@ public class MigrateGraalVMResourceConfig extends Recipe {
             doc = doc.withValue(newRoot);
 
             if (hasUnconvertiblePatterns) {
-                doc = SearchResult.found(doc, "Some patterns could not be automatically converted to glob format");
+                doc = SearchResult.found(doc, "Some patterns below could not be converted to globs. Rewrite the marked ones by hand.");
             }
 
             return doc;
@@ -283,7 +283,7 @@ public class MigrateGraalVMResourceConfig extends Recipe {
 
         private static ConversionResult convertRegexToGlob(String regex) {
             if (StringUtils.isNullOrEmpty(regex)) {
-                return new ConversionResult(null, "Empty pattern cannot be converted");
+                return new ConversionResult(null, "This pattern is empty, so there is no glob to convert it to.");
             }
 
             String unconvertibleReason = findUnconvertibleConstruct(regex);
@@ -348,47 +348,47 @@ public class MigrateGraalVMResourceConfig extends Recipe {
             if (pattern.matches(".*\\[[^^/].*\\].*") || pattern.matches(".*\\[\\^[^/].*\\].*")) {
                 // Has character class that isn't [^/]
                 if (!pattern.matches(".*\\[\\^/\\][*+].*") && pattern.matches(".*\\[.*\\].*")) {
-                    return "Pattern contains character class that cannot be converted to glob: " + pattern;
+                    return "A glob can't express the character class in this pattern. Convert it by hand.";
                 }
             }
 
             // Check for alternation groups
             if (pattern.contains("(") && pattern.contains("|")) {
-                return "Pattern contains alternation group that cannot be converted to glob: " + pattern;
+                return "A glob can't express the alternatives in this pattern. Write one glob for each of them.";
             }
 
             // Check for quantifiers other than * and +
             if (pattern.matches(".*\\{\\d+,?\\d*}.*")) {
-                return "Pattern contains bounded quantifier that cannot be converted to glob: " + pattern;
+                return "A glob can't express a quantifier such as `{2,3}`. Convert this pattern by hand.";
             }
 
             // Check for special character classes
             if (pattern.contains("\\d") || pattern.contains("\\D") ||
                 pattern.contains("\\w") || pattern.contains("\\W") ||
                 pattern.contains("\\s") || pattern.contains("\\S")) {
-                return "Pattern contains special character class that cannot be converted to glob: " + pattern;
+                return "A glob can't express a character class such as `\\d`. Convert this pattern by hand.";
             }
 
             // Check for anchors (^ at start, $ at end outside of character class)
             if (pattern.startsWith("^") || pattern.endsWith("$")) {
-                return "Pattern contains anchors that cannot be converted to glob: " + pattern;
+                return "A glob can't express the anchors `^` and `$`. Convert this pattern by hand.";
             }
 
             // Check for lookahead/lookbehind
             if (pattern.contains("(?=") || pattern.contains("(?!") ||
                 pattern.contains("(?<=") || pattern.contains("(?<!")) {
-                return "Pattern contains lookahead/lookbehind that cannot be converted to glob: " + pattern;
+                return "A glob can't express the lookahead or lookbehind in this pattern. Convert it by hand.";
             }
 
             // Check for backreferences
             if (pattern.matches(".*\\\\\\d+.*")) {
-                return "Pattern contains backreference that cannot be converted to glob: " + pattern;
+                return "A glob can't express the backreference in this pattern. Convert it by hand.";
             }
 
             // Check for ? quantifier (zero or one)
             // But be careful not to match \? which is an escaped literal
             if (pattern.matches(".*[^\\\\]\\?.*") || pattern.startsWith("?")) {
-                return "Pattern contains optional quantifier (?) that cannot be converted to glob: " + pattern;
+                return "A glob can't express the optional part marked with `?` in this pattern. Convert it by hand.";
             }
 
             return null;
@@ -396,19 +396,19 @@ public class MigrateGraalVMResourceConfig extends Recipe {
 
         private static @Nullable String validateGlob(String glob) {
             if (glob.isEmpty()) {
-                return "Converted glob pattern is empty";
+                return "This pattern would become an empty glob. Convert it by hand.";
             }
 
             if (glob.endsWith("/")) {
-                return "Glob pattern cannot end with /";
+                return "This pattern would become a glob that ends with `/`, which isn't allowed. Convert it by hand.";
             }
 
             if (glob.contains("***")) {
-                return "Glob pattern cannot contain more than two consecutive *";
+                return "This pattern would become a glob with more than two `*` in a row, which isn't allowed. Convert it by hand.";
             }
 
             if (glob.contains("//")) {
-                return "Glob pattern cannot contain empty path segments (//)";
+                return "This pattern would become a glob with an empty path segment (`//`), which isn't allowed. Convert it by hand.";
             }
 
             // Check for invalid globstar usage
@@ -416,7 +416,7 @@ public class MigrateGraalVMResourceConfig extends Recipe {
             if (glob.matches(".*\\*\\*[^/].*") || glob.matches(".*[^/]\\*\\*.*")) {
                 // Exception: **/*.ext is valid
                 if (!glob.matches(".*\\*\\*/.*") && !glob.matches(".*/\\*\\*$") && !"**".equals(glob)) {
-                    return "Globstar (**) must be a complete path segment";
+                    return "This pattern would become a glob where `**` is only part of a path segment, which isn't allowed. Convert it by hand.";
                 }
             }
 

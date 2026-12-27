@@ -78,7 +78,8 @@ public class UseJavaUtilBase64 extends Recipe {
             public J visitCompilationUnit(J.CompilationUnit cu, ExecutionContext ctx) {
                 if (alreadyUsingIncompatibleBase64(cu)) {
                     return Markup.warn(cu, new IllegalStateException(
-                            "Already using a class named Base64 other than java.util.Base64. Manual intervention required."));
+                            "This file already has a different `Base64` class, so it was not migrated to `java.util.Base64`. " +
+                                    "Migrate it by hand."));
                 }
                 J.CompilationUnit c = (J.CompilationUnit) super.visitCompilationUnit(cu, ctx);
 

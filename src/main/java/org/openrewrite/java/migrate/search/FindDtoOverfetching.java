@@ -52,7 +52,8 @@ public class FindDtoOverfetching extends Recipe {
                 J.MethodDeclaration m = super.visitMethodDeclaration(method, ctx);
                 Set<String> allUses = getCursor().getMessage("dtoDataUses", emptySet());
                 if (allUses.size() == 1) {
-                    return SearchResult.found(m, String.join(", ", allUses));
+                    return SearchResult.found(m, "The only value this method reads from the DTO is `" + allUses.iterator().next() + "`. " +
+                            "Pass just that value if nothing else here needs the DTO.");
                 }
                 return m;
             }

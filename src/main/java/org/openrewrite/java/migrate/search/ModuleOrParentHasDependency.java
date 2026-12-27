@@ -111,10 +111,11 @@ public class ModuleOrParentHasDependency extends ScanningRecipe<ModuleOrParentHa
                 assert tree != null;
                 Optional<JavaProject> jp = tree.getMarkers().findFirst(JavaProject.class);
                 if (jp.isPresent() && acc.modules.contains(jp.get())) {
-                    return SearchResult.found(tree, "Module has dependency");
+                    return SearchResult.found(tree, "This module has a direct dependency on `" + groupIdPattern + ":" + artifactIdPattern + "`.");
                 }
                 if (tree instanceof SourceFile && acc.parentPoms.contains(((SourceFile) tree).getSourcePath())) {
-                    return SearchResult.found(tree, "Parent of a module with the dependency");
+                    return SearchResult.found(tree, "A module that inherits from this parent POM has a direct dependency on `" +
+                            groupIdPattern + ":" + artifactIdPattern + "`.");
                 }
                 return tree;
             }
