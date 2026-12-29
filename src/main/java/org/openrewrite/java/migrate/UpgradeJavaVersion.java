@@ -45,6 +45,9 @@ public class UpgradeJavaVersion extends Recipe {
             "This recipe changes `java.toolchain.languageVersion` in `build.gradle(.kts)` of Gradle projects, " +
             "Java-authored Gradle compiler release configuration, `maven-compiler-plugin` target version and related settings, " +
             "the Java version of Maven toolchains and of the `maven-enforcer-plugin` `requireJavaVersion` rule, or Eclipse JDT project metadata. " +
+            "Also upgrades the Java version of the base images in Dockerfiles, of the Jib base image, and of the container images " +
+            "in CI pipelines, Docker Compose files, Kubernetes manifests, Helm values and Kustomize files, as well as Java Lambda runtimes. " +
+            "Images pulled through a private registry or mirror keep their registry, so check that it publishes the new image. " +
             "Removes JVM options that are obsolete at the specified version, and reports those that still need a migration. " +
             "Will not downgrade if the version is newer than the specified version.";
 
