@@ -655,4 +655,25 @@ class UpgradeToJava17Test implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void upgradeAspectJWithGradle() {
+        rewriteRun(
+          spec -> spec.beforeRecipe(withToolingApi()),
+          buildGradle(
+            //language=groovy
+            """
+              plugins { id 'java' }
+              repositories { mavenCentral() }
+              dependencies {
+                  implementation 'org.aspectj:aspectjweaver:1.8.14'
+              }
+              """,
+            spec -> spec.after(actual ->
+              assertThat(actual)
+                .containsPattern("org.aspectj:aspectjweaver:1\\.9\\.\\d+")
+                .actual())
+          )
+        );
+    }
 }

@@ -16,6 +16,8 @@
 package org.openrewrite.java.migrate.jakarta;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
 import org.openrewrite.java.JavaParser;
@@ -130,6 +132,50 @@ class JavaxPersistenceToJakartaPersistenceTest implements RewriteTest {
                                   <artifactId>jakarta\\.persistence-api</artifactId>\\s*\
                                   <version>3\\.0\\.\\d+</version>""" ).actual())
             )
+          )
+        );
+    }
+
+    @CsvSource({
+      "javax.persistence, persistence-api, 1.0.2",
+      "org.hibernate.javax.persistence, hibernate-jpa-2.0-api, 1.0.1.Final",
+      "org.hibernate.javax.persistence, hibernate-jpa-2.1-api, 1.0.0.Final",
+    })
+    @ParameterizedTest
+    void replaceLegacyPersistenceApiArtifacts(String groupId, String artifactId, String version) {
+        rewriteRun(
+          //language=xml
+          pomXml(
+            """
+              <project>
+                  <modelVersion>4.0.0</modelVersion>
+                  <groupId>com.example</groupId>
+                  <artifactId>demo</artifactId>
+                  <version>0.0.1-SNAPSHOT</version>
+                  <dependencies>
+                      <dependency>
+                          <groupId>%s</groupId>
+                          <artifactId>%s</artifactId>
+                          <version>%s</version>
+                      </dependency>
+                  </dependencies>
+              </project>
+              """.formatted(groupId, artifactId, version),
+            """
+              <project>
+                  <modelVersion>4.0.0</modelVersion>
+                  <groupId>com.example</groupId>
+                  <artifactId>demo</artifactId>
+                  <version>0.0.1-SNAPSHOT</version>
+                  <dependencies>
+                      <dependency>
+                          <groupId>jakarta.persistence</groupId>
+                          <artifactId>jakarta.persistence-api</artifactId>
+                          <version>3.0.0</version>
+                      </dependency>
+                  </dependencies>
+              </project>
+              """
           )
         );
     }
