@@ -157,4 +157,36 @@ class JavaxTransactionMigrationToJakartaTransactionTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void replaceLegacyJtaArtifact() {
+        rewriteRun(
+          //language=xml
+          pomXml(
+            """
+              <project>
+                  <modelVersion>4.0.0</modelVersion>
+                  <groupId>com.example</groupId>
+                  <artifactId>demo</artifactId>
+                  <version>0.0.1-SNAPSHOT</version>
+                  <dependencies>
+                      <dependency>
+                          <groupId>javax.transaction</groupId>
+                          <artifactId>jta</artifactId>
+                          <version>1.1</version>
+                      </dependency>
+                  </dependencies>
+              </project>
+              """,
+            spec -> spec.after(pom -> assertThat(pom)
+              .doesNotContain("javax.transaction")
+              .containsPattern(
+                """
+                  <groupId>jakarta\\.transaction</groupId>\\s*\
+                  <artifactId>jakarta\\.transaction-api</artifactId>\\s*\
+                  <version>2\\.0\\.\\d+</version>""")
+              .actual())
+          )
+        );
+    }
 }

@@ -23,6 +23,8 @@ import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.openrewrite.gradle.Assertions.buildGradle;
+import static org.openrewrite.gradle.toolingapi.Assertions.withToolingApi;
 import static org.openrewrite.java.Assertions.java;
 import static org.openrewrite.java.Assertions.mavenProject;
 import static org.openrewrite.java.Assertions.srcMainJava;
@@ -345,6 +347,11 @@ class JakartaEE10Test implements RewriteTest {
                     <groupId>org\\.glassfish\\.web</groupId>\\s*\
                     <artifactId>jakarta\\.servlet\\.jsp\\.jstl</artifactId>\\s*\
                     <version>3\\.0\\.\\d+</version>""")
+                .containsPattern(
+                  """
+                    <groupId>jakarta\\.servlet\\.jsp\\.jstl</groupId>\\s*\
+                    <artifactId>jakarta\\.servlet\\.jsp\\.jstl-api</artifactId>\\s*\
+                    <version>3\\.0\\.\\d+</version>""")
                 .actual())
             ),
             //language=jsp
@@ -361,6 +368,180 @@ class JakartaEE10Test implements RewriteTest {
                 """,
               spec -> spec.path("src/main/webapp/WEB-INF/jsp/owner.jsp")
             )
+          )
+        );
+    }
+
+    @Test
+    void jstlWithItsApiOnceWithGradle() {
+        rewriteRun(
+          spec -> spec.beforeRecipe(withToolingApi()),
+          mavenProject("webapp",
+            //language=groovy
+            buildGradle(
+              """
+                plugins {
+                    id 'war'
+                }
+                repositories {
+                    mavenCentral()
+                }
+                dependencies {
+                    implementation 'javax.servlet:jstl:1.2'
+                }
+                """,
+              spec -> spec.after(gradle -> assertThat(gradle)
+                .containsPattern("implementation 'org.glassfish.web:jakarta.servlet.jsp.jstl:3\\.0\\.\\d+'")
+                .containsPattern("implementation ['\"]jakarta.servlet.jsp.jstl:jakarta.servlet.jsp.jstl-api:3\\.0\\.\\d+['\"]")
+                .containsOnlyOnce("jstl-api")
+                .doesNotContain("javax.servlet")
+                .actual())
+            )
+          )
+        );
+    }
+
+    @Test
+    void libertyServerRunsJakartaEE10() {
+        rewriteRun(
+          //language=xml
+          xml(
+            """
+              <server>
+                  <featureManager>
+                      <feature>jsp-2.3</feature>
+                      <feature>jpa-2.1</feature>
+                  </featureManager>
+              </server>
+              """,
+            """
+              <server>
+                  <featureManager>
+                      <feature>pages-3.1</feature>
+                      <feature>persistence-3.1</feature>
+                  </featureManager>
+              </server>
+              """,
+            spec -> spec.path("server/TEST/server.xml")
+          )
+        );
+    }
+
+    @Test
+    void migrateServletAndJspApisOnceWithGradle() {
+        rewriteRun(
+          spec -> spec.beforeRecipe(withToolingApi())
+            .parser(JavaParser.fromJavaVersion()
+              .classpathFromResources(new InMemoryExecutionContext(), "javax.servlet.jsp-api-2.3.3")),
+          mavenProject("webapp",
+            srcMainJava(
+              //language=java
+              java(
+                """
+                  import javax.servlet.jsp.PageContext;
+
+                  class Tag {
+                      PageContext context;
+                  }
+                  """,
+                """
+                  import jakarta.servlet.jsp.PageContext;
+
+                  class Tag {
+                      PageContext context;
+                  }
+                  """
+              )
+            ),
+            //language=groovy
+            buildGradle(
+              """
+                plugins {
+                    id 'war'
+                }
+                repositories {
+                    mavenCentral()
+                }
+                dependencies {
+                    providedCompile group: 'javax.servlet', name: 'javax.servlet-api', version: '3.1.0'
+                    providedCompile 'javax.servlet.jsp:jsp-api:2.2'
+                }
+                """,
+              spec -> spec.after(gradle -> assertThat(gradle)
+                .containsPattern("providedCompile group: 'jakarta.servlet', name: 'jakarta.servlet-api', version: '6\\.0\\.\\d+'")
+                .containsPattern("providedCompile 'jakarta.servlet.jsp:jakarta.servlet.jsp-api:3\\.1\\.\\d+'")
+                .containsOnlyOnce("jsp-api")
+                .actual())
+            )
+          )
+        );
+    }
+
+    @Test
+    void migrateJaxbApiAndRuntimeTogetherWithGradle() {
+        rewriteRun(
+          spec -> spec.beforeRecipe(withToolingApi()),
+          mavenProject("app",
+            //language=groovy
+            buildGradle(
+              """
+                plugins {
+                    id 'java'
+                }
+                repositories {
+                    mavenCentral()
+                }
+                dependencies {
+                    implementation 'com.fasterxml.jackson.module:jackson-module-jaxb-annotations:2.6.3'
+                    implementation 'javax.xml.bind:jaxb-api:2.3.1'
+                    implementation 'com.sun.xml.bind:jaxb-impl:2.3.1'
+                }
+                """,
+              spec -> spec.after(gradle -> assertThat(gradle)
+                .contains("com.fasterxml.jackson.module:jackson-module-jakarta-xmlbind-annotations:")
+                .containsPattern("implementation 'jakarta.xml.bind:jakarta.xml.bind-api:4\\.0\\.\\d+'")
+                .containsPattern("implementation 'org.glassfish.jaxb:jaxb-runtime:4\\.0\\.\\d+'")
+                .containsOnlyOnce("bind-api")
+                .doesNotContain("jaxb-api")
+                .actual())
+            )
+          )
+        );
+    }
+
+    @Test
+    void replaceDisplaytagWithJakartaFork() {
+        rewriteRun(
+          //language=xml
+          pomXml(
+            """
+              <project>
+                  <groupId>com.example</groupId>
+                  <artifactId>demo</artifactId>
+                  <version>1.0.0</version>
+                  <dependencies>
+                      <dependency>
+                          <groupId>displaytag</groupId>
+                          <artifactId>displaytag</artifactId>
+                          <version>1.2</version>
+                      </dependency>
+                  </dependencies>
+              </project>
+              """,
+            """
+              <project>
+                  <groupId>com.example</groupId>
+                  <artifactId>demo</artifactId>
+                  <version>1.0.0</version>
+                  <dependencies>
+                      <dependency>
+                          <groupId>com.github.hazendaz</groupId>
+                          <artifactId>displaytag</artifactId>
+                          <version>3.2.0</version>
+                      </dependency>
+                  </dependencies>
+              </project>
+              """
           )
         );
     }

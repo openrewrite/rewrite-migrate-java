@@ -864,7 +864,7 @@ class JavaxValidationMigrationToJakartaValidationTest implements RewriteTest {
                 }
                 dependencies {
                     constraints {
-                        implementation('jakarta.validation:jakarta.validation-api:3.0.0') {
+                        implementation('jakarta.validation:jakarta.validation-api:3.0.2') {
                             because 'jakarta.validation-api 2.x still ships the javax.validation packages'
                         }
                     }
@@ -1036,7 +1036,7 @@ class JavaxValidationMigrationToJakartaValidationTest implements RewriteTest {
                 }
                 dependencies {
                     constraints {
-                        implementation('jakarta.validation:jakarta.validation-api:3.0.0') {
+                        implementation('jakarta.validation:jakarta.validation-api:3.0.2') {
                             because 'jakarta.validation-api 2.x still ships the javax.validation packages'
                         }
                     }
@@ -1100,7 +1100,7 @@ class JavaxValidationMigrationToJakartaValidationTest implements RewriteTest {
                 }
                 dependencies {
                     constraints {
-                        implementation('jakarta.validation:jakarta.validation-api:3.0.0') {
+                        implementation('jakarta.validation:jakarta.validation-api:3.0.2') {
                             because 'jakarta.validation-api 2.x still ships the javax.validation packages'
                         }
                     }
@@ -1736,7 +1736,7 @@ class JavaxValidationMigrationToJakartaValidationTest implements RewriteTest {
                 }
                 """,
               spec -> spec.after(gradle -> assertThat(gradle)
-                .contains("implementation('jakarta.validation:jakarta.validation-api:3.0.0')")
+                .contains("implementation('jakarta.validation:jakarta.validation-api:3.0.2')")
                 .actual())
             )
           )

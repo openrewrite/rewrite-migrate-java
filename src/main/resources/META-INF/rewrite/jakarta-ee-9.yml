@@ -61,10 +61,11 @@ recipeList:
   - org.openrewrite.java.migrate.jakarta.JavaxValidationMigrationToJakartaValidation
   - org.openrewrite.java.migrate.jakarta.JavaxWebsocketToJakartaWebsocket
   - org.openrewrite.java.migrate.jakarta.JavaxWsToJakartaWs
+  # Before the JAXB migration, which retains `jaxb-api` for the Jackson module this replaces
+  - org.openrewrite.java.migrate.jakarta.JacksonJavaxToJakarta
   - org.openrewrite.java.migrate.jakarta.JavaxXmlBindMigrationToJakartaXmlBind
   - org.openrewrite.java.migrate.jakarta.JavaxXmlSoapToJakartaXmlSoap
   - org.openrewrite.java.migrate.jakarta.JavaxXmlWsMigrationToJakartaXmlWs
-  - org.openrewrite.java.migrate.jakarta.JacksonJavaxToJakarta
   - org.openrewrite.java.migrate.jakarta.JettyUpgradeEE9
   - org.openrewrite.java.migrate.jakarta.EhcacheJavaxToJakarta
   - org.openrewrite.java.migrate.jakarta.JohnzonJavaxToJakarta
@@ -1013,6 +1014,18 @@ recipeList:
       newArtifactId: jakarta.persistence-api
       newVersion: 3.0.x
   - org.openrewrite.java.dependencies.ChangeDependency:
+      oldGroupId: javax.persistence
+      oldArtifactId: persistence-api
+      newGroupId: jakarta.persistence
+      newArtifactId: jakarta.persistence-api
+      newVersion: 3.0.x
+  - org.openrewrite.java.dependencies.ChangeDependency:
+      oldGroupId: org.hibernate.javax.persistence
+      oldArtifactId: hibernate-jpa-2.*-api
+      newGroupId: jakarta.persistence
+      newArtifactId: jakarta.persistence-api
+      newVersion: 3.0.x
+  - org.openrewrite.java.dependencies.ChangeDependency:
       oldGroupId: org.eclipse.persistence
       oldArtifactId: javax.persistence
       newGroupId: jakarta.persistence
@@ -1137,6 +1150,12 @@ recipeList:
   - org.openrewrite.java.dependencies.ChangeDependency:
       oldGroupId: javax.transaction
       oldArtifactId: javax.transaction-api
+      newGroupId: jakarta.transaction
+      newArtifactId: jakarta.transaction-api
+      newVersion: 2.0.x
+  - org.openrewrite.java.dependencies.ChangeDependency:
+      oldGroupId: javax.transaction
+      oldArtifactId: jta
       newGroupId: jakarta.transaction
       newArtifactId: jakarta.transaction-api
       newVersion: 2.0.x
@@ -1540,6 +1559,38 @@ recipeList:
       newValue: https://jakarta.ee/xml/ns/persistence https://jakarta.ee/xml/ns/persistence/persistence_3_0.xsd
 ---
 type: specs.openrewrite.org/v1beta/recipe
+name: org.openrewrite.java.migrate.jakarta.HasJacksonJavaxModule
+displayName: Find modules that use Jackson's `javax` modules
+description: Find modules that declare a Jackson module with a `jakarta` counterpart, which was first released with Jackson 2.13.
+recipeList:
+  - org.openrewrite.java.dependencies.search.ModuleHasDependency:
+      groupIdPattern: com.fasterxml.jackson.jaxrs
+      artifactIdPattern: jackson-jaxrs-*
+      onlyDirect: true
+  - org.openrewrite.java.dependencies.search.ModuleHasDependency:
+      groupIdPattern: com.fasterxml.jackson.module
+      artifactIdPattern: jackson-module-jaxb-annotations
+      onlyDirect: true
+  - org.openrewrite.java.dependencies.search.ModuleHasDependency:
+      groupIdPattern: com.fasterxml.jackson.datatype
+      artifactIdPattern: jackson-datatype-jsr353
+      onlyDirect: true
+---
+type: specs.openrewrite.org/v1beta/recipe
+name: org.openrewrite.java.migrate.jakarta.AlignJacksonWithJakartaModules
+displayName: Align Jackson with its Jakarta modules
+description: >-
+  Upgrade the other Jackson dependencies, such as `jackson-databind`, to at least 2.13 in modules that move to the
+  `jakarta` Jackson modules, as all Jackson dependencies need to be on the same minor version.
+preconditions:
+  - org.openrewrite.java.migrate.jakarta.HasJacksonJavaxModule
+recipeList:
+  - org.openrewrite.java.dependencies.UpgradeDependencyVersion:
+      groupId: com.fasterxml.jackson*
+      artifactId: "*"
+      newVersion: 2.13.x
+---
+type: specs.openrewrite.org/v1beta/recipe
 name: org.openrewrite.java.migrate.jakarta.JacksonJavaxToJakarta
 displayName: Migrate Jackson from javax to jakarta namespace
 description: >-
@@ -1549,6 +1600,7 @@ preconditions:
   - org.openrewrite.Singleton
 recipeList:
   - org.openrewrite.java.migrate.jakarta.JacksonProviderOverrides
+  - org.openrewrite.java.migrate.jakarta.AlignJacksonWithJakartaModules
   # Raise older versions before changing coordinates, preserving newer versions and shared properties.
   - org.openrewrite.java.dependencies.UpgradeDependencyVersion:
       groupId: com.fasterxml.jackson.module
@@ -2009,6 +2061,10 @@ type: specs.openrewrite.org/v1beta/recipe
 name: org.openrewrite.java.migrate.jakarta.JavaxRuntimeTypeNamesToJakarta
 displayName: Migrate Jakarta EE runtime type names
 description: Migrate CDI, EJB, Servlet and resource annotation names used for reflective lookup and annotation matching while retaining Java SE type names.
+preconditions:
+  # Not Gradle build scripts, where `javax.servlet.jsp` and the like are dependency group IDs
+  - org.openrewrite.FindSourceFiles:
+      filePattern: '**/*.java;**/*.kt;**/*.groovy;**/*.scala'
 recipeList:
   - org.openrewrite.java.ChangePackageInStringLiteral:
       oldPackageName: javax.inject

@@ -31,6 +31,7 @@ recipeList:
   - org.openrewrite.java.migrate.jakarta.MigrationToJakarta10Apis
   - org.openrewrite.java.migrate.jakarta.MigratePluginsForJakarta10
   - org.openrewrite.java.migrate.jakarta.JettyUpgradeEE10
+  - org.openrewrite.java.migrate.jakarta.LibertyFeaturesEE10
   - org.openrewrite.java.migrate.jakarta.Faces3xMigrationToFaces4x
   - org.openrewrite.java.migrate.jakarta.JakartaTagsTaglibUris
   - org.openrewrite.java.migrate.jakarta.RemovedIsParmetersProvidedMethod
@@ -54,6 +55,7 @@ recipeList:
   - org.openrewrite.java.migrate.jakarta.UpdateJerseyDependencies
   - org.openrewrite.java.migrate.jakarta.UpdateApacheCommonsEmailDependencies
   - org.openrewrite.java.migrate.jakarta.UpdateApacheShiroDependencies
+  - org.openrewrite.java.migrate.jakarta.UpdateDisplaytagDependencies
   - org.openrewrite.java.migrate.jakarta.UpdateEclipseLinkDependencies
   - org.openrewrite.java.migrate.jakarta.UpdateFileupload2Dependencies
   - org.openrewrite.java.migrate.jakarta.UpdateYassonDependencies
@@ -150,6 +152,7 @@ recipeList:
       groupId: org.glassfish.web
       artifactId: jakarta.servlet.jsp.jstl
       newVersion: 3.0.x
+  - org.openrewrite.java.migrate.jakarta.AddJakartaStandardTagLibraryApi
   - org.openrewrite.java.dependencies.UpgradeDependencyVersion:
       groupId: jakarta.websocket
       artifactId: jakarta.websocket-api
@@ -475,8 +478,8 @@ type: specs.openrewrite.org/v1beta/recipe
 name: org.openrewrite.java.migrate.jakarta.UpdateJakartaXmlWsEE10
 displayName: Update Jakarta XML Web Services dependencies for Jakarta EE 10
 description: >-
-  Upgrade the Jakarta XML Binding, SOAP and XML Web Services APIs and the `jaxws-rt` implementation to their Jakarta EE 10
-  versions, replacing the retired `jakarta.jws-api` artifact with `jakarta.xml.ws-api`.
+  Upgrade the Jakarta XML Binding, SOAP and XML Web Services APIs and the `jaxb-runtime` and `jaxws-rt` implementations to
+  their Jakarta EE 10 versions, replacing the retired `jakarta.jws-api` artifact with `jakarta.xml.ws-api`.
 preconditions:
   - org.openrewrite.Singleton
 recipeList:
@@ -484,6 +487,10 @@ recipeList:
   - org.openrewrite.java.dependencies.UpgradeDependencyVersion:
       groupId: jakarta.xml.bind
       artifactId: jakarta.xml.bind-api
+      newVersion: 4.0.x
+  - org.openrewrite.java.dependencies.UpgradeDependencyVersion:
+      groupId: org.glassfish.jaxb
+      artifactId: jaxb-runtime
       newVersion: 4.0.x
   - org.openrewrite.java.dependencies.UpgradeDependencyVersion:
       groupId: jakarta.xml.soap
@@ -637,6 +644,22 @@ recipeList:
       oldArtifactId: pac4j-javaee
       newArtifactId: pac4j-jakartaee
       newVersion: 6.x
+---
+type: specs.openrewrite.org/v1beta/recipe
+name: org.openrewrite.java.migrate.jakarta.UpdateDisplaytagDependencies
+displayName: Update Display tag library dependency to 3.2.x
+description: >-
+  `displaytag:displaytag` was last released in 2008 and is based on `javax.servlet`. This recipe replaces it with the
+  maintained `com.github.hazendaz:displaytag` fork, which has the same packages and tag library URI and is based on
+  `jakarta.servlet` as of 3.0.
+recipeList:
+  # Later versions depend on a milestone of `commons-beanutils2`
+  - org.openrewrite.java.dependencies.ChangeDependency:
+      oldGroupId: displaytag
+      oldArtifactId: displaytag
+      newGroupId: com.github.hazendaz
+      newArtifactId: displaytag
+      newVersion: 3.2.x
 ---
 type: specs.openrewrite.org/v1beta/recipe
 name: org.openrewrite.java.migrate.jakarta.UpdateEclipseLinkDependencies
