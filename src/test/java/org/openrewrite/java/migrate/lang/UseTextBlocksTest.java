@@ -191,6 +191,56 @@ class UseTextBlocksTest implements RewriteTest {
     }
 
     @Test
+    void preserveLeadingSpaceOnEveryLine() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              class Test {
+                  String where = " WHERE a = 1" +
+                                 " AND b = 2";
+              }
+              """,
+            """
+              class Test {
+                  String where = \"""
+                                  WHERE a = 1\\
+                                  AND b = 2\\
+                                 \""";
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void preserveLeadingSpaceAroundBlankLine() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              class Test {
+                  String indented = "\\n" +
+                                    "  a\\n" +
+                                    "\\n" +
+                                    "  b";
+              }
+              """,
+            """
+              class Test {
+                  String indented = \"""
+
+                                      a
+
+                                      b\\
+                                    \""";
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void preserveTrailingWhiteSpaces2() {
         rewriteRun(
           //language=java

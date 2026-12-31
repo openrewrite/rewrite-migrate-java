@@ -199,6 +199,7 @@ public class UseTextBlocks extends Recipe {
                 if (endsWithTrailingSpace) {
                     content = content.substring(0, content.length() - 1) + "\\s";
                 }
+                boolean everyLineStartsWithWhitespace = everyLineStartsWithWhitespace(content.replace(passPhrase, "\n"));
                 // Indent content and the closing delimiter without adding whitespace to empty lines.
                 content = content.replaceAll("\n(?!\n)", "\n" + indentation);
                 // handle line continuations
@@ -209,8 +210,9 @@ public class UseTextBlocks extends Recipe {
 
                 // add last line to ensure the closing delimiter is in a new line to manage indentation & remove the
                 // need to escape ending quote in the content. A trailing space additionally requires a line
-                // continuation so the closing delimiter does not introduce a spurious newline.
-                if (isEndsWithSpecialCharacters(sb.toString()) || endsWithTrailingSpace) {
+                // continuation so the closing delimiter does not introduce a spurious newline. So does whitespace that
+                // starts every line, which javac strips unless the closing delimiter's line has less of it.
+                if (isEndsWithSpecialCharacters(sb.toString()) || endsWithTrailingSpace || everyLineStartsWithWhitespace) {
                     content = content + "\\\n" + indentation;
                 }
 
@@ -249,6 +251,19 @@ public class UseTextBlocks extends Recipe {
             }
         }
         return false;
+    }
+
+    private static boolean everyLineStartsWithWhitespace(String content) {
+        if (content.isEmpty() || content.endsWith("\n")) {
+            // The closing delimiter is already on a line of its own.
+            return false;
+        }
+        for (String line : content.split("\n")) {
+            if (!line.isEmpty() && !Character.isWhitespace(line.charAt(0))) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static boolean hasOctalEscape(J.Literal literal) {
