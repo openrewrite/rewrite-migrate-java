@@ -26,11 +26,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-import org.openrewrite.DocumentExample;
-import org.openrewrite.ExecutionContext;
-import org.openrewrite.InMemoryExecutionContext;
-import org.openrewrite.Result;
-import org.openrewrite.SourceFile;
+import org.openrewrite.*;
 import org.openrewrite.internal.InMemoryLargeSourceSet;
 import org.openrewrite.java.JavaParser;
 import org.openrewrite.java.marker.JavaProject;
@@ -268,7 +264,7 @@ class ConvertPackageHtmlToPackageInfoTest implements RewriteTest {
               """
           ),
           java(
-            null,
+            doesNotExist(),
             """
               /**
                * Matches src/*&#47;java in C:\\u005cusers, "\\u005cu00e9" and {@code \\u005cu00e9}, but not \\\\users.
@@ -462,9 +458,9 @@ class ConvertPackageHtmlToPackageInfoTest implements RewriteTest {
     void sourcePackageNamedResources() {
         rewriteRun(
           java("package acme.resources; class Messages {}", spec -> spec.path("src/acme/resources/Messages.java")),
-          html("<html><body>Messages.</body></html>", null, spec -> spec.path("src/acme/resources/package.html")),
+          html("<html><body>Messages.</body></html>", doesNotExist(), spec -> spec.path("src/acme/resources/package.html")),
           java(
-            null,
+            doesNotExist(),
             """
               /**
                * Messages.
@@ -538,11 +534,11 @@ class ConvertPackageHtmlToPackageInfoTest implements RewriteTest {
           ),
           html(
             "<html><body>Café.</body></html>",
-            null,
+            doesNotExist(),
             spec -> spec.path(PACKAGE_HTML).mapBeforeRecipe(page -> page.withCharset(WINDOWS_1252))
           ),
           java(
-            null,
+            doesNotExist(),
             """
               /**
                * Café.
@@ -575,7 +571,7 @@ class ConvertPackageHtmlToPackageInfoTest implements RewriteTest {
           ),
           converted("<html><body>Café \\→ bar.</body></html>"),
           java(
-            null,
+            doesNotExist(),
             """
               /**
                * Caf\\u00e9 \\u005c\\u2192 bar.
@@ -599,7 +595,7 @@ class ConvertPackageHtmlToPackageInfoTest implements RewriteTest {
               <body>Café.</body>
               </html>
               """,
-            null,
+            doesNotExist(),
             spec -> spec.path(PACKAGE_HTML).mapBeforeRecipe(page -> page.withCharset(WINDOWS_1252))
           ),
           generated(
@@ -620,7 +616,7 @@ class ConvertPackageHtmlToPackageInfoTest implements RewriteTest {
             strings(),
             converted("<html><body>Utilities.</body></html>"),
             java(
-              null,
+              doesNotExist(),
               """
                 /**
                  * Utilities.
