@@ -46,7 +46,7 @@ public class UseLombokSetter extends Recipe {
         return new JavaIsoVisitor<ExecutionContext>() {
             @Override
             public J.@Nullable MethodDeclaration visitMethodDeclaration(J.MethodDeclaration method, ExecutionContext ctx) {
-                if (LombokUtils.isSetter(getCursor())) {
+                if (LombokUtils.isSetter(getCursor()) && LombokUtils.canLombokGenerate(getCursor())) {
                     Expression assignmentVariable = ((J.Assignment) method.getBody().getStatements().get(0)).getVariable();
 					List<J.Annotation> onMethodAnnotations = service(AnnotationService.class).getAllAnnotations(getCursor());
 					if (assignmentVariable instanceof J.FieldAccess &&

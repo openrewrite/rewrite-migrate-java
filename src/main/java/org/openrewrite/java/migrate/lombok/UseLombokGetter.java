@@ -46,7 +46,7 @@ public class UseLombokGetter extends Recipe {
         return new JavaIsoVisitor<ExecutionContext>() {
             @Override
             public J.@Nullable MethodDeclaration visitMethodDeclaration(J.MethodDeclaration method, ExecutionContext ctx) {
-                if (LombokUtils.isGetter(getCursor())) {
+                if (LombokUtils.isGetter(getCursor()) && LombokUtils.canLombokGenerate(getCursor())) {
                     Expression returnExpression = ((J.Return) method.getBody().getStatements().get(0)).getExpression();
 					List<J.Annotation> onMethodAnnotations = service(AnnotationService.class).getAllAnnotations(getCursor());
 					if (returnExpression instanceof J.Identifier &&
