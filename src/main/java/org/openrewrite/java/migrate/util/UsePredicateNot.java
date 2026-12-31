@@ -16,6 +16,9 @@
 package org.openrewrite.java.migrate.util;
 
 import java.time.Duration;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.Set;
 import lombok.Getter;
 import org.openrewrite.Cursor;
 import org.openrewrite.ExecutionContext;
@@ -29,6 +32,7 @@ import org.openrewrite.java.search.UsesJavaVersion;
 import org.openrewrite.java.search.UsesMethod;
 import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
+import org.openrewrite.java.tree.JavaType;
 import org.openrewrite.java.tree.TypeTree;
 import org.openrewrite.java.tree.TypeUtils;
 
@@ -70,8 +74,11 @@ public class UsePredicateNot extends Recipe {
                             if (hasImplicitParameter((J.Lambda) operand) && !hasTargetType(method)) {
                                 return m;
                             }
-                        } else if (!(operand instanceof J.MemberReference) &&
-                                   !TypeUtils.isAssignableTo(PREDICATE_FQN, operand.getType())) {
+                        } else if (operand instanceof J.MemberReference) {
+                            if (isOverloaded((J.MemberReference) operand) && !hasTargetType(method)) {
+                                return m;
+                            }
+                        } else if (!TypeUtils.isAssignableTo(PREDICATE_FQN, operand.getType())) {
                             return m;
                         }
                         maybeAddImport(PREDICATE_FQN);
@@ -84,6 +91,22 @@ public class UsePredicateNot extends Recipe {
                     private boolean hasImplicitParameter(J.Lambda lambda) {
                         return lambda.getParameters().getParameters().stream().anyMatch(p ->
                                 p instanceof J.VariableDeclarations && isInferred((J.VariableDeclarations) p));
+                    }
+
+                    private boolean isOverloaded(J.MemberReference reference) {
+                        JavaType.FullyQualified type = TypeUtils.asFullyQualified(reference.getContaining().getType());
+                        if (type == null) {
+                            return true;
+                        }
+                        // An overridden method is visible once per declaring type, with the same parameters.
+                        Set<String> signatures = new HashSet<>();
+                        for (Iterator<JavaType.Method> it = type.getVisibleMethods(); it.hasNext(); ) {
+                            JavaType.Method candidate = it.next();
+                            if (candidate.getName().equals(reference.getReference().getSimpleName())) {
+                                signatures.add(candidate.getParameterTypes().toString());
+                            }
+                        }
+                        return signatures.size() != 1;
                     }
 
                     // `Predicate.not(s -> ..)` only knows the type of `s` from the type its result has to have.
