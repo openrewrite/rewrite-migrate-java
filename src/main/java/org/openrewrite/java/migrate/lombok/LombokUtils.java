@@ -49,33 +49,9 @@ class LombokUtils {
                 !(method.getBody().getStatements().get(0) instanceof J.Return)) {
             return false;
         }
-        JavaType.FullyQualified declaringType = method.getMethodType().getDeclaringType();
         Expression returnExpression = ((J.Return) method.getBody().getStatements().get(0)).getExpression();
-        if (returnExpression instanceof J.Identifier) {
-            J.Identifier identifier = (J.Identifier) returnExpression;
-            if (identifier.getFieldType() != null && declaringType == identifier.getFieldType().getOwner()) {
-                // Don't replace instance methods accessing static fields
-                if (identifier.getFieldType().hasFlags(Flag.Static)) {
-                    return false;
-                }
-                return hasMatchingTypeAndGetterName(method, identifier.getType(), identifier.getSimpleName());
-            }
-        } else if (returnExpression instanceof J.FieldAccess) {
-            J.FieldAccess fieldAccess = (J.FieldAccess) returnExpression;
-            Expression target = fieldAccess.getTarget();
-            // Only handle "this.field" pattern, not "someObject.field"
-            if (target instanceof J.Identifier && "this".equals(((J.Identifier) target).getSimpleName())) {
-                if (fieldAccess.getName().getFieldType() != null &&
-                        declaringType == fieldAccess.getName().getFieldType().getOwner()) {
-                    // Don't replace instance methods accessing static fields
-                    if (fieldAccess.getName().getFieldType().hasFlags(Flag.Static)) {
-                        return false;
-                    }
-                    return hasMatchingTypeAndGetterName(method, fieldAccess.getType(), fieldAccess.getSimpleName());
-                }
-            }
-        }
-        return false;
+        J.Identifier field = getOwnInstanceField(method, returnExpression);
+        return field != null && hasMatchingTypeAndGetterName(method, returnExpression.getType(), field.getSimpleName());
     }
 
     private static boolean hasMatchingTypeAndGetterName(J.MethodDeclaration method, @Nullable JavaType type, String simpleName) {
@@ -96,7 +72,7 @@ class LombokUtils {
             return false;
         }
         Expression returnExpression = ((J.Return) method.getBody().getStatements().get(0)).getExpression();
-        if (!(returnExpression instanceof J.Identifier) && !(returnExpression instanceof J.FieldAccess)) {
+        if (getOwnInstanceField(method, returnExpression) == null) {
             return false;
         }
         // compiler already guarantees that the returned variable is a subtype of the method type, but we want an exact match
@@ -139,31 +115,8 @@ class LombokUtils {
             return false;
         }
 
-        JavaType.FullyQualified declaringType = method.getMethodType().getDeclaringType();
-        if (variable instanceof J.Identifier) {
-            J.Identifier assignedVar = (J.Identifier) variable;
-            if (hasMatchingSetterMethodName(method, assignedVar.getType(), assignedVar.getSimpleName())) {
-                if (assignedVar.getFieldType() != null && declaringType == assignedVar.getFieldType().getOwner()) {
-                    // Don't replace instance methods accessing static fields
-                    return !assignedVar.getFieldType().hasFlags(Flag.Static);
-                }
-            }
-        } else if (variable instanceof J.FieldAccess) {
-            J.FieldAccess assignedField = (J.FieldAccess) variable;
-            if (hasMatchingSetterMethodName(method, assignedField.getType(), assignedField.getSimpleName())) {
-                Expression target = assignedField.getTarget();
-                // Only handle "this.field" pattern, not "someObject.field"
-                if (target instanceof J.Identifier && "this".equals(((J.Identifier) target).getSimpleName())) {
-                    if (assignedField.getName().getFieldType() != null &&
-                            declaringType == assignedField.getName().getFieldType().getOwner()) {
-                        // Don't replace instance methods accessing static fields
-                        return !assignedField.getName().getFieldType().hasFlags(Flag.Static);
-                    }
-                }
-            }
-        }
-
-        return false;
+        J.Identifier field = getOwnInstanceField(method, variable);
+        return field != null && hasMatchingSetterMethodName(method, variable.getType(), field.getSimpleName());
     }
 
     private static boolean hasMatchingSetterMethodName(J.MethodDeclaration method, @Nullable JavaType type, String simpleName) {
@@ -189,7 +142,7 @@ class LombokUtils {
         }
         J.Assignment assignment = (J.Assignment) method.getBody().getStatements().get(0);
 
-        if (!(assignment.getVariable() instanceof J.FieldAccess) && !(assignment.getVariable() instanceof J.Identifier)) {
+        if (getOwnInstanceField(method, assignment.getVariable()) == null) {
             return false;
         }
 
@@ -208,6 +161,31 @@ class LombokUtils {
             fieldName.substring(2) : fieldName;
         return "set" + StringUtils.capitalize(setterBaseName);
 }
+
+    /**
+     * Returns the field that {@code field} or {@code this.field} refers to, if it is a non-static field
+     * declared by the same class as the method.
+     */
+    private static J.@Nullable Identifier getOwnInstanceField(J.MethodDeclaration method, @Nullable Expression expression) {
+        J.Identifier field;
+        if (expression instanceof J.Identifier) {
+            field = (J.Identifier) expression;
+        } else if (expression instanceof J.FieldAccess && isThis(((J.FieldAccess) expression).getTarget())) {
+            field = ((J.FieldAccess) expression).getName();
+        } else {
+            return null;
+        }
+        // `this` itself is attributed as a variable owned by the class
+        if (method.getMethodType() == null || field.getFieldType() == null || isThis(field)) {
+            return null;
+        }
+        boolean ownField = method.getMethodType().getDeclaringType() == field.getFieldType().getOwner();
+        return ownField && !field.getFieldType().hasFlags(Flag.Static) ? field : null;
+    }
+
+    private static boolean isThis(Expression expression) {
+        return expression instanceof J.Identifier && "this".equals(((J.Identifier) expression).getSimpleName());
+    }
 
     static AccessLevel getAccessLevel(J.MethodDeclaration methodDeclaration) {
         if (methodDeclaration.hasModifier(Public)) {

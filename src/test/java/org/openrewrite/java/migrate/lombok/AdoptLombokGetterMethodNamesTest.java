@@ -519,6 +519,34 @@ class AdoptLombokGetterMethodNamesTest implements RewriteTest {
         );
     }
 
+    @Test
+    void shouldWorkOnGenericClasses() {
+        rewriteRun(// language=java
+          java(
+            """
+              import java.util.List;
+
+              class Box<T> {
+                  T value;
+                  List<T> history;
+                  T open() { return value; }
+                  List<T> previous() { return this.history; }
+              }
+              """,
+            """
+              import java.util.List;
+
+              class Box<T> {
+                  T value;
+                  List<T> history;
+                  T getValue() { return value; }
+                  List<T> getHistory() { return this.history; }
+              }
+              """
+          )
+        );
+    }
+
     @Nested
     class NoChange {
 
@@ -593,6 +621,127 @@ class AdoptLombokGetterMethodNamesTest implements RewriteTest {
                       public long getFoo() {
                           return 8;
                       }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void staticFields() {
+            rewriteRun(// language=java
+              java(
+                """
+                  class A {
+                      static final String VERSION = "1.0";
+                      static int count;
+                      static int limit;
+                      String version() { return VERSION; }
+                      int total() { return this.count; }
+                      int maximum() { return A.limit; }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void enumConstants() {
+            rewriteRun(// language=java
+              java(
+                """
+                  enum Level {
+                      LOW, HIGH;
+                      Level lowest() { return LOW; }
+                  }
+                  class Settings {
+                      Level threshold() { return Level.HIGH; }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void fieldsOfOtherObjects() {
+            rewriteRun(// language=java
+              java(
+                """
+                  class Owner {
+                      String name;
+                  }
+                  class Pet {
+                      int age;
+                      Owner owner;
+                      Pet parent;
+                      String ownerName() { return owner.name; }
+                      int parentAge() { return parent.age; }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void outerClassFields() {
+            rewriteRun(// language=java
+              java(
+                """
+                  class Outer {
+                      int foo;
+                      int bar;
+                      class Inner {
+                          int outerFoo() { return foo; }
+                          int outerBar() { return Outer.this.bar; }
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void inheritedFields() {
+            rewriteRun(// language=java
+              java(
+                """
+                  class Shape {
+                      int width;
+                      int height;
+                      int depth;
+                  }
+                  class Cube extends Shape {
+                      int side() { return width; }
+                      int top() { return this.height; }
+                      int back() { return super.depth; }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void arrayLengthAndClassLiteral() {
+            rewriteRun(// language=java
+              java(
+                """
+                  class A {
+                      int[] items;
+                      int size() { return items.length; }
+                      Class<A> type() { return A.class; }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void returnThis() {
+            rewriteRun(// language=java
+              java(
+                """
+                  class Builder {
+                      Builder self() { return this; }
                   }
                   """
               )
