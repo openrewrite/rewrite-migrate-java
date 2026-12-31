@@ -27,6 +27,7 @@ import org.openrewrite.java.JavaTemplate;
 import org.openrewrite.java.JavaVisitor;
 import org.openrewrite.java.MethodMatcher;
 import org.openrewrite.java.search.UsesMethod;
+import org.openrewrite.java.trait.Scope;
 import org.openrewrite.java.tree.*;
 
 import static java.util.Collections.singleton;
@@ -80,8 +81,16 @@ public class NoGuavaPreconditionsCheckArgumentAndState extends Recipe {
                         maybeRemoveImport("com.google.common.base.Preconditions.checkArgument");
                         maybeRemoveImport("com.google.common.base.Preconditions.checkState");
                         return JavaTemplate.apply("if (" + conditionCode + ") {\n" +
-                                "    throw new " + exception + "(" + messageCode + ");\n" +
+                                "    throw new " + javaLangName(exception) + "(" + messageCode + ");\n" +
                                 "}", getCursor(), mi.getCoordinates().replace(), parameters.toArray());
+                    }
+
+                    /**
+                     * A class or type parameter of the same name that is in scope hides the one of `java.lang`.
+                     */
+                    private String javaLangName(String simpleName) {
+                        return Scope.at(getCursor()).lookup(simpleName, Scope.Namespace.TYPE).isPresent() ?
+                                "java.lang." + simpleName : simpleName;
                     }
                 }
         );
