@@ -92,15 +92,14 @@ public class AddJakartaStandardTagLibraryApi extends Recipe {
                 return buildFile;
             }
         }
-        Set<String> configurations = new LinkedHashSet<>();
-        new GradleDependency.Matcher()
+        Set<String> configurations = new GradleDependency.Matcher()
                 .groupId(IMPLEMENTATION_GROUP_ID)
                 .artifactId(IMPLEMENTATION_ARTIFACT_ID)
                 .asVisitor((GradleDependency dependency, Set<String> names) -> {
                     names.add(dependency.getConfigurationName());
                     return dependency.getTree();
                 })
-                .visit(buildFile, configurations);
+                .reduce(buildFile, new LinkedHashSet<>());
         JavaSourceFile result = buildFile;
         for (String configuration : configurations) {
             result = (JavaSourceFile) new AddDependencyVisitor(API_GROUP_ID, API_ARTIFACT_ID, API_VERSION, null,
