@@ -17,6 +17,7 @@ package org.openrewrite.java.migrate.util;
 
 import java.time.Duration;
 import lombok.Getter;
+import org.openrewrite.Cursor;
 import org.openrewrite.ExecutionContext;
 import org.openrewrite.Preconditions;
 import org.openrewrite.Recipe;
@@ -28,6 +29,7 @@ import org.openrewrite.java.search.UsesJavaVersion;
 import org.openrewrite.java.search.UsesMethod;
 import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
+import org.openrewrite.java.tree.TypeTree;
 import org.openrewrite.java.tree.TypeUtils;
 
 public class UsePredicateNot extends Recipe {
@@ -63,11 +65,47 @@ public class UsePredicateNot extends Recipe {
                         if (!TypeUtils.isAssignableTo(PREDICATE_FQN, cast.getType())) {
                             return m;
                         }
+                        Expression operand = cast.getExpression().unwrap();
+                        if (operand instanceof J.Lambda) {
+                            if (hasImplicitParameter((J.Lambda) operand) && !hasTargetType(method)) {
+                                return m;
+                            }
+                        } else if (!(operand instanceof J.MemberReference) &&
+                                   !TypeUtils.isAssignableTo(PREDICATE_FQN, operand.getType())) {
+                            return m;
+                        }
                         maybeAddImport(PREDICATE_FQN);
                         return JavaTemplate.builder("Predicate.not(#{any()})")
                                 .imports(PREDICATE_FQN)
                                 .build()
                                 .apply(getCursor(), m.getCoordinates().replace(), cast.getExpression());
+                    }
+
+                    private boolean hasImplicitParameter(J.Lambda lambda) {
+                        return lambda.getParameters().getParameters().stream().anyMatch(p ->
+                                p instanceof J.VariableDeclarations && isInferred((J.VariableDeclarations) p));
+                    }
+
+                    // `Predicate.not(s -> ..)` only knows the type of `s` from the type its result has to have.
+                    private boolean hasTargetType(J.MethodInvocation method) {
+                        Cursor parent = getCursor().getParentTreeCursor();
+                        while (parent.getValue() instanceof J.Parentheses) {
+                            parent = parent.getParentTreeCursor();
+                        }
+                        Object value = parent.getValue();
+                        if (value instanceof J.MethodInvocation) {
+                            Expression select = ((J.MethodInvocation) value).getSelect();
+                            return select == null || !select.unwrap().getId().equals(method.getId());
+                        }
+                        if (value instanceof J.VariableDeclarations.NamedVariable) {
+                            return !isInferred(parent.firstEnclosingOrThrow(J.VariableDeclarations.class));
+                        }
+                        return !(value instanceof J.TypeCast);
+                    }
+
+                    private boolean isInferred(J.VariableDeclarations declarations) {
+                        TypeTree type = declarations.getTypeExpression();
+                        return type == null || type instanceof J.Identifier && "var".equals(((J.Identifier) type).getSimpleName());
                     }
                 }
         );

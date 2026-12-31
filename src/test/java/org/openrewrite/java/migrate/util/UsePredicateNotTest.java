@@ -144,6 +144,84 @@ class UsePredicateNotTest implements RewriteTest {
     }
 
     @Test
+    void unchangedWhenLambdaParameterTypeCannotBeInferred() {
+        rewriteRun(
+          //language=java
+          version(
+            java(
+              """
+                import java.util.function.Predicate;
+
+                class A {
+                    Predicate<String> chained(Predicate<String> other) {
+                        return ((Predicate<String>) s -> s.isEmpty()).negate().and(other);
+                    }
+
+                    boolean local() {
+                        var notEmpty = ((Predicate<String>) s -> s.isEmpty()).negate();
+                        return notEmpty.test("");
+                    }
+                }
+                """
+            ),
+            11
+          )
+        );
+    }
+
+    @Test
+    void chainedLambdaWithDeclaredParameterType() {
+        rewriteRun(
+          //language=java
+          version(
+            java(
+              """
+                import java.util.function.Predicate;
+
+                class A {
+                    Predicate<String> chained(Predicate<String> other) {
+                        return ((Predicate<String>) (String s) -> s.isEmpty()).negate().and(other);
+                    }
+                }
+                """,
+              """
+                import java.util.function.Predicate;
+
+                class A {
+                    Predicate<String> chained(Predicate<String> other) {
+                        return Predicate.not((String s) -> s.isEmpty()).and(other);
+                    }
+                }
+                """
+            ),
+            11
+          )
+        );
+    }
+
+    @Test
+    void unchangedWhenCastValueIsNotAPredicate() {
+        rewriteRun(
+          //language=java
+          version(
+            java(
+              """
+                import java.util.function.Predicate;
+
+                class A {
+                    @SuppressWarnings("unchecked")
+                    Predicate<String> not(Object filter) {
+                        return ((Predicate<String>) filter).negate();
+                    }
+                }
+                """
+            ),
+            11
+          )
+        );
+    }
+
+    @Test
     void unchangedOnJava8() {
         rewriteRun(
           //language=java
