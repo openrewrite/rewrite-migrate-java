@@ -106,6 +106,31 @@ class UseVarForGenericMethodInvocationsTest implements RewriteTest {
             );
         }
 
+        @Test
+        void forArgumentInferredFromDeclaredType() {
+            //language=java
+            rewriteRun(
+              version(
+                java(
+                  """
+                    import java.util.List;
+
+                    class A {
+                      interface Source {
+                          <T extends Source> T withPath(String path);
+                      }
+
+                      void m(Source a, Source b) {
+                          List<Source> sources = List.of(a.withPath("a"), b.withPath("b"));
+                      }
+                    }
+                    """
+                ),
+                10
+              )
+            );
+        }
+
         @Nested
         class NotSupportedByOpenRewrite {
             // this is possible because `myList()`s type is fixed to `List<String>` but it is not distinguishable from
