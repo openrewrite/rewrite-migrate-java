@@ -239,6 +239,7 @@ public class JavadocToMarkdownDocComment extends Recipe {
 
     static class JavadocToMarkdownConverter {
         private static final Pattern ESCAPED_HTML_TAG = Pattern.compile("&lt;[A-Za-z/!?]");
+        private static final Pattern NOT_A_LINK_LABEL = Pattern.compile("[\\[\\]\n]");
 
         private final List<List<Object>> lines = new ArrayList<>();
         private List<Object> currentParts = new ArrayList<>();
@@ -427,7 +428,7 @@ public class JavadocToMarkdownDocComment extends Recipe {
          */
         private Javadoc.@Nullable Link toMarkdownLink(Javadoc.@Nullable Reference reference, String ref, String label, String markdown) {
             J tree = reference == null ? null : reference.getTree();
-            if (tree == null || inPre || inCode || label.indexOf('[') >= 0 || label.indexOf(']') >= 0 || !isResolved(tree, ref)) {
+            if (tree == null || inPre || inCode || NOT_A_LINK_LABEL.matcher(label).find() || !isResolved(tree, ref)) {
                 return null;
             }
             if (tree instanceof J.MethodInvocation) {
