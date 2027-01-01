@@ -16,6 +16,7 @@
 package org.openrewrite.java.migrate.lang;
 
 import java.util.*;
+import java.util.concurrent.atomic.AtomicBoolean;
 import javax.lang.model.SourceVersion;
 import lombok.Getter;
 import org.jspecify.annotations.Nullable;
@@ -92,7 +93,7 @@ public class ExtractExplicitConstructorInvocationArguments extends Recipe {
                 List<Expression> declarationArgs = new ArrayList<>();
                 for (int i = 0; i < args.size(); i++) {
                     Expression arg = args.get(i);
-                    if (isInlineSafe(arg)) {
+                    if (isInlineSafe(arg) && !isAssignedByAny(arg, args)) {
                         continue;
                     }
                     JavaType paramType = paramTypes.get(i);
@@ -210,6 +211,44 @@ public class ExtractExplicitConstructorInvocationArguments extends Recipe {
                     return fieldType != null && !(fieldType.getOwner() instanceof JavaType.FullyQualified);
                 }
                 return false;
+            }
+
+            /**
+             * In `super(i, parse(i++))` the first argument must be read before `i` changes.
+             */
+            private boolean isAssignedByAny(Expression arg, List<Expression> args) {
+                if (!(arg instanceof J.Identifier)) {
+                    return false;
+                }
+                String name = ((J.Identifier) arg).getSimpleName();
+                return args.stream().anyMatch(other -> new JavaIsoVisitor<AtomicBoolean>() {
+                    @Override
+                    public J.Assignment visitAssignment(J.Assignment assignment, AtomicBoolean assigned) {
+                        check(assignment.getVariable(), assigned);
+                        return super.visitAssignment(assignment, assigned);
+                    }
+
+                    @Override
+                    public J.AssignmentOperation visitAssignmentOperation(J.AssignmentOperation assignOp, AtomicBoolean assigned) {
+                        check(assignOp.getVariable(), assigned);
+                        return super.visitAssignmentOperation(assignOp, assigned);
+                    }
+
+                    @Override
+                    public J.Unary visitUnary(J.Unary unary, AtomicBoolean assigned) {
+                        if (unary.getOperator().isModifying()) {
+                            check(unary.getExpression(), assigned);
+                        }
+                        return super.visitUnary(unary, assigned);
+                    }
+
+                    private void check(Expression target, AtomicBoolean assigned) {
+                        Expression variable = target.unwrap();
+                        if (variable instanceof J.Identifier && name.equals(((J.Identifier) variable).getSimpleName())) {
+                            assigned.set(true);
+                        }
+                    }
+                }.reduce(other, new AtomicBoolean()).get());
             }
 
             private @Nullable String denotableTypeName(JavaType type) {

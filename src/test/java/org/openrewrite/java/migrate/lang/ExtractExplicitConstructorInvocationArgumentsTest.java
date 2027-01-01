@@ -221,6 +221,41 @@ class ExtractExplicitConstructorInvocationArgumentsTest implements RewriteTest {
     }
 
     @Test
+    void readVariableBeforeLaterArgumentChangesIt() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              class Parent {
+                  Parent(int first, int second, int third) {
+                  }
+              }
+
+              class Child extends Parent {
+                  Child(int i, int j) {
+                      super(i, Math.abs(i++), j);
+                  }
+              }
+              """,
+            """
+              class Parent {
+                  Parent(int first, int second, int third) {
+                  }
+              }
+
+              class Child extends Parent {
+                  Child(int i, int j) {
+                      int first = i;
+                      int second = Math.abs(i++);
+                      super(first, second, j);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void doNotClobberLocalClassConstructorInvocation() {
         rewriteRun(
           //language=java
