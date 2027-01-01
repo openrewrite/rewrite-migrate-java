@@ -159,6 +159,11 @@ public class SwitchCaseAssignmentsToSwitchExpression extends Recipe {
                                 (isLastCaseEmpty.get() && !shouldAddDefaultCase)) {
                             return null;
                         }
+                        // `{1, 2}` is no expression, so the added `default` can't evaluate it
+                        if (shouldAddDefaultCase && originalInitializer instanceof J.NewArray &&
+                                ((J.NewArray) originalInitializer).getTypeExpression() == null) {
+                            return null;
+                        }
                         // The added `default` evaluates the initializer after the selector, which may have changed what it reads
                         if (shouldAddDefaultCase && !(originalInitializer instanceof J.Literal) &&
                                 canHaveSideEffects(originalSwitch.getSelector())) {

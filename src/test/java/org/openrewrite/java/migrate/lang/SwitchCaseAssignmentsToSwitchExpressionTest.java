@@ -819,6 +819,27 @@ class SwitchCaseAssignmentsToSwitchExpressionTest implements RewriteTest {
         }
 
         @Test
+        void notConvertWhenArrayInitializerWouldBecomeTheDefault() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  class Test {
+                      int length(int i) {
+                          int[] x = {1, 2};
+                          switch (i) {
+                              case 1: x = new int[3]; break;
+                              case 2: x = new int[4]; break;
+                          }
+                          return x.length;
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
         void notConvertWhenOriginalVariableAssignmentHasSideEffects() {
             rewriteRun(
               //language=java
