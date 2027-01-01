@@ -26,6 +26,7 @@ import org.openrewrite.internal.ListUtils;
 import org.openrewrite.internal.StringUtils;
 import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.JavaPrinter;
+import org.openrewrite.java.JavaVisitor;
 import org.openrewrite.java.marker.JavaVersion;
 import org.openrewrite.java.marker.LineComment;
 import org.openrewrite.java.marker.Varargs;
@@ -631,8 +632,23 @@ public class JavadocToMarkdownDocComment extends Recipe {
                     currentLine.append(printJRef(tree));
                 }
             }
-            keepTag(start, see, see::withReference, see.getSpaceBeforeTree());
+            Javadoc.See onOneLine = treeRef != null ?
+                    see.withTreeReference(treeRef.withTree(joinLines(treeRef.getTree()))) :
+                    see.withTree(joinLines(see.getTree()));
+            keepTag(start, onOneLine, onOneLine::withReference, see.getSpaceBeforeTree());
             convert(see.getReference());
+        }
+
+        /**
+         * The parameters of a method may be on several lines, with the margin of the Javadoc between them.
+         */
+        private static @Nullable J joinLines(@Nullable J reference) {
+            return new JavaVisitor<Integer>() {
+                @Override
+                public Space visitSpace(@Nullable Space space, Space.Location loc, Integer p) {
+                    return space != null && space.getWhitespace().contains("\n") ? Space.SINGLE_SPACE : super.visitSpace(space, loc, p);
+                }
+            }.visit(reference, 0);
         }
 
         private void convertSince(Javadoc.Since since) {

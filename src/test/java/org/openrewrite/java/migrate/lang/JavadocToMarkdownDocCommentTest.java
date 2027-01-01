@@ -207,6 +207,37 @@ class JavadocToMarkdownDocCommentTest implements RewriteTest {
     }
 
     @Test
+    void seeWithParametersOverTwoLinesStaysInTheComment() {
+        rewriteRun(
+          java(
+            """
+              public class A {
+                  /**
+                   * Does something.
+                   *
+                   * @see A#other(int,
+                   *      java.lang.Object) the other one
+                   */
+                  public void m() {}
+
+                  void other(int i, Object o) {}
+              }
+              """,
+            """
+              public class A {
+                  /// Does something.
+                  ///
+                  /// @see A#other(int, java.lang.Object) the other one
+                  public void m() {}
+
+                  void other(int i, Object o) {}
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void javadocWithParagraph() {
         rewriteRun(
           java(
