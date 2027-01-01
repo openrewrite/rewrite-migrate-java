@@ -17,6 +17,9 @@ package org.openrewrite.java.migrate.lang;
 
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.java.JavaParser;
 import org.openrewrite.test.RecipeSpec;
@@ -236,6 +239,127 @@ class MigrateMainMethodToInstanceMainTest implements RewriteTest {
                   public Application() {}
                   void main() {
                       System.out.println("Hello, World!");
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+      "class, static class Application",
+      "class, record Application()",
+      "interface, class Application",
+      "@interface, class Application"
+    })
+    void migrateMainOfStaticMemberClass(String outer, String nested) {
+        rewriteRun(
+          java(
+            """
+              %s Outer {
+                  %s {
+                      public static void main(String[] args) {
+                          System.out.println("Hello!");
+                      }
+                  }
+              }
+              """.formatted(outer, nested),
+            """
+              %s Outer {
+                  %s {
+                      void main() {
+                          System.out.println("Hello!");
+                      }
+                  }
+              }
+              """.formatted(outer, nested)
+          )
+        );
+    }
+
+    @Test
+    void migrateMainOfRecordWithoutComponents() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              record Application() {
+                  public static void main(String[] args) {
+                      System.out.println("Hello!");
+                  }
+              }
+              """,
+            """
+              record Application() {
+                  void main() {
+                      System.out.println("Hello!");
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void migrateMainOfRecordWithPublicNoArgConstructor() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              record Application(String name) {
+                  public Application() {
+                      this("World");
+                  }
+
+                  public static void main(String[] args) {
+                      System.out.println("Hello!");
+                  }
+              }
+              """,
+            """
+              record Application(String name) {
+                  public Application() {
+                      this("World");
+                  }
+
+                  void main() {
+                      System.out.println("Hello!");
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void migrateMainOfSuperclassAndSubclass() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              class Base {
+                  public static void main(String[] args) {
+                      System.out.println("Base: " + args.length);
+                  }
+              }
+
+              class Application extends Base {
+                  public static void main(String[] args) {
+                      System.out.println("Application: " + args.length);
+                  }
+              }
+              """,
+            """
+              class Base {
+                  void main(String[] args) {
+                      System.out.println("Base: " + args.length);
+                  }
+              }
+
+              class Application extends Base {
+                  void main(String[] args) {
+                      System.out.println("Application: " + args.length);
                   }
               }
               """
@@ -484,6 +608,96 @@ class MigrateMainMethodToInstanceMainTest implements RewriteTest {
                       }
                   }
                   """
+              )
+            );
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {
+          "interface Application {",
+          "abstract class Application {",
+          "enum Application { INSTANCE;",
+          "record Application(String name) {"
+        })
+        void doNotMigrateMainOfTypeThatCannotBeInstantiated(String declaration) {
+            rewriteRun(
+              java(
+                """
+                  %s
+                      public static void main(String[] args) {
+                          System.out.println("Hello!");
+                      }
+                  }
+                  """.formatted(declaration)
+              )
+            );
+        }
+
+        @Test
+        void doNotMigrateMainOfRecordWithCompactConstructor() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  record Application(String name) {
+                      public Application {
+                          name = name.trim();
+                      }
+
+                      public static void main(String[] args) {
+                          System.out.println("Hello!");
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {
+          "class Application",
+          "private static class Application"
+        })
+        void doNotMigrateMainOfInnerOrPrivateMemberClass(String declaration) {
+            rewriteRun(
+              java(
+                """
+                  class Outer {
+                      %s {
+                          public static void main(String[] args) {
+                              System.out.println("Hello!");
+                          }
+                      }
+                  }
+                  """.formatted(declaration)
+              )
+            );
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {
+          "System.out.println(args.length);",
+          "System.out.println();"
+        })
+        void doNotMigrateMainWhenAbstractSuperclassKeepsStaticMain(String statement) {
+            rewriteRun(
+              java(
+                """
+                  abstract class Base {
+                      public static void main(String[] args) {
+                          System.out.println("Base");
+                      }
+                  }
+
+                  class Middle extends Base {
+                  }
+
+                  class Application extends Middle {
+                      public static void main(String[] args) {
+                          %s
+                      }
+                  }
+                  """.formatted(statement)
               )
             );
         }
