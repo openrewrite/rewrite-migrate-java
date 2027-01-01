@@ -16,6 +16,7 @@
 package org.openrewrite.java.migrate.lombok;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
@@ -252,7 +253,48 @@ class LombokUtils {
                 return false;
             }
         }
-        return true;
+        return !addsOverridingAccessor(method, (J.Block) body, arguments);
+    }
+
+    /**
+     * The annotation goes on the whole declaration, so for {@code int foo, bar;} Lombok also generates an accessor of
+     * {@code bar}. That must not override an inherited method.
+     */
+    private static boolean addsOverridingAccessor(J.MethodDeclaration accessor, J.Block classBody, int arguments) {
+        if (accessor.getMethodType() == null) {
+            return false;
+        }
+        for (Statement statement : classBody.getStatements()) {
+            if (!(statement instanceof J.VariableDeclarations) || ((J.VariableDeclarations) statement).getVariables().size() == 1) {
+                continue;
+            }
+            Set<String> names = new HashSet<>();
+            for (J.VariableDeclarations.NamedVariable variable : ((J.VariableDeclarations) statement).getVariables()) {
+                names.add(arguments == 0 ? deriveGetterMethodName(variable.getType(), variable.getSimpleName()) :
+                        deriveSetterMethodName(variable.getType(), variable.getSimpleName()));
+            }
+            if (!names.contains(accessor.getSimpleName())) {
+                continue;
+            }
+            for (Statement declared : classBody.getStatements()) {
+                if (declared instanceof J.MethodDeclaration) {
+                    names.remove(((J.MethodDeclaration) declared).getSimpleName());
+                }
+            }
+            return inheritsMethod(accessor.getMethodType().getDeclaringType(), names, arguments);
+        }
+        return false;
+    }
+
+    private static boolean inheritsMethod(JavaType.FullyQualified type, Set<String> names, int arguments) {
+        List<JavaType.FullyQualified> supertypes = new ArrayList<>(type.getInterfaces());
+        if (type.getSupertype() != null) {
+            supertypes.add(type.getSupertype());
+        }
+        return supertypes.stream().anyMatch(supertype -> supertype.getMethods().stream().anyMatch(inherited ->
+                !inherited.hasFlags(Flag.Private) && names.contains(inherited.getName()) &&
+                        inherited.getParameterTypes().size() == arguments) ||
+                inheritsMethod(supertype, names, arguments));
     }
 
     private static Set<String> accessorNames(J.MethodDeclaration accessor, boolean getter) {

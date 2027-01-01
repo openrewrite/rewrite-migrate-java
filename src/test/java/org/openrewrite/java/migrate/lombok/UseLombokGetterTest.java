@@ -822,4 +822,32 @@ class UseLombokGetterTest implements RewriteTest {
             );
         }
     }
+
+    @Test
+    void keepGetterWhenSharedDeclarationWouldOverrideInheritedMethod() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              interface Named {
+                  default String getName() {
+                      return "default";
+                  }
+              }
+              """
+          ),
+          //language=java
+          java(
+            """
+              class A implements Named {
+                  String id = "id", name = "name";
+
+                  public String getId() {
+                      return id;
+                  }
+              }
+              """
+          )
+        );
+    }
 }
