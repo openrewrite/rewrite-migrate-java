@@ -85,4 +85,22 @@ class StreamFindFirstTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void streamOfThis() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import java.util.*;
+
+              class Foo extends ArrayList<String> {
+                  String first() {
+                      return stream().findFirst().orElseThrow();
+                  }
+              }
+              """
+          )
+        );
+    }
 }
