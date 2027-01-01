@@ -55,6 +55,8 @@ public class MigrateGraalVMResourceConfig extends Recipe {
     }
 
     private static class ResourceConfigVisitor extends JsonIsoVisitor<ExecutionContext> {
+        private static final String PARTIAL_GLOBSTAR =
+                "This pattern would become a glob where `**` is only part of a path segment, which isn't allowed. Convert it by hand.";
 
         @Override
         public Json.Document visitDocument(Json.Document document, ExecutionContext ctx) {
@@ -192,7 +194,11 @@ public class MigrateGraalVMResourceConfig extends Recipe {
                 return new ConvertedEntry(entryObj, false);
             }
 
-            ConversionResult result = convertRegexToGlob(patternValue);
+            // The parser keeps JSON's escapes, so a single backslash arrives as two
+            String regex = patternValue.replace("\\\\", "\\");
+            int moduleEnd = regex.indexOf(':');
+            String module = moduleEnd < 0 ? null : regex.substring(0, moduleEnd);
+            ConversionResult result = convertRegexToGlob(regex.substring(moduleEnd + 1));
 
             if (!result.isSuccessful()) {
                 // Mark the entry for manual review but keep the original pattern
@@ -202,55 +208,23 @@ public class MigrateGraalVMResourceConfig extends Recipe {
                 );
             }
 
-            Json.JsonObject newEntry = entryObj.getPadding().withMembers(
-                    ListUtils.map(entryObj.getPadding().getMembers(), paddedMember -> {
-                        Json member = paddedMember.getElement();
-                        if (member instanceof Json.Member) {
-                            Json.Member m = (Json.Member) member;
-                            if ("pattern".equals(getKeyName(m))) {
-                                return paddedMember.withElement(createGlobMember(m, result.glob));
-                            }
-                        }
-                        return paddedMember;
-                    })
-            );
+            List<Json> newMembers = new ArrayList<>();
+            Json.Member globMember = createMember(patternMember, "glob", result.glob);
+            if (module != null) {
+                newMembers.add(createMember(patternMember, "module", module));
+                globMember = globMember.withPrefix(patternMember.getPrefix().getWhitespace().contains("\n") ?
+                        patternMember.getPrefix() : Space.SINGLE_SPACE);
+            }
+            newMembers.add(globMember);
+            Json.JsonObject newEntry = replaceMember(entryObj, patternMember, newMembers);
             return new ConvertedEntry(newEntry, false);
         }
 
-        private Json.Member createGlobMember(Json.Member patternMember, String globValue) {
-            Json.Literal newKey;
-            if (patternMember.getKey() instanceof Json.Literal) {
-                Json.Literal oldKey = (Json.Literal) patternMember.getKey();
-                String newKeySource = oldKey.getSource().replace("pattern", "glob");
-                newKey = oldKey.withSource(newKeySource).withValue("glob");
-            } else {
-                newKey = new Json.Literal(
-                        Tree.randomId(),
-                        patternMember.getKey().getPrefix(),
-                        Markers.EMPTY,
-                        "\"glob\"",
-                        "glob"
-                );
-            }
-
-            Json.Literal newValue;
-            if (patternMember.getValue() instanceof Json.Literal) {
-                Json.Literal oldValue = (Json.Literal) patternMember.getValue();
-                String newValueSource = "\"" + escapeJsonString(globValue) + "\"";
-                newValue = oldValue.withSource(newValueSource).withValue(globValue);
-            } else {
-                newValue = new Json.Literal(
-                        Tree.randomId(),
-                        patternMember.getValue().getPrefix(),
-                        Markers.EMPTY,
-                        "\"" + escapeJsonString(globValue) + "\"",
-                        globValue
-                );
-            }
-
-            return patternMember
-                    .getPadding().withKey(patternMember.getPadding().getKey().withElement(newKey))
-                    .withValue(newValue);
+        private static Json.Member createMember(Json.Member patternMember, String name, String value) {
+            Json.Literal oldValue = (Json.Literal) patternMember.getValue();
+            return withKey(patternMember, "pattern", name)
+                    .withId(Tree.randomId())
+                    .withValue(oldValue.withSource("\"" + escapeJsonString(value) + "\"").withValue(value));
         }
 
         private static Json.@Nullable Member findMember(Json.JsonObject obj, String keyName) {
@@ -325,112 +299,79 @@ public class MigrateGraalVMResourceConfig extends Recipe {
                 return new ConversionResult(null, "This pattern is empty, so there is no glob to convert it to.");
             }
 
-            String unconvertibleReason = findUnconvertibleConstruct(regex);
-            if (unconvertibleReason != null) {
-                return new ConversionResult(null, unconvertibleReason);
-            }
-
-            String glob = regex;
-
-            // Note: OpenRewrite's JSON parser preserves JSON escape sequences in values,
-            // so "\\." in JSON source appears as "\\\\.properties" in the value (double backslash).
-            // We need to handle this by first normalizing double backslashes.
-
-            // Step 1: Handle escaped dots - temporarily replace with placeholder
-            // The placeholder uses Unicode null chars to avoid collision with actual content
-            // Handle both \\. (JSON escaped) and \. (standard regex) formats
-            glob = glob.replace("\\\\.", "\u0000DOT\u0000");  // JSON escaped: \\.
-            glob = glob.replace("\\.", "\u0000DOT\u0000");    // Standard regex: \.
-
-            // Step 2: Handle [^/]* and [^/]+ (matches any characters except slash on one level) -> *
-            glob = glob.replace("[^/]*", "*");
-            glob = glob.replace("[^/]+", "*");
-
-            // Step 3: Handle .* patterns
-            // The order of these replacements is important!
-
-            // Pattern: .*\.ext (match all files with extension recursively)
-            // ".*\.txt" -> after DOT placeholder: ".*\u0000DOT\u0000txt"
-            // We want: "**/*.txt"
-            // Match .* at start followed by DOT placeholder, replace with **/*
-            glob = glob.replaceAll("^\\.\\*\u0000DOT\u0000", "**/*.");
-
-            // Handle .* at end of string -> **
-            glob = glob.replaceAll("\\.\\*$", "**");
-
-            // Handle /.* in the middle or end -> /**
-            glob = glob.replace("/.*", "/**");
-
-            // Handle remaining .* -> **  (this catches .* in the middle of a path)
-            glob = glob.replace(".*", "**");
-
-            // Step 4: Restore escaped dots
-            glob = glob.replace("\u0000DOT\u0000", ".");
-
-            // Step 5: Remove remaining backslash escapes that aren't needed in glob
-            // In glob, most characters are literal, so we just remove the backslash
-            glob = glob.replace("\\/", "/");
-            glob = glob.replace("\\-", "-");
-            glob = glob.replace("\\_", "_");
-
-            // Step 6: Validate the resulting glob pattern
-            String validationError = validateGlob(glob);
-            if (validationError != null) {
-                return new ConversionResult(null, validationError);
-            }
-
-            return new ConversionResult(glob, null);
-        }
-
-        private static @Nullable String findUnconvertibleConstruct(String pattern) {
-            // Check for character classes (but not [^/] which we handle)
-            if (pattern.matches(".*\\[[^^/].*\\].*") || pattern.matches(".*\\[\\^[^/].*\\].*")) {
-                // Has character class that isn't [^/]
-                if (!pattern.matches(".*\\[\\^/\\][*+].*") && pattern.matches(".*\\[.*\\].*")) {
-                    return "A glob can't express the character class in this pattern. Convert it by hand.";
+            StringBuilder glob = new StringBuilder();
+            for (int i = 0; i < regex.length(); i++) {
+                char c = regex.charAt(i);
+                if (regex.startsWith("\\Q", i)) {
+                    int end = regex.indexOf("\\E", i);
+                    end = end < 0 ? regex.length() : end;
+                    regex.substring(i + 2, end).chars().forEach(literal -> appendLiteral(glob, (char) literal));
+                    i = end + 1;
+                } else if (c == '\\' && i + 1 < regex.length() && !Character.isLetterOrDigit(regex.charAt(i + 1))) {
+                    appendLiteral(glob, regex.charAt(++i));
+                } else if (regex.startsWith("[^/]*", i) || regex.startsWith("[^/]+", i)) {
+                    glob.append('*');
+                    i += 4;
+                } else if (regex.startsWith(".*", i)) {
+                    if (glob.length() > 0 && glob.charAt(glob.length() - 1) != '/') {
+                        return new ConversionResult(null, PARTIAL_GLOBSTAR);
+                    }
+                    glob.append("**");
+                    i++;
+                    if (i + 1 < regex.length() && regex.charAt(i + 1) != '/') {
+                        // `.*\.txt` also matches part of a file name
+                        glob.append("/*");
+                    }
+                } else {
+                    String unconvertibleReason = findUnconvertibleConstruct(regex, i);
+                    if (unconvertibleReason != null) {
+                        return new ConversionResult(null, unconvertibleReason);
+                    }
+                    appendLiteral(glob, c);
                 }
             }
 
-            // Check for alternation groups
-            if (pattern.contains("(") && pattern.contains("|")) {
-                return "A glob can't express the alternatives in this pattern. Write one glob for each of them.";
-            }
+            String validationError = validateGlob(glob.toString());
+            return validationError == null ? new ConversionResult(glob.toString(), null) : new ConversionResult(null, validationError);
+        }
 
-            // Check for quantifiers other than * and +
-            if (pattern.matches(".*\\{\\d+,?\\d*}.*")) {
-                return "A glob can't express a quantifier such as `{2,3}`. Convert this pattern by hand.";
+        private static void appendLiteral(StringBuilder glob, char c) {
+            if ("*?[]{}\\".indexOf(c) >= 0) {
+                glob.append('\\');
             }
+            glob.append(c);
+        }
 
-            // Check for special character classes
-            if (pattern.contains("\\d") || pattern.contains("\\D") ||
-                pattern.contains("\\w") || pattern.contains("\\W") ||
-                pattern.contains("\\s") || pattern.contains("\\S")) {
-                return "A glob can't express a character class such as `\\d`. Convert this pattern by hand.";
+        private static @Nullable String findUnconvertibleConstruct(String regex, int i) {
+            switch (regex.charAt(i)) {
+                case '\\':
+                    return i + 1 < regex.length() && Character.isDigit(regex.charAt(i + 1)) ?
+                            "A glob can't express the backreference in this pattern. Convert it by hand." :
+                            "A glob can't express a character class such as `\\d`. Convert this pattern by hand.";
+                case '[':
+                    return "A glob can't express the character class in this pattern. Convert it by hand.";
+                case '(':
+                    if (regex.startsWith("(?", i) && !regex.startsWith("(?:", i)) {
+                        return "A glob can't express the lookahead or lookbehind in this pattern. Convert it by hand.";
+                    }
+                    return regex.contains("|") ?
+                            "A glob can't express the alternatives in this pattern. Write one glob for each of them." :
+                            "A glob can't express the group in this pattern. Convert it by hand.";
+                case '|':
+                    return "A glob can't express the alternatives in this pattern. Write one glob for each of them.";
+                case '{':
+                    return "A glob can't express a quantifier such as `{2,3}`. Convert this pattern by hand.";
+                case '*':
+                case '+':
+                    return "A glob can't express the repetition marked with `" + regex.charAt(i) + "` in this pattern. Convert it by hand.";
+                case '?':
+                    return "A glob can't express the optional part marked with `?` in this pattern. Convert it by hand.";
+                case '^':
+                case '$':
+                    return "A glob can't express the anchors `^` and `$`. Convert this pattern by hand.";
+                default:
+                    return null;
             }
-
-            // Check for anchors (^ at start, $ at end outside of character class)
-            if (pattern.startsWith("^") || pattern.endsWith("$")) {
-                return "A glob can't express the anchors `^` and `$`. Convert this pattern by hand.";
-            }
-
-            // Check for lookahead/lookbehind
-            if (pattern.contains("(?=") || pattern.contains("(?!") ||
-                pattern.contains("(?<=") || pattern.contains("(?<!")) {
-                return "A glob can't express the lookahead or lookbehind in this pattern. Convert it by hand.";
-            }
-
-            // Check for backreferences
-            if (pattern.matches(".*\\\\\\d+.*")) {
-                return "A glob can't express the backreference in this pattern. Convert it by hand.";
-            }
-
-            // Check for ? quantifier (zero or one)
-            // But be careful not to match \? which is an escaped literal
-            if (pattern.matches(".*[^\\\\]\\?.*") || pattern.startsWith("?")) {
-                return "A glob can't express the optional part marked with `?` in this pattern. Convert it by hand.";
-            }
-
-            return null;
         }
 
         private static @Nullable String validateGlob(String glob) {
@@ -450,12 +391,14 @@ public class MigrateGraalVMResourceConfig extends Recipe {
                 return "This pattern would become a glob with an empty path segment (`//`), which isn't allowed. Convert it by hand.";
             }
 
-            // Check for invalid globstar usage
+            if (glob.contains("**/**")) {
+                return "This pattern would become a glob with two `**` in a row, which isn't allowed. Convert it by hand.";
+            }
+
             // Globstar (**) must be the entire path segment
-            if (glob.matches(".*\\*\\*[^/].*") || glob.matches(".*[^/]\\*\\*.*")) {
-                // Exception: **/*.ext is valid
-                if (!glob.matches(".*\\*\\*/.*") && !glob.matches(".*/\\*\\*$") && !"**".equals(glob)) {
-                    return "This pattern would become a glob where `**` is only part of a path segment, which isn't allowed. Convert it by hand.";
+            for (String segment : glob.split("/")) {
+                if (segment.contains("**") && !"**".equals(segment)) {
+                    return PARTIAL_GLOBSTAR;
                 }
             }
 

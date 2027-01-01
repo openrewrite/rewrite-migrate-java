@@ -16,10 +16,14 @@
 package org.openrewrite.java.migrate;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.openrewrite.json.Assertions.json;
 
 class MigrateGraalVMResourceConfigTest implements RewriteTest {
@@ -366,6 +370,78 @@ class MigrateGraalVMResourceConfigTest implements RewriteTest {
                 "resources": [
                   {"pattern": "a/.*"}
                 ]
+              }
+              """,
+            spec -> spec.path("resource-config.json")
+          )
+        );
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = ' ', value = {
+      "\\\\Qapp/data.txt\\\\E app/data.txt",
+      "\\\\Qa{b}.txt\\\\E a\\\\{b\\\\}.txt",
+      "app/.*\\\\.txt app/**/*.txt",
+      ".*-dev\\\\.yml **/*-dev.yml",
+      "cost\\\\$\\\\+1 cost$+1",
+      ".*/a **/a",
+      "a/.*/b a/**/b",
+      "[^/]+ *"
+    })
+    void convertPattern(String pattern, String glob) {
+        rewriteRun(
+          json(
+            "{\"resources\": {\"includes\": [{\"pattern\": \"" + pattern + "\"}]}}",
+            "{\"globs\": [{\"glob\": \"" + glob + "\"}]}",
+            spec -> spec.path("resource-config.json")
+          )
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+      "a+", "a*", "app/.+", "(abc)", "app/a.*", ".*/.*", "a[0-9]", "a\\\\d", "a|b", "x{2}", "^a", "a?"
+    })
+    void markPatternWithoutGlob(String pattern) {
+        rewriteRun(
+          json(
+            "{\"resources\": {\"includes\": [{\"pattern\": \"" + pattern + "\"}]}}",
+            spec -> spec.path("resource-config.json")
+              .after(actual -> assertThat(actual)
+                .contains("{\"pattern\": \"" + pattern + "\"}", "by hand.")
+                .doesNotContain("glob\"")
+                .actual())
+          )
+        );
+    }
+
+    @Test
+    void moduleOfPattern() {
+        rewriteRun(
+          json(
+            """
+              {
+                "resources": {
+                  "includes": [
+                    {"pattern": "java.logging:\\\\Qsun/util/a.properties\\\\E"},
+                    {
+                      "condition": {"typeReachable": "a.B"},
+                      "pattern": "lib:data/.*"
+                    }
+                  ]
+                }
+              }
+              """,
+            """
+              {
+                "globs": [
+                    {"module": "java.logging", "glob": "sun/util/a.properties"},
+                    {
+                      "condition": {"typeReachable": "a.B"},
+                      "module": "lib",
+                      "glob": "data/**"
+                    }
+                  ]
               }
               """,
             spec -> spec.path("resource-config.json")
