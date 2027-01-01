@@ -145,6 +145,16 @@ recipeList:
       annotationType: org.jetbrains.annotations.*ull*
   # Not moving JetBrains annotations to array brackets; they target TYPE_USE,
   # so `@Nullable X[]` (element nullable) already differs from `X @Nullable[]` (array nullable).
+  # JSpecify annotations have no attributes
+  - org.openrewrite.java.RemoveAnnotationAttribute:
+      annotationType: org.jetbrains.annotations.Nullable
+      attributeName: value
+  - org.openrewrite.java.RemoveAnnotationAttribute:
+      annotationType: org.jetbrains.annotations.NotNull
+      attributeName: value
+  - org.openrewrite.java.RemoveAnnotationAttribute:
+      annotationType: org.jetbrains.annotations.NotNull
+      attributeName: exception
   - org.openrewrite.java.ChangeType:
       oldFullyQualifiedTypeName: org.jetbrains.annotations.Nullable
       newFullyQualifiedTypeName: org.jspecify.annotations.Nullable
@@ -235,6 +245,13 @@ recipeList:
       annotationType: io.micronaut.core.annotation.*ull*
   # Not moving Micronaut annotations to array brackets; they target TYPE_USE,
   # so `@Nullable X[]` (element nullable) already differs from `X @Nullable[]` (array nullable).
+  # JSpecify annotations have no attributes
+  - org.openrewrite.java.RemoveAnnotationAttribute:
+      annotationType: io.micronaut.core.annotation.Nullable
+      attributeName: inherited
+  - org.openrewrite.java.RemoveAnnotationAttribute:
+      annotationType: io.micronaut.core.annotation.NonNull
+      attributeName: inherited
   - org.openrewrite.java.ChangeType:
       oldFullyQualifiedTypeName: io.micronaut.core.annotation.Nullable
       newFullyQualifiedTypeName: org.jspecify.annotations.Nullable

@@ -459,6 +459,74 @@ class JSpecifyBestPracticesTest implements RewriteTest {
     }
 
     @Test
+    void attributesOfJetbrainsAnnotations() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import org.jetbrains.annotations.NotNull;
+              import org.jetbrains.annotations.Nullable;
+
+              class Foo {
+                  @NotNull("must be set")
+                  String name = "";
+
+                  @NotNull(value = "result", exception = IllegalStateException.class)
+                  public String bar(@Nullable("unknown") String a, @NotNull(exception = NullPointerException.class) String b) {
+                      return b;
+                  }
+              }
+              """,
+            """
+              import org.jspecify.annotations.NonNull;
+              import org.jspecify.annotations.Nullable;
+
+              class Foo {
+                  @NonNull
+                  String name = "";
+
+                  @NonNull
+                  public String bar(@Nullable String a, @NonNull String b) {
+                      return b;
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void attributesOfMicronautAnnotations() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import io.micronaut.core.annotation.NonNull;
+              import io.micronaut.core.annotation.Nullable;
+
+              class Foo {
+                  @NonNull(inherited = true)
+                  public String bar(@Nullable(inherited = true) String a) {
+                      return "";
+                  }
+              }
+              """,
+            """
+              import org.jspecify.annotations.NonNull;
+              import org.jspecify.annotations.Nullable;
+
+              class Foo {
+                  @NonNull
+                  public String bar(@Nullable String a) {
+                      return "";
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void migrateFromJetbrainsAnnotationsToJspecify() {
         rewriteRun(
           mavenProject("foo",
