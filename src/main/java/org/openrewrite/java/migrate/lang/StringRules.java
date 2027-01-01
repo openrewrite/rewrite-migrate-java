@@ -18,7 +18,10 @@ package org.openrewrite.java.migrate.lang;
 import com.google.errorprone.refaster.Refaster;
 import com.google.errorprone.refaster.annotation.AfterTemplate;
 import com.google.errorprone.refaster.annotation.BeforeTemplate;
+import org.openrewrite.java.template.Matcher;
+import org.openrewrite.java.template.Matches;
 import org.openrewrite.java.template.RecipeDescriptor;
+import org.openrewrite.java.tree.Expression;
 
 @RecipeDescriptor(
         name = "A collection of `String` rules",
@@ -71,6 +74,34 @@ public class StringRules {
         @AfterTemplate
         public int indexOf(String string, char test) {
             return string.indexOf(test);
+        }
+    }
+
+    /**
+     * @deprecated {@code equalsIgnoreCase} gives other answers than comparing converted text, and the recipe can't see
+     * from the code whether it would. It is kept so that compositions that name it still load, and changes nothing.
+     */
+    @Deprecated
+    @RecipeDescriptor(
+            name = "Replace lower and upper case `String` comparisons with `String.equalsIgnoreCase(String)`",
+            description = "Deprecated, and makes no changes. `a.equalsIgnoreCase(b)` differs from `a.toUpperCase().equals(b.toUpperCase())` and " +
+                          "`a.toLowerCase().equals(b.toLowerCase())` for `ß`, for `İ`, in the Turkish locale and for `null`.")
+    public static class UseEqualsIgnoreCase {
+        @BeforeTemplate
+        public boolean before(@Matches(Nothing.class) String string, String test) {
+            return string.toUpperCase().equals(test.toUpperCase());
+        }
+
+        @AfterTemplate
+        public boolean after(String string, String test) {
+            return string.equalsIgnoreCase(test);
+        }
+    }
+
+    public static class Nothing implements Matcher<Expression> {
+        @Override
+        public boolean matches(Expression expr) {
+            return false;
         }
     }
 }

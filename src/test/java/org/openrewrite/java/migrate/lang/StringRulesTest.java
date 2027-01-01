@@ -100,4 +100,31 @@ class StringRulesTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void useEqualsIgnoreCaseStillLoadsByName() {
+        rewriteRun(
+          spec -> spec.recipeFromYaml(
+            """
+              type: specs.openrewrite.org/v1beta/recipe
+              name: com.acme.StringCleanup
+              displayName: String cleanup
+              description: Names the deprecated recipe.
+              recipeList:
+                - org.openrewrite.java.migrate.lang.StringRulesRecipes$UseEqualsIgnoreCaseRecipe
+              """,
+            "com.acme.StringCleanup"
+          ),
+          //language=java
+          java(
+            """
+              class Test {
+                  boolean same(String a, String b) {
+                      return a.toUpperCase().equals(b.toUpperCase());
+                  }
+              }
+              """
+          )
+        );
+    }
 }
