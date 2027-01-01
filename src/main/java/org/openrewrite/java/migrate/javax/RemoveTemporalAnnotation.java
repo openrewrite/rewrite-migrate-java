@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate.javax;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
@@ -27,7 +28,6 @@ import org.openrewrite.Recipe;
 import org.openrewrite.TreeVisitor;
 import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.RemoveAnnotation;
-import org.openrewrite.java.search.FindAnnotations;
 import org.openrewrite.java.search.UsesType;
 import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
@@ -40,6 +40,7 @@ import static java.util.stream.Collectors.toSet;
 @EqualsAndHashCode(callSuper = false)
 @Value
 public class RemoveTemporalAnnotation extends Recipe {
+    private static final String TEMPORAL = "javax.persistence.Temporal";
     private static final String JAVA_SQL_TIMESTAMP = "java.sql.Timestamp";
     private static final String JAVA_SQL_TIME = "java.sql.Time";
     private static final String JAVA_SQL_DATE = "java.sql.Date";
@@ -67,7 +68,7 @@ public class RemoveTemporalAnnotation extends Recipe {
     public TreeVisitor<?, ExecutionContext> getVisitor() {
         return Preconditions.check(
                 Preconditions.and(
-                        new UsesType<>("javax.persistence.Temporal", true),
+                        new UsesType<>(TEMPORAL, true),
                         Preconditions.or(
                                 new UsesType<>(JAVA_SQL_DATE, true),
                                 new UsesType<>(JAVA_SQL_TIME, true),
@@ -77,29 +78,41 @@ public class RemoveTemporalAnnotation extends Recipe {
                 new JavaIsoVisitor<ExecutionContext>() {
                     @Override
                     public J.VariableDeclarations visitVariableDeclarations(J.VariableDeclarations multiVariable, ExecutionContext ctx) {
-                        String varClass = multiVariable.getType().toString();
-                        Set<J.Annotation> temporalAnnos = FindAnnotations.find(multiVariable, "javax.persistence.Temporal");
-                        if (temporalAnnos.isEmpty() || !JAVA_SQL_DATE_TIME_TYPES.contains(varClass)) {
-                            return multiVariable;
-                        }
+                        return isUnsupported(multiVariable.getLeadingAnnotations(), multiVariable.getType()) ?
+                                removeTemporal(multiVariable, ctx) : multiVariable;
+                    }
 
-                        String temporalType = getTemporalType(temporalAnnos.iterator().next());
-                        if (temporalType == null) {
-                            return multiVariable;
-                        }
+                    @Override
+                    public J.MethodDeclaration visitMethodDeclaration(J.MethodDeclaration method, ExecutionContext ctx) {
+                        J.MethodDeclaration m = super.visitMethodDeclaration(method, ctx);
+                        return m.getReturnTypeExpression() != null &&
+                               isUnsupported(m.getLeadingAnnotations(), m.getReturnTypeExpression().getType()) ?
+                                removeTemporal(m, ctx) : m;
+                    }
 
-                        if (DO_NOT_REMOVE.get(temporalType).equals(varClass)) {
-                            return multiVariable;
-                        }
-
+                    private <T extends J> T removeTemporal(T attribute, ExecutionContext ctx) {
                         // RemoveAnnotation's visitor runs on this declaration only,
                         // so its own import removal never reaches the compilation unit.
-                        maybeRemoveImport("javax.persistence.Temporal");
+                        maybeRemoveImport(TEMPORAL);
                         maybeRemoveImport("javax.persistence.TemporalType");
-                        return (J.VariableDeclarations) new RemoveAnnotation("javax.persistence.Temporal").getVisitor().visit(multiVariable, ctx, getCursor().getParentOrThrow());
+                        //noinspection unchecked
+                        return (T) new RemoveAnnotation(TEMPORAL).getVisitor().visitNonNull(attribute, ctx, getCursor().getParentOrThrow());
                     }
                 }
         );
+    }
+
+    private static boolean isUnsupported(List<J.Annotation> annotations, @Nullable JavaType type) {
+        if (type == null || !JAVA_SQL_DATE_TIME_TYPES.contains(type.toString())) {
+            return false;
+        }
+        for (J.Annotation annotation : annotations) {
+            if (TypeUtils.isOfClassType(annotation.getType(), TEMPORAL)) {
+                String temporalType = getTemporalType(annotation);
+                return temporalType != null && !DO_NOT_REMOVE.get(temporalType).equals(type.toString());
+            }
+        }
+        return false;
     }
 
     private static @Nullable String getTemporalType(J.Annotation temporal) {

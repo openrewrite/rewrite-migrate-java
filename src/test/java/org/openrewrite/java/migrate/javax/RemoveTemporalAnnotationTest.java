@@ -180,4 +180,72 @@ class RemoveTemporalAnnotationTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void getters() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import javax.persistence.Entity;
+              import javax.persistence.Id;
+              import javax.persistence.Temporal;
+              import javax.persistence.TemporalType;
+              import java.sql.Date;
+              import java.sql.Timestamp;
+
+              @Entity
+              public class Event {
+                  private int id;
+                  private Date day;
+                  private Timestamp created;
+
+                  @Id
+                  public int getId() {
+                      return id;
+                  }
+
+                  @Temporal(TemporalType.DATE)
+                  public Date getDay() {
+                      return day;
+                  }
+
+                  @Temporal(TemporalType.DATE)
+                  public Timestamp getCreated() {
+                      return created;
+                  }
+              }
+              """,
+            """
+              import javax.persistence.Entity;
+              import javax.persistence.Id;
+              import javax.persistence.Temporal;
+              import javax.persistence.TemporalType;
+              import java.sql.Date;
+              import java.sql.Timestamp;
+
+              @Entity
+              public class Event {
+                  private int id;
+                  private Date day;
+                  private Timestamp created;
+
+                  @Id
+                  public int getId() {
+                      return id;
+                  }
+
+                  public Date getDay() {
+                      return day;
+                  }
+
+                  @Temporal(TemporalType.DATE)
+                  public Timestamp getCreated() {
+                      return created;
+                  }
+              }
+              """
+          )
+        );
+    }
 }
