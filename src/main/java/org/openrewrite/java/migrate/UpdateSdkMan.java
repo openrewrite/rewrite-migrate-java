@@ -54,7 +54,7 @@ public class UpdateSdkMan extends Recipe {
      */
     private static final Pattern DISTRIBUTION = Pattern.compile("(?:[.-](?<variant>fx|crac))?(?:\\+[^-]*)?(?<vendor>-.*)");
 
-    private static final Pattern JAVA_VERSION = Pattern.compile("java=(.*?)([.a-z]*-.*)");
+    private static final Pattern JAVA_VERSION = Pattern.compile("(?m)^(\\s*java\\s*=\\s*)([^\\s#]*?)([.a-z]*-[^\\s#]*)");
 
     @Option(displayName = "Java version",
             description = "The Java version to update to. Use `latest.patch` to upgrade to the latest version within the current major version.",
@@ -99,13 +99,13 @@ public class UpdateSdkMan extends Recipe {
                 if (matcher.find()) {
                     String ver;
                     if ("latest.patch".equalsIgnoreCase(newVersion)) {
-                        ver = matcher.group(1).split("\\.")[0];
+                        ver = matcher.group(2).split("\\.")[0];
                     } else if (newVersion == null) {
-                        ver = matcher.group(1);
+                        ver = matcher.group(2);
                     } else {
                         ver = newVersion;
                     }
-                    String dist = newDistribution == null ? matcher.group(2) : "-" + newDistribution;
+                    String dist = newDistribution == null ? matcher.group(3) : "-" + newDistribution;
                     String newBasis = ver + dist;
                     Pattern majorPattern = Pattern.compile("^" + Pattern.quote(ver) + "[.+-].*");
                     String distPattern = distributionPattern(dist);
@@ -115,8 +115,8 @@ public class UpdateSdkMan extends Recipe {
                             .filter(candidate -> releaseComparator.isValid(newBasis, candidate))
                             .max(releaseComparator)
                             .orElse(null);
-                    if (idealCandidate != null && !isRequestedDowngrade(matcher.group(1) + dist, idealCandidate, distPattern)) {
-                        return plainText.withText(matcher.replaceFirst("java=" + idealCandidate));
+                    if (idealCandidate != null && !isRequestedDowngrade(matcher.group(2) + dist, idealCandidate, distPattern)) {
+                        return plainText.withText(matcher.replaceFirst("$1" + Matcher.quoteReplacement(idealCandidate)));
                     }
                 }
                 return sourceFile;

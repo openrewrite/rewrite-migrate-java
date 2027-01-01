@@ -264,6 +264,52 @@ class UpdateSdkManTest implements RewriteTest {
         );
     }
 
+    @Test
+    void commentedVersionStays() {
+        rewriteRun(
+          spec -> spec.recipe(new UpdateSdkMan("17", null)),
+          text(
+            """
+              #java=8.0.442-tem
+              java=11.0.26-tem
+              """,
+            spec -> spec.path(".sdkmanrc")
+              .after(str -> assertThat(str)
+                .startsWith("#java=8.0.442-tem\njava=17.0.")
+                .endsWith("-tem")
+                .actual())
+          )
+        );
+    }
+
+    @Test
+    void commentAfterVersion() {
+        rewriteRun(
+          spec -> spec.recipe(new UpdateSdkMan("17", null)),
+          text(
+            """
+              java=11.0.26-tem # for CI
+              """,
+            spec -> spec.path(".sdkmanrc")
+              .after(str -> assertThat(str).startsWith("java=17.0.").endsWith("-tem # for CI").actual())
+          )
+        );
+    }
+
+    @Test
+    void spacesAroundEqualsSign() {
+        rewriteRun(
+          spec -> spec.recipe(new UpdateSdkMan("17", null)),
+          text(
+            """
+              java = 11.0.26-tem
+              """,
+            spec -> spec.path(".sdkmanrc")
+              .after(str -> assertThat(str).startsWith("java = 17.0.").endsWith("-tem").actual())
+          )
+        );
+    }
+
     @Nested
     class NoChange {
 
