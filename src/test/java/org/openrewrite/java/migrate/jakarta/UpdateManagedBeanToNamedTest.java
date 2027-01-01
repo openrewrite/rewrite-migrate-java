@@ -50,9 +50,11 @@ record UpdateManagedBeanToNamedTest(String pkg) implements RewriteTest {
               }
               """.formatted(pkg),
             """
+              import jakarta.enterprise.context.RequestScoped;
               import jakarta.inject.Named;
 
               @Named
+              @RequestScoped
               public class ApplicationBean2 {
               }
               """
@@ -73,10 +75,70 @@ record UpdateManagedBeanToNamedTest(String pkg) implements RewriteTest {
               }
               """.formatted(pkg),
             """
+              import jakarta.enterprise.context.RequestScoped;
               import jakarta.inject.Named;
 
               @Named("myBean")
+              @RequestScoped
               public class ApplicationBean2 {
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void keepScope() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import %1$s.faces.bean.ManagedBean;
+
+              @ManagedBean
+              @%1$s.faces.bean.SessionScoped
+              public class Cart {
+              }
+              """.formatted(pkg),
+            """
+              import jakarta.inject.Named;
+
+              @Named
+              @%s.faces.bean.SessionScoped
+              public class Cart {
+              }
+              """.formatted(pkg)
+          )
+        );
+    }
+
+    @Test
+    void keepInheritedScope() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import %s.faces.bean.ViewScoped;
+
+              @ViewScoped
+              public class Base {
+              }
+              """.formatted(pkg)
+          ),
+          //language=java
+          java(
+            """
+              import %s.faces.bean.ManagedBean;
+
+              @ManagedBean
+              public class Cart extends Base {
+              }
+              """.formatted(pkg),
+            """
+              import jakarta.inject.Named;
+
+              @Named
+              public class Cart extends Base {
               }
               """
           )
