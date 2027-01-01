@@ -28,6 +28,7 @@ import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.JavaPrinter;
 import org.openrewrite.java.JavadocPrinter;
 import org.openrewrite.java.marker.JavaVersion;
+import org.openrewrite.java.marker.JavadocParameterName;
 import org.openrewrite.java.marker.LineComment;
 import org.openrewrite.java.marker.MarkdownLink;
 import org.openrewrite.java.marker.Varargs;
@@ -431,8 +432,14 @@ public class JavadocToMarkdownDocComment extends Recipe {
             }
             if (tree instanceof J.MethodInvocation) {
                 J.MethodInvocation method = (J.MethodInvocation) tree;
-                tree = method.withArguments(ListUtils.map(method.getArguments(), (i, arg) ->
-                        arg.withPrefix(i == 0 ? Space.EMPTY : Space.SINGLE_SPACE)));
+                // As in printJRef, without the names of the parameters
+                JContainer<Expression> arguments = method.getPadding().getArguments();
+                tree = method.getPadding().withArguments(arguments.getPadding().withElements(
+                        ListUtils.map(arguments.getPadding().getElements(), (i, arg) -> {
+                            Expression type = arg.getElement().withPrefix(i == 0 ? Space.EMPTY : Space.SINGLE_SPACE);
+                            return arg.withAfter(Space.EMPTY).withElement(
+                                    type.withMarkers(type.getMarkers().removeByType(JavadocParameterName.class)));
+                        })));
             }
             Javadoc.Link link = new Javadoc.Link(Tree.randomId(), Markers.EMPTY.add(new MarkdownLink(Tree.randomId())), false,
                     emptyList(), null, new Javadoc.Reference(Tree.randomId(), Markers.EMPTY, tree, emptyList()),

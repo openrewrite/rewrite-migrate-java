@@ -190,7 +190,7 @@ class JavadocToMarkdownDocCommentTest implements RewriteTest {
               import java.util.Map;
               public class A {
                   /**
-                   * See {@link List}, {@linkplain Map#put(Object,Object) how to {@code put}}, {@link #n(int,String)}
+                   * See {@link List}, {@linkplain Map#put(Object,Object) how to {@code put}}, {@link #n(int i,String s)}
                    * and {@link java.util.Map.Entry}.
                    *
                    * @return a {@link List}
