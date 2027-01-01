@@ -819,6 +819,27 @@ class SwitchCaseAssignmentsToSwitchExpressionTest implements RewriteTest {
         }
 
         @Test
+        void notConvertWhenOriginalVariableIsDeclaredWithVar() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  class Test {
+                      long twice(int i) {
+                          var x = 0L;
+                          switch (i) {
+                              case 1: x = 2000000000; break;
+                              default: x = 7; break;
+                          }
+                          return x * 2;
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
         void notConvertWhenOriginalVariableAssignmentHasSideEffects() {
             rewriteRun(
               //language=java

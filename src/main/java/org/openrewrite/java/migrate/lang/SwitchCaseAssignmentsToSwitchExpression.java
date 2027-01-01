@@ -70,6 +70,7 @@ public class SwitchCaseAssignmentsToSwitchExpression extends Recipe {
                             if (index < lastIndex &&
                                     statement instanceof J.VariableDeclarations &&
                                     ((J.VariableDeclarations) statement).getVariables().size() == 1 &&
+                                    !isDeclaredWithVar((J.VariableDeclarations) statement) &&
                                     !canHaveSideEffects(((J.VariableDeclarations) statement).getVariables().get(0).getInitializer()) &&
                                     block.getStatements().get(index + 1) instanceof J.Switch) {
                                 J.VariableDeclarations vd = (J.VariableDeclarations) statement;
@@ -87,6 +88,12 @@ public class SwitchCaseAssignmentsToSwitchExpression extends Recipe {
                             }
                             return statement;
                         }));
+                    }
+
+                    private boolean isDeclaredWithVar(J.VariableDeclarations variable) {
+                        // `var x = 0L;` is a `long`, but `var x = switch (i) { case 1 -> 1; default -> 2; };` is an `int`
+                        return variable.getTypeExpression() != null &&
+                                variable.getTypeExpression().getMarkers().findFirst(JavaVarKeyword.class).isPresent();
                     }
 
                     private J.@Nullable SwitchExpression buildNewSwitchExpression(J.Switch originalSwitch, J.VariableDeclarations.NamedVariable originalVariable) {
