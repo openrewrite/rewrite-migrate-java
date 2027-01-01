@@ -67,7 +67,7 @@ public class SwitchCaseEnumGuardToLabel extends Recipe {
                 if (type instanceof JavaType.Class && ((JavaType.Class) type).getKind() == JavaType.FullyQualified.Kind.Enum) {
                     Expression guardedEnum = getGuardedEnum(visitedCase, label);
                     if (guardedEnum != null) {
-                        JavaVisitor<ExecutionContext> toEnumValue = enumReferencesToEnumValue(label.getSimpleName(), guardedEnum);
+                        JavaVisitor<ExecutionContext> toEnumValue = enumReferencesToEnumValue(label.getVariableType(), guardedEnum);
                         J modifiedBody = toEnumValue.visit(visitedCase.getBody(), ctx);
                         maybeRemoveImport(((JavaType.Class) type).getFullyQualifiedName());
                         return visitedCase.withGuard(null)
@@ -125,7 +125,7 @@ public class SwitchCaseEnumGuardToLabel extends Recipe {
                 return field != null && field.hasFlags(Flag.Enum);
             }
 
-            private JavaVisitor<ExecutionContext> enumReferencesToEnumValue(String name, Expression enumReference) {
+            private JavaVisitor<ExecutionContext> enumReferencesToEnumValue(JavaType.@Nullable Variable variable, Expression enumReference) {
                 return new JavaVisitor<ExecutionContext>() {
                     @Override
                     public J visitFieldAccess(J.FieldAccess fieldAccess, ExecutionContext ctx) {
@@ -136,7 +136,7 @@ public class SwitchCaseEnumGuardToLabel extends Recipe {
                     @Override
                     public J visitIdentifier(J.Identifier ident, ExecutionContext ctx) {
                         J.Identifier identifier = (J.Identifier) super.visitIdentifier(ident, ctx);
-                        if (identifier.getSimpleName().equals(name) && TypeUtils.isOfType(identifier.getType(), enumReference.getType())) {
+                        if (variable != null && TypeUtils.isOfType(variable, identifier.getFieldType())) {
                             return enumReference.withPrefix(identifier.getPrefix());
                         }
                         return identifier;

@@ -263,4 +263,57 @@ class SwitchCaseEnumGuardToLabelTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void otherVariableOfTheSameName() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              class Test {
+                  enum Suit { CLUBS, HEARTS }
+
+                  String name(Suit card) {
+                      return switch (card) {
+                          case Suit s when s == Suit.HEARTS -> {
+                              Object other = new Object() {
+                                  final Suit s = Suit.CLUBS;
+
+                                  @Override
+                                  public String toString() {
+                                      return this.s.name();
+                                  }
+                              };
+                              yield s.name() + other;
+                          }
+                          case Suit s -> "";
+                      };
+                  }
+              }
+              """,
+            """
+              class Test {
+                  enum Suit { CLUBS, HEARTS }
+
+                  String name(Suit card) {
+                      return switch (card) {
+                          case Suit.HEARTS -> {
+                              Object other = new Object() {
+                                  final Suit s = Suit.CLUBS;
+
+                                  @Override
+                                  public String toString() {
+                                      return this.s.name();
+                                  }
+                              };
+                              yield Suit.HEARTS.name() + other;
+                          }
+                          case Suit s -> "";
+                      };
+                  }
+              }
+              """
+          )
+        );
+    }
 }
