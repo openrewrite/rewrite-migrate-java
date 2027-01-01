@@ -156,9 +156,7 @@ tags:
 preconditions:
   - org.openrewrite.Singleton
 recipeList:
-  - org.openrewrite.java.ChangeMethodName:
-      methodPattern: javax.security.auth.Subject getSubject()
-      newMethodName: current
+  - org.openrewrite.java.migrate.SubjectGetSubjectToCurrent
   - org.openrewrite.java.ChangeMethodName:
       methodPattern: javax.security.auth.Subject doAs()
       newMethodName: callAs
