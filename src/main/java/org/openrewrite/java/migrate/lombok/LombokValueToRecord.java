@@ -36,6 +36,7 @@ import org.openrewrite.java.tree.*;
 
 import static java.util.Collections.emptyList;
 import static java.util.Collections.singleton;
+import static java.util.Collections.singletonList;
 import static java.util.stream.Collectors.joining;
 import static java.util.stream.Collectors.toList;
 
@@ -44,6 +45,8 @@ import static java.util.stream.Collectors.toList;
 public class LombokValueToRecord extends ScanningRecipe<Map<String, Set<String>>> {
 
     private static final AnnotationMatcher LOMBOK_VALUE_MATCHER = new AnnotationMatcher("@lombok.Value()");
+    private static final Set<String> ILLEGAL_COMPONENT_NAMES = new HashSet<>(Arrays.asList(
+            "clone", "finalize", "getClass", "hashCode", "notify", "notifyAll", "toString", "wait"));
     private static final AnnotationMatcher LOMBOK_BUILDER_MATCHER = new AnnotationMatcher("@lombok.Builder()");
 
     @Option(displayName = "Add a `toString()` implementation matching Lombok",
@@ -109,6 +112,7 @@ public class LombokValueToRecord extends ScanningRecipe<Map<String, Set<String>>
             return J.ClassDeclaration.Kind.Type.Record != classDeclaration.getKind() &&
                    hasMatchingAnnotations(classDeclaration) &&
                    !hasGenericTypeParameter(classDeclaration) &&
+                   classDeclaration.getExtends() == null &&
                    classDeclaration.getBody().getStatements().stream().allMatch(this::isRecordCompatibleField) &&
                    !hasIncompatibleModifier(classDeclaration);
         }
@@ -192,10 +196,24 @@ public class LombokValueToRecord extends ScanningRecipe<Map<String, Set<String>>
             if (variableDeclarations.getModifiers().stream().anyMatch(modifier -> modifier.getType() == J.Modifier.Type.Static)) {
                 return false;
             }
+            // Lombok leaves transient fields out of `equals` and `hashCode`
+            if (variableDeclarations.hasModifier(J.Modifier.Type.Transient)) {
+                return false;
+            }
             if (!service(AnnotationService.class).getAllAnnotations(new Cursor(getCursor().getParentOrThrow(), variableDeclarations)).isEmpty()) {
                 return false;
             }
-            return true;
+            return variableDeclarations.getVariables().stream().allMatch(ScannerVisitor::isRecordCompatibleVariable);
+        }
+
+        /**
+         * Lombok compares the elements of an array, and a record compares the array itself. The getter of a field like
+         * {@code URL} does not tell whether the field starts with an upper case letter.
+         */
+        private static boolean isRecordCompatibleVariable(J.VariableDeclarations.NamedVariable variable) {
+            return !(variable.getType() instanceof JavaType.Array) &&
+                   !ILLEGAL_COMPONENT_NAMES.contains(variable.getSimpleName()) &&
+                   !Character.isUpperCase(variable.getSimpleName().charAt(0));
         }
 
         private boolean hasMemberVariableAssignments(List<J.VariableDeclarations> memberVariables) {
@@ -301,10 +319,11 @@ public class LombokValueToRecord extends ScanningRecipe<Map<String, Set<String>>
         private static List<Statement> mapToConstructorArguments(List<J.VariableDeclarations> memberVariables) {
             return memberVariables
                     .stream()
-                    .map(it -> it
+                    .flatMap(it -> it.getVariables().stream().map(variable -> it
+                            .withId(variable == it.getVariables().get(0) ? it.getId() : Tree.randomId())
                             .withModifiers(emptyList())
-                            .withVariables(it.getVariables())
-                    )
+                            .withVariables(singletonList(variable.withPrefix(it.getVariables().get(0).getPrefix())))
+                    ))
                     .map(Statement.class::cast)
                     .collect(toList());
         }
