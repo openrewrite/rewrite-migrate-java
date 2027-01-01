@@ -25,6 +25,7 @@ import org.openrewrite.Option;
 import org.openrewrite.Recipe;
 import org.openrewrite.TreeVisitor;
 import org.openrewrite.internal.ListUtils;
+import org.openrewrite.maven.AddPropertyVisitor;
 import org.openrewrite.maven.MavenIsoVisitor;
 import org.openrewrite.xml.ChangeTagValueVisitor;
 import org.openrewrite.xml.tree.Content;
@@ -50,11 +51,22 @@ public class AddSurefireFailsafeArgLine extends Recipe {
             "The `@{argLine}` [late property reference](https://maven.apache.org/surefire/maven-surefire-plugin/faq.html) is prepended " +
             "so that an agent injected by another plugin during the build, such as the JaCoCo coverage agent from " +
             "`jacoco-maven-plugin:prepare-agent`, is preserved rather than overwritten. It is not added when the existing " +
-            "`argLine` already references the `argLine` property.";
+            "`argLine` already references the `argLine` property. A build without that property gets an empty one, " +
+            "as the tests would not start otherwise.";
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
         return new MavenIsoVisitor<ExecutionContext>() {
+            @Override
+            public Xml.Document visitDocument(Xml.Document document, ExecutionContext ctx) {
+                Xml.Document d = super.visitDocument(document, ctx);
+                // Without such a property Surefire passes the text `@{argLine}` to the JVM, which then does not start.
+                // An inherited value is left alone, as an empty one here would hide it.
+                return getCursor().pollMessage(ADDED_REFERENCE) != null &&
+                       !getResolutionResult().getPom().getProperties().containsKey("argLine") ?
+                        (Xml.Document) new AddPropertyVisitor("argLine", "", true).visitNonNull(d, ctx) : d;
+            }
+
             @Override
             public Xml.Tag visitTag(Xml.Tag tag, ExecutionContext ctx) {
                 Xml.Tag t = super.visitTag(tag, ctx);
@@ -83,6 +95,9 @@ public class AddSurefireFailsafeArgLine extends Recipe {
                         if (merged.equals( existingValue )) {
                             return t;
                         }
+                        if (!existingValue.contains( ARG_LINE_REFERENCE ) && merged.contains( ARG_LINE_REFERENCE )) {
+                            getCursor().putMessageOnFirstEnclosing( Xml.Document.class, ADDED_REFERENCE, true );
+                        }
                         // Update argLine value in-place to preserve formatting
                         return withText( t, argLineTag.get(), merged, ctx );
                     }
@@ -100,6 +115,9 @@ public class AddSurefireFailsafeArgLine extends Recipe {
             // A freshly created argLine: prepend the `@{argLine}` reference unless one is already present.
             private Xml.Tag newArgLine(ExecutionContext ctx) {
                 String value = argLine.contains("{argLine}") ? argLine : ARG_LINE_REFERENCE + " " + argLine;
+                if (value.contains( ARG_LINE_REFERENCE )) {
+                    getCursor().putMessageOnFirstEnclosing( Xml.Document.class, ADDED_REFERENCE, true );
+                }
                 Xml.Tag tag = Xml.Tag.build( "<argLine/>" );
                 return withText( tag, tag, value, ctx );
             }
@@ -116,6 +134,7 @@ public class AddSurefireFailsafeArgLine extends Recipe {
         };
     }
 
+    private static final String ADDED_REFERENCE = "addedArgLineReference";
     private static final Pattern ARG_PATTERN = Pattern.compile("(--add-opens\\s+\\S+|-\\S+(?:\\s+(?!-)\\S+)*)");
 
     /**
@@ -123,7 +142,8 @@ public class AddSurefireFailsafeArgLine extends Recipe {
      * {@code -javaagent} injected into the {@code argLine} property by an earlier plugin in the build (most notably
      * the JaCoCo coverage agent set by {@code jacoco-maven-plugin:prepare-agent}) is preserved instead of overwritten.
      * Unlike {@code ${argLine}}, the {@code @{...}} form is resolved when Surefire executes rather than at POM
-     * interpolation, so it picks up the value set during the build and resolves to an empty string when unset.
+     * interpolation, so it picks up the value set during the build. It needs the property to exist, so an empty one
+     * is added to a build without it.
      */
     static final String ARG_LINE_REFERENCE = "@{argLine}";
 
