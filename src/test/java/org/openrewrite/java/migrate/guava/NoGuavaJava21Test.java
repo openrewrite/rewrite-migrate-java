@@ -89,6 +89,83 @@ class NoGuavaJava21Test implements RewriteTest {
     }
 
     @Test
+    void clampKeepsTheResultType() {
+        rewriteRun(
+          version(
+            //language=java
+            java(
+              """
+                import com.google.common.primitives.Doubles;
+                import com.google.common.primitives.Floats;
+                import com.google.common.primitives.Longs;
+
+                class Test {
+                    long nanos(long seconds) {
+                        return Longs.constrainToRange(seconds, 0, 3600) * 1_000_000_000;
+                    }
+
+                    Object boxed(long x, int a, short b) {
+                        return Longs.constrainToRange(x, a + 1, b);
+                    }
+
+                    long hexadecimal(long x, Integer max) {
+                        return Longs.constrainToRange(x, 0xFFFFFFFF, max);
+                    }
+
+                    long oneLongBound(long x, int min) {
+                        return Longs.constrainToRange(x, min, 100L);
+                    }
+
+                    double half(int percent) {
+                        return Doubles.constrainToRange(percent, 0, 100) / 8;
+                    }
+
+                    Object boxedFloat(long x) {
+                        return Floats.constrainToRange(x, 0, 100);
+                    }
+
+                    Object unchanged(double x, Float y) {
+                        return Doubles.constrainToRange(x, 0, 1) + Floats.constrainToRange(y, 0, 1);
+                    }
+                }
+                """,
+              """
+                class Test {
+                    long nanos(long seconds) {
+                        return Math.clamp(seconds, (long) 0, 3600) * 1_000_000_000;
+                    }
+
+                    Object boxed(long x, int a, short b) {
+                        return Math.clamp(x, (long) (a + 1), b);
+                    }
+
+                    long hexadecimal(long x, Integer max) {
+                        return Math.clamp(x, (long) 0xFFFFFFFF, max);
+                    }
+
+                    long oneLongBound(long x, int min) {
+                        return Math.clamp(x, min, 100L);
+                    }
+
+                    double half(int percent) {
+                        return Math.clamp((double) percent, 0, 100) / 8;
+                    }
+
+                    Object boxedFloat(long x) {
+                        return Math.clamp((float) x, 0, 100);
+                    }
+
+                    Object unchanged(double x, Float y) {
+                        return Math.clamp(x, 0, 1) + Math.clamp(y, 0, 1);
+                    }
+                }
+                """
+            ),
+            21)
+        );
+    }
+
+    @Test
     void preferMathClampForFloats() {
         //language=java
         rewriteRun(

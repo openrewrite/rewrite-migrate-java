@@ -667,6 +667,7 @@ tags:
 preconditions:
   - org.openrewrite.Singleton
 recipeList:
+  - org.openrewrite.java.migrate.guava.KeepResultTypeOfConstrainToRange
   - org.openrewrite.java.ChangeMethodName:
       methodPattern: com.google.common.primitives.Doubles constrainToRange(..)
       newMethodName: clamp
