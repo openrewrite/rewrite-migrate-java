@@ -155,4 +155,83 @@ class SwitchCaseEnumGuardToLabelTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void noChangeForVariables() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              class Test {
+                  enum Suit { CLUBS, DIAMONDS, HEARTS, SPADES }
+
+                  static final Suit TRUMP = Suit.HEARTS;
+                  Suit favorite;
+
+                  int score(Suit card, Suit lead, Test other) {
+                      return switch (card) {
+                          case Suit s when s == lead -> 4;
+                          case Suit s when TRUMP.equals(s) -> 3;
+                          case Suit s when s == other.favorite -> 2;
+                          case Suit s -> 1;
+                      };
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void otherVariableOfTheSameName() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              class Test {
+                  enum Suit { CLUBS, HEARTS }
+
+                  String name(Suit card) {
+                      return switch (card) {
+                          case Suit s when s == Suit.HEARTS -> {
+                              Object other = new Object() {
+                                  final Suit s = Suit.CLUBS;
+
+                                  @Override
+                                  public String toString() {
+                                      return this.s.name();
+                                  }
+                              };
+                              yield s.name() + other;
+                          }
+                          case Suit s -> "";
+                      };
+                  }
+              }
+              """,
+            """
+              class Test {
+                  enum Suit { CLUBS, HEARTS }
+
+                  String name(Suit card) {
+                      return switch (card) {
+                          case Suit.HEARTS -> {
+                              Object other = new Object() {
+                                  final Suit s = Suit.CLUBS;
+
+                                  @Override
+                                  public String toString() {
+                                      return this.s.name();
+                                  }
+                              };
+                              yield Suit.HEARTS.name() + other;
+                          }
+                          case Suit s -> "";
+                      };
+                  }
+              }
+              """
+          )
+        );
+    }
 }

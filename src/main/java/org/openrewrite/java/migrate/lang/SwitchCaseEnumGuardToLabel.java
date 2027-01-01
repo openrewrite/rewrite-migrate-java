@@ -26,6 +26,7 @@ import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.JavaVisitor;
 import org.openrewrite.java.search.UsesJavaVersion;
 import org.openrewrite.java.tree.Expression;
+import org.openrewrite.java.tree.Flag;
 import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JavaType;
 import org.openrewrite.java.tree.TypeUtils;
@@ -64,7 +65,7 @@ public class SwitchCaseEnumGuardToLabel extends Recipe {
                 if (type instanceof JavaType.Class && ((JavaType.Class) type).getKind() == JavaType.FullyQualified.Kind.Enum) {
                     Expression guardedEnum = getGuardedEnum(visitedCase, label);
                     if (guardedEnum != null) {
-                        J modifiedBody = enumReferencesToEnumValue(label.getSimpleName(), guardedEnum)
+                        J modifiedBody = enumReferencesToEnumValue(label.getVariableType(), guardedEnum)
                                 .visit(visitedCase.getBody(), ctx);
                         maybeRemoveImport(((JavaType.Class) type).getFullyQualifiedName());
                         return visitedCase.withGuard(null)
@@ -106,21 +107,30 @@ public class SwitchCaseEnumGuardToLabel extends Recipe {
                         equalTo = binaryGuard.getRight();
                     }
                 }
-                if ((select instanceof J.FieldAccess || select instanceof J.Identifier) && equalTo instanceof J.Identifier && label.getName().getSimpleName().equals(((J.Identifier) equalTo).getSimpleName())) {
+                if (isEnumConstant(select) && equalTo instanceof J.Identifier && label.getName().getSimpleName().equals(((J.Identifier) equalTo).getSimpleName())) {
                     return select;
                 }
-                if ((equalTo instanceof J.FieldAccess || equalTo instanceof J.Identifier) && select instanceof J.Identifier && label.getName().getSimpleName().equals(((J.Identifier) select).getSimpleName())) {
+                if (isEnumConstant(equalTo) && select instanceof J.Identifier && label.getName().getSimpleName().equals(((J.Identifier) select).getSimpleName())) {
                     return equalTo;
                 }
                 return null;
             }
 
-            private JavaVisitor<ExecutionContext> enumReferencesToEnumValue(String name, Expression enumReference) {
+            /**
+             * A case label can't be a variable, not even a constant that refers to an enum value.
+             */
+            private boolean isEnumConstant(@Nullable Expression expression) {
+                J.Identifier name = expression instanceof J.FieldAccess ? ((J.FieldAccess) expression).getName() :
+                        expression instanceof J.Identifier ? (J.Identifier) expression : null;
+                return name != null && name.getFieldType() != null && name.getFieldType().hasFlags(Flag.Enum);
+            }
+
+            private JavaVisitor<ExecutionContext> enumReferencesToEnumValue(JavaType.@Nullable Variable variable, Expression enumReference) {
                 return new JavaVisitor<ExecutionContext>() {
                     @Override
                     public J visitIdentifier(J.Identifier ident, ExecutionContext ctx) {
                         J.Identifier identifier = (J.Identifier) super.visitIdentifier(ident, ctx);
-                        if (identifier.getSimpleName().equals(name) && TypeUtils.isOfType(identifier.getType(), enumReference.getType())) {
+                        if (variable != null && TypeUtils.isOfType(variable, identifier.getFieldType())) {
                             return enumReference.withPrefix(identifier.getPrefix());
                         }
                         return identifier;
