@@ -40,8 +40,8 @@ class RemoveFinalizerFromZipTest implements RewriteTest {
                 """
           import java.util.zip.Inflater;
 
-          class FooInflater extends Inflater {
-              public void test() {
+          final class FooInflater extends Inflater {
+              public void test() throws Throwable {
                   FooInflater obj = new FooInflater();
                   obj.finalize();
               }
@@ -50,8 +50,8 @@ class RemoveFinalizerFromZipTest implements RewriteTest {
                 """
           import java.util.zip.Inflater;
 
-          class FooInflater extends Inflater {
-              public void test() {
+          final class FooInflater extends Inflater {
+              public void test() throws Throwable {
                   FooInflater obj = new FooInflater();
               }
           }
@@ -65,8 +65,8 @@ class RemoveFinalizerFromZipTest implements RewriteTest {
                 """
           import java.util.zip.Inflater;
 
-          class FooBar extends Inflater {
-              public void test() {
+          final class FooBar extends Inflater {
+              public void test() throws Throwable {
                   finalize();
               }
           }
@@ -74,8 +74,8 @@ class RemoveFinalizerFromZipTest implements RewriteTest {
                 """
           import java.util.zip.Inflater;
 
-          class FooBar extends Inflater {
-              public void test() {
+          final class FooBar extends Inflater {
+              public void test() throws Throwable {
               }
           }
           """));
@@ -88,8 +88,8 @@ class RemoveFinalizerFromZipTest implements RewriteTest {
                 """
           import java.util.zip.Inflater;
 
-          class FooBar extends Inflater {
-              public void test() {
+          final class FooBar extends Inflater {
+              public void test() throws Throwable {
                   this.finalize();
               }
           }
@@ -97,8 +97,8 @@ class RemoveFinalizerFromZipTest implements RewriteTest {
                 """
           import java.util.zip.Inflater;
 
-          class FooBar extends Inflater {
-              public void test() {
+          final class FooBar extends Inflater {
+              public void test() throws Throwable {
               }
           }
           """));
@@ -112,7 +112,7 @@ class RemoveFinalizerFromZipTest implements RewriteTest {
           import java.util.zip.Inflater;
 
           class FooBar extends Inflater {
-              public void test() {
+              public void test() throws Throwable {
                   new FooBar().finalize();
               }
           }
@@ -121,7 +121,7 @@ class RemoveFinalizerFromZipTest implements RewriteTest {
           import java.util.zip.Inflater;
 
           class FooBar extends Inflater {
-              public void test() {
+              public void test() throws Throwable {
                   new FooBar();
               }
           }
@@ -135,8 +135,8 @@ class RemoveFinalizerFromZipTest implements RewriteTest {
                 """
           import java.util.zip.Deflater;
 
-          class FooBar extends Deflater {
-              public void test() {
+          final class FooBar extends Deflater {
+              public void test() throws Throwable {
                   FooBar obj = new FooBar();
                   obj.finalize();
               }
@@ -145,8 +145,8 @@ class RemoveFinalizerFromZipTest implements RewriteTest {
                 """
           import java.util.zip.Deflater;
 
-          class FooBar extends Deflater {
-              public void test() {
+          final class FooBar extends Deflater {
+              public void test() throws Throwable {
                   FooBar obj = new FooBar();
               }
           }
@@ -160,11 +160,11 @@ class RemoveFinalizerFromZipTest implements RewriteTest {
                 """
           import java.util.zip.ZipFile;
 
-          class FooBar extends ZipFile {
+          final class FooBar extends ZipFile {
               FooBar(){
                   super("");
               }
-              public void test() {
+              public void test() throws Throwable {
                   FooBar obj = new FooBar();
                   obj.finalize();
               }
@@ -173,12 +173,35 @@ class RemoveFinalizerFromZipTest implements RewriteTest {
                 """
           import java.util.zip.ZipFile;
 
-          class FooBar extends ZipFile {
+          final class FooBar extends ZipFile {
               FooBar(){
                   super("");
               }
-              public void test() {
+              public void test() throws Throwable {
                   FooBar obj = new FooBar();
+              }
+          }
+          """));
+    }
+
+    @Test
+    void removeCallsToSuperFinalize() {
+        //language=java
+        rewriteRun(java(
+                """
+          import java.util.zip.Inflater;
+
+          class FooBar extends Inflater {
+              public void test() throws Throwable {
+                  super.finalize();
+              }
+          }
+          """,
+                """
+          import java.util.zip.Inflater;
+
+          class FooBar extends Inflater {
+              public void test() throws Throwable {
               }
           }
           """));
@@ -186,6 +209,30 @@ class RemoveFinalizerFromZipTest implements RewriteTest {
 
     @Nested
     class NoChange {
+
+        @Test
+        void noChangeWhereSubclassMayOverride() {
+            //language=java
+            rewriteRun(java(
+                    """
+              import java.util.zip.Inflater;
+
+              class Base extends Inflater {
+                  public void test(Base other) throws Throwable {
+                      finalize();
+                      this.finalize();
+                      other.finalize();
+                  }
+              }
+
+              class Sub extends Base {
+                  @Override
+                  protected void finalize() {
+                      System.out.println("finalized");
+                  }
+              }
+              """));
+        }
 
         @Test
         void noChangeWithFinalizeOnObject() {
