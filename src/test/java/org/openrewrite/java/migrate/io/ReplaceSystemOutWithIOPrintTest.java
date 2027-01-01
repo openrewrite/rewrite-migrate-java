@@ -21,6 +21,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledForJreRange;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.ExecutionContext;
 import org.openrewrite.InMemoryExecutionContext;
@@ -651,6 +652,45 @@ class ReplaceSystemOutWithIOPrintTest implements RewriteTest {
                       }
                   }
                   """
+              )
+            );
+        }
+
+        @Test
+        void doesNotReplacePrintingCharArray() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  class Example {
+                      void test(char[] chars) {
+                          System.out.print(chars);
+                          System.out.println("abc".toCharArray());
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {
+          "static class IO {}",
+          "int IO = 1;"
+        })
+        void doesNotReplaceWhereOtherIOHidesIt(String declaration) {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  class Example {
+                      %s
+
+                      void test() {
+                          System.out.println("Hello");
+                      }
+                  }
+                  """.formatted(declaration)
               )
             );
         }
