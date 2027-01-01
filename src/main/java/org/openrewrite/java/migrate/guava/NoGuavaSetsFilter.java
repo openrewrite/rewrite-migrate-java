@@ -17,6 +17,7 @@ package org.openrewrite.java.migrate.guava;
 
 import java.util.Set;
 import lombok.Getter;
+import org.openrewrite.Cursor;
 import org.openrewrite.ExecutionContext;
 import org.openrewrite.Preconditions;
 import org.openrewrite.Recipe;
@@ -29,6 +30,7 @@ import org.openrewrite.java.trait.Scope;
 import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JavaType;
+import org.openrewrite.java.tree.MethodCall;
 import org.openrewrite.java.tree.TypeUtils;
 
 import static java.util.Collections.singleton;
@@ -80,8 +82,11 @@ public class NoGuavaSetsFilter extends Recipe {
                         maybeAddImport("java.util.function.Predicate");
                         maybeAddImport("java.util.stream.Collectors");
 
+                        // As an argument of an overloaded method such as `println`, `javac` can't infer the type from a constructor reference
+                        String supplier = isArgument(getCursor()) ?
+                                "() -> new LinkedHashSet<>()" : "LinkedHashSet::new";
                         // A `LinkedHashSet` keeps the iteration order of the filtered set, sorted or not
-                        return JavaTemplate.builder("#{any(java.util.Collection)}.stream().filter(#{any(java.util.function.Predicate)}).collect(Collectors.toCollection(LinkedHashSet::new))")
+                        return JavaTemplate.builder("#{any(java.util.Collection)}.stream().filter(#{any(java.util.function.Predicate)}).collect(Collectors.toCollection(" + supplier + "))")
                                 .imports("java.util.LinkedHashSet")
                                 .imports("java.util.stream.Collectors")
                                 .build()
@@ -91,6 +96,15 @@ public class NoGuavaSetsFilter extends Recipe {
                                         method.getArguments().get(1));
                     }
                     return super.visitMethodInvocation(method, ctx);
+                }
+
+                private boolean isArgument(Cursor cursor) {
+                    Cursor parent = cursor.getParentTreeCursor();
+                    if (parent.getValue() instanceof J.Parentheses || parent.getValue() instanceof J.Ternary) {
+                        return isArgument(parent);
+                    }
+                    return parent.getValue() instanceof MethodCall &&
+                            ((MethodCall) parent.getValue()).getArguments().contains((Expression) cursor.getValue());
                 }
 
                 /**
