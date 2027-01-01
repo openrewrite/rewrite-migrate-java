@@ -71,7 +71,8 @@ public class SwitchCaseAssignmentsToSwitchExpression extends Recipe {
                                     statement instanceof J.VariableDeclarations &&
                                     ((J.VariableDeclarations) statement).getVariables().size() == 1 &&
                                     !canHaveSideEffects(((J.VariableDeclarations) statement).getVariables().get(0).getInitializer()) &&
-                                    block.getStatements().get(index + 1) instanceof J.Switch) {
+                                    block.getStatements().get(index + 1) instanceof J.Switch &&
+                                    !isReturnedAsAnotherType(block, index + 2, ((J.VariableDeclarations) statement).getVariables().get(0))) {
                                 J.VariableDeclarations vd = (J.VariableDeclarations) statement;
                                 J.Switch nextStatementSwitch = (J.Switch) block.getStatements().get(index + 1);
 
@@ -87,6 +88,26 @@ public class SwitchCaseAssignmentsToSwitchExpression extends Recipe {
                             }
                             return statement;
                         }));
+                    }
+
+                    /**
+                     * `InlineVariable` moves the switch expression into a `return` of the variable. There, each case is converted to
+                     * the type that is returned: in a method that returns an `Object`, the `1` assigned to a `long` is an `Integer`.
+                     * In a lambda, it can also change which overload takes the lambda.
+                     */
+                    private boolean isReturnedAsAnotherType(J.Block block, int index, J.VariableDeclarations.NamedVariable variable) {
+                        if (index >= block.getStatements().size() || !(block.getStatements().get(index) instanceof J.Return)) {
+                            return false;
+                        }
+                        Expression returned = ((J.Return) block.getStatements().get(index)).getExpression();
+                        if (!(returned instanceof J.Identifier) || !SemanticallyEqual.areEqual(returned, variable.getName())) {
+                            return false;
+                        }
+                        Object returnsFrom = getCursor().dropParentUntil(p -> p instanceof J.MethodDeclaration ||
+                                p instanceof J.Lambda || p instanceof SourceFile).getValue();
+                        return !(returnsFrom instanceof J.MethodDeclaration) ||
+                                ((J.MethodDeclaration) returnsFrom).getMethodType() == null ||
+                                !TypeUtils.isOfType(((J.MethodDeclaration) returnsFrom).getMethodType().getReturnType(), variable.getType());
                     }
 
                     private J.@Nullable SwitchExpression buildNewSwitchExpression(J.Switch originalSwitch, J.VariableDeclarations.NamedVariable originalVariable) {

@@ -819,6 +819,59 @@ class SwitchCaseAssignmentsToSwitchExpressionTest implements RewriteTest {
         }
 
         @Test
+        void notConvertWhenVariableIsReturnedAsAnotherType() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  class Test {
+                      Object boxed(int i) {
+                          long x = 0;
+                          switch (i) {
+                              case 1: x = 1; break;
+                              default: x = 2; break;
+                          }
+                          return x;
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void notConvertWhenVariableIsReturnedFromLambda() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import java.util.function.IntSupplier;
+                  import java.util.function.Supplier;
+
+                  class Test {
+                      void take(IntSupplier supplier) {
+                      }
+
+                      void take(Supplier<Integer> supplier) {
+                      }
+
+                      void test(int i) {
+                          take(() -> {
+                              int x = 0;
+                              switch (i) {
+                                  case 1: x = 1; break;
+                                  default: x = 2; break;
+                              }
+                              return x;
+                          });
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
         void notConvertWhenOriginalVariableAssignmentHasSideEffects() {
             rewriteRun(
               //language=java
