@@ -113,8 +113,9 @@ recipeList:
       acceptTransitive: true
   - org.openrewrite.java.migrate.jspecify.RemoveAnnotationFromVoidMethod:
       annotationType: jakarta.annotation.*ull*
-  # Not moving jakarta annotations to array brackets; they target TYPE_USE,
-  # so `@Nullable X[]` (element nullable) already differs from `X @Nullable[]` (array nullable).
+  # Jakarta annotations have no `@Target`, so they can't annotate a type: `@Nullable X[]` is always a nullable array.
+  - org.openrewrite.java.migrate.jspecify.MoveAnnotationToArrayType:
+      annotationType: jakarta.annotation.*ull*
   - org.openrewrite.java.ChangeType:
       oldFullyQualifiedTypeName: jakarta.annotation.Nullable
       newFullyQualifiedTypeName: org.jspecify.annotations.Nullable

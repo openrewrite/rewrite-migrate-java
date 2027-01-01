@@ -368,6 +368,36 @@ class JSpecifyBestPracticesTest implements RewriteTest {
     }
 
     @Test
+    void jakartaAnnotationOnArray() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import jakarta.annotation.Nonnull;
+              import jakarta.annotation.Nullable;
+
+              class Foo {
+                  @Nullable
+                  public String[] bar(@Nonnull byte[] a) {
+                      return null;
+                  }
+              }
+              """,
+            """
+              import org.jspecify.annotations.NonNull;
+              import org.jspecify.annotations.Nullable;
+
+              class Foo {
+                  public String @Nullable[] bar(byte @NonNull[] a) {
+                      return null;
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void migrateFromJakartaAnnotationApiToJspecify() {
         rewriteRun(
           mavenProject("foo",
