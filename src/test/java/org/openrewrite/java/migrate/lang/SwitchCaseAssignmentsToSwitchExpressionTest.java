@@ -819,6 +819,62 @@ class SwitchCaseAssignmentsToSwitchExpressionTest implements RewriteTest {
         }
 
         @Test
+        void notConvertWhenOriginalVariableAssignmentCanThrow() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  class Test {
+                      int field;
+
+                      void division(int i, int n) {
+                          int x = 10 / n;
+                          switch (i) {
+                              default: x = 5; break;
+                          }
+                      }
+
+                      void arrayAccess(int i, int[] values) {
+                          int x = values[3];
+                          switch (i) {
+                              default: x = 5; break;
+                          }
+                      }
+
+                      void cast(int i, Object o) {
+                          String s = (String) o;
+                          switch (i) {
+                              default: s = "hello"; break;
+                          }
+                      }
+
+                      void fieldOfNull(int i, Test o) {
+                          int x = o.field;
+                          switch (i) {
+                              default: x = 5; break;
+                          }
+                      }
+
+                      void lengthOfNull(int i, int[] values) {
+                          int x = values.length;
+                          switch (i) {
+                              default: x = 5; break;
+                          }
+                      }
+
+                      void unboxing(int i, Integer boxed) {
+                          int x = boxed;
+                          switch (i) {
+                              default: x = 5; break;
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
         void notConvertWhenOriginalVariableAssignmentHasSideEffects() {
             rewriteRun(
               //language=java

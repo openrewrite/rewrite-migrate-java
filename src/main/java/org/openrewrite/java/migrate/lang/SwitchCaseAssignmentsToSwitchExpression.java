@@ -71,6 +71,7 @@ public class SwitchCaseAssignmentsToSwitchExpression extends Recipe {
                                     statement instanceof J.VariableDeclarations &&
                                     ((J.VariableDeclarations) statement).getVariables().size() == 1 &&
                                     !canHaveSideEffects(((J.VariableDeclarations) statement).getVariables().get(0).getInitializer()) &&
+                                    !canThrow(((J.VariableDeclarations) statement).getVariables().get(0)) &&
                                     block.getStatements().get(index + 1) instanceof J.Switch) {
                                 J.VariableDeclarations vd = (J.VariableDeclarations) statement;
                                 J.Switch nextStatementSwitch = (J.Switch) block.getStatements().get(index + 1);
@@ -225,6 +226,63 @@ public class SwitchCaseAssignmentsToSwitchExpression extends Recipe {
                                 return super.visitIdentifier(id, found);
                             }
                         }.reduce(expression, new AtomicBoolean()).get();
+                    }
+
+                    /**
+                     * The switch expression replaces the initializer, so an exception that the initializer throws would be lost.
+                     */
+                    private boolean canThrow(J.VariableDeclarations.NamedVariable variable) {
+                        Expression initializer = variable.getInitializer();
+                        if (initializer == null) {
+                            return false;
+                        }
+                        if (variable.getType() instanceof JavaType.Primitive && variable.getType() != JavaType.Primitive.String &&
+                                !(initializer.getType() instanceof JavaType.Primitive)) {
+                            return true; // unboxes a value that may be null
+                        }
+                        return new JavaIsoVisitor<AtomicBoolean>() {
+                            @Override
+                            public J.Lambda visitLambda(J.Lambda lambda, AtomicBoolean found) {
+                                return lambda; // the body doesn't run here
+                            }
+
+                            @Override
+                            public J.ArrayAccess visitArrayAccess(J.ArrayAccess arrayAccess, AtomicBoolean found) {
+                                found.set(true);
+                                return arrayAccess;
+                            }
+
+                            @Override
+                            public J.Binary visitBinary(J.Binary binary, AtomicBoolean found) {
+                                if (binary.getOperator() == J.Binary.Type.Division || binary.getOperator() == J.Binary.Type.Modulo) {
+                                    found.set(true);
+                                    return binary;
+                                }
+                                return super.visitBinary(binary, found);
+                            }
+
+                            @Override
+                            public J.TypeCast visitTypeCast(J.TypeCast typeCast, AtomicBoolean found) {
+                                if (!(typeCast.getType() instanceof JavaType.Primitive)) {
+                                    found.set(true);
+                                    return typeCast;
+                                }
+                                return super.visitTypeCast(typeCast, found);
+                            }
+
+                            @Override
+                            public J.FieldAccess visitFieldAccess(J.FieldAccess fieldAccess, AtomicBoolean found) {
+                                JavaType.Variable field = fieldAccess.getName().getFieldType();
+                                boolean onThis = fieldAccess.getTarget() instanceof J.Identifier &&
+                                        "this".equals(((J.Identifier) fieldAccess.getTarget()).getSimpleName());
+                                if (fieldAccess.getTarget().getType() instanceof JavaType.Array ||
+                                        (field != null && !field.hasFlags(Flag.Static) && !onThis)) {
+                                    found.set(true);
+                                    return fieldAccess;
+                                }
+                                return super.visitFieldAccess(fieldAccess, found);
+                            }
+                        }.reduce(initializer, new AtomicBoolean()).get();
                     }
 
                     private boolean canHaveSideEffects(@Nullable Expression expression) {
