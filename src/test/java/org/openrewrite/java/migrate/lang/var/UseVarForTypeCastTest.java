@@ -300,5 +300,37 @@ class UseVarForTypeCastTest implements RewriteTest {
               )
             );
         }
+
+        @Test
+        void fieldOfAnonymousClass() {
+            rewriteRun(
+              java(
+                """
+                  class A {
+                      Object m(Object obj) {
+                          return new Object() {
+                              final String s = (String) obj;
+                          };
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void dimensionsAfterName() {
+            rewriteRun(
+              java(
+                """
+                  class A {
+                      void m(Object obj) {
+                          String s[] = (String[]) obj;
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }
