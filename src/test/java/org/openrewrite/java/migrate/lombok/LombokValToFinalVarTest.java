@@ -88,6 +88,28 @@ class LombokValToFinalVarTest implements RewriteTest {
     }
 
     @Test
+    void keepValAndVarBeforeJava10() {
+        //language=java
+        rewriteRun(
+          version(
+            java(
+              """
+                import lombok.val;
+                import lombok.var;
+                class A {
+                    void bar() {
+                        val foo = "foo";
+                        var other = "other";
+                    }
+                }
+                """
+            ),
+            8
+          )
+        );
+    }
+
+    @Test
     void removeValInsideNestedLambda() {
         //language=java
         rewriteRun(

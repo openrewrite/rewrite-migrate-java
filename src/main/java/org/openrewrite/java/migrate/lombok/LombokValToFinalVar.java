@@ -22,6 +22,7 @@ import org.openrewrite.*;
 import org.openrewrite.internal.ListUtils;
 import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.search.MaybeUsesImport;
+import org.openrewrite.java.search.UsesJavaVersion;
 import org.openrewrite.java.search.UsesType;
 import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.Space;
@@ -55,7 +56,8 @@ public class LombokValToFinalVar extends Recipe {
                 new UsesType<>(LOMBOK_VAL, false),
                 // The parser does not recognize `var` as coming from Lombok, which happens to align with what we want
                 new MaybeUsesImport<>(LOMBOK_VAR));
-        return Preconditions.check(check, new LombokValToFinalVarVisitor());
+        // `var` is a type only since Java 10
+        return Preconditions.check(Preconditions.and(new UsesJavaVersion<>(10), check), new LombokValToFinalVarVisitor());
     }
 
     private static class LombokValToFinalVarVisitor extends JavaIsoVisitor<ExecutionContext> {
