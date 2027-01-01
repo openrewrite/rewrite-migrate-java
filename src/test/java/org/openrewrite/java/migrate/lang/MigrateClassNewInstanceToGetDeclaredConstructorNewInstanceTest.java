@@ -16,6 +16,8 @@
 package org.openrewrite.java.migrate.lang;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
@@ -174,6 +176,37 @@ class MigrateClassNewInstanceToGetDeclaredConstructorNewInstanceTest implements 
                   }
               }
               """
+          )
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+      // The `throws` of the method doesn't cover a lambda
+      "Factory f = () -> type.newInstance();",
+      "Factory f = () -> { return type.newInstance(); };",
+      // The `catch` doesn't cover `finally`
+      "Factory f = () -> { try { return 1; } catch (Exception e) { return 2; } finally { type.newInstance(); } };",
+      // These are for exceptions of the constructor, and for a class without a constructor that fits
+      "try { type.newInstance(); } catch (IllegalStateException e) { }",
+      "try { type.newInstance(); } catch (RuntimeException e) { } catch (Exception e) { }",
+      "try { type.newInstance(); } catch (InstantiationException e) { }"
+    })
+    void doesNotChangeWhereNewExceptionsEndUpElsewhere(String statement) {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              class Test {
+                  interface Factory {
+                      Object create() throws InstantiationException, IllegalAccessException;
+                  }
+
+                  void test(Class<?> type) throws Exception {
+                      %s
+                  }
+              }
+              """.formatted(statement)
           )
         );
     }
