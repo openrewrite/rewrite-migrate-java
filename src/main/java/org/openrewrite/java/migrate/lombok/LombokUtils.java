@@ -139,10 +139,20 @@ class LombokUtils {
         }
 
         // Check there's no up/down cast between parameter and field
-        J.VariableDeclarations.NamedVariable param = ((J.VariableDeclarations) method.getParameters().get(0)).getVariables().get(0);
+        J.VariableDeclarations parameter = (J.VariableDeclarations) method.getParameters().get(0);
+        J.VariableDeclarations.NamedVariable param = parameter.getVariables().get(0);
         J.Assignment assignment = (J.Assignment) method.getBody().getStatements().get(0);
         Expression variable = assignment.getVariable();
         if (param.getType() != variable.getType() || !isReferenceTo(assignment.getAssignment(), param)) {
+            return false;
+        }
+
+        // A generated setter has no varargs, and takes the annotations of its parameter from the field
+        J.ClassDeclaration classDecl = cursor.firstEnclosing(J.ClassDeclaration.class);
+        JavaType.Variable field = variable instanceof J.FieldAccess ? ((J.FieldAccess) variable).getName().getFieldType() :
+                variable instanceof J.Identifier ? ((J.Identifier) variable).getFieldType() : null;
+        if (method.getMethodType().hasFlags(Flag.Varargs) ||
+                classDecl != null && !hasParameterAnnotationsOfLombok(parameter, annotationsOf(field, classDecl))) {
             return false;
         }
 
@@ -357,7 +367,7 @@ class LombokUtils {
             }
             J.VariableDeclarations paramDecl = (J.VariableDeclarations) params.get(i);
             J.VariableDeclarations.NamedVariable param = paramDecl.getVariables().get(0);
-            if (!hasParameterAnnotationsOfLombok(paramDecl, annotationsOf(expectedField, classDecl))) {
+            if (!hasParameterAnnotationsOfLombok(paramDecl, annotationsOf(expectedField.getName().getFieldType(), classDecl))) {
                 return false;
             }
             if (!TypeUtils.isOfType(param.getType(), expectedField.getType())) {
@@ -381,9 +391,10 @@ class LombokUtils {
         return true;
     }
 
-    private static List<J.Annotation> annotationsOf(J.VariableDeclarations.NamedVariable field, J.ClassDeclaration classDecl) {
+    private static List<J.Annotation> annotationsOf(JavaType.@Nullable Variable field, J.ClassDeclaration classDecl) {
         for (Statement statement : classDecl.getBody().getStatements()) {
-            if (statement instanceof J.VariableDeclarations && ((J.VariableDeclarations) statement).getVariables().contains(field)) {
+            if (statement instanceof J.VariableDeclarations && ((J.VariableDeclarations) statement).getVariables().stream()
+                    .anyMatch(variable -> variable.getName().getFieldType() == field)) {
                 return ((J.VariableDeclarations) statement).getLeadingAnnotations();
             }
         }
