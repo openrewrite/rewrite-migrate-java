@@ -66,4 +66,42 @@ class NoMapsAndSetsWithExpectedSizeTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void keepsTypeArguments() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import com.google.common.collect.Maps;
+              import com.google.common.collect.Sets;
+
+              class A {
+                  void method() {
+                      var a = Maps.<String, Integer>newHashMapWithExpectedSize(1);
+                      var b = Maps.<String, Integer>newLinkedHashMapWithExpectedSize(1);
+                      var c = Sets.<String>newHashSetWithExpectedSize(1);
+                      var d = Sets.<String>newLinkedHashSetWithExpectedSize(1);
+                  }
+              }
+              """,
+            """
+              import java.util.HashMap;
+              import java.util.HashSet;
+              import java.util.LinkedHashMap;
+              import java.util.LinkedHashSet;
+
+              class A {
+                  void method() {
+                      var a = HashMap.<String, Integer>newHashMap(1);
+                      var b = LinkedHashMap.<String, Integer>newLinkedHashMap(1);
+                      var c = HashSet.<String>newHashSet(1);
+                      var d = LinkedHashSet.<String>newLinkedHashSet(1);
+                  }
+              }
+              """,
+            spec -> spec.markers(javaVersion(21))
+          )
+        );
+    }
 }
