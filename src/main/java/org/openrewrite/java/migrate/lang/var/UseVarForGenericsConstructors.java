@@ -88,6 +88,10 @@ public class UseVarForGenericsConstructors extends Recipe {
                     !typeArgumentsMatch(leftTypes, initializer == null ? null : initializer.getType())) {
                 return vd;
             }
+            if (rightTypes.isEmpty() && !leftTypes.isEmpty() && initializer instanceof J.NewClass &&
+                    DeclarationCheck.typeArgumentsMaySelectAnotherConstructor((J.NewClass) initializer)) {
+                return vd;
+            }
 
             if (vd.getType() instanceof JavaType.FullyQualified) {
                 maybeRemoveImport((JavaType.FullyQualified) vd.getType());

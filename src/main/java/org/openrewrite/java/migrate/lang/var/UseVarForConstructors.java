@@ -64,6 +64,11 @@ public class UseVarForConstructors extends Recipe {
                     return vd;
                 }
 
+                if (writesTypeArguments(vd, (J.NewClass) initializer) &&
+                        DeclarationCheck.typeArgumentsMaySelectAnotherConstructor((J.NewClass) initializer)) {
+                    return vd;
+                }
+
                 if (vd.getType() instanceof JavaType.FullyQualified) {
                     maybeRemoveImport((JavaType.FullyQualified) vd.getType());
                 }
@@ -75,6 +80,10 @@ public class UseVarForConstructors extends Recipe {
 
                 J.VariableDeclarations finalVd = vd;
                 return DeclarationCheck.transformToVar(vd, (J.NewClass nc) -> maybeTransferTypeArguments(finalVd, nc));
+            }
+
+            private boolean writesTypeArguments(J.VariableDeclarations vd, J.NewClass initializer) {
+                return maybeTransferTypeArguments(vd, initializer) != initializer;
             }
 
             private J.NewClass maybeTransferTypeArguments(J.VariableDeclarations vd, J.NewClass initializer) {

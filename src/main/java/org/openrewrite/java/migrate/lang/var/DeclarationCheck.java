@@ -456,6 +456,63 @@ final class DeclarationCheck {
         return false;
     }
 
+    /**
+     * Determine whether writing the type arguments of a diamond could make javac call another constructor.
+     * With {@code H(T t)} and {@code H(CharSequence c)}, {@code new H<>("s")} calls the second one and
+     * {@code new H<String>("s")} the first.
+     *
+     * @param newClass constructor call with a diamond
+     * @return true iff several constructors could take the arguments and one of them has a type parameter of the class
+     */
+    static boolean typeArgumentsMaySelectAnotherConstructor(J.NewClass newClass) {
+        JavaType.Method called = newClass.getConstructorType();
+        if (called == null) {
+            return true;
+        }
+        List<Expression> arguments = newClass.getArguments();
+        int arity = arguments.size() == 1 && arguments.get(0) instanceof J.Empty ? 0 : arguments.size();
+        int candidates = 0;
+        boolean generic = false;
+        for (JavaType.Method constructor : called.getDeclaringType().getMethods()) {
+            if (!constructor.isConstructor() || constructor.getParameterTypes().size() != arity) {
+                continue;
+            }
+            boolean accepts = true;
+            for (int i = 0; i < arity && accepts; i++) {
+                accepts = mayAccept(constructor.getParameterTypes().get(i), arguments.get(i).getType());
+            }
+            if (accepts) {
+                candidates++;
+                generic |= constructor.getParameterTypes().stream().anyMatch(DeclarationCheck::mentionsTypeVariable);
+            }
+        }
+        return candidates > 1 && generic;
+    }
+
+    private static boolean mayAccept(JavaType parameter, @Nullable JavaType argument) {
+        boolean primitive = argument instanceof JavaType.Primitive && argument != JavaType.Primitive.String && argument != JavaType.Primitive.Null;
+        if (parameter instanceof JavaType.FullyQualified) {
+            String name = ((JavaType.FullyQualified) parameter).getFullyQualifiedName();
+            // a primitive argument is boxed, and the boxed types only have supertypes of these packages
+            return primitive ? name.startsWith("java.lang.") || "java.io.Serializable".equals(name) :
+                    !(argument instanceof JavaType.FullyQualified) || TypeUtils.isAssignableTo(name, argument);
+        }
+        if (parameter instanceof JavaType.Primitive && parameter != JavaType.Primitive.String) {
+            return primitive || argument instanceof JavaType.FullyQualified &&
+                    ((JavaType.FullyQualified) argument).getFullyQualifiedName().startsWith("java.lang.");
+        }
+        return true;
+    }
+
+    private static boolean mentionsTypeVariable(JavaType type) {
+        if (type instanceof JavaType.Array) {
+            return mentionsTypeVariable(((JavaType.Array) type).getElemType());
+        }
+        return type instanceof JavaType.GenericTypeVariable ||
+               type instanceof JavaType.Parameterized &&
+               ((JavaType.Parameterized) type).getTypeParameters().stream().anyMatch(DeclarationCheck::mentionsTypeVariable);
+    }
+
     public static J.VariableDeclarations transformToVar(J.VariableDeclarations vd) {
         return transformToVar(vd, it -> it);
     }

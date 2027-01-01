@@ -507,4 +507,55 @@ class UseVarForGenericsConstructorsTest implements RewriteTest {
             );
         }
     }
+
+    @Test
+    void keepDiamondThatCallsAnotherConstructor() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              class Holder<T> {
+                  Holder(T value) {
+                  }
+
+                  Holder(CharSequence text) {
+                  }
+
+                  static void m() {
+                      Holder<String> h = new Holder<>("s");
+                  }
+              }
+              """
+          ),
+          //language=java
+          java(
+            """
+              import java.util.ArrayList;
+              import java.util.HashMap;
+              import java.util.List;
+
+              class JdkCollections {
+                  void m(List<String> strings) {
+                      ArrayList<String> copy = new ArrayList<>(strings);
+                      ArrayList<String> sized = new ArrayList<>(16);
+                      HashMap<String, String> map = new HashMap<>(16);
+                  }
+              }
+              """,
+            """
+              import java.util.ArrayList;
+              import java.util.HashMap;
+              import java.util.List;
+
+              class JdkCollections {
+                  void m(List<String> strings) {
+                      var copy = new ArrayList<String>(strings);
+                      var sized = new ArrayList<String>(16);
+                      var map = new HashMap<String, String>(16);
+                  }
+              }
+              """
+          )
+        );
+    }
 }
