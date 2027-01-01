@@ -55,7 +55,7 @@ public class HasNoJakartaAnnotations extends ScanningRecipe<HasNoJakartaAnnotati
                 if (tree instanceof J) {
                     tree.getMarkers().findFirst(JavaProject.class)
                             .filter(jp -> !acc.projectsWithDependency.contains(jp))
-                            .filter(jp -> !FindAnnotations.find((J) tree, "@jakarta.annotation.*", true).isEmpty())
+                            .filter(jp -> !FindAnnotations.find((J) tree, "@jakarta.annotation..*", true).isEmpty())
                             .ifPresent(jp -> acc.projectsWithDependency.add(jp));
                 }
                 return tree;
