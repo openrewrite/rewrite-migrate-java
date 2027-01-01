@@ -100,6 +100,11 @@ public class UseVarForGenericMethodInvocations extends Recipe {
                 return vd;
             }
 
+            // Nothing but the declared type says what `HashMap.newHashMap(3)` holds, unless a type witness takes its place
+            if (DeclarationCheck.initializedByUnresolvableGenericMethod(invocation) && !takesTypeWitness(invocation, vd)) {
+                return vd;
+            }
+
             if (vd.getType() instanceof JavaType.FullyQualified) {
                 maybeRemoveImport((JavaType.FullyQualified) vd.getType());
             }
@@ -129,7 +134,7 @@ public class UseVarForGenericMethodInvocations extends Recipe {
             }
 
             // Add explicit type parameters when the method is generic and the return type's type parameter matches a type parameter from the declaring class
-            if (mi.getTypeParameters() == null && mi.getMethodType() != null && containsGenericTypeVariable(mi.getMethodType().getReturnType()) && !containsWildcard(leftTypeParams)) {
+            if (DeclarationCheck.initializedByUnresolvableGenericMethod(mi) && takesTypeWitness(mi, vd)) {
                 List<JRightPadded<Expression>> typeParamsList = new ArrayList<>();
                 for (Expression typeParam : leftTypeParams) {
                     typeParamsList.add(JRightPadded.build(typeParam));
@@ -185,6 +190,15 @@ public class UseVarForGenericMethodInvocations extends Recipe {
             return false;
         }
 
+        private static boolean takesTypeWitness(J.MethodInvocation mi, J.VariableDeclarations vd) {
+            if (mi.getTypeParameters() != null || mi.getMethodType() == null || !(vd.getTypeExpression() instanceof J.ParameterizedType)) {
+                return false;
+            }
+            List<Expression> declared = ((J.ParameterizedType) vd.getTypeExpression()).getTypeParameters();
+            return declared != null && !declared.isEmpty() && !containsWildcard(declared) &&
+                    containsGenericTypeVariable(mi.getMethodType().getReturnType());
+        }
+
         private static boolean containsWildcard(List<Expression> typeParams) {
             for (Expression typeParam : typeParams) {
                 if (typeParam instanceof J.Wildcard) {
@@ -194,7 +208,7 @@ public class UseVarForGenericMethodInvocations extends Recipe {
             return false;
         }
 
-        private boolean containsGenericTypeVariable(JavaType type) {
+        private static boolean containsGenericTypeVariable(JavaType type) {
             if (type instanceof JavaType.GenericTypeVariable) {
                 return true;
             }
