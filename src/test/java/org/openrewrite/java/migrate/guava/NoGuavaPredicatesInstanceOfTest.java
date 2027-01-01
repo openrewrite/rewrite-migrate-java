@@ -16,6 +16,9 @@
 package org.openrewrite.java.migrate.guava;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
 import org.openrewrite.java.JavaIsoVisitor;
@@ -75,6 +78,67 @@ class NoGuavaPredicatesInstanceOfTest implements RewriteTest {
                     return memberRef;
                 }
             }.visit(cu, 0))
+          )
+        );
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', textBlock = """
+      first ? String.class : Integer.class | (first ? String.class : Integer.class)
+      (Class<?>) other                     | ((Class<?>) other)
+      other.getClass()                     | other.getClass()
+      """)
+    void parenthesizeClass(String clazz, String expected) {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import com.google.common.base.Predicate;
+              import com.google.common.base.Predicates;
+
+              class Test {
+                  Predicate<Object> test(boolean first, Object other) {
+                      return Predicates.instanceOf(%s);
+                  }
+              }
+              """.formatted(clazz),
+            """
+              import com.google.common.base.Predicate;
+
+              class Test {
+                  Predicate<Object> test(boolean first, Object other) {
+                      return %s::isInstance;
+                  }
+              }
+              """.formatted(expected)
+          )
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+      "boolean b = Predicates.instanceOf(String.class).apply(other);",
+      "var p = Predicates.instanceOf(String.class);",
+      "Object p = Predicates.instanceOf(String.class);",
+      "Objects.requireNonNull(Predicates.instanceOf(String.class)).apply(other);",
+      "Predicate<Object> p = Predicates.instanceOf(null);"
+    })
+    void noChangeWhereMethodReferenceDoesNotCompile(String statement) {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import java.util.Objects;
+
+              import com.google.common.base.Predicate;
+              import com.google.common.base.Predicates;
+
+              class Test {
+                  void test(Object other) {
+                      %s
+                  }
+              }
+              """.formatted(statement)
           )
         );
     }
