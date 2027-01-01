@@ -17,6 +17,8 @@ package org.openrewrite.java.migrate.net;
 
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.Issue;
 import org.openrewrite.test.RecipeSpec;
@@ -454,5 +456,28 @@ class URLConstructorToURICreateTest implements RewriteTest {
               )
             );
         }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+      " https://example.com",
+      "https://example.com ",
+      "\\thttps://example.com"
+    })
+    void doesNotChangeLiteralThatURIRejects(String url) {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import java.net.URL;
+
+              class Test {
+                  void test() throws Exception {
+                      URL url = new URL("%s");
+                  }
+              }
+              """.formatted(url)
+          )
+        );
     }
 }

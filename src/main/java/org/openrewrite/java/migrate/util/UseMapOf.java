@@ -109,6 +109,10 @@ public class UseMapOf extends Recipe {
                                 if (isAssignedToConcreteHashMap()) {
                                     return n;
                                 }
+                                // Skip when `Map.of(..)` can't hold what the braces put into the map
+                                if (DoubleBraceInitialization.arguments(n, getCursor(), MAP_PUT, 2) == null) {
+                                    return n;
+                                }
                                 List<Statement> putStatements = ((J.Block) statement).getStatements();
                                 List<Expression> args = new ArrayList<>();
                                 boolean useEntries = putStatements.size() > 10;
