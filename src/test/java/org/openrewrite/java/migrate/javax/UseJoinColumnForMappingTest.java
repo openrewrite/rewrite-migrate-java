@@ -421,4 +421,62 @@ class UseJoinColumnForMappingTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void getters() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import javax.persistence.Column;
+              import javax.persistence.Entity;
+              import javax.persistence.Id;
+              import javax.persistence.ManyToOne;
+
+              @Entity
+              public class TransactionEntity {
+                  private int id;
+                  private Account account;
+
+                  @Id
+                  @Column(name = "tx", precision = 5)
+                  public int getId() {
+                      return id;
+                  }
+
+                  @ManyToOne
+                  @Column(name = "account", length = 10)
+                  public Account getAccount() {
+                      return account;
+                  }
+              }
+              """,
+            """
+              import javax.persistence.Column;
+              import javax.persistence.Entity;
+              import javax.persistence.Id;
+              import javax.persistence.JoinColumn;
+              import javax.persistence.ManyToOne;
+
+              @Entity
+              public class TransactionEntity {
+                  private int id;
+                  private Account account;
+
+                  @Id
+                  @Column(name = "tx", precision = 5)
+                  public int getId() {
+                      return id;
+                  }
+
+                  @ManyToOne
+                  @JoinColumn(name = "account")
+                  public Account getAccount() {
+                      return account;
+                  }
+              }
+              """
+          )
+        );
+    }
 }

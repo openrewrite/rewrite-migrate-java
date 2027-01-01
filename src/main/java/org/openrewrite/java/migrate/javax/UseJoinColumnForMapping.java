@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate.javax;
 
+import java.util.List;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import org.openrewrite.ExecutionContext;
@@ -24,9 +25,9 @@ import org.openrewrite.TreeVisitor;
 import org.openrewrite.java.ChangeType;
 import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.RemoveAnnotationAttribute;
-import org.openrewrite.java.search.FindAnnotations;
 import org.openrewrite.java.search.UsesType;
 import org.openrewrite.java.tree.J;
+import org.openrewrite.java.tree.TypeUtils;
 
 @EqualsAndHashCode(callSuper = false)
 public class UseJoinColumnForMapping extends Recipe {
@@ -56,21 +57,38 @@ public class UseJoinColumnForMapping extends Recipe {
                 new JavaIsoVisitor<ExecutionContext>() {
                     @Override
                     public J.VariableDeclarations visitVariableDeclarations(J.VariableDeclarations multiVariable, ExecutionContext ctx) {
-                        // Exit if not annotated with @Column and a relationship mapping annotation
-                        if (FindAnnotations.find(multiVariable, COLUMN).isEmpty() ||
-                            (FindAnnotations.find(multiVariable, "javax.persistence.OneToOne").isEmpty() &&
-                                FindAnnotations.find(multiVariable, "javax.persistence.ManyToOne").isEmpty())) {
-                            return multiVariable;
-                        }
+                        return isMappedByColumn(multiVariable.getLeadingAnnotations()) ? useJoinColumn(multiVariable, ctx) : multiVariable;
+                    }
 
-                        // Change @Column to @JoinColumn
+                    @Override
+                    public J.MethodDeclaration visitMethodDeclaration(J.MethodDeclaration method, ExecutionContext ctx) {
+                        J.MethodDeclaration m = super.visitMethodDeclaration(method, ctx);
+                        if (!isMappedByColumn(m.getLeadingAnnotations())) {
+                            return m;
+                        }
+                        // Without the body, so that only the annotations of the getter change
+                        return useJoinColumn(m.withBody(null), ctx).withBody(m.getBody());
+                    }
+
+                    private boolean isMappedByColumn(List<J.Annotation> annotations) {
+                        return has(annotations, COLUMN) &&
+                               (has(annotations, "javax.persistence.OneToOne") || has(annotations, "javax.persistence.ManyToOne"));
+                    }
+
+                    private boolean has(List<J.Annotation> annotations, String type) {
+                        return annotations.stream().anyMatch(annotation -> TypeUtils.isOfClassType(annotation.getType(), type));
+                    }
+
+                    private <T extends J> T useJoinColumn(T attribute, ExecutionContext ctx) {
                         // The javax.persistence.Column attributes length, precision, and scale are not kept.
                         maybeRemoveImport(COLUMN);
                         maybeAddImport(JOIN_COLUMN);
-                        J.VariableDeclarations joinColumn = (J.VariableDeclarations) new ChangeType(COLUMN, JOIN_COLUMN, false).getVisitor().visit(multiVariable, ctx, getCursor().getParentOrThrow());
-                        joinColumn = (J.VariableDeclarations) new RemoveAnnotationAttribute(JOIN_COLUMN, "length").getVisitor().visit(joinColumn, ctx, getCursor().getParentOrThrow());
-                        joinColumn = (J.VariableDeclarations) new RemoveAnnotationAttribute(JOIN_COLUMN, "precision").getVisitor().visit(joinColumn, ctx, getCursor().getParentOrThrow());
-                        return (J.VariableDeclarations) new RemoveAnnotationAttribute(JOIN_COLUMN, "scale").getVisitor().visit(joinColumn, ctx, getCursor().getParentOrThrow());
+                        J joinColumn = new ChangeType(COLUMN, JOIN_COLUMN, false).getVisitor().visitNonNull(attribute, ctx, getCursor().getParentOrThrow());
+                        for (String dropped : new String[]{"length", "precision", "scale"}) {
+                            joinColumn = new RemoveAnnotationAttribute(JOIN_COLUMN, dropped).getVisitor().visitNonNull(joinColumn, ctx, getCursor().getParentOrThrow());
+                        }
+                        //noinspection unchecked
+                        return (T) joinColumn;
                     }
                 }
         );
