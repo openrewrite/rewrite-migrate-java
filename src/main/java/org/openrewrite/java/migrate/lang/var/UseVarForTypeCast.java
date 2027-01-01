@@ -17,7 +17,6 @@ package org.openrewrite.java.migrate.lang.var;
 
 import java.util.List;
 import lombok.Getter;
-import org.jspecify.annotations.Nullable;
 import org.openrewrite.*;
 import org.openrewrite.internal.ListUtils;
 import org.openrewrite.java.JavaIsoVisitor;
@@ -46,38 +45,17 @@ public class UseVarForTypeCast extends Recipe {
             @Override
             public J.VariableDeclarations visitVariableDeclarations(J.VariableDeclarations variableDeclarations, ExecutionContext ctx) {
                 J.VariableDeclarations vd = super.visitVariableDeclarations(variableDeclarations, ctx);
-                if (usesVar(vd)) {
+                if (!DeclarationCheck.isVarApplicable(getCursor(), vd) || !isInsideMethod(getCursor())) {
                     return vd;
                 }
 
-                J.TypeCast typeCast = getSingleTypeCastInitializer(vd);
-                if (typeCast != null && typeCast.getType() != null &&
-                        TypeUtils.isOfType(typeCast.getType(), vd.getType()) &&
-                        isInsideMethod(getCursor())) {
-                    return transformToVar(vd, typeCast);
+                Expression initializer = vd.getVariables().get(0).getInitializer().unwrap();
+                if (initializer instanceof J.TypeCast && initializer.getType() != null &&
+                        TypeUtils.isOfType(initializer.getType(), vd.getType())) {
+                    return transformToVar(vd, (J.TypeCast) initializer);
                 }
 
                 return vd;
-            }
-
-            private boolean usesVar(J.VariableDeclarations vd) {
-                TypeTree typeExpression = vd.getTypeExpression();
-                return typeExpression instanceof J.Identifier &&
-                        "var".equals(((J.Identifier) typeExpression).getSimpleName());
-            }
-
-            private J.@Nullable TypeCast getSingleTypeCastInitializer(J.VariableDeclarations vd) {
-                if (vd.getVariables().size() != 1) {
-                    return null;
-                }
-                Expression initializer = vd.getVariables().get(0).getInitializer();
-                if (initializer != null) {
-                    initializer = initializer.unwrap();
-                    if (initializer instanceof J.TypeCast) {
-                        return (J.TypeCast) initializer;
-                    }
-                }
-                return null;
             }
 
             private boolean isInsideMethod(Cursor cursor) {
