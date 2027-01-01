@@ -16,6 +16,7 @@
 package org.openrewrite.java.migrate;
 
 import java.util.Iterator;
+import java.util.List;
 import java.util.stream.Stream;
 import lombok.EqualsAndHashCode;
 import lombok.Value;
@@ -35,6 +36,7 @@ import org.openrewrite.xml.ChangeTagValueVisitor;
 import org.openrewrite.xml.tree.Xml;
 
 import static java.util.Collections.singletonList;
+import static java.util.stream.Collectors.toList;
 
 @EqualsAndHashCode(callSuper = false)
 @Value
@@ -53,7 +55,7 @@ public class UpgradeKotlinJvmTargetVersion extends Recipe {
     String displayName = "Upgrade Kotlin `jvmTarget` to match the Java version";
 
     String description = "Align the Kotlin `jvmTarget` with the project's Java version so the Kotlin compiler emits " +
-            "bytecode at the same level as `javac`. Covers `kotlin-maven-plugin` `<jvmTarget>` configuration and the " +
+            "bytecode at the same level as `javac`. Covers `kotlin-maven-plugin` `<jvmTarget>` configuration, the `kotlin.compiler.jvmTarget` property and the " +
             "Gradle `kotlinOptions { jvmTarget = ... }` / `compilerOptions { jvmTarget = ... }` blocks (Groovy and " +
             "Kotlin DSL). Will not exceed what the Kotlin compiler supports, where its version is known, and will not downgrade if the existing Kotlin target is higher than the requested version.";
 
@@ -93,27 +95,42 @@ public class UpgradeKotlinJvmTargetVersion extends Recipe {
             @Override
             public Xml.Tag visitTag(Xml.Tag tag, ExecutionContext ctx) {
                 Xml.Tag t = super.visitTag(tag, ctx);
+                if (isPropertyTag() && "kotlin.compiler.jvmTarget".equals(t.getName())) {
+                    return upgrade(t, t, null, ctx);
+                }
                 if (!isPluginTag("org.jetbrains.kotlin", "kotlin-maven-plugin")) {
                     return t;
                 }
-                Xml.Tag jvmTarget = t.getChild("configuration")
-                        .flatMap(config -> config.getChild("jvmTarget"))
-                        .orElse(null);
-                if (jvmTarget == null) {
-                    return t;
+                for (Xml.Tag jvmTarget : jvmTargets(t)) {
+                    t = upgrade(t, jvmTarget, t.getChildValue("version").orElse(null), ctx);
                 }
-                Integer current = parseJvmTarget(jvmTarget.getValue().orElse(null));
-                String compiler = compilerVersion(t);
-                int effective = compiler == null ? target : Math.min(target, UpgradeGradleJavaVersion.supportedTarget(compiler));
-                if (current == null || current >= effective) {
-                    return t;
-                }
-                return (Xml.Tag) new ChangeTagValueVisitor<>(jvmTarget, Integer.toString(effective)).visitNonNull(t, ctx);
+                return t;
             }
 
-            private @Nullable String compilerVersion(Xml.Tag plugin) {
+            private List<Xml.Tag> jvmTargets(Xml.Tag plugin) {
+                return Stream.concat(Stream.of(plugin), plugin.getChildren("executions").stream()
+                                .flatMap(executions -> executions.getChildren("execution").stream()))
+                        .flatMap(owner -> owner.getChildren("configuration").stream())
+                        .flatMap(configuration -> configuration.getChildren("jvmTarget").stream())
+                        .collect(toList());
+            }
+
+            private Xml.Tag upgrade(Xml.Tag scope, Xml.Tag jvmTarget, @Nullable String pluginVersion, ExecutionContext ctx) {
+                Integer current = parseJvmTarget(jvmTarget.getValue().orElse(null));
+                if (current == null || current >= target) {
+                    return scope;
+                }
+                String compiler = compilerVersion(pluginVersion);
+                int effective = compiler == null ? target : Math.min(target, UpgradeGradleJavaVersion.supportedTarget(compiler));
+                if (current >= effective) {
+                    return scope;
+                }
+                return (Xml.Tag) new ChangeTagValueVisitor<>(jvmTarget, Integer.toString(effective)).visitNonNull(scope, ctx);
+            }
+
+            private @Nullable String compilerVersion(@Nullable String pluginVersion) {
                 ResolvedPom pom = getResolutionResult().getPom();
-                String version = plugin.getChildValue("version").orElse(null);
+                String version = pluginVersion;
                 if (version == null) {
                     version = Stream.concat(pom.getPlugins().stream(), pom.getPluginManagement().stream())
                             .filter(p -> "org.jetbrains.kotlin".equals(p.getGroupId()) &&
