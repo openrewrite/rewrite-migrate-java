@@ -26,6 +26,7 @@ import org.openrewrite.internal.ListUtils;
 import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.search.UsesJavaVersion;
 import org.openrewrite.java.tree.*;
+import org.openrewrite.staticanalysis.java.JavaFileChecker;
 
 @Value
 @EqualsAndHashCode(callSuper = false)
@@ -39,7 +40,8 @@ public class UseVarForConstructors extends Recipe {
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
-        return Preconditions.check(new UsesJavaVersion<>(10), new JavaIsoVisitor<ExecutionContext>() {
+        // Kotlin has no `var` type, and a typed variable in Groovy converts what is assigned to it
+        return Preconditions.check(Preconditions.and(new JavaFileChecker<>(), new UsesJavaVersion<>(10)), new JavaIsoVisitor<ExecutionContext>() {
             @Override
             public J.VariableDeclarations visitVariableDeclarations(J.VariableDeclarations varDecl, ExecutionContext ctx) {
                 J.VariableDeclarations vd = super.visitVariableDeclarations(varDecl, ctx);

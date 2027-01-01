@@ -24,6 +24,7 @@ import org.openrewrite.test.RewriteTest;
 import static org.openrewrite.groovy.Assertions.groovy;
 import static org.openrewrite.java.Assertions.java;
 import static org.openrewrite.java.Assertions.javaVersion;
+import static org.openrewrite.kotlin.Assertions.kotlin;
 
 class UseVarForConstructorsTest implements RewriteTest {
 
@@ -287,5 +288,20 @@ class UseVarForConstructorsTest implements RewriteTest {
               )
             );
         }
+    }
+
+    @Test
+    void keepTypeInKotlin() {
+        rewriteRun(
+          //language=kotlin
+          kotlin(
+            """
+              fun m(): String {
+                  val b: StringBuilder = StringBuilder()
+                  return b.toString()
+              }
+              """
+          )
+        );
     }
 }

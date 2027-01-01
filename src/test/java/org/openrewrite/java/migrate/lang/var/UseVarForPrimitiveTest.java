@@ -562,4 +562,22 @@ class UseVarForPrimitiveTest extends VarBaseTest {
             );
         }
     }
+
+    @Test
+    void keepTypeThatConvertsInGroovy() {
+        rewriteRun(
+          //language=groovy
+          groovy(
+            """
+              class A {
+                  void m() {
+                      String s = "a"
+                      s = 5
+                      assert s == "5"
+                  }
+              }
+              """
+          )
+        );
+    }
 }

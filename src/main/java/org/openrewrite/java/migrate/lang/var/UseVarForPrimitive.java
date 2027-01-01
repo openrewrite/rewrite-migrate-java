@@ -28,6 +28,7 @@ import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JavaType;
 import org.openrewrite.java.tree.TypeUtils;
+import org.openrewrite.staticanalysis.java.JavaFileChecker;
 
 import static org.openrewrite.java.tree.JavaType.Primitive.*;
 
@@ -44,8 +45,9 @@ public class UseVarForPrimitive extends Recipe {
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
+        // Kotlin has no `var` type, and a typed variable in Groovy converts what is assigned to it
         return Preconditions.check(
-                new UsesJavaVersion<>(10),
+                Preconditions.and(new JavaFileChecker<>(), new UsesJavaVersion<>(10)),
                 new VarForPrimitivesVisitor());
     }
 
