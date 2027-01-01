@@ -1423,4 +1423,30 @@ class IfElseIfConstructToSwitchTest implements RewriteTest {
             );
         }
     }
+
+    @Test
+    void noSwitchWhenPatternMatchesEveryValue() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              class Test {
+                  static String format(CharSequence chars) {
+                      String formatted;
+                      if (chars instanceof String s) {
+                          formatted = "string " + s;
+                      } else if (chars instanceof StringBuilder b) {
+                          formatted = "builder " + b;
+                      } else if (chars instanceof CharSequence c) {
+                          formatted = "chars " + c;
+                      } else {
+                          formatted = "null";
+                      }
+                      return formatted;
+                  }
+              }
+              """
+          )
+        );
+    }
 }

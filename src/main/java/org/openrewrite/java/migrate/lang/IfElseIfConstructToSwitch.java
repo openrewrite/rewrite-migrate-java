@@ -184,6 +184,11 @@ public class IfElseIfConstructToSwitch extends Recipe {
             if (hasDominatedPattern()) {
                 return false;
             }
+            // A pattern that matches every value of the selector's type can't stand next to the `default` that the template writes
+            if (patternMatchers.keySet().stream().anyMatch(instanceOf -> TypeUtils.isAssignableTo(
+                    erasure(((TypedTree) instanceOf.getClazz()).getType()), erasure(switchOn.get().getType())))) {
+                return false;
+            }
             boolean nullCaseInSwitch = nullCheckedParameter != null;
             boolean hasLastElseBlock = else_ != null;
 
