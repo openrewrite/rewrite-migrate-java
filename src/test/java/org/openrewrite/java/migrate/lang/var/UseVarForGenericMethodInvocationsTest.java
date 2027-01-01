@@ -17,6 +17,8 @@ package org.openrewrite.java.migrate.lang.var;
 
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.Issue;
 import org.openrewrite.test.RecipeSpec;
@@ -125,6 +127,43 @@ class UseVarForGenericMethodInvocationsTest implements RewriteTest {
                       }
                     }
                     """
+                ),
+                10
+              )
+            );
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {
+          // A lambda or method reference has no type of its own
+          "Optional<Runnable> o = Optional.of(() -> {});",
+          "Map<String, Function<String, Integer>> m = Map.of(\"a\", String::length);",
+          "Optional<Runnable> o = Optional.of(flag ? () -> {} : null);",
+          "Comparator<String> c = Comparator.comparing(s -> s.length());",
+          // These arguments fit any type
+          "List<List<String>> l = List.of(List.of());",
+          "List<Optional<String>> l = List.of(Optional.of(\"a\"), Optional.empty());",
+          "Map<String, List<String>> m = Map.of(\"a\", new ArrayList<>());",
+          "List<Map<String, List<String>>> l = List.of(Map.of(\"a\", List.of()));",
+          "List<String> l = Collections.singletonList(null);",
+          "ThreadLocal<List<String>> t = ThreadLocal.withInitial(ArrayList::new);",
+          "ThreadLocal<List<String>> t = ThreadLocal.withInitial(() -> new ArrayList<>());"
+        })
+        void forArgumentThatNeedsDeclaredType(String statement) {
+            //language=java
+            rewriteRun(
+              version(
+                java(
+                  """
+                    import java.util.*;
+                    import java.util.function.Function;
+
+                    class A {
+                      void m(boolean flag) {
+                          %s
+                      }
+                    }
+                    """.formatted(statement)
                 ),
                 10
               )
@@ -489,6 +528,54 @@ class UseVarForGenericMethodInvocationsTest implements RewriteTest {
                     class A {
                       void m() {
                           var strs = Collections.singletonList(new java.lang.String("test"));
+                      }
+                    }
+                    """
+                ),
+                10
+              )
+            );
+        }
+
+        @Test
+        void lambdaWhoseParameterTypeIsKnown() {
+            //language=java
+            rewriteRun(
+              version(
+                java(
+                  """
+                    import java.util.ArrayList;
+                    import java.util.List;
+                    import java.util.stream.Collectors;
+                    import java.util.stream.Stream;
+                    import java.util.function.Function;
+
+                    class A {
+                      static <T, R> List<R> map(List<T> list, Function<? super T, ? extends R> mapping) {
+                          return list.stream().<R>map(mapping).collect(Collectors.toList());
+                      }
+
+                      void m() {
+                          List<String> names = Stream.of(1).map(i -> "n" + i).collect(Collectors.toList());
+                          ArrayList<String> copy = names.stream().collect(Collectors.toCollection(ArrayList::new));
+                      }
+                    }
+                    """,
+                  """
+                    import java.util.ArrayList;
+                    import java.util.List;
+                    import java.util.stream.Collectors;
+                    import java.util.stream.Stream;
+                    import java.util.function.Function;
+
+                    class A {
+                      static <T, R> List<R> map(List<T> list, Function<? super T, ? extends R> mapping) {
+                          return list.stream().<R>map(mapping).collect(Collectors.toList());
+                      }
+
+                      void m() {
+                          var names = Stream.of(1).map(i -> "n" + i).collect(Collectors.toList());
+                          var copy = names.stream().collect(Collectors.toCollection(ArrayList::new));
                       }
                     }
                     """
