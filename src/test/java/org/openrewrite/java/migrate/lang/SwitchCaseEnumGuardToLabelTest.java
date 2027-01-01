@@ -16,6 +16,8 @@
 package org.openrewrite.java.migrate.lang;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
@@ -152,6 +154,112 @@ class SwitchCaseEnumGuardToLabelTest implements RewriteTest {
                   }
               }
               """
+          )
+        );
+    }
+
+    @Test
+    void keepFieldWithNameOfLabelVariable() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              class Test {
+                  enum Suit { CLUBS, JOKER }
+
+                  static class Card {
+                      Suit s = Suit.CLUBS;
+                  }
+
+                  void score(Suit suit, Card card) {
+                      switch (suit) {
+                          case Suit s when s == Suit.JOKER -> System.out.println(card.s + " " + s);
+                          case Suit s -> System.out.println(s);
+                      }
+                  }
+              }
+              """,
+            """
+              class Test {
+                  enum Suit { CLUBS, JOKER }
+
+                  static class Card {
+                      Suit s = Suit.CLUBS;
+                  }
+
+                  void score(Suit suit, Card card) {
+                      switch (suit) {
+                          case Suit.JOKER -> System.out.println(card.s + " " + Suit.JOKER);
+                          case Suit s -> System.out.println(s);
+                      }
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void statementsAfterColon() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              class Test {
+                  enum Suit { CLUBS, JOKER }
+
+                  String score(Suit suit) {
+                      switch (suit) {
+                          case Suit s when s == Suit.JOKER:
+                              return "joker " + s;
+                          case Suit s:
+                              return "other " + s;
+                      }
+                  }
+              }
+              """,
+            """
+              class Test {
+                  enum Suit { CLUBS, JOKER }
+
+                  String score(Suit suit) {
+                      switch (suit) {
+                          case Suit.JOKER:
+                              return "joker " + Suit.JOKER;
+                          case Suit s:
+                              return "other " + s;
+                      }
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"TRUMP", "trump", "other", "Suit.DEFAULT", "this.trump"})
+    void noChangeWhenComparedWithVariable(String variable) {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              class Test {
+                  enum Suit {
+                      CLUBS, JOKER;
+                      static final Suit DEFAULT = CLUBS;
+                  }
+
+                  static final Suit TRUMP = Suit.JOKER;
+                  Suit trump = Suit.JOKER;
+
+                  void score(Suit suit, Suit other) {
+                      switch (suit) {
+                          case Suit s when s == %s -> System.out.println("trump");
+                          case Suit s -> System.out.println(s);
+                      }
+                  }
+              }
+              """.formatted(variable)
           )
         );
     }
