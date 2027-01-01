@@ -26,13 +26,16 @@ import org.openrewrite.internal.ListUtils;
 import org.openrewrite.internal.StringUtils;
 import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.JavaPrinter;
+import org.openrewrite.java.JavadocPrinter;
 import org.openrewrite.java.marker.JavaVersion;
 import org.openrewrite.java.marker.LineComment;
+import org.openrewrite.java.marker.MarkdownLink;
 import org.openrewrite.java.marker.Varargs;
 import org.openrewrite.java.tree.*;
 import org.openrewrite.marker.Markers;
 import org.openrewrite.marker.SearchResult;
 
+import static java.util.Collections.emptyList;
 import static java.util.Collections.singletonList;
 import static java.util.Objects.requireNonNull;
 
@@ -163,7 +166,9 @@ public class JavadocToMarkdownDocComment extends Recipe {
                         .add(new Javadoc.LineBreak(Tree.randomId(), margin, Markers.EMPTY));
             }
             boolean first = true;
-            for (Object part : lines.get(i)) {
+            List<Object> line = lines.get(i);
+            for (int j = 0; j < line.size(); j++) {
+                Object part = line.get(j);
                 String leadingSpace = first ? " " : "";
                 first = false;
                 if (part instanceof Tag && ((Tag) part).isBlock()) {
@@ -180,6 +185,8 @@ public class JavadocToMarkdownDocComment extends Recipe {
                 List<Javadoc> target = description == null ? body : description;
                 if (part instanceof String) {
                     target.add(text(leadingSpace + part));
+                } else if (((Tag) part).isTextBefore(j + 1 < line.size() ? line.get(j + 1) : null)) {
+                    target.add(text(leadingSpace + ((Tag) part).getText()));
                 } else {
                     if (!leadingSpace.isEmpty()) {
                         target.add(text(leadingSpace));
@@ -211,6 +218,17 @@ public class JavadocToMarkdownDocComment extends Recipe {
 
         boolean isBlock() {
             return withDescription != null;
+        }
+
+        /**
+         * In {@code [List](s)} and {@code [List][0]} the brackets of {@code [List]} do not hold a reference.
+         */
+        boolean isTextBefore(@Nullable Object next) {
+            if (!(tree instanceof Javadoc.Link) || !((Javadoc.Link) tree).getLabel().isEmpty() || !(next instanceof String)) {
+                return false;
+            }
+            String text = (String) next;
+            return text.startsWith("(") || text.startsWith("[") && !text.startsWith("[]");
         }
 
         Javadoc describe(List<Javadoc> description) {
@@ -391,12 +409,62 @@ public class JavadocToMarkdownDocComment extends Recipe {
         private void convertLink(Javadoc.Link link) {
             String ref = printReference(link.getTreeReference());
             String label = stripLeadingSpace(renderInline(link.getLabel())).trim();
+            String markdown = label.isEmpty() ? '[' + ref + ']' : '[' + label + "][" + ref + ']';
 
-            if (!label.isEmpty()) {
-                currentLine.append('[').append(label).append("][").append(ref).append(']');
+            Javadoc.Link markdownLink = toMarkdownLink(link.getTreeReference(), ref, label, markdown);
+            if (markdownLink == null) {
+                currentLine.append(markdown);
             } else {
-                currentLine.append('[').append(ref).append(']');
+                int start = startTag();
+                currentLine.append(markdown);
+                keepTag(start, markdownLink, null);
             }
+        }
+
+        /**
+         * @return The link that the parser makes of {@code markdown}, or {@code null} where it reads text.
+         */
+        private Javadoc.@Nullable Link toMarkdownLink(Javadoc.@Nullable Reference reference, String ref, String label, String markdown) {
+            J tree = reference == null ? null : reference.getTree();
+            if (tree == null || inPre || inCode || label.indexOf('[') >= 0 || label.indexOf(']') >= 0 || !isResolved(tree, ref)) {
+                return null;
+            }
+            if (tree instanceof J.MethodInvocation) {
+                J.MethodInvocation method = (J.MethodInvocation) tree;
+                tree = method.withArguments(ListUtils.map(method.getArguments(), (i, arg) ->
+                        arg.withPrefix(i == 0 ? Space.EMPTY : Space.SINGLE_SPACE)));
+            }
+            Javadoc.Link link = new Javadoc.Link(Tree.randomId(), Markers.EMPTY.add(new MarkdownLink(Tree.randomId())), false,
+                    emptyList(), null, new Javadoc.Reference(Tree.randomId(), Markers.EMPTY, tree, emptyList()),
+                    label.isEmpty() ? emptyList() : singletonList(text(label)), emptyList());
+            PrintOutputCapture<Integer> printed = new PrintOutputCapture<>(0);
+            new JavadocPrinter<Integer>().visit(link, printed);
+            return markdown.contentEquals(printed.out) ? link : null;
+        }
+
+        /**
+         * The parser reads {@code [name]} as text unless the name is known.
+         */
+        private static boolean isResolved(J tree, String ref) {
+            boolean ownMember = ref.startsWith("#") && !ref.startsWith("##");
+            if (tree instanceof J.MethodInvocation) {
+                J.MethodInvocation method = (J.MethodInvocation) tree;
+                return method.getMethodType() != null || ownMember || isKnownType(method.getSelect());
+            }
+            if (tree instanceof J.MemberReference) {
+                J.MemberReference member = (J.MemberReference) tree;
+                return member.getMethodType() != null || member.getVariableType() != null ||
+                       !ownMember && isKnownType(member.getContaining());
+            }
+            return tree instanceof Expression && isKnownType((Expression) tree);
+        }
+
+        private static boolean isKnownType(@Nullable Expression expression) {
+            JavaType type = expression == null ? null : expression.getType();
+            while (type instanceof JavaType.Array) {
+                type = ((JavaType.Array) type).getElemType();
+            }
+            return TypeUtils.asFullyQualified(type) != null;
         }
 
         private void convertStartElement(Javadoc.StartElement element) {
