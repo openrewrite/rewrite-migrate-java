@@ -373,6 +373,32 @@ class SwitchCaseReturnsToSwitchExpressionTest implements RewriteTest {
         }
 
         @Test
+        void doNotConvertWhenStatementAfterBlockWouldBeUnreachable() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  class Test {
+                      enum TrafficLight {
+                          RED, GREEN
+                      }
+
+                      int test(TrafficLight light, Object lock) {
+                          synchronized (lock) {
+                              switch (light) {
+                                  case RED: return 1;
+                                  case GREEN: return 2;
+                              }
+                          }
+                          return 3;
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
         void doNotConvertReturnWithoutValue() {
             rewriteRun(
               //language=java

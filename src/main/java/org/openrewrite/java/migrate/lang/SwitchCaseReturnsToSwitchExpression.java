@@ -20,9 +20,12 @@ import java.util.concurrent.atomic.AtomicReference;
 import lombok.EqualsAndHashCode;
 import lombok.Value;
 import org.jspecify.annotations.Nullable;
+import org.openrewrite.Cursor;
 import org.openrewrite.ExecutionContext;
 import org.openrewrite.Preconditions;
 import org.openrewrite.Recipe;
+import org.openrewrite.SourceFile;
+import org.openrewrite.Tree;
 import org.openrewrite.TreeVisitor;
 import org.openrewrite.internal.ListUtils;
 import org.openrewrite.java.JavaIsoVisitor;
@@ -96,7 +99,39 @@ public class SwitchCaseReturnsToSwitchExpression extends Recipe {
                 }
 
                 // We need either a default case or the switch to cover all possible values
-                return SwitchUtils.coversAllPossibleValues(switchStatement);
+                return SwitchUtils.coversAllPossibleValues(switchStatement) &&
+                        (hasDefault(switchStatement) || !isBlockFollowedByStatement());
+            }
+
+            private boolean hasDefault(J.Switch switchStatement) {
+                return switchStatement.getCases().getStatements().stream()
+                        .flatMap(c -> ((J.Case) c).getCaseLabels().stream())
+                        .anyMatch(label -> label instanceof J.Identifier && "default".equals(((J.Identifier) label).getSimpleName()));
+            }
+
+            /**
+             * The compiler takes a statement after a `switch` without a `default` as reachable, but not one after a `return`.
+             * Statements that follow in the same block are dropped. Those that follow an enclosing block would no longer compile.
+             */
+            private boolean isBlockFollowedByStatement() {
+                Cursor cursor = getCursor();
+                while (!(cursor.getValue() instanceof J.MethodDeclaration || cursor.getValue() instanceof J.Lambda)) {
+                    Object child = cursor.getValue();
+                    cursor = cursor.getParentTreeCursor();
+                    if (cursor.isRoot() || cursor.getValue() instanceof SourceFile) {
+                        return false;
+                    }
+                    if (cursor.getValue() instanceof J.If && ((J.If) cursor.getValue()).getElsePart() == null) {
+                        return false; // what follows an `if` without `else` is always reachable
+                    }
+                    List<Statement> statements = cursor.getValue() instanceof J.Block ? ((J.Block) cursor.getValue()).getStatements() :
+                            cursor.getValue() instanceof J.Case && ((J.Case) cursor.getValue()).getBody() == null ?
+                                    ((J.Case) cursor.getValue()).getStatements() : null;
+                    if (statements != null && !((Tree) child).isScope(statements.get(statements.size() - 1))) {
+                        return true;
+                    }
+                }
+                return false;
             }
 
             private boolean isReturnCase(List<Statement> statements) {
