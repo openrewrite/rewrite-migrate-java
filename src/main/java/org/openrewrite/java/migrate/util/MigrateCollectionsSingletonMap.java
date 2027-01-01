@@ -60,13 +60,14 @@ public class MigrateCollectionsSingletonMap extends Recipe {
                     List<Expression> args = m.getArguments();
                     args.forEach(o -> mapOf.add("#{any()}"));
 
-                    return JavaTemplate.builder(mapOf.toString())
+                    J.MethodInvocation result = JavaTemplate.builder(mapOf.toString())
                             .imports("java.util.Map")
                             .build()
                             .apply(
                                     updateCursor(m),
                                     m.getCoordinates().replace(),
                                     m.getArguments().toArray());
+                    return result.getPadding().withTypeParameters(m.getPadding().getTypeParameters());
                 }
 
                 return m;
