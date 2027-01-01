@@ -679,11 +679,13 @@ class LombokValueToRecordTest implements RewriteTest {
               class A {
                   int a, b;
                   String name;
-
               }
               """,
             """
-              record A(int a, int b, String name) {
+              record A(
+                      int a,
+                      int b,
+                      String name) {
               }
               """
           )
