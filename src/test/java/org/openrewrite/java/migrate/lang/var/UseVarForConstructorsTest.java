@@ -288,4 +288,61 @@ class UseVarForConstructorsTest implements RewriteTest {
             );
         }
     }
+
+    @Test
+    void keepTypeWithTypeAnnotation() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import java.lang.annotation.*;
+
+              @Target(ElementType.TYPE_USE)
+              @interface Nullable {
+              }
+
+              class A {
+                  void m() {
+                      @Nullable StringBuilder s = new StringBuilder();
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void annotationOfLocalVariable() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import java.lang.annotation.*;
+
+              @Target({ElementType.LOCAL_VARIABLE, ElementType.TYPE_USE})
+              @interface Nullable {
+              }
+
+              class A {
+                  void m() {
+                      @Nullable StringBuilder s = new StringBuilder();
+                  }
+              }
+              """,
+            """
+              import java.lang.annotation.*;
+
+              @Target({ElementType.LOCAL_VARIABLE, ElementType.TYPE_USE})
+              @interface Nullable {
+              }
+
+              class A {
+                  void m() {
+                      @Nullable var s = new StringBuilder();
+                  }
+              }
+              """
+          )
+        );
+    }
 }

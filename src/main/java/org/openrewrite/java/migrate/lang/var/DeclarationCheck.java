@@ -48,11 +48,39 @@ final class DeclarationCheck {
      */
     public static boolean isVarApplicable(Cursor cursor, J.VariableDeclarations vd) {
         if (isField(vd, cursor) || isMethodParameter(vd, cursor) || !isSingleVariableDefinition(vd) ||
-                initializedByTernary(vd) || initializedByFunctionalExpression(vd) || hasDimensionsAfterName(vd)) {
+                initializedByTernary(vd) || initializedByFunctionalExpression(vd) || hasDimensionsAfterName(vd) ||
+                hasTypeAnnotation(vd)) {
             return false;
         }
 
         return isInsideMethod(cursor) || isInsideInitializer(cursor, 0);
+    }
+
+    /**
+     * Determine whether the declaration carries an annotation that applies to its type and not to the local variable, as
+     * the {@code @Nullable} of JSpecify does. There is no type left to annotate on a {@code var} declaration, which makes
+     * such an annotation a compile-time error there (JLS 9.7.4).
+     *
+     * @param vd variable definition at hand
+     * @return true iff an annotation of the declaration is only a type annotation
+     */
+    private static boolean hasTypeAnnotation(J.VariableDeclarations vd) {
+        for (J.Annotation annotation : vd.getLeadingAnnotations()) {
+            JavaType.FullyQualified type = TypeUtils.asFullyQualified(annotation.getType());
+            if (type == null) {
+                continue;
+            }
+            for (JavaType.FullyQualified metaAnnotation : type.getAnnotations()) {
+                if (metaAnnotation instanceof JavaType.Annotation &&
+                        "java.lang.annotation.Target".equals(metaAnnotation.getFullyQualifiedName())) {
+                    String targets = ((JavaType.Annotation) metaAnnotation).getValues().toString();
+                    if (targets.contains("TYPE_USE") && !targets.contains("LOCAL_VARIABLE")) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
     }
 
     /**
