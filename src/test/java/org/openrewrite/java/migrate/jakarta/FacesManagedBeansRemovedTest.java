@@ -127,4 +127,70 @@ class FacesManagedBeansRemovedTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void addRequestScopeOnlyToBeansWithoutScope() {
+        rewriteRun(
+          spec -> spec
+            .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+              "jsf-api-2.1.29-11")),
+          //language=java
+          java(
+            """
+              import javax.faces.bean.ManagedBean;
+              import javax.faces.bean.ViewScoped;
+
+              @ManagedBean
+              @ViewScoped
+              public class Cart {
+              }
+              """,
+            """
+              import jakarta.faces.view.ViewScoped;
+              import jakarta.inject.Named;
+
+              @Named
+              @ViewScoped
+              public class Cart {
+              }
+              """
+          ),
+          //language=java
+          java(
+            """
+              import javax.faces.bean.ManagedBean;
+
+              @ManagedBean
+              public class GiftCart extends Cart {
+              }
+              """,
+            """
+              import jakarta.inject.Named;
+
+              @Named
+              public class GiftCart extends Cart {
+              }
+              """
+          ),
+          //language=java
+          java(
+            """
+              import javax.faces.bean.ManagedBean;
+
+              @ManagedBean(name = "search", eager = true)
+              public class Search {
+              }
+              """,
+            """
+              import jakarta.enterprise.context.RequestScoped;
+              import jakarta.inject.Named;
+
+              @Named("search")
+              @RequestScoped
+              public class Search {
+              }
+              """
+          )
+        );
+    }
 }
