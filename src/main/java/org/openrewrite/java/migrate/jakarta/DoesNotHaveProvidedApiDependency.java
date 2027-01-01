@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate.jakarta;
 
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import lombok.EqualsAndHashCode;
@@ -24,7 +25,11 @@ import org.openrewrite.gradle.marker.GradleDependencyConfiguration;
 import org.openrewrite.gradle.marker.GradleProject;
 import org.openrewrite.marker.SearchResult;
 import org.openrewrite.maven.MavenExecutionContextView;
+import org.openrewrite.maven.tree.Dependency;
 import org.openrewrite.maven.tree.MavenResolutionResult;
+import org.openrewrite.maven.tree.ResolvedDependency;
+import org.openrewrite.maven.tree.ResolvedPom;
+import org.openrewrite.maven.tree.Scope;
 
 @Value
 @EqualsAndHashCode(callSuper = false)
@@ -48,23 +53,36 @@ public class DoesNotHaveProvidedApiDependency extends Recipe {
                 MavenResolutionResult maven = tree.getMarkers().findFirst(MavenResolutionResult.class).map(currentMrr -> MavenExecutionContextView.view(ctx).getResolutionResult(currentMrr)).orElse(null);
                 if (maven != null && maven.getDependencies().values().stream().flatMap(Collection::stream)
                         .anyMatch(d -> d.getDepth() == 0 &&
-                                "provided".equals(maven.getPom().getValue(d.getRequested().getScope())) &&
+                                isProvided(maven.getPom(), d) &&
                                 coordinates.contains(d.getGroupId() + ":" + d.getArtifactId()))) {
                     return tree;
                 }
                 GradleProject gradle = tree.getMarkers().findFirst(GradleProject.class).orElse(null);
                 if (gradle != null) {
-                    GradleDependencyConfiguration compileOnly = gradle.getConfiguration("compileOnly");
-                    if (compileOnly != null) {
-                        for (String coordinate : coordinates) {
-                            String[] ga = coordinate.split(":", 2);
-                            if (ga.length == 2 && compileOnly.findRequestedDependency(ga[0], ga[1]) != null) {
-                                return tree;
+                    // The war plugin's `providedCompile` is not part of `compileOnly`
+                    for (String name : Arrays.asList("compileOnly", "providedCompile")) {
+                        GradleDependencyConfiguration configuration = gradle.getConfiguration(name);
+                        if (configuration != null) {
+                            for (String coordinate : coordinates) {
+                                String[] ga = coordinate.split(":", 2);
+                                if (ga.length == 2 && configuration.findRequestedDependency(ga[0], ga[1]) != null) {
+                                    return tree;
+                                }
                             }
                         }
                     }
                 }
                 return SearchResult.found(tree);
+            }
+
+            private boolean isProvided(ResolvedPom pom, ResolvedDependency dependency) {
+                Dependency requested = dependency.getRequested();
+                String scope = pom.getValue(requested.getScope());
+                if (scope == null) {
+                    return pom.getManagedScope(dependency.getGroupId(), dependency.getArtifactId(),
+                            requested.getType(), requested.getClassifier()) == Scope.Provided;
+                }
+                return "provided".equals(scope);
             }
         };
     }

@@ -15,12 +15,16 @@
  */
 package org.openrewrite.java.migrate.jakarta;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.openrewrite.java.JavaParser;
 import org.openrewrite.test.RewriteTest;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.openrewrite.gradle.Assertions.buildGradle;
+import static org.openrewrite.gradle.toolingapi.Assertions.withToolingApi;
 import static org.openrewrite.java.Assertions.*;
 import static org.openrewrite.maven.Assertions.pomXml;
 
@@ -74,6 +78,88 @@ class ProvidedJakartaApiScopeTest implements RewriteTest {
 
                   class A { %2$s api; }
                   """.formatted(namespace, type)
+              )
+            )
+          )
+        );
+    }
+
+    @Test
+    void scopeFromDependencyManagement() {
+        rewriteRun(
+          spec -> spec.recipeFromResources("org.openrewrite.java.migrate.jakarta.AddJakartaCdiDependency")
+            .parser(JavaParser.fromJavaVersion().dependsOn("package javax.enterprise.inject; public @interface Any {}")),
+          mavenProject("demo",
+            pomXml(
+              """
+                <project>
+                    <modelVersion>4.0.0</modelVersion>
+                    <groupId>com.example</groupId>
+                    <artifactId>demo</artifactId>
+                    <version>1.0</version>
+                    <dependencyManagement>
+                        <dependencies>
+                            <dependency>
+                                <groupId>jakarta.platform</groupId>
+                                <artifactId>jakarta.jakartaee-api</artifactId>
+                                <version>9.1.0</version>
+                                <scope>provided</scope>
+                            </dependency>
+                        </dependencies>
+                    </dependencyManagement>
+                    <dependencies>
+                        <dependency>
+                            <groupId>jakarta.platform</groupId>
+                            <artifactId>jakarta.jakartaee-api</artifactId>
+                        </dependency>
+                    </dependencies>
+                </project>
+                """
+            ),
+            srcMainJava(
+              java(
+                """
+                  import javax.enterprise.inject.Any;
+
+                  class A { Any any; }
+                  """
+              )
+            )
+          )
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"compileOnly", "providedCompile", "compileOnlyApi"})
+    void gradleConfigurations(String configuration) {
+        rewriteRun(
+          spec -> spec.recipeFromResources("org.openrewrite.java.migrate.jakarta.AddJakartaCdiDependency")
+            .parser(JavaParser.fromJavaVersion().dependsOn("package javax.enterprise.inject; public @interface Any {}"))
+            .beforeRecipe(withToolingApi()),
+          mavenProject("demo",
+            buildGradle(
+              """
+                plugins {
+                    id 'java-library'
+                    id 'war'
+                }
+
+                repositories {
+                    mavenCentral()
+                }
+
+                dependencies {
+                    %s 'jakarta.platform:jakarta.jakartaee-api:9.1.0'
+                }
+                """.formatted(configuration)
+            ),
+            srcMainJava(
+              java(
+                """
+                  import javax.enterprise.inject.Any;
+
+                  class A { Any any; }
+                  """
               )
             )
           )
