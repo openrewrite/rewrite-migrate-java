@@ -16,6 +16,7 @@
 package org.openrewrite.java.migrate.javax;
 
 import java.util.Comparator;
+import java.util.List;
 import lombok.EqualsAndHashCode;
 import lombok.Value;
 import org.openrewrite.ExecutionContext;
@@ -26,13 +27,16 @@ import org.openrewrite.java.AddOrUpdateAnnotationAttribute;
 import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.JavaParser;
 import org.openrewrite.java.JavaTemplate;
-import org.openrewrite.java.search.FindAnnotations;
 import org.openrewrite.java.search.UsesType;
 import org.openrewrite.java.tree.J;
+import org.openrewrite.java.tree.JavaCoordinates;
+import org.openrewrite.java.tree.TypeUtils;
 
 @EqualsAndHashCode(callSuper = false)
 @Value
 public class AddColumnAnnotation extends Recipe {
+    private static final String COLUMN = "javax.persistence.Column";
+    private static final Comparator<J.Annotation> BY_NAME = Comparator.comparing(J.Annotation::getSimpleName);
 
     String displayName = "Set `@Column(name = \"element\")` on `@ElementCollection` attributes";
 
@@ -47,40 +51,46 @@ public class AddColumnAnnotation extends Recipe {
         return Preconditions.check(
                 new UsesType<>("javax.persistence.ElementCollection", true),
                 new JavaIsoVisitor<ExecutionContext>() {
-                    boolean visitedTopLevelClass = false;
-
                     @Override
-                    public J.ClassDeclaration visitClassDeclaration(J.ClassDeclaration classDecl, ExecutionContext ctx) {
-                        if (visitedTopLevelClass) {
-                            return super.visitClassDeclaration(classDecl, ctx);
-                        }
-                        visitedTopLevelClass = true;
-                        if (!FindAnnotations.find(classDecl, "@javax.persistence.Entity").isEmpty()) {
-                            return super.visitClassDeclaration(classDecl, ctx);
-                        }
-                        return classDecl;
+                    public J.VariableDeclarations visitVariableDeclarations(J.VariableDeclarations multiVariable, ExecutionContext ctx) {
+                        J.VariableDeclarations v = super.visitVariableDeclarations(multiVariable, ctx);
+                        return isElementCollection(v.getLeadingAnnotations()) ?
+                                addColumn(v, v.getLeadingAnnotations(), v.getCoordinates().addAnnotation(BY_NAME), ctx) : v;
                     }
 
                     @Override
-                    public J.VariableDeclarations visitVariableDeclarations(J.VariableDeclarations multiVariable, ExecutionContext ctx) {
-                        if (FindAnnotations.find(multiVariable, "@javax.persistence.ElementCollection").isEmpty() ||
-                            !FindAnnotations.find(multiVariable, "@javax.persistence.Transient").isEmpty()) {
-                            return multiVariable;
-                        }
+                    public J.MethodDeclaration visitMethodDeclaration(J.MethodDeclaration method, ExecutionContext ctx) {
+                        J.MethodDeclaration m = super.visitMethodDeclaration(method, ctx);
+                        return isElementCollection(m.getLeadingAnnotations()) ?
+                                addColumn(m, m.getLeadingAnnotations(), m.getCoordinates().addAnnotation(BY_NAME), ctx) : m;
+                    }
 
-                        if (FindAnnotations.find(multiVariable, "@javax.persistence.Column").isEmpty()) {
-                            maybeAddImport("javax.persistence.Column");
+                    private boolean isElementCollection(List<J.Annotation> annotations) {
+                        return has(annotations, "javax.persistence.ElementCollection") &&
+                               !has(annotations, "javax.persistence.Transient") &&
+                               getCursor().getPathAsStream(J.ClassDeclaration.class::isInstance)
+                                       .map(c -> ((J.ClassDeclaration) c).getLeadingAnnotations())
+                                       .anyMatch(onClass -> has(onClass, "javax.persistence.Entity") ||
+                                                            has(onClass, "javax.persistence.MappedSuperclass") ||
+                                                            has(onClass, "javax.persistence.Embeddable"));
+                    }
+
+                    private boolean has(List<J.Annotation> annotations, String type) {
+                        return annotations.stream().anyMatch(annotation -> TypeUtils.isOfClassType(annotation.getType(), type));
+                    }
+
+                    private <T extends J> T addColumn(T attribute, List<J.Annotation> annotations, JavaCoordinates coordinates, ExecutionContext ctx) {
+                        if (!has(annotations, COLUMN)) {
+                            maybeAddImport(COLUMN);
                             return JavaTemplate.builder("@Column(name = \"element\")")
                                     .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "javax.persistence-api-2.2"))
-                                    .imports("javax.persistence.Column")
+                                    .imports(COLUMN)
                                     .build()
-                                    .apply(getCursor(), multiVariable.getCoordinates().addAnnotation(Comparator.comparing(J.Annotation::getSimpleName)));
+                                    .apply(updateCursor(attribute), coordinates);
                         }
-
-                        J.VariableDeclarations updatedVariable = (J.VariableDeclarations) new AddOrUpdateAnnotationAttribute(
-                                "javax.persistence.Column", "name", "element", null, true, null)
-                                .getVisitor().visit(multiVariable, ctx, getCursor().getParentTreeCursor());
-                        return super.visitVariableDeclarations(updatedVariable, ctx);
+                        //noinspection unchecked
+                        return (T) new AddOrUpdateAnnotationAttribute(COLUMN, "name", "element", null, true, null)
+                                .getVisitor().visitNonNull(attribute, ctx, getCursor().getParentTreeCursor());
                     }
                 }
         );

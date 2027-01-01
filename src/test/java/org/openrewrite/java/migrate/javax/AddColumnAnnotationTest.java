@@ -373,4 +373,103 @@ class AddColumnAnnotationTest implements RewriteTest {
             );
         }
     }
+
+    @Test
+    void getters() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import javax.persistence.Column;
+              import javax.persistence.ElementCollection;
+              import javax.persistence.Entity;
+              import java.util.List;
+
+              @Entity
+              public class Person {
+                  private List<String> names;
+                  private List<String> mails;
+
+                  @ElementCollection
+                  public List<String> getNames() {
+                      return names;
+                  }
+
+                  @ElementCollection
+                  @Column(length = 99)
+                  public List<String> getMails() {
+                      return mails;
+                  }
+              }
+              """,
+            """
+              import javax.persistence.Column;
+              import javax.persistence.ElementCollection;
+              import javax.persistence.Entity;
+              import java.util.List;
+
+              @Entity
+              public class Person {
+                  private List<String> names;
+                  private List<String> mails;
+
+                  @Column(name = "element")
+                  @ElementCollection
+                  public List<String> getNames() {
+                      return names;
+                  }
+
+                  @ElementCollection
+                  @Column(name = "element", length = 99)
+                  public List<String> getMails() {
+                      return mails;
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void embeddableInOtherClass() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import javax.persistence.ElementCollection;
+              import javax.persistence.Embeddable;
+              import java.util.List;
+
+              public class Model {
+                  @ElementCollection
+                  List<String> notMapped;
+
+                  @Embeddable
+                  static class Contact {
+                      @ElementCollection
+                      List<String> mails;
+                  }
+              }
+              """,
+            """
+              import javax.persistence.Column;
+              import javax.persistence.ElementCollection;
+              import javax.persistence.Embeddable;
+              import java.util.List;
+
+              public class Model {
+                  @ElementCollection
+                  List<String> notMapped;
+
+                  @Embeddable
+                  static class Contact {
+                      @Column(name = "element")
+                      @ElementCollection
+                      List<String> mails;
+                  }
+              }
+              """
+          )
+        );
+    }
 }
