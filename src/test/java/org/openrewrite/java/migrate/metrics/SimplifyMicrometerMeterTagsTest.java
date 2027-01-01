@@ -59,7 +59,7 @@ class SimplifyMicrometerMeterTagsTest implements RewriteTest {
     }
 
     @Test
-    void simplifyExistingArray() {
+    void keepExistingArray() {
         //language=java
         rewriteRun(
           java(
@@ -67,18 +67,35 @@ class SimplifyMicrometerMeterTagsTest implements RewriteTest {
               import io.micrometer.core.instrument.*;
               class Test {
                   String[] tags = new String[] { "key", "value" };
-                  Counter c = Counter.builder("counter")
+                  Counter field = Counter.builder("counter")
                       .tags(tags)
                       .register(Metrics.globalRegistry);
+                  Counter call = Counter.builder("counter")
+                      .tags(next())
+                      .register(Metrics.globalRegistry);
+                  static String[] next() {
+                      return new String[] { "key", "value", "key2", "value2" };
+                  }
               }
-              """,
+              """
+          )
+        );
+    }
+
+    @Test
+    void keepTagsThatAreNotAnArrayOfOnePair() {
+        //language=java
+        rewriteRun(
+          java(
             """
               import io.micrometer.core.instrument.*;
               class Test {
-                  String[] tags = new String[] { "key", "value" };
-                  Counter c = Counter.builder("counter")
-                      .tag(tags[0], tags[1])
-                      .register(Metrics.globalRegistry);
+                  Counter.Builder pair = Counter.builder("counter").tags("key", "value");
+                  Counter.Builder pairs = Counter.builder("counter").tags("key", "value", "key2", "value2");
+                  Counter.Builder none = Counter.builder("counter").tags();
+                  Counter.Builder arrayOfPairs = Counter.builder("counter").tags(new String[] { "key", "value", "key2", "value2" });
+                  Counter.Builder emptyArray = Counter.builder("counter").tags(new String[] {});
+                  Counter.Builder sizedArray = Counter.builder("counter").tags(new String[2]);
               }
               """
           )

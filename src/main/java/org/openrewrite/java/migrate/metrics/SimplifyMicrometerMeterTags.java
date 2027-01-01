@@ -47,21 +47,16 @@ public class SimplifyMicrometerMeterTags extends Recipe {
             @Override
             public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
                 J.MethodInvocation m = super.visitMethodInvocation(method, ctx);
-                if (COUNTER_TAGS.matches(m)) {
-                    if (m.getArguments().get(0) instanceof J.NewArray) {
-                        J.NewArray arr = (J.NewArray) m.getArguments().get(0);
-                        if (arr.getInitializer() != null && arr.getInitializer().size() > 1) {
-                            m = JavaTemplate.builder("#{any(String)}, #{any(String)}")
-                                    .contextSensitive()
-                                    .build()
-                                    .apply(updateCursor(m), m.getCoordinates().replaceArguments(), arr.getInitializer().get(0), arr.getInitializer().get(1));
-                        }
-                    } else {
-                        m = JavaTemplate.builder("#{any()}[0], #{any()}[1]")
-                                .contextSensitive()
-                                .build()
-                                .apply(updateCursor(m), m.getCoordinates().replaceArguments(), m.getArguments().get(0), m.getArguments().get(0));
+                // Only an array written in the call is known to hold exactly one pair
+                if (COUNTER_TAGS.matches(m) && m.getArguments().get(0) instanceof J.NewArray) {
+                    J.NewArray arr = (J.NewArray) m.getArguments().get(0);
+                    if (arr.getInitializer() == null || arr.getInitializer().size() != 2) {
+                        return m;
                     }
+                    m = JavaTemplate.builder("#{any(String)}, #{any(String)}")
+                            .contextSensitive()
+                            .build()
+                            .apply(updateCursor(m), m.getCoordinates().replaceArguments(), arr.getInitializer().get(0), arr.getInitializer().get(1));
                     m = m.withName(m.getName().withSimpleName("tag"));
                 }
                 return m;
