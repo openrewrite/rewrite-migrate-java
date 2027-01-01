@@ -714,8 +714,12 @@ public class JavadocToMarkdownDocComment extends Recipe {
             currentLine.append('}');
         }
 
+        /**
+         * Render text that stays on the current line, such as a link label. Only the lines this converter ends itself get
+         * a {@code ///}, so a line break in such text would end the comment.
+         */
         private String renderInline(List<Javadoc> body) {
-            return renderInline(body, inCode);
+            return renderInline(body, inCode).replaceAll("\\s*\n\\s*", " ");
         }
 
         private String renderInline(List<Javadoc> body, boolean code) {

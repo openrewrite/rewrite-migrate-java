@@ -178,6 +178,35 @@ class JavadocToMarkdownDocCommentTest implements RewriteTest {
     }
 
     @Test
+    void linkLabelOverTwoLinesStaysInTheComment() {
+        rewriteRun(
+          java(
+            """
+              public class A {
+                  /**
+                   * These fields were {@linkplain #other(int) registered with this
+                   * builder} before, as <a href="https://example.com"
+                   * title="the
+                   * guide">the guide</a> says.
+                   */
+                  public void m() {}
+
+                  void other(int i) {}
+              }
+              """,
+            """
+              public class A {
+                  /// These fields were [registered with this builder][#other(int)] before, as <a href="https://example.com" title="the guide">the guide</a> says.
+                  public void m() {}
+
+                  void other(int i) {}
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void javadocWithParagraph() {
         rewriteRun(
           java(
