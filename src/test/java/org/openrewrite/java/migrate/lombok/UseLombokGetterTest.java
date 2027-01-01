@@ -360,6 +360,26 @@ class UseLombokGetterTest implements RewriteTest {
 
     @Issue("https://github.com/openrewrite/rewrite/issues/5015")
     @Test
+    void keepGetterWithAnnotationThatTheFieldHasToo() {
+        rewriteRun(
+          java(
+            """
+              class A {
+
+                  @Deprecated
+                  int foo = 9;
+
+                  @Deprecated
+                  public int getFoo() {
+                      return foo;
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void addOnMethodArgIfAnnotated() {
         rewriteRun(// language=java
           java(

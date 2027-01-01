@@ -264,6 +264,12 @@ class LombokUtils {
         if (declaration == null) {
             return true;
         }
+        // Lombok copies some annotations of the field to the accessor, where a second one would not compile
+        for (J.Annotation onAccessor : methodAnnotations(accessor)) {
+            if (declaration.getLeadingAnnotations().stream().anyMatch(a -> TypeUtils.isOfType(a.getType(), onAccessor.getType()))) {
+                return false;
+            }
+        }
         for (J.Annotation existing : declaration.getLeadingAnnotations()) {
             if (annotation.getSimpleName().equals(existing.getSimpleName())) {
                 return (existing.getArguments() == null || existing.getArguments().isEmpty()) &&
