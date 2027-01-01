@@ -17,6 +17,8 @@ package org.openrewrite.java.migrate.util;
 
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.Issue;
 import org.openrewrite.test.RecipeSpec;
@@ -415,6 +417,37 @@ class UseMapOfTest implements RewriteTest {
 
     @Nested
     class NoChange {
+        @ParameterizedTest
+        @ValueSource(strings = {
+          "Map<String, String> m = new HashMap<>() {{ put(\"a\", \"1\"); OTHER.put(\"b\", \"2\"); }};",
+          "Map<String, String> m = new HashMap<>() {{ put(\"a\", \"1\"); put(\"b\", \"n\" + size()); }};",
+          "Map<String, String> m = new HashMap<>() {{ put(\"a\", \"1\"); put(\"b\", this.get(\"a\")); }};",
+          "HashMap<String, String> m; m = new HashMap<>() {{ put(\"a\", \"1\"); }};"
+        })
+        void doesNotChangeWhenMapOfDiffers(String statement) {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.HashMap;
+                  import java.util.Map;
+
+                  class Test {
+                      static final Map<String, String> OTHER = new HashMap<>();
+
+                      int size() {
+                          return 42;
+                      }
+
+                      void m() {
+                          %s
+                      }
+                  }
+                  """.formatted(statement)
+              )
+            );
+        }
+
 
         @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/1092")
         @Test
