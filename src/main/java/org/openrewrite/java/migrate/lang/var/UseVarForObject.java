@@ -17,7 +17,6 @@ package org.openrewrite.java.migrate.lang.var;
 
 import lombok.EqualsAndHashCode;
 import lombok.Value;
-import org.jspecify.annotations.Nullable;
 import org.openrewrite.ExecutionContext;
 import org.openrewrite.Preconditions;
 import org.openrewrite.Recipe;
@@ -70,7 +69,7 @@ public class UseVarForObject extends Recipe {
             }
 
             // `Object o = "a"; o = 1;` needs the declared type, which `var` would narrow to that of the initializer
-            if (!TypeUtils.isOfType(vd.getType(), initializer.getType()) && !isString(vd.getType(), initializer.getType()) &&
+            if (!TypeUtils.isOfType(vd.getType(), initializer.getType()) &&
                     DeclarationCheck.isReassigned(getCursor(), vd)) {
                 return vd;
             }
@@ -80,10 +79,6 @@ public class UseVarForObject extends Recipe {
             }
 
             return DeclarationCheck.transformToVar(vd);
-        }
-
-        private static boolean isString(@Nullable JavaType declared, @Nullable JavaType initializer) {
-            return TypeUtils.isString(declared) && TypeUtils.isString(initializer);
         }
     }
 }
