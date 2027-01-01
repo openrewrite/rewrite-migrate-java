@@ -20,6 +20,7 @@ import org.openrewrite.DocumentExample;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
+import static org.openrewrite.groovy.Assertions.groovy;
 import static org.openrewrite.java.Assertions.java;
 
 class UseNoArgsConstructorTest implements RewriteTest {
@@ -153,4 +154,20 @@ class UseNoArgsConstructorTest implements RewriteTest {
         );
     }
 
+    @Test
+    void keepConstructorOfGroovyClass() {
+        rewriteRun(
+          groovy(
+            """
+              class A {
+                  public A() {
+                  }
+
+                  public A(String name) {
+                  }
+              }
+              """
+          )
+        );
+    }
 }

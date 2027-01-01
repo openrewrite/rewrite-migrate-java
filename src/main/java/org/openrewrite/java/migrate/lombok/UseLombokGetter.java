@@ -22,12 +22,14 @@ import lombok.Getter;
 import lombok.Value;
 import org.jspecify.annotations.Nullable;
 import org.openrewrite.ExecutionContext;
+import org.openrewrite.Preconditions;
 import org.openrewrite.Recipe;
 import org.openrewrite.TreeVisitor;
 import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.service.AnnotationService;
 import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
+import org.openrewrite.staticanalysis.java.JavaFileChecker;
 
 import static java.util.Collections.singleton;
 
@@ -43,7 +45,8 @@ public class UseLombokGetter extends Recipe {
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
-        return new JavaIsoVisitor<ExecutionContext>() {
+        // Lombok does not run on Groovy or Kotlin sources, so nothing would take the place of what is removed
+        return Preconditions.check(new JavaFileChecker<>(), new JavaIsoVisitor<ExecutionContext>() {
             @Override
             public J.@Nullable MethodDeclaration visitMethodDeclaration(J.MethodDeclaration method, ExecutionContext ctx) {
                 if (LombokUtils.isGetter(getCursor()) && LombokUtils.canLombokGenerate(getCursor())) {
@@ -70,6 +73,6 @@ public class UseLombokGetter extends Recipe {
                 }
                 return method;
             }
-        };
+        });
     }
 }

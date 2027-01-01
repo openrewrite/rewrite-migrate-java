@@ -22,6 +22,7 @@ import org.openrewrite.Issue;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
+import static org.openrewrite.groovy.Assertions.groovy;
 import static org.openrewrite.java.Assertions.java;
 
 class UseLombokGetterTest implements RewriteTest {
@@ -821,5 +822,22 @@ class UseLombokGetterTest implements RewriteTest {
               )
             );
         }
+    }
+
+    @Test
+    void keepGetterOfGroovyClass() {
+        rewriteRun(
+          groovy(
+            """
+              class A {
+                  private int foo = 9
+
+                  public int getFoo() {
+                      return foo;
+                  }
+              }
+              """
+          )
+        );
     }
 }
