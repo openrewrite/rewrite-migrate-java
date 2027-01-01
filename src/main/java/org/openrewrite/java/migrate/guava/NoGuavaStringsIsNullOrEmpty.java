@@ -30,6 +30,7 @@ import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.Flag;
 import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JavaType;
+import org.openrewrite.staticanalysis.java.JavaFileChecker;
 
 import static java.util.Collections.singleton;
 
@@ -49,7 +50,8 @@ public class NoGuavaStringsIsNullOrEmpty extends Recipe {
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
-        return Preconditions.check(new UsesMethod<>(IS_NULL_OR_EMPTY), new JavaVisitor<ExecutionContext>() {
+        // In Groovy and Kotlin, reading a property can call a getter, which would then run twice
+        return Preconditions.check(Preconditions.and(new JavaFileChecker<>(), new UsesMethod<>(IS_NULL_OR_EMPTY)), new JavaVisitor<ExecutionContext>() {
             @Override
             public J visitUnary(J.Unary unary, ExecutionContext ctx) {
                 Expression checked = unary.getOperator() == J.Unary.Type.Not ? convertibleArgument(unary.getExpression()) : null;

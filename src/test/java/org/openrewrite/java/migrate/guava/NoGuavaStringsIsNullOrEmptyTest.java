@@ -22,7 +22,9 @@ import org.openrewrite.java.JavaParser;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
+import static org.openrewrite.groovy.Assertions.groovy;
 import static org.openrewrite.java.Assertions.java;
+import static org.openrewrite.kotlin.Assertions.kotlin;
 
 class NoGuavaStringsIsNullOrEmptyTest implements RewriteTest {
     @Override
@@ -182,6 +184,57 @@ class NoGuavaStringsIsNullOrEmptyTest implements RewriteTest {
                   boolean f(String s) {
                       return Strings.isNullOrEmpty(name()) || Strings.isNullOrEmpty(shared) || (s == null || s.isEmpty());
                   }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void groovyPropertyWithGetter() {
+        rewriteRun(
+          //language=groovy
+          groovy(
+            """
+              import com.google.common.base.Strings
+
+              class A {
+                  String name
+                  int reads
+
+                  String getName() {
+                      reads++
+                      return name
+                  }
+
+                  static boolean unnamed(A a) {
+                      return Strings.isNullOrEmpty(a.name)
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void kotlinPropertyWithGetter() {
+        rewriteRun(
+          //language=kotlin
+          kotlin(
+            """
+              import com.google.common.base.Strings
+
+              class A {
+                  var reads = 0
+                  val name: String
+                      get() {
+                          reads++
+                          return ""
+                      }
+              }
+
+              fun unnamed(a: A): Boolean {
+                  return Strings.isNullOrEmpty(a.name)
               }
               """
           )
