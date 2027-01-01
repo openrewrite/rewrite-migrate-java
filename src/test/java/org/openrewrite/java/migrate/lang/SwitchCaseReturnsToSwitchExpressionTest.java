@@ -373,6 +373,36 @@ class SwitchCaseReturnsToSwitchExpressionTest implements RewriteTest {
         }
 
         @Test
+        void doNotConvertInLambdaArgument() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import java.util.function.IntSupplier;
+                  import java.util.function.Supplier;
+
+                  class Test {
+                      void take(IntSupplier supplier) {
+                      }
+
+                      void take(Supplier<Integer> supplier) {
+                      }
+
+                      void test(int i) {
+                          take(() -> {
+                              switch (i) {
+                                  case 1: return 1;
+                                  default: return 2;
+                              }
+                          });
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
         void doNotConvertReturnWithoutValue() {
             rewriteRun(
               //language=java

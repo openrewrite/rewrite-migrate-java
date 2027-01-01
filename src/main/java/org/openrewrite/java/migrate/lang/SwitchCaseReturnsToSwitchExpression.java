@@ -20,9 +20,11 @@ import java.util.concurrent.atomic.AtomicReference;
 import lombok.EqualsAndHashCode;
 import lombok.Value;
 import org.jspecify.annotations.Nullable;
+import org.openrewrite.Cursor;
 import org.openrewrite.ExecutionContext;
 import org.openrewrite.Preconditions;
 import org.openrewrite.Recipe;
+import org.openrewrite.SourceFile;
 import org.openrewrite.TreeVisitor;
 import org.openrewrite.internal.ListUtils;
 import org.openrewrite.java.JavaIsoVisitor;
@@ -96,7 +98,24 @@ public class SwitchCaseReturnsToSwitchExpression extends Recipe {
                 }
 
                 // We need either a default case or the switch to cover all possible values
-                return SwitchUtils.coversAllPossibleValues(switchStatement);
+                return !isInLambdaArgument() && SwitchUtils.coversAllPossibleValues(switchStatement);
+            }
+
+            /**
+             * Which overload takes a lambda can depend on what it returns. `return 1;` fits an `IntSupplier` better than a
+             * `Supplier<Integer>`, but `return switch (i) { .. };` fits both equally, whatever its cases are.
+             */
+            private boolean isInLambdaArgument() {
+                Cursor returnsFrom = getCursor().dropParentUntil(p -> p instanceof J.MethodDeclaration ||
+                        p instanceof J.Lambda || p instanceof SourceFile);
+                if (!(returnsFrom.getValue() instanceof J.Lambda)) {
+                    return false;
+                }
+                Cursor parent = returnsFrom.getParentTreeCursor();
+                while (parent.getValue() instanceof J.Parentheses || parent.getValue() instanceof J.Ternary) {
+                    parent = parent.getParentTreeCursor();
+                }
+                return parent.getValue() instanceof J.MethodInvocation || parent.getValue() instanceof J.NewClass;
             }
 
             private boolean isReturnCase(List<Statement> statements) {
