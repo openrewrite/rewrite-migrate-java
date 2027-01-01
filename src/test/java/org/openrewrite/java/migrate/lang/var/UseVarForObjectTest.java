@@ -421,6 +421,31 @@ class UseVarForObjectTest extends VarBaseTest {
 
     @Nested
     class NotApplicable {
+        @Test
+        void boxedValue() {
+            //language=java
+            rewriteRun(
+              version(
+                java(
+                  """
+                    import java.util.List;
+
+                    class A {
+                      void m(List<Integer> numbers) {
+                          Integer one = 1;
+                          Integer size = numbers.size();
+                          Object flag = (true);
+                          numbers.remove(one);
+                          numbers.remove(size);
+                      }
+                    }
+                    """
+                ),
+                10
+              )
+            );
+        }
+
 
         @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/1288")
         @Test
