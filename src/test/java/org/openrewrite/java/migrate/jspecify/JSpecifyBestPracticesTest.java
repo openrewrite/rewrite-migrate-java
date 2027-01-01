@@ -158,6 +158,49 @@ class JSpecifyBestPracticesTest implements RewriteTest {
         );
     }
 
+    @Test
+    void javaxNonnullWhen() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import javax.annotation.Nonnull;
+              import javax.annotation.meta.When;
+
+              class Foo {
+                  @Nonnull(when = When.MAYBE)
+                  String maybe;
+
+                  @Nonnull(when = When.NEVER)
+                  String never;
+
+                  @Nonnull(when = When.ALWAYS)
+                  public String always(@Nonnull(when = When.UNKNOWN) String unknown, @Nonnull String b) {
+                      return b;
+                  }
+              }
+              """,
+            """
+              import org.jspecify.annotations.NonNull;
+              import org.jspecify.annotations.Nullable;
+
+              class Foo {
+                  @Nullable
+                  String maybe;
+
+                  @Nullable
+                  String never;
+
+                  @NonNull
+                  public String always(@Nullable String unknown, @NonNull String b) {
+                      return b;
+                  }
+              }
+              """
+          )
+        );
+    }
+
     @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/934")
     @Test
     void existingJSpecifyArrayOfNullableElementsNotAffected() {
@@ -360,49 +403,6 @@ class JSpecifyBestPracticesTest implements RewriteTest {
               class Foo {
                   @ReturnValuesAreNonnullByDefault
                   public void bar(String s) {
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void javaxNonnullWhen() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import javax.annotation.Nonnull;
-              import javax.annotation.meta.When;
-
-              class Foo {
-                  @Nonnull(when = When.MAYBE)
-                  String maybe;
-
-                  @Nonnull(when = When.NEVER)
-                  String never;
-
-                  @Nonnull(when = When.ALWAYS)
-                  public String always(@Nonnull(when = When.UNKNOWN) String unknown, @Nonnull String b) {
-                      return b;
-                  }
-              }
-              """,
-            """
-              import org.jspecify.annotations.NonNull;
-              import org.jspecify.annotations.Nullable;
-
-              class Foo {
-                  @Nullable
-                  String maybe;
-
-                  @Nullable
-                  String never;
-
-                  @NonNull
-                  public String always(@Nullable String unknown, @NonNull String b) {
-                      return b;
                   }
               }
               """
