@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate.search;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.openrewrite.java.migrate.table.DtoDataUses;
@@ -59,6 +60,37 @@ class FindDataUsedOnDtoTest implements RewriteTest {
                   void test(LocalDate date) {
                         /*~~>*/date.getDayOfMonth();
                         /*~~>*/date.getDayOfYear();
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void chainedReads() {
+        rewriteRun(
+          spec -> spec.recipe(new FindDataUsedOnDto("java.time..*"))
+            .dataTable(DtoDataUses.Row.class, rows -> assertThat(rows)
+              .extracting(DtoDataUses.Row::getField)
+              .containsExactly("dayOfWeek", "chronology", "id")),
+          //language=java
+          java(
+            """
+              import java.time.LocalDate;
+
+              class Test {
+                  String test(LocalDate date) {
+                      return date.getDayOfWeek().name() + date.getChronology().getId();
+                  }
+              }
+              """,
+            """
+              import java.time.LocalDate;
+
+              class Test {
+                  String test(LocalDate date) {
+                      return /*~~>*/date.getDayOfWeek().name() + /*~~>*//*~~>*/date.getChronology().getId();
                   }
               }
               """

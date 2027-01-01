@@ -48,6 +48,8 @@ public class FindDataUsedOnDto extends Recipe {
         return Preconditions.check(new UsesMethod<>(dtoFields), new JavaIsoVisitor<ExecutionContext>() {
             @Override
             public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
+                // Visit the select first, as in `dto.getAddress().getCity()` both calls can read data
+                J.MethodInvocation m = super.visitMethodInvocation(method, ctx);
                 J.MethodDeclaration methodDeclaration = getCursor().firstEnclosing(J.MethodDeclaration.class);
                 if (methodDeclaration != null && dtoFields.matches(method)) {
                     dtoDataUses.insertRow(ctx, new DtoDataUses.Row(
@@ -55,9 +57,9 @@ public class FindDataUsedOnDto extends Recipe {
                             methodDeclaration.getSimpleName(),
                             uncapitalize(method.getSimpleName().replaceAll("^get", ""))
                     ));
-                    return SearchResult.found(method);
+                    return SearchResult.found(m);
                 }
-                return super.visitMethodInvocation(method, ctx);
+                return m;
             }
         });
     }
