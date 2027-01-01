@@ -17,6 +17,8 @@ package org.openrewrite.java.migrate.lombok;
 
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.Issue;
 import org.openrewrite.test.RecipeSpec;
@@ -821,5 +823,33 @@ class UseLombokGetterTest implements RewriteTest {
               )
             );
         }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+      "@Getter(AccessLevel.PROTECTED) int foo; public int getFoo() { return foo; }",
+      "@Getter int foo; protected int getFoo() { return foo; }",
+      "@Getter int foo; @Deprecated public int getFoo() { return foo; }",
+      "int foo, bar; public int getFoo() { return foo; } int getBar() { return bar; }",
+      "int foo, bar; @Deprecated public int getFoo() { return foo; } public int getBar() { return bar; }",
+      "int foo; public int getFoo() throws Exception { return foo; }"
+    })
+    void keepsAccessorThatAnnotationCannotDescribe(String code) {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import lombok.AccessLevel;
+              import lombok.Getter;
+
+              class A {
+                  AccessLevel level;
+                  @Getter
+                  int used;
+                  %s
+              }
+              """.formatted(code)
+          )
+        );
     }
 }
