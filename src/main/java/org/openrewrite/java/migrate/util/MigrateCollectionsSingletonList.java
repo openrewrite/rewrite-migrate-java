@@ -22,6 +22,7 @@ import org.openrewrite.java.MethodMatcher;
 import org.openrewrite.java.NoMissingTypes;
 import org.openrewrite.java.search.UsesJavaVersion;
 import org.openrewrite.java.search.UsesMethod;
+import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JavaType;
 import org.openrewrite.java.tree.JavaType.ShallowClass;
@@ -53,7 +54,7 @@ public class MigrateCollectionsSingletonList extends Recipe {
             public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
                 J.MethodInvocation m = super.visitMethodInvocation(method, ctx);
                 if (SINGLETON_LIST.matches(m) &&
-                        !J.Literal.isLiteralValue(m.getArguments().get(0), null)) {
+                        !J.Literal.isLiteralValue(m.getArguments().get(0), null) && !isObjectArray(m.getArguments().get(0))) {
                     maybeRemoveImport("java.util.Collections");
                     maybeAddImport("java.util.List");
 
@@ -68,6 +69,14 @@ public class MigrateCollectionsSingletonList extends Recipe {
                             .withPrefix(Space.EMPTY);
                 }
                 return m;
+            }
+
+            /**
+             * `List.of(array)` would hold the elements of the array.
+             */
+            private boolean isObjectArray(Expression element) {
+                return element.getType() instanceof JavaType.Array &&
+                        !(((JavaType.Array) element.getType()).getElemType() instanceof JavaType.Primitive);
             }
         });
     }
