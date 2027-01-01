@@ -17,6 +17,8 @@ package org.openrewrite.java.migrate.lombok;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.regex.Pattern;
 import lombok.AccessLevel;
 import org.jspecify.annotations.Nullable;
@@ -208,6 +210,54 @@ class LombokUtils {
             fieldName.substring(2) : fieldName;
         return "set" + StringUtils.capitalize(setterBaseName);
 }
+
+    /**
+     * Whether Lombok can generate the same method as this getter or setter. A generated accessor is never
+     * {@code synchronized}. Lombok generates none where the class declares another method that takes as many
+     * arguments and has one of the names an accessor of the field can have, whatever its case.
+     */
+    static boolean canLombokGenerate(Cursor accessor) {
+        J.MethodDeclaration method = accessor.getValue();
+        if (method.hasModifier(Synchronized)) {
+            return false;
+        }
+        Object body = accessor.getParentTreeCursor().getValue();
+        if (!(body instanceof J.Block)) {
+            return true;
+        }
+        int arguments = method.getParameters().get(0) instanceof J.Empty ? 0 : method.getParameters().size();
+        Set<String> names = accessorNames(method, arguments == 0);
+        for (Statement statement : ((J.Block) body).getStatements()) {
+            if (statement instanceof J.MethodDeclaration && !method.isScope(statement) &&
+                    names.contains(((J.MethodDeclaration) statement).getSimpleName()) &&
+                    acceptsArguments((J.MethodDeclaration) statement, arguments)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static Set<String> accessorNames(J.MethodDeclaration accessor, boolean getter) {
+        Set<String> names = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        String name = accessor.getSimpleName();
+        names.add(name);
+        if (getter && name.startsWith("is")) {
+            String property = name.substring(2);
+            names.add("get" + property);
+            names.add("isIs" + property);
+            names.add("getIs" + property);
+        } else if (!getter && ((J.VariableDeclarations) accessor.getParameters().get(0)).getType() == JavaType.Primitive.Boolean) {
+            names.add("setIs" + name.substring(3));
+        }
+        return names;
+    }
+
+    private static boolean acceptsArguments(J.MethodDeclaration method, int arguments) {
+        List<Statement> parameters = method.getParameters();
+        int declared = parameters.get(0) instanceof J.Empty ? 0 : parameters.size();
+        boolean varargs = method.getMethodType() != null && method.getMethodType().hasFlags(Flag.Varargs);
+        return declared == arguments || varargs && declared <= arguments + 1;
+    }
 
     static AccessLevel getAccessLevel(J.MethodDeclaration methodDeclaration) {
         if (methodDeclaration.hasModifier(Public)) {

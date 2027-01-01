@@ -123,6 +123,43 @@ class NoGuavaPreconditionsCheckArgumentAndStateTest implements RewriteTest {
     }
 
     @Test
+    void qualifiesExceptionThatAnotherClassHides() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import com.google.common.base.Preconditions;
+
+              class A {
+                  static class IllegalStateException extends RuntimeException {
+                  }
+
+                  void f(boolean ready, int count) {
+                      Preconditions.checkState(ready);
+                      Preconditions.checkArgument(count > 0);
+                  }
+              }
+              """,
+            """
+              class A {
+                  static class IllegalStateException extends RuntimeException {
+                  }
+
+                  void f(boolean ready, int count) {
+                      if (!ready) {
+                          throw new java.lang.IllegalStateException();
+                      }
+                      if (!(count > 0)) {
+                          throw new IllegalArgumentException();
+                      }
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void leavesChecksWhoseMessageOrPlacementWouldChange() {
         //language=java
         rewriteRun(

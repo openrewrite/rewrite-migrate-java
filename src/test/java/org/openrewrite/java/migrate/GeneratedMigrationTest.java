@@ -30,6 +30,54 @@ import static org.openrewrite.java.Assertions.version;
 
 class GeneratedMigrationTest implements RewriteTest {
 
+    @DocumentExample
+    @Test
+    void keepsIoCallsAndMigratesUnsupportedSecurityManagerInAntlrOutput() {
+        rewriteRun(
+          spec -> spec.recipeFromResources("org.openrewrite.java.migrate.UpgradeToJava25"),
+          version(java(
+            """
+              // Generated from Test.g4 by ANTLR 4.13.2
+              class Test {
+                  SecurityManager securityManager() {
+                      return System.getSecurityManager();
+                  }
+
+                  void print() {
+                      System.out.println("generated");
+                  }
+              }
+              """,
+            """
+              // Generated from Test.g4 by ANTLR 4.13.2
+              class Test {
+                  SecurityManager securityManager() {
+                      return null;
+                  }
+
+                  void print() {
+                      System.out.println("generated");
+                  }
+              }
+              """), 25),
+          version(java(
+            """
+              class Handwritten {
+                  void print() {
+                      System.out.println("handwritten");
+                  }
+              }
+              """,
+            """
+              class Handwritten {
+                  void print() {
+                      IO.println("handwritten");
+                  }
+              }
+              """), 25)
+        );
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"src-gen/Test.java", "xtend-gen/Test.java"})
     void keepsOptionalJava11EditsOutOfGeneratedDirectories(String path) {
@@ -76,54 +124,6 @@ class GeneratedMigrationTest implements RewriteTest {
                   }
               }
               """, spec -> spec.path(path)), 11)
-        );
-    }
-
-    @DocumentExample
-    @Test
-    void keepsIoCallsAndMigratesUnsupportedSecurityManagerInAntlrOutput() {
-        rewriteRun(
-          spec -> spec.recipeFromResources("org.openrewrite.java.migrate.UpgradeToJava25"),
-          version(java(
-            """
-              // Generated from Test.g4 by ANTLR 4.13.2
-              class Test {
-                  SecurityManager securityManager() {
-                      return System.getSecurityManager();
-                  }
-
-                  void print() {
-                      System.out.println("generated");
-                  }
-              }
-              """,
-            """
-              // Generated from Test.g4 by ANTLR 4.13.2
-              class Test {
-                  SecurityManager securityManager() {
-                      return null;
-                  }
-
-                  void print() {
-                      System.out.println("generated");
-                  }
-              }
-              """), 25),
-          version(java(
-            """
-              class Handwritten {
-                  void print() {
-                      System.out.println("handwritten");
-                  }
-              }
-              """,
-            """
-              class Handwritten {
-                  void print() {
-                      IO.println("handwritten");
-                  }
-              }
-              """), 25)
         );
     }
 

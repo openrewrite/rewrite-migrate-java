@@ -85,6 +85,10 @@ public class UseVarForGenericMethodInvocations extends Recipe {
                 return vd;
             }
 
+            if (hasArgumentInferredFromDeclaredType(invocation)) {
+                return vd;
+            }
+
             // Only a qualified invocation can carry a type witness (JLS 15.12), so an unqualified call whose return
             // type still mentions a type variable has no way to hold on to the type the declaration pinned down.
             if (invocation.getSelect() == null && invocation.getTypeParameters() == null &&
@@ -143,6 +147,42 @@ public class UseVarForGenericMethodInvocations extends Recipe {
                 }
                 return arg;
             }));
+        }
+
+        /**
+         * Without the declared type, {@code <T extends A> T with(..)} as an argument no longer pins the outer type
+         * argument to {@code A}, so {@code List.of(a.with(..), b.with(..))} becomes a {@code List<Object>}.
+         */
+        private static boolean hasArgumentInferredFromDeclaredType(J.MethodInvocation invocation) {
+            if (invocation.getTypeParameters() != null) {
+                return false;
+            }
+            for (Expression argument : invocation.getArguments()) {
+                Expression unwrapped = argument.unwrap();
+                if (unwrapped instanceof J.MethodInvocation &&
+                        ((J.MethodInvocation) unwrapped).getTypeParameters() == null &&
+                        returnsOwnTypeVariable(((J.MethodInvocation) unwrapped).getMethodType())) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        // The type of an invocation holds the inferred return type, so look for the declaration in the declaring type
+        private static boolean returnsOwnTypeVariable(JavaType.@Nullable Method invoked) {
+            if (invoked == null) {
+                return false;
+            }
+            for (JavaType.Method declared : invoked.getDeclaringType().getMethods()) {
+                if (declared.getName().equals(invoked.getName()) &&
+                        declared.getParameterTypes().size() == invoked.getParameterTypes().size() &&
+                        declared.getReturnType() instanceof JavaType.GenericTypeVariable) {
+                    String name = ((JavaType.GenericTypeVariable) declared.getReturnType()).getName();
+                    return invoked.getDeclaringType().getTypeParameters().stream()
+                            .noneMatch(t -> t instanceof JavaType.GenericTypeVariable && name.equals(((JavaType.GenericTypeVariable) t).getName()));
+                }
+            }
+            return false;
         }
 
         private static boolean containsWildcard(List<Expression> typeParams) {

@@ -61,6 +61,7 @@ public class UseVarForObject extends Recipe {
                     DeclarationCheck.useGenerics(vd) ||
                     DeclarationCheck.initializedByTernary(vd) ||
                     initializer instanceof J.NewArray ||
+                    DeclarationCheck.initializedByPrimitive(initializer) ||
                     DeclarationCheck.initializedByStaticMethod(initializer) ||
                     DeclarationCheck.initializedByUnresolvableGenericMethod(initializer)) {
                 return vd;

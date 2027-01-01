@@ -121,6 +121,18 @@ final class DeclarationCheck {
     }
 
     /**
+     * Determines if the initializer has a primitive type. A variable declared as an object then holds the boxed value,
+     * while {@code var} would make the variable itself primitive.
+     *
+     * @param initializer the variable initializer
+     * @return true iff the initializer is a number, a character or a boolean
+     */
+    public static boolean initializedByPrimitive(@Nullable Expression initializer) {
+        JavaType type = initializer == null ? null : initializer.getType();
+        return type instanceof JavaType.Primitive && type != JavaType.Primitive.String && type != JavaType.Primitive.Null;
+    }
+
+    /**
      * Checks whether the variable declaration at hand has the type
      *
      * @param vd   variable declaration at hand
