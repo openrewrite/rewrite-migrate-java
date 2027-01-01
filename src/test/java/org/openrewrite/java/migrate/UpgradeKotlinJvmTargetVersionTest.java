@@ -17,6 +17,8 @@ package org.openrewrite.java.migrate;
 
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.Issue;
 import org.openrewrite.test.RecipeSpec;
@@ -265,8 +267,65 @@ class UpgradeKotlinJvmTargetVersionTest implements RewriteTest {
         );
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {
+      "compileKotlin {\n    kotlinOptions.jvmTarget = '%s'\n}",
+      "compileKotlin.kotlinOptions.jvmTarget = '%s'",
+      "tasks.withType(KotlinCompile).configureEach {\n    kotlinOptions.jvmTarget = '%s'\n}",
+      "tasks.withType(KotlinCompile).configureEach {\n    compilerOptions.jvmTarget = JvmTarget.JVM_%s\n}",
+      "tasks.withType(KotlinCompile).configureEach {\n    compilerOptions.jvmTarget.set(JvmTarget.JVM_%s)\n}",
+      "kotlin {\n    compilerOptions {\n        jvmTarget = JvmTarget.fromTarget('%s')\n    }\n}",
+      "kotlin {\n    compilerOptions {\n        jvmTarget = JvmTarget.JVM_%s\n    }\n}"
+    })
+    void upgradesShapesOfGradleGroovy(String shape) {
+        String head = "plugins {\n    id 'org.jetbrains.kotlin.jvm' version '2.1.20'\n}\n";
+        rewriteRun(
+          buildGradle(head + shape.formatted("11"), head + shape.formatted("21"))
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+      "tasks.withType<KotlinCompile> {\n    kotlinOptions.jvmTarget = \"%s\"\n}",
+      "tasks.compileKotlin {\n    kotlinOptions.jvmTarget = \"%s\"\n}",
+      "tasks.withType<KotlinCompile>().configureEach {\n    compilerOptions.jvmTarget.set(JvmTarget.JVM_%s)\n}",
+      "tasks.withType<KotlinCompile>().configureEach {\n    compilerOptions.jvmTarget = JvmTarget.JVM_%s\n}",
+      "kotlin {\n    compilerOptions {\n        jvmTarget.set(JvmTarget.fromTarget(\"%s\"))\n    }\n}",
+      "kotlin {\n    compilerOptions {\n        jvmTarget = JvmTarget.fromTarget(\"%s\")\n    }\n}",
+      "kotlin {\n    compilerOptions {\n        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_%s)\n    }\n}"
+    })
+    void upgradesShapesOfGradleKotlinDsl(String shape) {
+        String head = "plugins {\n    kotlin(\"jvm\") version \"2.1.20\"\n}\n";
+        rewriteRun(
+          buildGradleKts(head + shape.formatted("11"), head + shape.formatted("21"))
+        );
+    }
+
     @Nested
     class NoChange {
+
+        @ParameterizedTest
+        @ValueSource(strings = {
+          "kotlinOptions.jvmTarget = '22'",
+          "compilerOptions.jvmTarget = JvmTarget.JVM_22",
+          "compilerOptions.jvmTarget = JvmTarget.fromTarget('22')",
+          "compilerOptions.jvmTarget = JvmTarget.fromTarget(targetVersion)",
+          "myOptions.jvmTarget = '11'"
+        })
+        void doNotChangeQualifiedJvmTarget(String statement) {
+            rewriteRun(
+              buildGradle(
+                """
+                  plugins {
+                      id 'org.jetbrains.kotlin.jvm' version '2.1.20'
+                  }
+                  compileKotlin {
+                      %s
+                  }
+                  """.formatted(statement)
+              )
+            );
+        }
 
         @Test
         void doNotDowngradeGradleGroovy() {

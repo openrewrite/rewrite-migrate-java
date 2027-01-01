@@ -113,19 +113,18 @@ public class UpgradeKotlinJvmTargetVersion extends Recipe {
             @Override
             public J.Assignment visitAssignment(J.Assignment assignment, ExecutionContext ctx) {
                 J.Assignment a = super.visitAssignment(assignment, ctx);
-                if (!isInsideKotlinCompilerBlock(getCursor())) {
-                    return a;
-                }
-                Expression variable = a.getVariable();
-                if (!(variable instanceof J.Identifier) ||
-                        !"jvmTarget".equals(((J.Identifier) variable).getSimpleName())) {
+                String block = kotlinCompilerBlockOfJvmTarget(a.getVariable(), getCursor());
+                if (block == null) {
                     return a;
                 }
                 Expression rhs = a.getAssignment();
-                if (rhs instanceof J.FieldAccess && "compilerOptions".equals(enclosingKotlinCompilerBlock(getCursor()))) {
+                if (rhs instanceof J.MethodInvocation && "fromTarget".equals(((J.MethodInvocation) rhs).getSimpleName())) {
+                    return a.withAssignment(bumpedFromTarget((J.MethodInvocation) rhs, newVersion, target));
+                }
+                if (rhs instanceof J.FieldAccess && "compilerOptions".equals(block)) {
                     return a.withAssignment(bumpedJvmTargetFieldAccess((J.FieldAccess) rhs, newVersion, target));
                 }
-                if (!"kotlinOptions".equals(enclosingKotlinCompilerBlock(getCursor()))) {
+                if (!"kotlinOptions".equals(block)) {
                     return a;
                 }
                 if (rhs instanceof J.MethodInvocation) {
@@ -153,14 +152,11 @@ public class UpgradeKotlinJvmTargetVersion extends Recipe {
             @Override
             public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
                 J.MethodInvocation mi = super.visitMethodInvocation(method, ctx);
-                if (!JVM_TARGET_SET.matches(mi, true) || !(mi.getSelect() instanceof J.Identifier) ||
-                    !"jvmTarget".equals(((J.Identifier) mi.getSelect()).getSimpleName()) ||
-                    !"compilerOptions".equals(enclosingKotlinCompilerBlock(getCursor())) || mi.getArguments().size() != 1) {
+                if (!JVM_TARGET_SET.matches(mi, true) || mi.getArguments().size() != 1 ||
+                    !"compilerOptions".equals(kotlinCompilerBlockOfJvmTarget(mi.getSelect(), getCursor()))) {
                     return mi;
                 }
-                Expression arg = mi.getArguments().get(0);
-                return arg instanceof J.FieldAccess ? mi.withArguments(singletonList(
-                    bumpedJvmTargetFieldAccess((J.FieldAccess) arg, newVersion, target))) : mi;
+                return mi.withArguments(singletonList(bumpedJvmTarget(mi.getArguments().get(0), newVersion, target)));
             }
 
         };
@@ -171,16 +167,15 @@ public class UpgradeKotlinJvmTargetVersion extends Recipe {
             @Override
             public J.Assignment visitAssignment(J.Assignment assignment, ExecutionContext ctx) {
                 J.Assignment a = super.visitAssignment(assignment, ctx);
-                if (!isInsideKotlinCompilerBlock(getCursor())) {
-                    return a;
-                }
-                Expression variable = a.getVariable();
-                if (!(variable instanceof J.Identifier) ||
-                        !"jvmTarget".equals(((J.Identifier) variable).getSimpleName())) {
+                String block = kotlinCompilerBlockOfJvmTarget(a.getVariable(), getCursor());
+                if (block == null) {
                     return a;
                 }
                 Expression rhs = a.getAssignment();
-                if (rhs instanceof K.StringTemplate && "kotlinOptions".equals(enclosingKotlinCompilerBlock(getCursor()))) {
+                if (rhs instanceof J.MethodInvocation && "fromTarget".equals(((J.MethodInvocation) rhs).getSimpleName())) {
+                    return a.withAssignment(bumpedFromTarget((J.MethodInvocation) rhs, newVersion, target));
+                }
+                if (rhs instanceof K.StringTemplate && "kotlinOptions".equals(block)) {
                     K.StringTemplate template = (K.StringTemplate) rhs;
                     if (target > 8 && template.getStrings().size() == 2 &&
                         template.getStrings().get(0) instanceof J.Literal &&
@@ -193,14 +188,14 @@ public class UpgradeKotlinJvmTargetVersion extends Recipe {
                         }
                     }
                 }
-                if (rhs instanceof J.MethodInvocation && "kotlinOptions".equals(enclosingKotlinCompilerBlock(getCursor()))) {
+                if (rhs instanceof J.MethodInvocation && "kotlinOptions".equals(block)) {
                     return a.withAssignment(bumpedJavaVersionToString((J.MethodInvocation) rhs, target));
                 }
                 if (rhs instanceof J.Literal) {
                     // A string-literal `jvmTarget` is only valid in the legacy `kotlinOptions` block. Inside
                     // `compilerOptions` it is `Property<JvmTarget>` and a String assignment does not compile, so
                     // leave such (already-invalid) input untouched — `UseJvmTargetProviderSyntax` converts it.
-                    if ("kotlinOptions".equals(enclosingKotlinCompilerBlock(getCursor()))) {
+                    if ("kotlinOptions".equals(block)) {
                         return bumpLiteralAssignment(a, (J.Literal) rhs, newVersion, target);
                     }
                     return a;
@@ -217,27 +212,11 @@ public class UpgradeKotlinJvmTargetVersion extends Recipe {
             public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
                 J.MethodInvocation mi = super.visitMethodInvocation(method, ctx);
                 // Match the Provider-style setter `jvmTarget.set(JvmTarget.JVM_X)`.
-                if (!JVM_TARGET_SET.matches(mi, true) || !(mi.getSelect() instanceof J.Identifier)) {
+                if (!JVM_TARGET_SET.matches(mi, true) || mi.getArguments().size() != 1 ||
+                    kotlinCompilerBlockOfJvmTarget(mi.getSelect(), getCursor()) == null) {
                     return mi;
                 }
-                if (!"jvmTarget".equals(((J.Identifier) mi.getSelect()).getSimpleName())) {
-                    return mi;
-                }
-                if (!isInsideKotlinCompilerBlock(getCursor())) {
-                    return mi;
-                }
-                if (mi.getArguments().size() != 1) {
-                    return mi;
-                }
-                Expression arg = mi.getArguments().get(0);
-                if (arg instanceof J.FieldAccess) {
-                    J.FieldAccess fa = (J.FieldAccess) arg;
-                    J.FieldAccess bumped = bumpedJvmTargetFieldAccess(fa, newVersion, target);
-                    if (bumped != fa) {
-                        return mi.withArguments(singletonList(bumped));
-                    }
-                }
-                return mi;
+                return mi.withArguments(singletonList(bumpedJvmTarget(mi.getArguments().get(0), newVersion, target)));
             }
         };
     }
@@ -270,8 +249,51 @@ public class UpgradeKotlinJvmTargetVersion extends Recipe {
         return declarations[0] == 1 && modern[0];
     }
 
-    private static boolean isInsideKotlinCompilerBlock(Cursor cursor) {
-        return enclosingKotlinCompilerBlock(cursor) != null;
+    /**
+     * The Kotlin compile-config block that a reference to `jvmTarget` belongs to: the enclosing one for a plain
+     * `jvmTarget`, or the one it is selected from, as in `kotlinOptions.jvmTarget`. {@code null} for anything else.
+     */
+    private static @Nullable String kotlinCompilerBlockOfJvmTarget(@Nullable Expression reference, Cursor cursor) {
+        if (reference instanceof J.Identifier) {
+            return "jvmTarget".equals(((J.Identifier) reference).getSimpleName()) ? enclosingKotlinCompilerBlock(cursor) : null;
+        }
+        if (!(reference instanceof J.FieldAccess) || !"jvmTarget".equals(((J.FieldAccess) reference).getSimpleName())) {
+            return null;
+        }
+        Expression options = ((J.FieldAccess) reference).getTarget();
+        String name = options instanceof J.Identifier ? ((J.Identifier) options).getSimpleName() :
+                options instanceof J.FieldAccess ? ((J.FieldAccess) options).getSimpleName() : null;
+        return "kotlinOptions".equals(name) || "compilerOptions".equals(name) ? name : null;
+    }
+
+    private static Expression bumpedJvmTarget(Expression value, String newVersion, int target) {
+        if (value instanceof J.FieldAccess) {
+            return bumpedJvmTargetFieldAccess((J.FieldAccess) value, newVersion, target);
+        }
+        return value instanceof J.MethodInvocation ? bumpedFromTarget((J.MethodInvocation) value, newVersion, target) : value;
+    }
+
+    /**
+     * If the invocation is {@code JvmTarget.fromTarget("X")} with X less than {@code target}, return it with the
+     * bumped version. Returns the original instance unchanged otherwise.
+     */
+    private static J.MethodInvocation bumpedFromTarget(J.MethodInvocation mi, String newVersion, int target) {
+        if (!"fromTarget".equals(mi.getSimpleName()) || !isJvmTargetClass(mi.getSelect()) ||
+            mi.getArguments().size() != 1 || !(mi.getArguments().get(0) instanceof J.Literal)) {
+            return mi;
+        }
+        J.Literal literal = (J.Literal) mi.getArguments().get(0);
+        Integer current = literal.getValue() instanceof String ? parseJvmTarget((String) literal.getValue()) : null;
+        if (current == null || current >= target || StringUtils.isBlank(literal.getValueSource())) {
+            return mi;
+        }
+        char quote = literal.getValueSource().charAt(0);
+        return mi.withArguments(singletonList(literal.withValue(newVersion).withValueSource(quote + newVersion + quote)));
+    }
+
+    private static boolean isJvmTargetClass(@Nullable Expression expression) {
+        return expression instanceof J.Identifier && "JvmTarget".equals(((J.Identifier) expression).getSimpleName()) ||
+               expression instanceof J.FieldAccess && "JvmTarget".equals(((J.FieldAccess) expression).getSimpleName());
     }
 
     /**
@@ -344,8 +366,7 @@ public class UpgradeKotlinJvmTargetVersion extends Recipe {
      * return a new FieldAccess with the bumped enum name. Returns the original instance unchanged otherwise.
      */
     private static J.FieldAccess bumpedJvmTargetFieldAccess(J.FieldAccess fa, String newVersion, int target) {
-        if (!(fa.getTarget() instanceof J.Identifier) ||
-                !"JvmTarget".equals(((J.Identifier) fa.getTarget()).getSimpleName())) {
+        if (!isJvmTargetClass(fa.getTarget())) {
             return fa;
         }
         String enumName = fa.getSimpleName();
