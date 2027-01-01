@@ -373,6 +373,13 @@ class UseLombokGetterTest implements RewriteTest {
                   public int getFoo() {
                       return foo;
                   }
+
+                  private @Deprecated int bar = 9;
+
+                  @Deprecated
+                  public int getBar() {
+                      return bar;
+                  }
               }
               """
           )

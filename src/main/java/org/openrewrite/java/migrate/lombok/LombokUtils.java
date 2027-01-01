@@ -265,8 +265,9 @@ class LombokUtils {
             return true;
         }
         // Lombok copies some annotations of the field to the accessor, where a second one would not compile
+        List<J.Annotation> onField = new AnnotationService().getAllAnnotations(new Cursor(accessor.getParent(), declaration));
         for (J.Annotation onAccessor : methodAnnotations(accessor)) {
-            if (declaration.getLeadingAnnotations().stream().anyMatch(a -> TypeUtils.isOfType(a.getType(), onAccessor.getType()))) {
+            if (onField.stream().anyMatch(a -> TypeUtils.isOfType(a.getType(), onAccessor.getType()))) {
                 return false;
             }
         }
