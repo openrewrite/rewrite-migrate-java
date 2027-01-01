@@ -184,6 +184,10 @@ public class IfElseIfConstructToSwitch extends Recipe {
             if (hasDominatedPattern()) {
                 return false;
             }
+            // The right side of an arrow is an expression, a block or a `throw`
+            if (!canFollowArrow(nullCheckedStatement) || !patternMatchers.values().stream().allMatch(this::canFollowArrow) || !canFollowArrow(else_)) {
+                return false;
+            }
             boolean nullCaseInSwitch = nullCheckedParameter != null;
             boolean hasLastElseBlock = else_ != null;
 
@@ -191,6 +195,10 @@ public class IfElseIfConstructToSwitch extends Recipe {
             return 3 <= patternMatchers.size() +
                     (nullCaseInSwitch ? 1 : 0) +
                     (hasLastElseBlock ? 1 : 0);
+        }
+
+        private boolean canFollowArrow(@Nullable Statement statement) {
+            return statement == null || statement instanceof Expression || statement instanceof J.Block || statement instanceof J.Throw;
         }
 
         private boolean hasParameterizedArrayPattern(J clazz) {

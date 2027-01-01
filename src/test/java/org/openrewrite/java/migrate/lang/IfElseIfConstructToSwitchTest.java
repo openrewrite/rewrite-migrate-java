@@ -1423,4 +1423,32 @@ class IfElseIfConstructToSwitchTest implements RewriteTest {
             );
         }
     }
+
+    @Test
+    void noSwitchWhenBranchIsLoopWithoutBraces() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import java.util.List;
+              import java.util.Queue;
+              import java.util.Set;
+
+              class Test {
+                  static String format(Object o) {
+                      String formatted = "";
+                      if (o instanceof List<?> list) {
+                          formatted += list.size();
+                      } else if (o instanceof Set<?> set) {
+                          formatted += set.isEmpty();
+                      } else if (o instanceof Queue<?> queue)
+                          for (Object each : queue)
+                              formatted += each;
+                      return formatted;
+                  }
+              }
+              """
+          )
+        );
+    }
 }
