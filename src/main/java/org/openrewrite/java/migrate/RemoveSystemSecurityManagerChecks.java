@@ -16,6 +16,7 @@
 package org.openrewrite.java.migrate;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import lombok.EqualsAndHashCode;
@@ -59,13 +60,15 @@ public class RemoveSystemSecurityManagerChecks extends Recipe {
                         if (!(tree instanceof JavaSourceFile)) {
                             return super.visit(tree, ctx);
                         }
-                        systemLocals = findSystemSecurityManagerLocals((JavaSourceFile) tree);
+                        Set<String> otherLocals = new HashSet<>();
+                        systemLocals = findSystemSecurityManagerLocals((JavaSourceFile) tree, otherLocals);
                         J after = super.visit(tree, ctx);
                         if (after == tree || after == null) {
                             return after;
                         }
                         after = (J) new EmptyBlock().getVisitor().visitNonNull(after, ctx);
-                        return (J) new RemoveUnusedLocalVariables(null, SECURITY_MANAGER, true).getVisitor().visitNonNull(after, ctx);
+                        // The initializer of another local may do something, such as `SecurityManager other = install()`
+                        return (J) new RemoveUnusedLocalVariables(otherLocals.toArray(new String[0]), SECURITY_MANAGER, true).getVisitor().visitNonNull(after, ctx);
                     }
 
                     @Override
@@ -84,14 +87,19 @@ public class RemoveSystemSecurityManagerChecks extends Recipe {
                 });
     }
 
-    private static Set<JavaType.Variable> findSystemSecurityManagerLocals(JavaSourceFile sourceFile) {
+    private static Set<JavaType.Variable> findSystemSecurityManagerLocals(JavaSourceFile sourceFile, Set<String> otherLocals) {
+        Set<JavaType.Variable> locals = new HashSet<>();
         Map<JavaType.Variable, Boolean> onlyFromSystem = new JavaIsoVisitor<Map<JavaType.Variable, Boolean>>() {
             @Override
             public J.VariableDeclarations.NamedVariable visitVariable(J.VariableDeclarations.NamedVariable variable, Map<JavaType.Variable, Boolean> acc) {
                 JavaType.Variable type = variable.getVariableType();
                 if (type != null && TypeUtils.isOfClassType(type.getType(), SECURITY_MANAGER)) {
                     Expression initializer = variable.getInitializer();
-                    acc.merge(type, isLocal() && (initializer == null || GET_SECURITY_MANAGER.matches(initializer.unwrap())), Boolean::logicalAnd);
+                    boolean local = isLocal();
+                    if (local) {
+                        locals.add(type);
+                    }
+                    acc.merge(type, local && (initializer == null || GET_SECURITY_MANAGER.matches(initializer.unwrap())), Boolean::logicalAnd);
                 }
                 return super.visitVariable(variable, acc);
             }
@@ -113,6 +121,8 @@ public class RemoveSystemSecurityManagerChecks extends Recipe {
             }
         }.reduce(sourceFile, new HashMap<>());
         onlyFromSystem.values().removeIf(fromSystem -> !fromSystem);
+        locals.removeAll(onlyFromSystem.keySet());
+        locals.forEach(local -> otherLocals.add(local.getName()));
         return onlyFromSystem.keySet();
     }
 }

@@ -78,6 +78,42 @@ class RemoveSystemSecurityManagerChecksTest implements RewriteTest {
     }
 
     @Test
+    void keepUnusedLocalWhoseInitializerCallsAnotherMethod() {
+        rewriteRun(
+          java(
+            """
+              class Test {
+                  SecurityManager install() {
+                      System.out.println("installed");
+                      return null;
+                  }
+
+                  void read(String file) {
+                      SecurityManager sm = System.getSecurityManager();
+                      if (sm != null) {
+                          sm.checkRead(file);
+                      }
+                      SecurityManager other = install();
+                  }
+              }
+              """,
+            """
+              class Test {
+                  SecurityManager install() {
+                      System.out.println("installed");
+                      return null;
+                  }
+
+                  void read(String file) {
+                      SecurityManager other = install();
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void keepVariableUsedOtherwise() {
         rewriteRun(
           java(
