@@ -322,6 +322,76 @@ class RemoveSystemSecurityManagerChecksTest implements RewriteTest {
         );
     }
 
+    @Test
+    void keepCallsWhoseTypeIsNeeded() {
+        rewriteRun(
+          spec -> spec.recipeFromResources("org.openrewrite.java.migrate.SystemGetSecurityManagerToNull")
+            .allSources(s -> s.markers(javaVersion(25))),
+          java(
+            """
+              import java.util.function.Supplier;
+
+              class Test {
+                  SecurityManager field;
+
+                  void calls() {
+                      System.getSecurityManager().checkExit(0);
+                      var inferred = System.getSecurityManager();
+                      only(System.getSecurityManager());
+                      Runnable statement = () -> System.getSecurityManager();
+                      Supplier<Object> returned = () -> {
+                          return System.getSecurityManager();
+                      };
+                  }
+
+                  SecurityManager replaced() {
+                      SecurityManager local = System.getSecurityManager();
+                      field = (System.getSecurityManager());
+                      boolean none = System.getSecurityManager() == field;
+                      return System.getSecurityManager();
+                  }
+
+                  static void only(Object o) {
+                  }
+
+                  static void only(Integer i) {
+                  }
+              }
+              """,
+            """
+              import java.util.function.Supplier;
+
+              class Test {
+                  SecurityManager field;
+
+                  void calls() {
+                      System.getSecurityManager().checkExit(0);
+                      var inferred = System.getSecurityManager();
+                      only(System.getSecurityManager());
+                      Runnable statement = () -> System.getSecurityManager();
+                      Supplier<Object> returned = () -> {
+                          return System.getSecurityManager();
+                      };
+                  }
+
+                  SecurityManager replaced() {
+                      SecurityManager local = null;
+                      field = (null);
+                      boolean none = null == field;
+                      return null;
+                  }
+
+                  static void only(Object o) {
+                  }
+
+                  static void only(Integer i) {
+                  }
+              }
+              """
+          )
+        );
+    }
+
     @Nested
     class NoChange {
 
