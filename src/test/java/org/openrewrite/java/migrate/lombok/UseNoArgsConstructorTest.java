@@ -16,6 +16,8 @@
 package org.openrewrite.java.migrate.lombok;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
@@ -153,4 +155,50 @@ class UseNoArgsConstructorTest implements RewriteTest {
         );
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {
+      "public A() throws Exception {}",
+      "public A() { /* for JPA */ }"
+    })
+    void keepConstructorThatLombokWouldChange(String code) {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              class A {
+                  %s
+              }
+              """.formatted(code)
+          )
+        );
+    }
+
+    @Test
+    void keepsAnnotations() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import java.beans.ConstructorProperties;
+
+              class A {
+                  @ConstructorProperties({})
+                  @Deprecated
+                  protected A() {
+                  }
+              }
+              """,
+            """
+              import lombok.AccessLevel;
+              import lombok.NoArgsConstructor;
+
+              import java.beans.ConstructorProperties;
+
+              @NoArgsConstructor(access = AccessLevel.PROTECTED, onConstructor_ = {@ConstructorProperties({}), @Deprecated})
+              class A {
+              }
+              """
+          )
+        );
+    }
 }
