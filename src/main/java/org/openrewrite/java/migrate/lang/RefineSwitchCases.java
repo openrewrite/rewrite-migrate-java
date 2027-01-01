@@ -28,6 +28,7 @@ import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.search.UsesJavaVersion;
 import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
+import org.openrewrite.java.tree.JavaType;
 import org.openrewrite.java.tree.Space;
 import org.openrewrite.java.tree.Statement;
 import org.openrewrite.staticanalysis.groovy.GroovyFileChecker;
@@ -72,6 +73,7 @@ public class RefineSwitchCases extends Recipe {
                                     Set<String> labelVariables = extractLabelVariables(case_);
                                     if (!labelVariables.isEmpty() &&
                                             labelVariables.containsAll(extractConditionVariables(if_.getIfCondition().getTree())) &&
+                                            elseIfsCanBeGuards(labelVariables, if_) &&
                                             !hasLiteralCondition(if_) &&
                                             !assignsAny(labelVariables, if_)) {
                                         // Replace case with multiple cases
@@ -128,6 +130,34 @@ public class RefineSwitchCases extends Recipe {
                         return method;
                     }
                 }.reduce(expression, new HashSet<>());
+            }
+
+            /**
+             * A guard can't be a constant, so each `else if` must use a variable of the label.
+             * It can't use a local variable that is assigned again either, so it must use no other local variable.
+             */
+            private boolean elseIfsCanBeGuards(Set<String> labelVariables, J.If if_) {
+                if (if_.getElsePart() == null || !(if_.getElsePart().getBody() instanceof J.If)) {
+                    return true;
+                }
+                J.If elseIf = (J.If) if_.getElsePart().getBody();
+                Expression condition = elseIf.getIfCondition().getTree();
+                return extractConditionVariables(condition).stream().anyMatch(labelVariables::contains) &&
+                        !usesOtherLocalVariable(labelVariables, condition) &&
+                        elseIfsCanBeGuards(labelVariables, elseIf);
+            }
+
+            private boolean usesOtherLocalVariable(Set<String> labelVariables, Expression condition) {
+                return new JavaIsoVisitor<AtomicBoolean>() {
+                    @Override
+                    public J.Identifier visitIdentifier(J.Identifier identifier, AtomicBoolean found) {
+                        if (identifier.getFieldType() != null && identifier.getFieldType().getOwner() instanceof JavaType.Method &&
+                                !labelVariables.contains(identifier.getSimpleName())) {
+                            found.set(true);
+                        }
+                        return identifier;
+                    }
+                }.reduce(condition, new AtomicBoolean()).get();
             }
 
             /**

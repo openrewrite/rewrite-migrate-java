@@ -389,6 +389,39 @@ class RefineSwitchCasesTest implements RewriteTest {
             );
         }
 
+        @ParameterizedTest
+        @ValueSource(strings = {"level > 1", "s.length() > level", "DEBUG"})
+        void elseIfThatCannotBeAGuard(String condition) {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  class Test {
+                      static final boolean DEBUG = false;
+
+                      static String score(Object obj, int level) {
+                          level++;
+                          switch (obj) {
+                              case String s -> {
+                                  if (s.isEmpty()) {
+                                      return "empty";
+                                  } else if (%s) {
+                                      return "high";
+                                  } else {
+                                      return "low";
+                                  }
+                              }
+                              default -> {
+                              }
+                          }
+                          return "other";
+                      }
+                  }
+                  """.formatted(condition)
+              )
+            );
+        }
+
         @Test
         void enumConstantLabelWithGuardlessCondition() {
             rewriteRun(
