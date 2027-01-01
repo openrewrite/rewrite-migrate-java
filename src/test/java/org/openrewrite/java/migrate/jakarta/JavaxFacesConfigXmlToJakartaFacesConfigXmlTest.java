@@ -17,6 +17,8 @@ package org.openrewrite.java.migrate.jakarta;
 
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
@@ -149,5 +151,38 @@ class JavaxFacesConfigXmlToJakartaFacesConfigXmlTest implements RewriteTest {
               )
             );
         }
+    }
+
+    @CsvSource({
+      "javax.faces.webapp.FacesServlet, jakarta.faces.webapp.FacesServlet",
+      "javax.security.auth.message.config.AuthConfigProvider, jakarta.security.auth.message.config.AuthConfigProvider",
+      "javax.transaction.UserTransaction, jakarta.transaction.UserTransaction",
+      "javax.xml.ws.Service, jakarta.xml.ws.Service",
+      "javax.sql.DataSource, javax.sql.DataSource",
+      "javax.naming.ldap.LdapContext, javax.naming.ldap.LdapContext",
+      "javax.net.ssl.trustStore, javax.net.ssl.trustStore",
+      "javax.security.auth.Subject, javax.security.auth.Subject",
+      "javax.transaction.xa.XAResource, javax.transaction.xa.XAResource",
+      "javax.xml.parsers.DocumentBuilderFactory, javax.xml.parsers.DocumentBuilderFactory",
+      "com.acme.javax.Handler, com.acme.javax.Handler"
+    })
+    @ParameterizedTest
+    void onlyNamesThatMovedToJakarta(String before, String after) {
+        rewriteRun(
+          //language=xml
+          xml(
+            """
+              <faces-config xmlns="http://xmlns.jcp.org/xml/ns/javaee" version="2.3">
+                  <property-class>%s</property-class>
+              </faces-config>
+              """.formatted(before),
+            """
+              <faces-config xmlns="https://jakarta.ee/xml/ns/jakartaee" version="3.0">
+                  <property-class>%s</property-class>
+              </faces-config>
+              """.formatted(after),
+            spec -> spec.path("faces-config.xml")
+          )
+        );
     }
 }
