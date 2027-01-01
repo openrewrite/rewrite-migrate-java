@@ -68,6 +68,20 @@ recipeList:
       version: 1.0.0
       onlyIfUsing: javax.annotation.*ull*
       acceptTransitive: true
+  # JSR-305 defines `@CheckForNull` as `@Nonnull(when = MAYBE)`, and `@Nullable` as `@Nonnull(when = UNKNOWN)`
+  - org.openrewrite.java.ReplaceAnnotation:
+      annotationPatternToReplace: "@javax.annotation.Nonnull(when=javax.annotation.meta.When.MAYBE)"
+      annotationTemplateToInsert: "@javax.annotation.Nullable"
+  - org.openrewrite.java.ReplaceAnnotation:
+      annotationPatternToReplace: "@javax.annotation.Nonnull(when=javax.annotation.meta.When.UNKNOWN)"
+      annotationTemplateToInsert: "@javax.annotation.Nullable"
+  - org.openrewrite.java.ReplaceAnnotation:
+      annotationPatternToReplace: "@javax.annotation.Nonnull(when=javax.annotation.meta.When.NEVER)"
+      annotationTemplateToInsert: "@javax.annotation.Nullable"
+  # Not `RemoveAnnotationAttribute`, which would turn a `when` that did not match above into the opposite
+  - org.openrewrite.java.ReplaceAnnotation:
+      annotationPatternToReplace: "@javax.annotation.Nonnull(when=javax.annotation.meta.When.ALWAYS)"
+      annotationTemplateToInsert: "@javax.annotation.Nonnull"
   # Not `*ull*`, which would also remove the `*ByDefault` annotations; those are meaningful on methods
   - org.openrewrite.java.migrate.jspecify.RemoveAnnotationFromVoidMethod:
       annotationType: javax.annotation.Nullable
