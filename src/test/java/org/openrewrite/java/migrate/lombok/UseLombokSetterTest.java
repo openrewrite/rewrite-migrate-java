@@ -531,6 +531,53 @@ class UseLombokSetterTest implements RewriteTest {
     class NoChange {
 
         @Test
+        void noChangeWhenSynchronized() {
+            rewriteRun(// language=java
+              java(
+                """
+                  class A {
+                      private int foo;
+
+                      public synchronized void setFoo(int foo) {
+                          this.foo = foo;
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noChangeWhenAnotherMethodStopsLombok() {
+            rewriteRun(// language=java
+              java(
+                """
+                  class A {
+                      private long id;
+                      private boolean isOpen;
+
+                      public void setId(long id) {
+                          this.id = id;
+                      }
+
+                      public void setId(Object id) {
+                          this.id = Long.parseLong(id.toString());
+                      }
+
+                      public void setOpen(boolean open) {
+                          this.isOpen = open;
+                      }
+
+                      public void setIsOpen(String open) {
+                          this.isOpen = "yes".equals(open);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
         void noChangeWhenMethodNameDoesntMatch() {
             rewriteRun(// language=java
               java(

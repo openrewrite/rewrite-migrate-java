@@ -415,6 +415,41 @@ class UseLombokGetterTest implements RewriteTest {
         );
     }
 
+    @Test
+    void replaceGetterBesideOverloadLombokIgnores() {
+        rewriteRun(// language=java
+          java(
+            """
+              class A {
+
+                  int foo = 9;
+
+                  public int getFoo() {
+                      return foo;
+                  }
+
+                  public int getFoo(int offset) {
+                      return foo + offset;
+                  }
+              }
+              """,
+            """
+              import lombok.Getter;
+
+              class A {
+
+                  @Getter
+                  int foo = 9;
+
+                  public int getFoo(int offset) {
+                      return foo + offset;
+                  }
+              }
+              """
+          )
+        );
+    }
+
     @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/876")
     @Test
     void multipleVariableDeclarations() {
@@ -449,6 +484,62 @@ class UseLombokGetterTest implements RewriteTest {
 
     @Nested
     class NoChange {
+
+        @Test
+        void noChangeWhenSynchronized() {
+            rewriteRun(// language=java
+              java(
+                """
+                  class A {
+                      private int foo;
+
+                      public synchronized int getFoo() {
+                          return foo;
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noChangeWhenAnotherMethodStopsLombok() {
+            rewriteRun(// language=java
+              java(
+                """
+                  class A {
+                      private boolean open;
+                      private int foo;
+                      private int bar;
+
+                      public boolean isOpen() {
+                          return open;
+                      }
+
+                      public String getOpen() {
+                          return open ? "yes" : "no";
+                      }
+
+                      public int getFoo() {
+                          return foo;
+                      }
+
+                      public int getfoo() {
+                          return -1;
+                      }
+
+                      public int getBar() {
+                          return bar;
+                      }
+
+                      public int getBar(int... defaults) {
+                          return defaults.length;
+                      }
+                  }
+                  """
+              )
+            );
+        }
 
         @Test
         void noChangeWhenMethodNameDoesntMatch() {
