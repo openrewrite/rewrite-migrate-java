@@ -263,4 +263,61 @@ class JavaAwtAPIsTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void keepCallsOfComponentThatImplementsTheNewMethodWithTheOldOne() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import java.awt.Dimension;
+              import java.awt.Panel;
+
+              class Sidebar extends Panel {
+                  @Override
+                  public void setVisible(boolean visible) {
+                      if (visible) {
+                          show();
+                      } else {
+                          this.hide();
+                      }
+                  }
+
+                  @Override
+                  public Dimension getPreferredSize() {
+                      return preferredSize();
+                  }
+
+                  void open() {
+                      size();
+                  }
+              }
+              """,
+            """
+              import java.awt.Dimension;
+              import java.awt.Panel;
+
+              class Sidebar extends Panel {
+                  @Override
+                  public void setVisible(boolean visible) {
+                      if (visible) {
+                          show();
+                      } else {
+                          this.hide();
+                      }
+                  }
+
+                  @Override
+                  public Dimension getPreferredSize() {
+                      return preferredSize();
+                  }
+
+                  void open() {
+                      getSize();
+                  }
+              }
+              """
+          )
+        );
+    }
 }

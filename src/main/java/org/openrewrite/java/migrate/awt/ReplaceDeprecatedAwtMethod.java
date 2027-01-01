@@ -82,12 +82,32 @@ public class ReplaceDeprecatedAwtMethod extends Recipe {
 
                 JavaType.Method replacement = TypeUtils.findDeclaredMethod(
                         type.getDeclaringType(), newMethodName, parameterTypes).orElse(null);
-                if (replacement == null) {
+                if (replacement == null || isImplementedByCallingClass(mi, parameterTypes.size())) {
                     return mi;
                 }
                 return mi.withName(mi.getName().withSimpleName(newMethodName).withType(replacement))
                         .withMethodType(replacement)
                         .withArguments(arguments);
+            }
+
+            /**
+             * A component often implements the new method with the old one, as in
+             * {@code void setVisible(boolean b) { if (b) { show(); } else { hide(); } }}, and would then call itself forever.
+             */
+            private boolean isImplementedByCallingClass(J.MethodInvocation mi, int parameterCount) {
+                Expression select = mi.getSelect() instanceof J.FieldAccess ?
+                        ((J.FieldAccess) mi.getSelect()).getName() : mi.getSelect();
+                if (select != null &&
+                        !(select instanceof J.Identifier && "this".equals(((J.Identifier) select).getSimpleName()))) {
+                    return false;
+                }
+                return getCursor().getPathAsStream(J.Block.class::isInstance)
+                        .flatMap(block -> ((J.Block) block).getStatements().stream())
+                        .filter(J.MethodDeclaration.class::isInstance)
+                        .map(J.MethodDeclaration.class::cast)
+                        .anyMatch(m -> newMethodName.equals(m.getSimpleName()) &&
+                                m.getMethodType() != null &&
+                                m.getMethodType().getParameterTypes().size() == parameterCount);
             }
 
             private boolean isSuperCall(J.MethodInvocation mi) {
