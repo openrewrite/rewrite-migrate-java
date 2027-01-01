@@ -83,9 +83,9 @@ public class UseJoinColumnForMapping extends Recipe {
                         // The javax.persistence.Column attributes length, precision, and scale are not kept.
                         maybeRemoveImport(COLUMN);
                         maybeAddImport(JOIN_COLUMN);
-                        J joinColumn = new ChangeType(COLUMN, JOIN_COLUMN, false).getVisitor().visitNonNull(attribute, ctx, getCursor().getParentOrThrow());
+                        J joinColumn = (J) new ChangeType(COLUMN, JOIN_COLUMN, false).getVisitor().visitNonNull(attribute, ctx, getCursor().getParentOrThrow());
                         for (String dropped : new String[]{"length", "precision", "scale"}) {
-                            joinColumn = new RemoveAnnotationAttribute(JOIN_COLUMN, dropped).getVisitor().visitNonNull(joinColumn, ctx, getCursor().getParentOrThrow());
+                            joinColumn = (J) new RemoveAnnotationAttribute(JOIN_COLUMN, dropped).getVisitor().visitNonNull(joinColumn, ctx, getCursor().getParentOrThrow());
                         }
                         //noinspection unchecked
                         return (T) joinColumn;
