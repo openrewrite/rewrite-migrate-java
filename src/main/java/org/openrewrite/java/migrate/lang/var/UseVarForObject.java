@@ -17,6 +17,7 @@ package org.openrewrite.java.migrate.lang.var;
 
 import lombok.EqualsAndHashCode;
 import lombok.Value;
+import org.jspecify.annotations.Nullable;
 import org.openrewrite.ExecutionContext;
 import org.openrewrite.Preconditions;
 import org.openrewrite.Recipe;
@@ -26,6 +27,7 @@ import org.openrewrite.java.search.UsesJavaVersion;
 import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JavaType;
+import org.openrewrite.java.tree.TypeUtils;
 
 @EqualsAndHashCode(callSuper = false)
 @Value
@@ -67,11 +69,21 @@ public class UseVarForObject extends Recipe {
                 return vd;
             }
 
+            // `Object o = "a"; o = 1;` needs the declared type, which `var` would narrow to that of the initializer
+            if (!TypeUtils.isOfType(vd.getType(), initializer.getType()) && !isString(vd.getType(), initializer.getType()) &&
+                    DeclarationCheck.isReassigned(getCursor(), vd)) {
+                return vd;
+            }
+
             if (vd.getType() instanceof JavaType.FullyQualified) {
                 maybeRemoveImport( (JavaType.FullyQualified) vd.getType() );
             }
 
             return DeclarationCheck.transformToVar(vd);
+        }
+
+        private static boolean isString(@Nullable JavaType declared, @Nullable JavaType initializer) {
+            return TypeUtils.isString(declared) && TypeUtils.isString(initializer);
         }
     }
 }

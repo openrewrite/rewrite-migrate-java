@@ -374,21 +374,24 @@ final class DeclarationCheck {
 
     /**
      * Determine whether the variable declared in {@code vd} is later reassigned within the
-     * enclosing method. Reassignments matter when the declared type differs from the
+     * enclosing method, or the class if it is declared in an initializer block. Reassignments matter when the declared type differs from the
      * initializer's concrete type, since switching to {@code var} narrows the inferred type
      * and may break subsequent assignments of supertype values.
      *
      * @param cursor location of the visitor
      * @param vd     variable definition at hand
-     * @return true iff the variable is reassigned within the enclosing method
+     * @return true iff the variable is reassigned within the enclosing method or class
      */
     public static boolean isReassigned(Cursor cursor, J.VariableDeclarations vd) {
         JavaType.Variable variableType = vd.getVariables().get(0).getVariableType();
         if (variableType == null) {
             return false;
         }
-        J.MethodDeclaration method = cursor.firstEnclosing(J.MethodDeclaration.class);
-        if (method == null) {
+        J scope = cursor.firstEnclosing(J.MethodDeclaration.class);
+        if (scope == null) {
+            scope = cursor.firstEnclosing(J.ClassDeclaration.class);
+        }
+        if (scope == null) {
             return false;
         }
         return new JavaIsoVisitor<AtomicBoolean>() {
@@ -404,7 +407,7 @@ final class DeclarationCheck {
                 }
                 return super.visitAssignment(assignment, found);
             }
-        }.reduce(method, new AtomicBoolean(false)).get();
+        }.reduce(scope, new AtomicBoolean(false)).get();
     }
 
     /**
