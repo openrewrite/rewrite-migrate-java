@@ -319,6 +319,23 @@ class UseVarForTypeCastTest implements RewriteTest {
         }
 
         @Test
+        void initializerBlock() {
+            rewriteRun(
+              java(
+                """
+                  class A {
+                      Object obj;
+
+                      {
+                          String s = (String) obj;
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
         void dimensionsAfterName() {
             rewriteRun(
               java(

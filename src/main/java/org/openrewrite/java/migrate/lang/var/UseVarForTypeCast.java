@@ -45,7 +45,7 @@ public class UseVarForTypeCast extends Recipe {
             @Override
             public J.VariableDeclarations visitVariableDeclarations(J.VariableDeclarations variableDeclarations, ExecutionContext ctx) {
                 J.VariableDeclarations vd = super.visitVariableDeclarations(variableDeclarations, ctx);
-                if (!DeclarationCheck.isVarApplicable(getCursor(), vd)) {
+                if (!DeclarationCheck.isVarApplicable(getCursor(), vd) || !isInsideMethod(getCursor())) {
                     return vd;
                 }
 
@@ -56,6 +56,13 @@ public class UseVarForTypeCast extends Recipe {
                 }
 
                 return vd;
+            }
+
+            private boolean isInsideMethod(Cursor cursor) {
+                return cursor.dropParentUntil(p -> p instanceof J.MethodDeclaration ||
+                                p instanceof J.ClassDeclaration ||
+                                Cursor.ROOT_VALUE.equals(p))
+                        .getValue() instanceof J.MethodDeclaration;
             }
 
             private J.VariableDeclarations transformToVar(J.VariableDeclarations vd, J.TypeCast typeCast) {
