@@ -135,7 +135,7 @@ class TargetType {
             return null;
         }
         JavaType type = parameter(method, index);
-        if (inferred || dependsOnTypeVariable(method, index)) {
+        if (inferred || dependsOnTypeVariable(method, index, cursor.getValue() instanceof J.Lambda)) {
             // A method reference doesn't take part in inferring the type variable, so the call's own target has to settle it
             JavaType outer = of(cursor.getParentTreeCursor());
             return outer != null && TypeUtils.toString(outer).contains(expressionType) ? type : null;
@@ -143,12 +143,17 @@ class TargetType {
         return type;
     }
 
-    private static boolean dependsOnTypeVariable(JavaType.Method call, int index) {
+    /**
+     * A method reference fits the parameter {@code Predicate<T>}, but not the parameter {@code T}.
+     * It can't be the result of a lambda for the parameter {@code Supplier<T>} either.
+     */
+    private static boolean dependsOnTypeVariable(JavaType.Method call, int index, boolean lambda) {
         for (JavaType.Method method : call.getDeclaringType().getMethods()) {
-            if (method.getName().equals(call.getName()) &&
-                    method.getParameterTypes().size() == call.getParameterTypes().size() &&
-                    mentions(parameter(method, index), method.getDeclaredFormalTypeNames())) {
-                return true;
+            if (method.getName().equals(call.getName()) && method.getParameterTypes().size() == call.getParameterTypes().size()) {
+                JavaType parameter = parameter(method, index);
+                if ((lambda || parameter instanceof JavaType.GenericTypeVariable) && mentions(parameter, method.getDeclaredFormalTypeNames())) {
+                    return true;
+                }
             }
         }
         return false;
