@@ -371,5 +371,31 @@ class SwitchCaseReturnsToSwitchExpressionTest implements RewriteTest {
                 )
             );
         }
+
+        @Test
+        void doNotConvertReturnWithoutValue() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  class Test {
+                      void colon(int i) {
+                          switch (i) {
+                              case 1: return;
+                              default: return;
+                          }
+                      }
+
+                      void block(int i) {
+                          switch (i) {
+                              case 1 -> { return; }
+                              default -> { return; }
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }
