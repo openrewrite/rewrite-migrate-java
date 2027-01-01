@@ -98,6 +98,10 @@ public class LogVisitor extends JavaIsoVisitor<ExecutionContext> {
             return multiVariable;
         }
 
+        if (isInitializedAfterOtherCode(multiVariable, classDeclaration)) {
+            return multiVariable;
+        }
+
         J.MethodInvocation methodCall = (J.MethodInvocation) var.getInitializer();
         if (methodCall.getArguments().size() != 1 ||
                 !isFactoryParameter(methodCall.getArguments().get(0), classDeclaration.getType())) {
@@ -117,6 +121,36 @@ public class LogVisitor extends JavaIsoVisitor<ExecutionContext> {
         }
 
         return null;
+    }
+
+    /**
+     * Lombok declares its logger before all other fields, so the logger would be created before code that runs first
+     * now, such as a static block that configures logging.
+     */
+    private static boolean isInitializedAfterOtherCode(J.VariableDeclarations logger, J.ClassDeclaration classDeclaration) {
+        for (Statement statement : classDeclaration.getBody().getStatements()) {
+            if (statement.isScope(logger)) {
+                return false;
+            }
+            if (statement instanceof J.Block && ((J.Block) statement).isStatic()) {
+                return true;
+            }
+            if (statement instanceof J.VariableDeclarations && ((J.VariableDeclarations) statement).hasModifier(J.Modifier.Type.Static)) {
+                for (J.VariableDeclarations.NamedVariable field : ((J.VariableDeclarations) statement).getVariables()) {
+                    if (field.getInitializer() != null && !isConstant(field.getInitializer())) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean isConstant(Expression expression) {
+        Expression e = expression.unwrap();
+        return e instanceof J.Literal ||
+               e instanceof J.Unary && isConstant(((J.Unary) e).getExpression()) ||
+               e instanceof J.Binary && isConstant(((J.Binary) e).getLeft()) && isConstant(((J.Binary) e).getRight());
     }
 
     /**

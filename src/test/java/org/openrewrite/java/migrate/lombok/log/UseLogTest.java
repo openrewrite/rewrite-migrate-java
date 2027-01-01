@@ -54,4 +54,62 @@ class UseLogTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void keepLoggerThatIsCreatedAfterOtherCode() {
+        rewriteRun(
+          // language=java
+          java(
+            """
+              import java.util.logging.Logger;
+              class Configured {
+                  static {
+                      System.setProperty("java.util.logging.config.file", "logging.properties");
+                  }
+                  private static final Logger log = Logger.getLogger(Configured.class.getName());
+              }
+              """
+          ),
+          // language=java
+          java(
+            """
+              import java.util.logging.Logger;
+              class Singleton {
+                  static final Singleton INSTANCE = new Singleton();
+                  private static final Logger log = Logger.getLogger(Singleton.class.getName());
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void replaceLoggerAfterConstantsAndInstanceFields() {
+        rewriteRun(
+          // language=java
+          java(
+            """
+              import java.util.logging.Logger;
+              class A {
+                  private static final long serialVersionUID = -1L;
+                  static final String NAME = "a" + "b";
+                  static int count;
+                  final Object lock = new Object();
+                  private static final Logger log = Logger.getLogger(A.class.getName());
+              }
+              """,
+            """
+              import lombok.extern.java.Log;
+
+              @Log
+              class A {
+                  private static final long serialVersionUID = -1L;
+                  static final String NAME = "a" + "b";
+                  static int count;
+                  final Object lock = new Object();
+              }
+              """
+          )
+        );
+    }
 }
