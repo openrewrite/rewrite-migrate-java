@@ -27,6 +27,7 @@ import org.openrewrite.java.*;
 import org.openrewrite.java.search.UsesMethod;
 import org.openrewrite.java.trait.Scope;
 import org.openrewrite.java.tree.*;
+import org.openrewrite.staticanalysis.java.JavaFileChecker;
 
 import static java.util.Comparator.comparing;
 
@@ -51,7 +52,8 @@ public class LogVisitor extends JavaIsoVisitor<ExecutionContext> {
     }
 
     TreeVisitor<?, ExecutionContext> withPrecondition() {
-        return Preconditions.check(new UsesMethod<>(factoryMethodMatcher), this);
+        // Lombok does not run on Groovy or Kotlin sources, so nothing would take the place of the logger
+        return Preconditions.check(Preconditions.and(new JavaFileChecker<>(), new UsesMethod<>(factoryMethodMatcher)), this);
     }
 
     @Override

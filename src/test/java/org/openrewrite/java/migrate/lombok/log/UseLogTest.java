@@ -21,6 +21,7 @@ import org.openrewrite.java.JavaParser;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
+import static org.openrewrite.groovy.Assertions.groovy;
 import static org.openrewrite.java.Assertions.java;
 
 class UseLogTest implements RewriteTest {
@@ -49,6 +50,21 @@ class UseLogTest implements RewriteTest {
 
               @Log
               class A {
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void keepLoggerOfGroovyClass() {
+        rewriteRun(
+          groovy(
+            """
+              import java.util.logging.Logger
+
+              class A {
+                  private static final Logger log = Logger.getLogger(A.class.getName())
               }
               """
           )
