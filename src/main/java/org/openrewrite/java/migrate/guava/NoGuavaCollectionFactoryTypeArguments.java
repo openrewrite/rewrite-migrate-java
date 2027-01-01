@@ -16,6 +16,7 @@
 package org.openrewrite.java.migrate.guava;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import lombok.Getter;
@@ -28,10 +29,14 @@ import org.openrewrite.java.JavaVisitor;
 import org.openrewrite.java.MethodMatcher;
 import org.openrewrite.java.ShortenFullyQualifiedTypeReferences;
 import org.openrewrite.java.search.UsesMethod;
+import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
+import org.openrewrite.java.tree.JavaType;
+import org.openrewrite.java.tree.TypeUtils;
 
 import static java.util.Collections.singleton;
 import static java.util.stream.Collectors.joining;
+import static java.util.stream.Collectors.toList;
 
 // XXX A Refaster after template cannot reuse the type arguments of the call it replaces,
 // so the rules for these factories in NoGuavaRefaster write a diamond.
@@ -78,15 +83,31 @@ public class NoGuavaCollectionFactoryTypeArguments extends Recipe {
                                         .map(typeArgument -> typeArgument.printTrimmed(getCursor()))
                                         .collect(joining(", "));
                                 maybeRemoveImport(mi.getMethodType().getDeclaringType().getFullyQualifiedName());
-                                J newCollection = JavaTemplate.builder("new " + type + "<" + typeArguments + ">()")
+                                J.NewClass newCollection = JavaTemplate.builder("new " + type + "<" + typeArguments + ">()")
                                         .contextSensitive()
                                         .build()
                                         .apply(getCursor(), mi.getCoordinates().replace());
+                                newCollection = withTypeArguments(newCollection, mi.getTypeParameters());
                                 doAfterVisit(ShortenFullyQualifiedTypeReferences.modifyOnly(newCollection));
                                 return newCollection;
                             }
                         }
                         return mi;
+                    }
+
+                    /**
+                     * The template can't resolve type arguments from a library such as Guava itself.
+                     * Without their types, the import of such a type argument would look unused.
+                     */
+                    private J.NewClass withTypeArguments(J.NewClass newCollection, List<Expression> typeArguments) {
+                        JavaType.Parameterized inferred = TypeUtils.asParameterized(newCollection.getType());
+                        if (inferred == null || newCollection.getConstructorType() == null || !(newCollection.getClazz() instanceof J.ParameterizedType)) {
+                            return newCollection;
+                        }
+                        JavaType.Parameterized type = inferred.withTypeParameters(typeArguments.stream().map(Expression::getType).collect(toList()));
+                        return newCollection
+                                .withClazz(((J.ParameterizedType) newCollection.getClazz()).withTypeParameters(typeArguments).withType(type))
+                                .withConstructorType(newCollection.getConstructorType().withDeclaringType(type).withReturnType(type));
                     }
                 });
     }
