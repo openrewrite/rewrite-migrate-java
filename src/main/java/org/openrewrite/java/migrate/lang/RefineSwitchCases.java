@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
 import lombok.EqualsAndHashCode;
 import lombok.Value;
 import org.openrewrite.*;
@@ -69,7 +70,8 @@ public class RefineSwitchCases extends Recipe {
                                     // constant labels such as enum constants, so require bound variables
                                     Set<String> labelVariables = extractLabelVariables(case_);
                                     if (!labelVariables.isEmpty() &&
-                                            labelVariables.containsAll(extractConditionVariables(if_.getIfCondition().getTree()))) {
+                                            labelVariables.containsAll(extractConditionVariables(if_.getIfCondition().getTree())) &&
+                                            !assignsAny(labelVariables, if_)) {
                                         // Replace case with multiple cases
                                         return createGuardedCases(case_, if_);
                                     }
@@ -126,6 +128,51 @@ public class RefineSwitchCases extends Recipe {
                 }.reduce(expression, new HashSet<>());
             }
 
+            /**
+             * Java only lets a guard use variables that are effectively final.
+             */
+            private boolean assignsAny(Set<String> variables, J.If if_) {
+                return new JavaIsoVisitor<AtomicBoolean>() {
+                    @Override
+                    public J.Assignment visitAssignment(J.Assignment assignment, AtomicBoolean found) {
+                        check(assignment.getVariable(), found);
+                        return super.visitAssignment(assignment, found);
+                    }
+
+                    @Override
+                    public J.AssignmentOperation visitAssignmentOperation(J.AssignmentOperation assignment, AtomicBoolean found) {
+                        check(assignment.getVariable(), found);
+                        return super.visitAssignmentOperation(assignment, found);
+                    }
+
+                    @Override
+                    public J.Unary visitUnary(J.Unary unary, AtomicBoolean found) {
+                        if (unary.getOperator().isModifying()) {
+                            check(unary.getExpression(), found);
+                        }
+                        return super.visitUnary(unary, found);
+                    }
+
+                    private void check(Expression assigned, AtomicBoolean found) {
+                        Expression variable = assigned.unwrap();
+                        if (variable instanceof J.Identifier && variables.contains(((J.Identifier) variable).getSimpleName())) {
+                            found.set(true);
+                        }
+                    }
+                }.reduce(if_, new AtomicBoolean()).get();
+            }
+
+            /**
+             * Only an expression, a block or a {@code throw} can follow the arrow.
+             */
+            private Statement toCaseBody(Statement statement) {
+                if (statement instanceof J.Block || statement instanceof Expression && !(statement instanceof J.Empty) || statement instanceof J.Throw) {
+                    return statement;
+                }
+                J.Block block = createEmptyBlock().withPrefix(Space.SINGLE_SPACE);
+                return statement instanceof J.Empty ? block : block.withStatements(singletonList(statement));
+            }
+
             private List<J.Case> createGuardedCases(J.Case case_, J.If if_) {
                 if (case_.getBody() == null) {
                     return singletonList(case_);
@@ -138,7 +185,7 @@ public class RefineSwitchCases extends Recipe {
                         caseBody = single;
                     }
                 }
-                cases.add(case_.withId(Tree.randomId()).withGuard(if_.getIfCondition().getTree().withPrefix(Space.SINGLE_SPACE)).withBody(caseBody));
+                cases.add(case_.withId(Tree.randomId()).withGuard(if_.getIfCondition().getTree().withPrefix(Space.SINGLE_SPACE)).withBody(toCaseBody(caseBody)));
                 if (if_.getElsePart() == null) {
                     if (case_.getBody() instanceof J.Block) {
                         cases.add(case_.withBody(createEmptyBlock().withPrefix(Space.SINGLE_SPACE)));
@@ -146,7 +193,7 @@ public class RefineSwitchCases extends Recipe {
                 } else if (if_.getElsePart().getBody() instanceof J.If) {
                     cases.addAll(createGuardedCases(case_, (J.If) if_.getElsePart().getBody()));
                 } else {
-                    cases.add(case_.withBody(if_.getElsePart().getBody()));
+                    cases.add(case_.withBody(toCaseBody(if_.getElsePart().getBody())));
                 }
 
                 return cases;

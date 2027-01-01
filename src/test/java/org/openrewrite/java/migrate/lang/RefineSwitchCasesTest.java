@@ -266,6 +266,52 @@ class RefineSwitchCasesTest implements RewriteTest {
         );
     }
 
+    @Test
+    void statementsWithoutBlock() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              class Test {
+                  void test(Object obj) {
+                      switch (obj) {
+                          case String s -> {
+                              if (s.isEmpty()) return;
+                          }
+                          case Integer i -> {
+                              if (i > 1) for (int j = 0; j < i; j++) System.out.println(j);
+                              else return;
+                          }
+                          default -> System.out.println();
+                      }
+                      System.out.println("end");
+                  }
+              }
+              """,
+            """
+              class Test {
+                  void test(Object obj) {
+                      switch (obj) {
+                          case String s when s.isEmpty() -> {
+                              return;
+                          }
+                          case String s -> {}
+                          case Integer i when i > 1 -> {
+                              for (int j = 0; j < i; j++) System.out.println(j);
+                          }
+                          case Integer i -> {
+                              return;
+                          }
+                          default -> System.out.println();
+                      }
+                      System.out.println("end");
+                  }
+              }
+              """
+          )
+        );
+    }
+
     @Nested
     class NoChange{
         @Test
@@ -338,6 +384,36 @@ class RefineSwitchCasesTest implements RewriteTest {
                   class Test {
                       void score(Object obj) {
                           switch (obj) {
+                              default -> {
+                              }
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void variableAssignedInBody() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  class Test {
+                      void test(Object obj) {
+                          switch (obj) {
+                              case String s -> {
+                                  if (s.isEmpty()) {
+                                      s = "empty";
+                                      System.out.println(s);
+                                  }
+                              }
+                              case Integer i -> {
+                                  if (i++ > 1) {
+                                      System.out.println("many");
+                                  }
+                              }
                               default -> {
                               }
                           }
