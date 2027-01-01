@@ -89,12 +89,10 @@ public class MigrateClassNewInstanceToGetDeclaredConstructorNewInstance extends 
                             }
                         }
                     }
-                } else if (parent instanceof J.Lambda) {
-                    return functionThrowsException(((J.Lambda) parent).getType());
                 } else if (parent instanceof J.MethodDeclaration) {
                     List<NameTree> thrown = ((J.MethodDeclaration) parent).getThrows();
                     return thrown != null && thrown.stream().anyMatch(t -> isExceptionType(t.getType()));
-                } else if (parent instanceof J.ClassDeclaration ||
+                } else if (parent instanceof J.Lambda || parent instanceof J.ClassDeclaration ||
                            parent instanceof J.NewClass && child.isScope(((J.NewClass) parent).getBody())) {
                     return false;
                 }
@@ -113,13 +111,6 @@ public class MigrateClassNewInstanceToGetDeclaredConstructorNewInstance extends 
             return types.stream().allMatch(t -> t != null &&
                     TypeUtils.isAssignableTo("java.lang.ReflectiveOperationException", t.getType()) &&
                     !TypeUtils.isOfClassType(t.getType(), "java.lang.InstantiationException"));
-        }
-
-        private boolean functionThrowsException(@Nullable JavaType function) {
-            JavaType.FullyQualified type = TypeUtils.asFullyQualified(function);
-            return type != null && type.getMethods().stream()
-                    .filter(m -> m.hasFlags(Flag.Abstract))
-                    .anyMatch(m -> m.getThrownExceptions().stream().anyMatch(this::isExceptionType));
         }
 
         private boolean isExceptionType(@Nullable JavaType type) {

@@ -210,31 +210,4 @@ class MigrateClassNewInstanceToGetDeclaredConstructorNewInstanceTest implements 
           )
         );
     }
-
-    @Test
-    void lambdaThatMayThrowException() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.concurrent.Callable;
-
-              class Test {
-                  Callable<Object> test(Class<?> type) {
-                      return () -> type.newInstance();
-                  }
-              }
-              """,
-            """
-              import java.util.concurrent.Callable;
-
-              class Test {
-                  Callable<Object> test(Class<?> type) {
-                      return () -> type.getDeclaredConstructor().newInstance();
-                  }
-              }
-              """
-          )
-        );
-    }
 }
