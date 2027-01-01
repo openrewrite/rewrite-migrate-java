@@ -78,6 +78,40 @@ class RemoveSystemSecurityManagerChecksTest implements RewriteTest {
     }
 
     @Test
+    void removeCheckWithoutBraces() {
+        rewriteRun(
+          spec -> spec.allSources(s -> s.markers(javaVersion(17))),
+          java(
+            """
+              class Test {
+                  void exit(boolean check, int status) {
+                      Runnable r = () -> System.getSecurityManager().checkExit(status);
+                      if (check) System.getSecurityManager().checkExit(status);
+                      System.out.println(r);
+                      switch (status) {
+                          case 0 -> System.getSecurityManager().checkExit(status);
+                          default -> System.out.println(status);
+                      }
+                  }
+              }
+              """,
+            """
+              class Test {
+                  void exit(boolean check, int status) {
+                      Runnable r = () -> {};
+                      System.out.println(r);
+                      switch (status) {
+                          case 0 -> {}
+                          default -> System.out.println(status);
+                      }
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void keepVariableUsedOtherwise() {
         rewriteRun(
           java(

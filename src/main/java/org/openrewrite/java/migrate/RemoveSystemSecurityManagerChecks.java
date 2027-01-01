@@ -78,8 +78,12 @@ public class RemoveSystemSecurityManagerChecks extends Recipe {
                         if (!onSystem && !(select instanceof J.Identifier && systemLocals.contains(((J.Identifier) select).getFieldType()))) {
                             return method;
                         }
+                        if (!onSystem) {
+                            return super.visitMethodInvocation(method, ctx);
+                        }
                         // Do not leave the select `System.getSecurityManager()` behind as a statement
-                        return onSystem ? null : super.visitMethodInvocation(method, ctx);
+                        J after = super.visitMethodInvocation(method.withSelect(((J.MethodInvocation) select).getSelect()), ctx);
+                        return after instanceof Expression ? method : after;
                     }
                 });
     }
