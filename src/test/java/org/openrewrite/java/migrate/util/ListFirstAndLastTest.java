@@ -146,6 +146,40 @@ class ListFirstAndLastTest implements RewriteTest {
         );
     }
 
+    @Test
+    void preservesOperationsOfListOnItself() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import java.util.ArrayList;
+
+              class Stack<E> extends ArrayList<E> {
+                  @Override
+                  public E getFirst() {
+                      return get(0);
+                  }
+
+                  @Override
+                  public E getLast() {
+                      return this.get(this.size() - 1);
+                  }
+
+                  @Override
+                  public E removeFirst() {
+                      return Stack.this.remove(0);
+                  }
+
+                  @Override
+                  public void addFirst(E element) {
+                      super.add(0, element);
+                  }
+              }
+              """
+          )
+        );
+    }
+
     @Nested
     class First {
         @Test

@@ -79,6 +79,11 @@ public class ListFirstAndLast extends Recipe {
                 return mi;
             }
 
+            // A list that implements `getFirst()` with its own `get(0)` would call itself forever
+            if (isOwnList(mi.getSelect())) {
+                return mi;
+            }
+
             // Indexed access throws IndexOutOfBoundsException on an empty list.
             // The sequenced accessors throw NoSuchElementException instead.
             if (!"add".equals(operation) && hasObservingCatch(getCursor())) {
@@ -95,6 +100,16 @@ public class ListFirstAndLast extends Recipe {
                 return mi;
             }
             return getMethodInvocation(mi, operation, firstOrLast);
+        }
+
+        private static boolean isOwnList(@Nullable Expression select) {
+            Expression list = select == null ? null : select.unwrap();
+            if (list instanceof J.FieldAccess) {
+                list = ((J.FieldAccess) list).getName();
+            }
+            return list == null ||
+                   list instanceof J.Identifier &&
+                   ("this".equals(((J.Identifier) list).getSimpleName()) || "super".equals(((J.Identifier) list).getSimpleName()));
         }
 
         private static boolean hasObservingCatch(Cursor cursor) {
