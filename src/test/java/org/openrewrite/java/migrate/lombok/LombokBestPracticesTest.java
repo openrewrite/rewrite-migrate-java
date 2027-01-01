@@ -17,12 +17,15 @@ package org.openrewrite.java.migrate.lombok;
 
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
+import org.openrewrite.java.JavaParser;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 import org.openrewrite.test.SourceSpec;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.openrewrite.java.Assertions.mavenProject;
+import static org.openrewrite.java.Assertions.java;
+import static org.openrewrite.java.Assertions.srcMainJava;
 import static org.openrewrite.maven.Assertions.pomXml;
 import static org.openrewrite.test.SourceSpecs.text;
 
@@ -214,6 +217,149 @@ class LombokBestPracticesTest implements RewriteTest {
                               </exclusions>
                           </dependency>
                       </dependencies>
+                  </project>
+                  """
+              )
+            )
+          )
+        );
+    }
+
+    @Test
+    void addLombokToModuleThatUsedItTransitively() {
+        rewriteRun(
+          spec -> spec.parser(JavaParser.fromJavaVersion().classpath("lombok"))
+            // The annotation processor follows in the second cycle, as it is only added next to a direct dependency
+            .expectedCyclesThatMakeChanges(2),
+          mavenProject("parent",
+            pomXml(
+              """
+                <project>
+                    <modelVersion>4.0.0</modelVersion>
+                    <groupId>com.example</groupId>
+                    <artifactId>parent</artifactId>
+                    <version>1.0.0</version>
+                    <packaging>pom</packaging>
+                    <modules>
+                        <module>library</module>
+                        <module>project</module>
+                    </modules>
+                </project>
+                """,
+              SourceSpec::skip
+            ),
+            mavenProject("library",
+              pomXml(
+                """
+                  <project>
+                      <modelVersion>4.0.0</modelVersion>
+                      <parent>
+                          <groupId>com.example</groupId>
+                          <artifactId>parent</artifactId>
+                          <version>1.0.0</version>
+                      </parent>
+                      <artifactId>library</artifactId>
+                      <dependencies>
+                          <dependency>
+                              <groupId>org.projectlombok</groupId>
+                              <artifactId>lombok</artifactId>
+                              <version>1.18.6</version>
+                          </dependency>
+                      </dependencies>
+                  </project>
+                  """,
+                SourceSpec::skip
+              )
+            ),
+            mavenProject("project",
+              srcMainJava(
+                java(
+                  """
+                    @lombok.ToString
+                    class A {
+                    }
+                    """
+                )
+              ),
+              pomXml(
+                """
+                  <project>
+                      <modelVersion>4.0.0</modelVersion>
+                      <parent>
+                          <groupId>com.example</groupId>
+                          <artifactId>parent</artifactId>
+                          <version>1.0.0</version>
+                      </parent>
+                      <artifactId>project</artifactId>
+                      <dependencies>
+                          <dependency>
+                              <groupId>com.example</groupId>
+                              <artifactId>library</artifactId>
+                              <version>1.0.0</version>
+                          </dependency>
+                      </dependencies>
+                  </project>
+                  """,
+                spec -> spec.after(actual -> assertThat(actual)
+                  .containsPattern("<artifactId>lombok</artifactId>\\s*<version>1\\.18\\.[0-9]+</version>\\s*<scope>provided</scope>")
+                  .contains("<annotationProcessorPaths>")
+                  .doesNotContain("<exclusion>")
+                  .actual())
+              )
+            )
+          )
+        );
+    }
+
+    @Test
+    void keepInheritedLombok() {
+        rewriteRun(
+          spec -> spec.parser(JavaParser.fromJavaVersion().classpath("lombok")),
+          mavenProject("parent",
+            pomXml(
+              """
+                <project>
+                    <modelVersion>4.0.0</modelVersion>
+                    <groupId>com.example</groupId>
+                    <artifactId>parent</artifactId>
+                    <version>1.0.0</version>
+                    <packaging>pom</packaging>
+                    <modules>
+                        <module>project</module>
+                    </modules>
+                    <dependencies>
+                        <dependency>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                            <version>1.18.42</version>
+                        </dependency>
+                    </dependencies>
+                </project>
+                """,
+              spec -> spec.after(actual -> assertThat(actual)
+                .contains("<scope>provided</scope>")
+                .actual())
+            ),
+            mavenProject("project",
+              srcMainJava(
+                java(
+                  """
+                    @lombok.ToString
+                    class A {
+                    }
+                    """
+                )
+              ),
+              pomXml(
+                """
+                  <project>
+                      <modelVersion>4.0.0</modelVersion>
+                      <parent>
+                          <groupId>com.example</groupId>
+                          <artifactId>parent</artifactId>
+                          <version>1.0.0</version>
+                      </parent>
+                      <artifactId>project</artifactId>
                   </project>
                   """
               )
