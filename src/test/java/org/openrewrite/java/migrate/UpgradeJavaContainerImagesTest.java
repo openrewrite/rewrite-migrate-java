@@ -79,6 +79,8 @@ class UpgradeJavaContainerImagesTest implements RewriteTest {
       // The OpenJDK based Maven images are no longer published, so move to the eclipse-temurin based ones
       "maven:3-jdk-8, maven:3.9-eclipse-temurin-25",
       "maven:3.6.3-jdk-11, maven:3.9-eclipse-temurin-25",
+      // Corretto publishes no JRE image beyond Java 8, so the JDK image on the same operating system takes its place
+      "amazoncorretto:8-alpine-jre, amazoncorretto:25-alpine",
       // Gradle 8 can not run on Java 25, and no gradle:8-jdk25 image is published
       "gradle:8-jdk17, gradle:9-jdk25",
       // Gradle 9.1.0 is the first release to run on Java 25, written to the precision of the pinned 8.5

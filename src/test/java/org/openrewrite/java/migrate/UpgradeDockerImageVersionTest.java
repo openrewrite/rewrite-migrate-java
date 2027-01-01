@@ -96,6 +96,37 @@ class UpgradeDockerImageVersionTest implements RewriteTest {
       "amazoncorretto, 17.0.21-al2023, amazoncorretto, 25-al2023, 25",
       // Amazon Linux 2 images are published up to Java 21
       "amazoncorretto, 17-al2-jdk, amazoncorretto, 21-al2-jdk, 21",
+      // Corretto publishes JRE images for Java 8 only, so the JDK image on the same operating system takes their place
+      "amazoncorretto, 8-alpine-jre, amazoncorretto, 25-alpine, 25",
+      "amazoncorretto, 8-alpine-jre, amazoncorretto, 21-alpine, 21",
+      "amazoncorretto, 8-alpine-jre, amazoncorretto, 11-alpine, 11",
+      "amazoncorretto, 8u392-alpine-jre, amazoncorretto, 25-alpine, 25",
+      "amazoncorretto, 8-jre, amazoncorretto, 25, 25",
+      "amazoncorretto, 8-jre, amazoncorretto, 11, 11",
+      "amazoncorretto, 8-al2023-jre, amazoncorretto, 25-al2023, 25",
+      "amazoncorretto, 8-al2027-jre, amazoncorretto, 25-al2027, 25",
+      "amazoncorretto, 8-al2-native-jre, amazoncorretto, 25-al2023, 25",
+      "amazoncorretto, 8-al2-native-jre, amazoncorretto, 21-al2, 21",
+      // Beyond Java 21, Amazon Linux 2 gives way to Amazon Linux 2023, without its generic and full variants
+      "amazoncorretto, 17-al2-jdk, amazoncorretto, 25-al2023-jdk, 25",
+      "amazoncorretto, 17-al2, amazoncorretto, 25-al2023, 25",
+      "amazoncorretto, 11-al2-full, amazoncorretto, 25-al2023, 25",
+      "amazoncorretto, 17-al2-generic-jdk, amazoncorretto, 25-al2023-jdk, 25",
+      "amazoncorretto, 17-al2-generic, amazoncorretto, 21-al2-generic, 21",
+      "amazoncorretto, 17-al2-native-jdk, amazoncorretto, 21-al2-jdk, 21",
+      "amazoncorretto, 17-al2022-jdk, amazoncorretto, 25-al2023-jdk, 25",
+      "amazoncorretto, 17-al2023-RC-headless, amazoncorretto, 25-al2023-headless, 25",
+      "amazoncorretto, 20-al2023-generic, amazoncorretto, 21-al2023, 21",
+      // Amazon Linux 2027 images are published for long-term support releases only
+      "amazoncorretto, 21-al2027, amazoncorretto, 26-al2023, 26",
+      "amazoncorretto, 21-al2027-jdk, amazoncorretto, 25-al2027-jdk, 25",
+      // Alpine images keep their full and JDK variants, but not a pinned Alpine release
+      "amazoncorretto, 17-alpine-full, amazoncorretto, 25-alpine-full, 25",
+      "amazoncorretto, 17-alpine-jdk, amazoncorretto, 25-alpine-jdk, 25",
+      "amazoncorretto, 17-alpine3.15, amazoncorretto, 25-alpine, 25",
+      "amazoncorretto, 8-alpine3.15-jre, amazoncorretto, 25-alpine, 25",
+      "amazoncorretto, 17-alpine3.18-full, amazoncorretto, 25-alpine-full, 25",
+      "amazoncorretto, 17-headless, amazoncorretto, 25-headless, 25",
       "azul/zulu-openjdk, 17.0.20.1-17.68-jre, azul/zulu-openjdk, 25-jre, 25",
       "bellsoft/liberica-openjdk-debian, 17.0.20.1-1-cds, bellsoft/liberica-openjdk-debian, 25-cds, 25",
       "bellsoft/liberica-openjdk-debian, 17.0.19-11, bellsoft/liberica-openjdk-debian, 25, 25",
@@ -125,6 +156,12 @@ class UpgradeDockerImageVersionTest implements RewriteTest {
       "java_version=17, eclipse-temurin:$java_version, java_version=25, eclipse-temurin:$java_version",
       "JAVA_VERSION=11, eclipse-temurin:${JAVA_VERSION}-jre, JAVA_VERSION=25, eclipse-temurin:${JAVA_VERSION}-jre",
       "JAVA_VERSION=8, amazoncorretto:${JAVA_VERSION}-alpine, JAVA_VERSION=25, amazoncorretto:${JAVA_VERSION}-alpine",
+      // The suffix that follows the argument moves to the variant published for the new version
+      "JAVA_VERSION=8, amazoncorretto:${JAVA_VERSION}-alpine-jre, JAVA_VERSION=25, amazoncorretto:${JAVA_VERSION}-alpine",
+      "JAVA_VERSION=8, amazoncorretto:$JAVA_VERSION-jre, JAVA_VERSION=25, amazoncorretto:$JAVA_VERSION",
+      "JAVA_VERSION=11, openjdk:${JAVA_VERSION}-jre-slim, JAVA_VERSION=25, eclipse-temurin:${JAVA_VERSION}-jre",
+      "IMAGE_TAG=8-alpine-jre, amazoncorretto:${IMAGE_TAG}, IMAGE_TAG=25-alpine, amazoncorretto:${IMAGE_TAG}",
+      "BASE_IMAGE=amazoncorretto:8-alpine-jre, ${BASE_IMAGE}, BASE_IMAGE=amazoncorretto:25-alpine, ${BASE_IMAGE}",
       // The argument holds the version and a suffix
       "IMAGE_TAG=11-jre-alpine, eclipse-temurin:${IMAGE_TAG}, IMAGE_TAG=25-jre-alpine, eclipse-temurin:${IMAGE_TAG}",
       // The argument holds a pinned patch version
@@ -155,6 +192,19 @@ class UpgradeDockerImageVersionTest implements RewriteTest {
               ARG %s
               FROM %s
               """.formatted(afterArg, afterFrom)
+          )
+        );
+    }
+
+    @Test
+    void leaveTagOfTwoArgumentsAlone() {
+        rewriteRun(
+          docker(
+            """
+              ARG JAVA_VERSION=8
+              ARG FLAVOR=alpine-jre
+              FROM amazoncorretto:${JAVA_VERSION}-${FLAVOR}
+              """
           )
         );
     }
@@ -466,6 +516,9 @@ class UpgradeDockerImageVersionTest implements RewriteTest {
       "public.ecr.aws/amazoncorretto/amazoncorretto:17, 25, public.ecr.aws/amazoncorretto/amazoncorretto:25",
       "public.ecr.aws/amazoncorretto/amazoncorretto:17-al2023-headless, 25, public.ecr.aws/amazoncorretto/amazoncorretto:25-al2023-headless",
       "public.ecr.aws/amazoncorretto/amazoncorretto:17-amd64, 21, public.ecr.aws/amazoncorretto/amazoncorretto:21-amd64",
+      // Single architecture tags end after Java 21, in favor of the multi-architecture one
+      "public.ecr.aws/amazoncorretto/amazoncorretto:21-amd64, 25, public.ecr.aws/amazoncorretto/amazoncorretto:25",
+      "public.ecr.aws/amazoncorretto/amazoncorretto:8-jre, 25, public.ecr.aws/amazoncorretto/amazoncorretto:25",
       // Distroless, on the same Debian release
       "gcr.io/distroless/java17-debian12, 21, gcr.io/distroless/java21-debian12",
       "gcr.io/distroless/java17-debian12:nonroot, 21, gcr.io/distroless/java21-debian12:nonroot",
@@ -596,6 +649,9 @@ class UpgradeDockerImageVersionTest implements RewriteTest {
           // Already at or beyond the target version
           "FROM eclipse-temurin:25-jre",
           "FROM eclipse-temurin:26-jre",
+          "FROM amazoncorretto:25-alpine",
+          "FROM amazoncorretto:25-al2023-headless",
+          "FROM amazoncorretto:26-alpine-jdk",
         })
         void unrelatedImages(String from) {
             rewriteRun(
@@ -634,15 +690,9 @@ class UpgradeDockerImageVersionTest implements RewriteTest {
           "mcr.microsoft.com/openjdk/jdk:21-ubuntu, 26",
           "mcr.microsoft.com/openjdk/jdk:17-mariner-cm1, 25",
           "mcr.microsoft.com/openjdk/jdk:17-cbld, 21",
-          // ECR Public has no Alpine images, and Corretto stopped publishing some variants
+          // ECR Public has no Alpine images at all
           "public.ecr.aws/amazoncorretto/amazoncorretto:17-alpine, 25",
-          "public.ecr.aws/amazoncorretto/amazoncorretto:21-amd64, 25",
-          "amazoncorretto:17-al2-jdk, 25",
-          "amazoncorretto:17-al2-native-jdk, 21",
-          "amazoncorretto:8-jre, 11",
-          "amazoncorretto:8-alpine-jre, 21",
-          "amazoncorretto:21-al2027, 26",
-          "amazoncorretto:20-al2023-generic, 21",
+          "public.ecr.aws/amazoncorretto/amazoncorretto:17-alpine-jdk, 21",
           // No distroless Java 25 on Debian 12, and a build pinned by its tag
           "gcr.io/distroless/java17-debian12, 25",
           "gcr.io/distroless/java11-debian11, 21",

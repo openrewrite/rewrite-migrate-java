@@ -56,7 +56,10 @@ public class UpgradeDockerImageVersion extends Recipe {
             "`mcr.microsoft.com`, Corretto on Docker Hub and ECR Public, and the distroless and Red Hat UBI images " +
             "that carry the Java version in their name, such as `gcr.io/distroless/java17-debian12` and " +
             "`ubi9/openjdk-17`, are upgraded only where an image is published for the new Java version, on the same " +
-            "operating system release. The `eclipse-temurin` and `amazoncorretto` based `maven` build images move to " +
+            "operating system release. Where Corretto publishes no image for the new Java version with the same " +
+            "variant, the tag moves to the nearest one that does, on the same operating system: `8-alpine-jre` " +
+            "becomes the JDK image `25-alpine`, as Corretto publishes no JRE images beyond Java 8, `17-al2-jdk` " +
+            "becomes `25-al2023-jdk`, and a pinned Alpine release is dropped. The `eclipse-temurin` and `amazoncorretto` based `maven` build images move to " +
             "the `3` or maintained `3.9` line, including from the deprecated `maven:3-jdk-8`, " +
             "while the `gradle` build images " +
             "move to a Gradle release that runs on the new Java version where the old one can not, as in `gradle:8-jdk17` " +
@@ -142,6 +145,8 @@ public class UpgradeDockerImageVersion extends Recipe {
         }
 
         String tag;
+        // The literal text after a variable at the start of the tag, as `-jre` of `${JAVA_VERSION}-jre`
+        String tagSuffix = "";
         boolean wholeReference = from.getTag() == null;
         if (wholeReference) {
             // A single argument holding the whole reference, as in `FROM ${BASE_IMAGE}`
@@ -160,17 +165,39 @@ public class UpgradeDockerImageVersion extends Recipe {
             }
             imageName = reference[0];
             tag = reference[1];
+        } else if (tagVariable == null) {
+            tag = text(from.getTag());
         } else {
-            tag = tagVariable == null ? text(from.getTag()) : defaults.get(tagVariable);
+            tag = defaults.get(tagVariable);
+            String suffix = textAfterLeadingVariable(from.getTag());
+            if (suffix == null) {
+                return from;
+            }
+            tagSuffix = suffix;
         }
         if (tag == null) {
             return from;
         }
 
         String newImageName = upgradedImageName(imageName, version);
-        String newTag = upgradedTag(imageName, tag, version);
+        String newTag = upgradedTag(imageName, tag + tagSuffix, version);
         if (newImageName == null || newTag == null) {
             return from;
+        }
+        String newTagSuffix = tagSuffix;
+        if (tagVariable != null) {
+            if (newTag.endsWith(tagSuffix)) {
+                newTag = newTag.substring(0, newTag.length() - tagSuffix.length());
+            } else {
+                // As `${JAVA_VERSION}-alpine-jre` of Corretto, whose suffix becomes `-alpine`
+                String newVariableTag = upgradedTag(imageName, tag, version);
+                if (newVariableTag == null || !newTag.startsWith(newVariableTag) ||
+                    requireNonNull(from.getTag()).getContents().size() != 2) {
+                    return from;
+                }
+                newTagSuffix = newTag.substring(newVariableTag.length());
+                newTag = newVariableTag;
+            }
         }
 
         if (wholeReference) {
@@ -181,6 +208,9 @@ public class UpgradeDockerImageVersion extends Recipe {
             from = from.withTag(withText(requireNonNull(from.getTag()), newTag));
         } else {
             upgrades.put(tagVariable, newTag);
+            if (!newTagSuffix.equals(tagSuffix)) {
+                from = from.withTag(withText(requireNonNull(from.getTag()), newTagSuffix));
+            }
         }
         if (!newImageName.equals(imageName)) {
             if (imageVariable == null) {
@@ -238,6 +268,18 @@ public class UpgradeDockerImageVersion extends Recipe {
         List<Docker.ArgumentContent> contents = argument.getContents();
         return contents.size() == 1 && contents.get(0) instanceof Docker.EnvironmentVariable ?
                 ((Docker.EnvironmentVariable) contents.get(0)).getName() : null;
+    }
+
+    private static @Nullable String textAfterLeadingVariable(Docker.Argument argument) {
+        StringBuilder text = new StringBuilder();
+        List<Docker.ArgumentContent> contents = argument.getContents();
+        for (int i = 1; i < contents.size(); i++) {
+            if (!(contents.get(i) instanceof Docker.Literal)) {
+                return null;
+            }
+            text.append(((Docker.Literal) contents.get(i)).getText());
+        }
+        return text.toString();
     }
 
     private static @Nullable String leadingVariable(Docker.Argument argument) {
