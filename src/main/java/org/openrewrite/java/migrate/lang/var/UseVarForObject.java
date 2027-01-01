@@ -59,6 +59,7 @@ public class UseVarForObject extends Recipe {
             Expression initializer = vd.getVariables().get(0).getInitializer();
             if (DeclarationCheck.isPrimitive(vd) ||
                     DeclarationCheck.useGenerics(vd) ||
+                    DeclarationCheck.definesRawType(vd) ||
                     DeclarationCheck.initializedByTernary(vd) ||
                     initializer instanceof J.NewArray ||
                     DeclarationCheck.initializedByPrimitive(initializer) ||

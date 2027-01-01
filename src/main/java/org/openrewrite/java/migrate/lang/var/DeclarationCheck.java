@@ -168,6 +168,23 @@ final class DeclarationCheck {
     }
 
     /**
+     * Determine whether the definition has a raw type and the initializer has not. With {@code var} the variable would take
+     * the type of the initializer, and a call that a raw type accepts, as {@code add} is on a {@code List}, may no longer
+     * compile, as on a {@code List<?>}.
+     *
+     * @param vd variable definition at hand
+     * @return true iff only the definition uses a raw type
+     */
+    public static boolean definesRawType(J.VariableDeclarations vd) {
+        Expression initializer = vd.getVariables().get(0).getInitializer();
+        return initializer != null && isRawType(vd.getType()) && !isRawType(initializer.getType());
+    }
+
+    private static boolean isRawType(@Nullable JavaType type) {
+        return type instanceof JavaType.Class && !((JavaType.Class) type).getTypeParameters().isEmpty();
+    }
+
+    /**
      * Determine if the initializer uses the ternary operator <code>Expression ? if-then : else</code>
      *
      * @param vd variable declaration at hand

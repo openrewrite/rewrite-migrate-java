@@ -33,6 +33,36 @@ class UseVarForObjectTest extends VarBaseTest {
 
     @Nested
     class Applicable {
+        @Test
+        void rawTypeOfRawInitializer() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.ArrayList;
+                  import java.util.List;
+
+                  class A {
+                      @SuppressWarnings("rawtypes")
+                      void m() {
+                          List names = new ArrayList();
+                      }
+                  }
+                  """,
+                """
+                  import java.util.ArrayList;
+
+                  class A {
+                      @SuppressWarnings("rawtypes")
+                      void m() {
+                          var names = new ArrayList();
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
         @DocumentExample
         @Test
         void inMethodBody() {
@@ -421,6 +451,28 @@ class UseVarForObjectTest extends VarBaseTest {
 
     @Nested
     class NotApplicable {
+        @Test
+        void forRawTypeOfParameterizedInitializer() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.List;
+
+                  class A {
+                      List<?> names;
+
+                      @SuppressWarnings({"rawtypes", "unchecked"})
+                      void add(String name) {
+                          List all = names;
+                          all.add(name);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
         @Test
         void boxedValue() {
             //language=java
