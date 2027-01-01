@@ -18,11 +18,13 @@ package org.openrewrite.java.migrate;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.config.Environment;
+import org.openrewrite.java.JavaParser;
 import org.openrewrite.maven.tree.MavenResolutionResult;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.openrewrite.java.Assertions.java;
 import static org.openrewrite.java.Assertions.mavenProject;
 import static org.openrewrite.java.Assertions.version;
 import static org.openrewrite.maven.Assertions.pomXml;
@@ -173,6 +175,35 @@ class Java8toJava11Test implements RewriteTest {
               )
             ),
             11)
+        );
+    }
+
+    @Test
+    void lombokValBecomesVarInTheSameRun() {
+        //language=java
+        rewriteRun(
+          spec -> spec.recipeFromResources("org.openrewrite.java.migrate.Java8toJava11")
+            .parser(JavaParser.fromJavaVersion().classpath("lombok")),
+          version(
+            java(
+              """
+                import lombok.val;
+                class A {
+                    void bar() {
+                        val foo = "foo";
+                    }
+                }
+                """,
+              """
+                class A {
+                    void bar() {
+                        final var foo = "foo";
+                    }
+                }
+                """
+            ),
+            8
+          )
         );
     }
 }
