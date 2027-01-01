@@ -37,7 +37,7 @@ import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JavaType;
 import org.openrewrite.java.tree.TypeUtils;
 import org.openrewrite.marker.Markers;
-import org.openrewrite.staticanalysis.kotlin.KotlinFileChecker;
+import org.openrewrite.staticanalysis.java.JavaFileChecker;
 import org.openrewrite.style.Style;
 
 import static java.util.Collections.singleton;
@@ -92,7 +92,8 @@ public class UseTextBlocks extends Recipe {
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
         TreeVisitor<?, ExecutionContext> preconditions = Preconditions.and(
-                Preconditions.not(new KotlinFileChecker<>()),
+                // A `"""` string of Groovy keeps its indentation and replaces `$`, and one of Kotlin has no escapes
+                new JavaFileChecker<>(),
                 new UsesJavaVersion<>(17)
         );
         return Preconditions.check(preconditions, new JavaVisitor<ExecutionContext>() {
