@@ -81,4 +81,163 @@ class NoGuavaFunctionsComposeTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void functionWithoutTypeOfItsOwn() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import com.google.common.base.Function;
+              import com.google.common.base.Functions;
+
+              class Test {
+                  Object test(Function<Object, String> name, Function<String, Integer> length, boolean flag) {
+                      return Functions.compose(s -> s.length(), name);
+                  }
+              }
+              """,
+            """
+              import com.google.common.base.Function;
+
+              class Test {
+                  Object test(Function<Object, String> name, Function<String, Integer> length, boolean flag) {
+                      return name.andThen(s -> s.length());
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void methodReference() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import com.google.common.base.Function;
+              import com.google.common.base.Functions;
+
+              class Test {
+                  Object test(Function<Object, String> name, Function<String, Integer> length, boolean flag) {
+                      return Functions.compose(String::length, name);
+                  }
+              }
+              """,
+            """
+              import com.google.common.base.Function;
+
+              class Test {
+                  Object test(Function<Object, String> name, Function<String, Integer> length, boolean flag) {
+                      return name.andThen(String::length);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void ternary() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import com.google.common.base.Function;
+              import com.google.common.base.Functions;
+
+              class Test {
+                  Object test(Function<Object, String> name, Function<String, Integer> length, boolean flag) {
+                      return Functions.compose(flag ? length : String::length, name);
+                  }
+              }
+              """,
+            """
+              import com.google.common.base.Function;
+
+              class Test {
+                  Object test(Function<Object, String> name, Function<String, Integer> length, boolean flag) {
+                      return name.andThen(flag ? length : String::length);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void parenthesizesReceiver() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import com.google.common.base.Function;
+              import com.google.common.base.Functions;
+
+              class Test {
+                  Object test(Function<Object, String> name, Function<String, Integer> length, boolean flag) {
+                      return Functions.compose(flag ? length : null, name);
+                  }
+              }
+              """,
+            """
+              import com.google.common.base.Function;
+
+              class Test {
+                  Object test(Function<Object, String> name, Function<String, Integer> length, boolean flag) {
+                      return (flag ? length : null).compose(name);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void nested() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import com.google.common.base.Function;
+              import com.google.common.base.Functions;
+
+              class Test {
+                  Object test(Function<Object, String> name, Function<String, Integer> length, boolean flag) {
+                      return Functions.compose(Functions.compose(Integer::toBinaryString, length), name);
+                  }
+              }
+              """,
+            """
+              import com.google.common.base.Function;
+
+              class Test {
+                  Object test(Function<Object, String> name, Function<String, Integer> length, boolean flag) {
+                      return length.andThen(Integer::toBinaryString).compose(name);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void doesNotChangeTwoLambdas() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import com.google.common.base.Function;
+              import com.google.common.base.Functions;
+
+              class Test {
+                  Object test(Function<Object, String> name, Function<String, Integer> length, boolean flag) {
+                      return Functions.compose((String s) -> s.length(), (Object o) -> o + "!");
+                  }
+              }
+              """
+          )
+        );
+    }
 }
