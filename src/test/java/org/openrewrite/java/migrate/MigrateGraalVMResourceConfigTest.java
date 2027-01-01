@@ -372,4 +372,31 @@ class MigrateGraalVMResourceConfigTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void onlyUnconvertiblePatterns() {
+        rewriteRun(
+          json(
+            """
+              {
+                "resources": {
+                  "includes": [
+                    {"pattern": "b/(x|y)"}
+                  ]
+                }
+              }
+              """,
+            """
+              /*~~(Some patterns below could not be converted to globs. Rewrite the marked ones by hand.)~~>*/{
+                "resources": {
+                  "includes": [
+                    /*~~(A glob can't express the alternatives in this pattern. Write one glob for each of them.)~~>*/{"pattern": "b/(x|y)"}
+                  ]
+                }
+              }
+              """,
+            spec -> spec.path("resource-config.json")
+          )
+        );
+    }
 }

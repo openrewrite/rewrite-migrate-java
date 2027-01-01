@@ -138,6 +138,9 @@ public class MigrateGraalVMResourceConfig extends Recipe {
                 if (padded.getElement() != member) {
                     return padded;
                 }
+                if (replacements.size() == 1) {
+                    return padded.withElement(replacements.get(0));
+                }
                 List<JsonRightPadded<Json>> newMembers = new ArrayList<>();
                 for (int i = 0; i < replacements.size(); i++) {
                     newMembers.add(padded.withElement(replacements.get(i))
@@ -155,6 +158,9 @@ public class MigrateGraalVMResourceConfig extends Recipe {
             if (values.isEmpty()) {
                 return array.getPadding().withValues(singletonList(new JsonRightPadded<>(
                         new Json.Empty(Tree.randomId(), Space.EMPTY, Markers.EMPTY), Space.EMPTY, Markers.EMPTY)));
+            }
+            if (values.size() == oldValues.size()) {
+                return array.getPadding().withValues(ListUtils.map(oldValues, (i, padded) -> padded.withElement(values.get(i))));
             }
             List<JsonRightPadded<JsonValue>> newValues = new ArrayList<>();
             for (int i = 0; i < values.size(); i++) {
