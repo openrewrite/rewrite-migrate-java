@@ -17,6 +17,8 @@ package org.openrewrite.java.migrate.lombok;
 
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.junitpioneer.jupiter.ExpectedToFail;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.test.RecipeSpec;
@@ -598,5 +600,33 @@ class AdoptLombokGetterMethodNamesTest implements RewriteTest {
               )
             );
         }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+      "static final String VERSION = \"1\"; String version() { return VERSION; }",
+      "Other other; String otherName() { return other.name; }",
+      "Thread.State state() { return Thread.State.NEW; }",
+      "String outerName() { return outer; }"
+    })
+    void doesNotRenameWhereNoFieldOfTheClassIsUsed(String code) {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              class Outer {
+                  String outer;
+
+                  static class Other {
+                      String name;
+                  }
+
+                  class A {
+                      %s
+                  }
+              }
+              """.formatted(code)
+          )
+        );
     }
 }
