@@ -339,6 +339,10 @@ final class DeclarationCheck {
         return false;
     }
 
+    static boolean mentions(JavaType type, String typeParameterName) {
+        return mentions(type, typeParameterName, newIdentitySet());
+    }
+
     private static boolean mentions(JavaType type, String typeParameterName, Set<JavaType> seen) {
         if (!seen.add(type)) {
             return false;
