@@ -46,7 +46,7 @@ class MigrateGraalVMResourceConfigTest implements RewriteTest {
               """,
             """
               {
-                "resources": [
+                "globs": [
                     {"glob": "**/*.txt"},
                     {"glob": "META-INF/**"}
                   ]
@@ -75,9 +75,15 @@ class MigrateGraalVMResourceConfigTest implements RewriteTest {
               """,
             """
               {
-                "resources": [
+                "globs": [
                     {"glob": "**/*.properties"}
+                  ],
+                "resources": {
+                  "includes": [],
+                  "excludes": [
+                    {"pattern": ".*\\\\.bak"}
                   ]
+                }
               }
               """,
             spec -> spec.path("META-INF/native-image/com.example/myapp/resource-config.json")
@@ -100,7 +106,7 @@ class MigrateGraalVMResourceConfigTest implements RewriteTest {
               """,
             """
               {
-                "resources": [
+                "globs": [
                     {"glob": "config/*.properties"}
                   ]
               }
@@ -125,7 +131,7 @@ class MigrateGraalVMResourceConfigTest implements RewriteTest {
               """,
             """
               {
-                "resources": [
+                "globs": [
                     {"glob": "exact/path/to/file.txt"}
                   ]
               }
@@ -150,7 +156,7 @@ class MigrateGraalVMResourceConfigTest implements RewriteTest {
               """,
             """
               {
-                "resources": [
+                "globs": [
                     {"glob": "*/*.xml"}
                   ]
               }
@@ -184,7 +190,7 @@ class MigrateGraalVMResourceConfigTest implements RewriteTest {
           json(
             """
               {
-                "resources": [
+                "globs": [
                   {"glob": "**/*.txt"}
                 ]
               }
@@ -203,11 +209,6 @@ class MigrateGraalVMResourceConfigTest implements RewriteTest {
                 "resources": {
                   "includes": []
                 }
-              }
-              """,
-            """
-              {
-                "resources": []
               }
               """,
             spec -> spec.path("resource-config.json")
@@ -230,7 +231,7 @@ class MigrateGraalVMResourceConfigTest implements RewriteTest {
               """,
             """
               {
-                "resources": [
+                "globs": [
                     {"module": "myModule", "glob": "**/*.txt"}
                   ]
               }
@@ -258,7 +259,7 @@ class MigrateGraalVMResourceConfigTest implements RewriteTest {
               """,
             """
               {
-                "resources": [
+                "globs": [
                     {"glob": "**/*.json"},
                     {"glob": "**/*.xml"},
                     {"glob": "static/**"},
@@ -292,9 +293,79 @@ class MigrateGraalVMResourceConfigTest implements RewriteTest {
                 "bundles": [
                   {"name": "com.example.Messages"}
                 ],
-                "resources": [
+                "globs": [
                     {"glob": "**/*.properties"}
                   ]
+              }
+              """,
+            spec -> spec.path("resource-config.json")
+          )
+        );
+    }
+
+    @Test
+    void keepUnconvertiblePatternsInResources() {
+        rewriteRun(
+          json(
+            """
+              {
+                "resources": {
+                  "includes": [
+                    {"pattern": "a/.*"},
+                    {"pattern": "b/(x|y)"}
+                  ]
+                }
+              }
+              """,
+            """
+              /*~~(Some patterns below could not be converted to globs. Rewrite the marked ones by hand.)~~>*/{
+                "globs": [
+                    {"glob": "a/**"}
+                  ],
+                "resources": {
+                  "includes": [
+                    /*~~(A glob can't express the alternatives in this pattern. Write one glob for each of them.)~~>*/{"pattern": "b/(x|y)"}
+                  ]
+                }
+              }
+              """,
+            spec -> spec.path("resource-config.json")
+          )
+        );
+    }
+
+    @Test
+    void moveGlobsOutOfResources() {
+        rewriteRun(
+          json(
+            """
+              {
+                "resources": [
+                  {"glob": "**/*.txt"}
+                ]
+              }
+              """,
+            """
+              {
+                "globs": [
+                  {"glob": "**/*.txt"}
+                ]
+              }
+              """,
+            spec -> spec.path("resource-config.json")
+          )
+        );
+    }
+
+    @Test
+    void keepListOfPatterns() {
+        rewriteRun(
+          json(
+            """
+              {
+                "resources": [
+                  {"pattern": "a/.*"}
+                ]
               }
               """,
             spec -> spec.path("resource-config.json")
