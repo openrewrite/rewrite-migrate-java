@@ -18,6 +18,7 @@ package org.openrewrite.java.migrate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 import lombok.EqualsAndHashCode;
 import lombok.Value;
 import org.jspecify.annotations.Nullable;
@@ -43,6 +44,8 @@ public class UpgradeDockerImageVersion extends Recipe {
             example = "11")
     Integer version;
 
+    private static final Pattern VERSIONED_PATH = Pattern.compile(
+            "(?:jdk|jre|java|jvm|zulu|corretto|temurin|semeru|liberica|sapmachine)[^/]*\\d");
     private static final String ARG_DEFAULTS = "argDefaults";
     private static final String ARG_UPGRADES = "argUpgrades";
 
@@ -67,7 +70,8 @@ public class UpgradeDockerImageVersion extends Recipe {
             "becomes `ARG java_version=25`. Image references built " +
             "from arguments without a default value are left untouched, as their value can not be determined " +
             "statically. A digest pin is dropped when the tag is upgraded, as the stale digest would otherwise " +
-            "keep resolving to the old image.";
+            "keep resolving to the old image. The image of a `COPY --from` is upgraded as well, unless the files " +
+            "are in another place in the new image.";
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
@@ -127,6 +131,18 @@ public class UpgradeDockerImageVersion extends Recipe {
                     return image.withImageReference(reference(newImageName, newTag));
                 }
                 return image.withTag(newTag).withDigest(null);
+            }
+
+            @Override
+            public Docker.Copy visitCopy(Docker.Copy copy, ExecutionContext ctx) {
+                Docker.Copy c = super.visitCopy(copy, ctx);
+                return c.withFlags(ListUtils.map(c.getFlags(), flag -> {
+                    String image = "from".equals(flag.getName()) && flag.getValue() != null ? text(flag.getValue()) : null;
+                    String upgraded = image == null ? null : upgrade(image, version);
+                    // Another image keeps its files in other places, so the copied path would not exist there
+                    return upgraded == null || !sameImageName(image, upgraded) || mayCopyVersionedPath(c, image) ? flag :
+                            flag.withValue(withText(requireNonNull(flag.getValue()), upgraded));
+                }));
             }
         };
     }
@@ -190,6 +206,27 @@ public class UpgradeDockerImageVersion extends Recipe {
             }
         }
         return from.withDigest(null);
+    }
+
+    /// Whether a source path may depend on the Java version of the image, as `/usr/lib/jvm/java-17-amazon-corretto` does.
+    /// Temurin and Semeru have their JDK in `/opt/java/openjdk` for every version, so there a variable is fine too.
+    private static boolean mayCopyVersionedPath(Docker.Copy copy, String image) {
+        if (!(copy.getForm() instanceof Docker.CopyShellForm)) {
+            return true;
+        }
+        boolean fixedPath = image.contains("eclipse-temurin:") || image.contains("ibm-semeru-runtimes:");
+        for (Docker.Argument source : ((Docker.CopyShellForm) copy.getForm()).getSources()) {
+            if (containsVariable(source) && !fixedPath || VERSIONED_PATH.matcher(textWithVariables(source)).find()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean sameImageName(String image, String upgraded) {
+        String[] before = splitReference(image);
+        String[] after = splitReference(upgraded);
+        return before != null && after != null && before[0].equals(after[0]);
     }
 
     private static boolean containsVariable(Docker.@Nullable Argument argument) {

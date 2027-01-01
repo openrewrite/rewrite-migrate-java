@@ -674,4 +674,42 @@ class UpgradeDockerImageVersionTest implements RewriteTest {
             );
         }
     }
+
+    @Test
+    void copyFromImage() {
+        rewriteRun(
+          docker(
+            """
+              FROM debian:bookworm-slim
+              ENV JAVA_HOME=/opt/java/openjdk
+              COPY --from=eclipse-temurin:17-jre $JAVA_HOME $JAVA_HOME
+              COPY --chown=app:app --from=docker.io/library/eclipse-temurin:17.0.9_9-jdk /opt/java/openjdk /opt/jdk
+              """,
+            """
+              FROM debian:bookworm-slim
+              ENV JAVA_HOME=/opt/java/openjdk
+              COPY --from=eclipse-temurin:25-jre $JAVA_HOME $JAVA_HOME
+              COPY --chown=app:app --from=docker.io/library/eclipse-temurin:25-jdk /opt/java/openjdk /opt/jdk
+              """
+          )
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+      "COPY --from=build /app/app.jar /app.jar",
+      "COPY --from=0 /app/app.jar /app.jar",
+      "COPY --from=eclipse-temurin:25-jre /opt/java/openjdk /opt/java/openjdk",
+      "COPY --from=postgres:17 /usr/bin/psql /usr/bin/psql",
+      // `eclipse-temurin`, which replaces this image, has its JDK in another place
+      "COPY --from=openjdk:17-slim /usr/local/openjdk-17 /opt/java",
+      "COPY --from=openjdk:17-slim /usr/local/lib /opt/lib",
+      "COPY --from=amazoncorretto:17 /usr/lib/jvm/java-17-amazon-corretto /opt/java",
+      "COPY --from=amazoncorretto:17 $JAVA_HOME /opt/java"
+    })
+    void keepCopyFrom(String copy) {
+        rewriteRun(
+          docker("FROM debian:bookworm-slim\n" + copy)
+        );
+    }
 }
