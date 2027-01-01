@@ -63,4 +63,45 @@ class RemoveBeanIsNullableTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void keepsUnrelatedCode() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import jakarta.enterprise.inject.spi.Bean;
+
+              class Test {
+                  void test(Bean<?> bean) {
+                      print(bean.isNullable());
+                  }
+
+                  void print(boolean nullable) {
+                      int unused = 1;
+                      if (true) {
+                          System.out.println(nullable);
+                      }
+                  }
+              }
+              """,
+            """
+              import jakarta.enterprise.inject.spi.Bean;
+
+              class Test {
+                  void test(Bean<?> bean) {
+                      print(false);
+                  }
+
+                  void print(boolean nullable) {
+                      int unused = 1;
+                      if (true) {
+                          System.out.println(nullable);
+                      }
+                  }
+              }
+              """
+          )
+        );
+    }
 }
