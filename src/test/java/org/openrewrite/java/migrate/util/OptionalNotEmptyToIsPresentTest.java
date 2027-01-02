@@ -98,4 +98,60 @@ class OptionalNotEmptyToIsPresentTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void keepNegationThatSelectsOverload() {
+        //language=java
+        rewriteRun(
+          version(
+            java(
+              """
+                import java.util.Optional;
+                import java.util.function.Consumer;
+                import java.util.function.Predicate;
+
+                class A {
+                    void overloaded(Predicate<Optional<String>> p) {
+                    }
+
+                    void overloaded(Consumer<Optional<String>> c) {
+                    }
+
+                    void single(Predicate<Optional<String>> p) {
+                    }
+
+                    void test() {
+                        overloaded(x -> !x.isEmpty());
+                        overloaded((Optional<String> x) -> !x.isEmpty());
+                        single(x -> !x.isEmpty());
+                    }
+                }
+                """,
+              """
+                import java.util.Optional;
+                import java.util.function.Consumer;
+                import java.util.function.Predicate;
+
+                class A {
+                    void overloaded(Predicate<Optional<String>> p) {
+                    }
+
+                    void overloaded(Consumer<Optional<String>> c) {
+                    }
+
+                    void single(Predicate<Optional<String>> p) {
+                    }
+
+                    void test() {
+                        overloaded(x -> !x.isEmpty());
+                        overloaded((Optional<String> x) -> x.isPresent());
+                        single(x -> x.isPresent());
+                    }
+                }
+                """
+            ),
+            11
+          )
+        );
+    }
 }

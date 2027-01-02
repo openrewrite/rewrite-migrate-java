@@ -24,6 +24,7 @@ import org.openrewrite.TreeVisitor;
 import org.openrewrite.java.JavaTemplate;
 import org.openrewrite.java.JavaVisitor;
 import org.openrewrite.java.MethodMatcher;
+import org.openrewrite.java.migrate.internal.OverloadedLambda;
 import org.openrewrite.java.search.UsesJavaVersion;
 import org.openrewrite.java.search.UsesMethod;
 import org.openrewrite.java.tree.J;
@@ -52,7 +53,8 @@ public class OptionalNotPresentToIsEmpty extends Recipe {
             public J visitStatement(Statement s, ExecutionContext ctx) {
                 if (s instanceof J.Unary) {
                     J.Unary unary = (J.Unary) s;
-                    if (unary.getOperator() == Type.Not && OPTIONAL_IS_PRESENT.matches(unary.getExpression())) {
+                    if (unary.getOperator() == Type.Not && OPTIONAL_IS_PRESENT.matches(unary.getExpression()) &&
+                            !OverloadedLambda.selectsOverload(getCursor())) {
                         return JavaTemplate.apply("#{any(java.util.Optional)}.isEmpty()",
                                 getCursor(),
                                 unary.getCoordinates().replace(),
