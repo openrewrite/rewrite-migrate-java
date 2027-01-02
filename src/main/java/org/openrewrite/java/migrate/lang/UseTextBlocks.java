@@ -139,6 +139,11 @@ public class UseTextBlocks extends Recipe {
                     return binary;
                 }
 
+                if (!getCursor().firstEnclosingOrThrow(SourceFile.class).getCharset().newEncoder().canEncode(content)) {
+                    // A text block has the character of a unicode escape itself, which would be written as `?`
+                    return binary;
+                }
+
                 if (!convertStringsWithoutNewlines && !containsNewLineInContent(content)) {
                     return super.visitBinary(binary, ctx);
                 }

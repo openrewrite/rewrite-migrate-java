@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate.lang;
 
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -22,12 +23,14 @@ import java.util.function.UnaryOperator;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
+import org.openrewrite.InMemoryExecutionContext;
 import org.openrewrite.Issue;
 import org.openrewrite.java.JavaParser;
 import org.openrewrite.java.style.TabsAndIndentsStyle;
 import org.openrewrite.style.NamedStyles;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
+import org.openrewrite.tree.ParsingExecutionContextView;
 
 import static org.openrewrite.Tree.randomId;
 import static org.openrewrite.groovy.Assertions.groovy;
@@ -1023,6 +1026,23 @@ class UseTextBlocksTest implements RewriteTest {
                       String withBinaryTail = "one\\n" +
                               "two\\n" +
                               "\\1";
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void keepsUnicodeEscapeThatCharsetOfFileCannotEncode() {
+            rewriteRun(
+              spec -> spec.executionContext(ParsingExecutionContextView.view(new InMemoryExecutionContext())
+                .setCharset(StandardCharsets.ISO_8859_1)),
+              //language=java
+              java(
+                """
+                  class Price {
+                      String price = "10 \\u20ac\\n" +
+                              "per piece\\n";
                   }
                   """
               )
