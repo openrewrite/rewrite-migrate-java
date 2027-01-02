@@ -342,6 +342,44 @@ class MigrateStringReaderToReaderOfTest implements RewriteTest {
             );
         }
 
+        @ParameterizedTest
+        @ValueSource(strings = {
+          "Reader r = needsStringReader(new StringReader(s));",
+          "Reader r = supply(() -> new StringReader(s));",
+          "Reader r = supply(() -> { return new StringReader(s); });",
+          "Reader r = (StringReader) new StringReader(s);",
+          "StringReader t; Reader r = t = new StringReader(s);",
+          "Reader r = new StringReader[]{new StringReader(s)}[0];",
+          "Reader r = new FilterReader(null) { StringReader t = new StringReader(s); };"
+        })
+        void doNotMigrateWhereStringReaderIsNeeded(String statement) {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import java.io.FilterReader;
+                  import java.io.Reader;
+                  import java.io.StringReader;
+                  import java.util.function.Supplier;
+
+                  class Test {
+                      Reader needsStringReader(StringReader r) {
+                          return r;
+                      }
+
+                      Reader supply(Supplier<StringReader> r) {
+                          return r.get();
+                      }
+
+                      void test(String s) {
+                          %s
+                      }
+                  }
+                  """.formatted(statement)
+              )
+            );
+        }
+
         @Test
         void doNotMigrateBeforeJava25() {
             rewriteRun(

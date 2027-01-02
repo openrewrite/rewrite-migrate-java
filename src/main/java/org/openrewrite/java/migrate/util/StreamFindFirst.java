@@ -56,7 +56,7 @@ public class StreamFindFirst extends Recipe {
                     return mi;
                 }
                 J.MethodInvocation stream = (J.MethodInvocation) optional.getSelect();
-                if (!COLLECTION_STREAM_MATCHER.matches(stream) ||
+                if (!COLLECTION_STREAM_MATCHER.matches(stream) || stream.getSelect() == null ||
                     !TypeUtils.isOfClassType(stream.getSelect().getType(), "java.util.SequencedCollection")) {
                     return mi;
                 }

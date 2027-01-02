@@ -33,6 +33,7 @@ import static java.util.Comparator.comparing;
 @EqualsAndHashCode(callSuper = false)
 public class LogVisitor extends JavaIsoVisitor<ExecutionContext> {
 
+    private static final String REMOVED_LOGGER = LogVisitor.class.getName() + ".removedLogger";
     private static final String RENAMED_TO_LOG = LogVisitor.class.getName() + ".renamedToLog";
 
     private final String logType;
@@ -57,7 +58,8 @@ public class LogVisitor extends JavaIsoVisitor<ExecutionContext> {
     @Override
     public J.ClassDeclaration visitClassDeclaration(J.ClassDeclaration classDecl, ExecutionContext ctx) {
         J.ClassDeclaration visitClassDeclaration = super.visitClassDeclaration(classDecl, ctx);
-        if (visitClassDeclaration != classDecl) {
+        // A nested class that lost its logger does not need the annotation on the classes around it
+        if (Boolean.TRUE.equals(getCursor().getMessage(REMOVED_LOGGER))) {
             maybeRemoveImport(logType);
             maybeRemoveImport(factoryType);
             maybeAddImport(logAnnotation);
@@ -70,7 +72,7 @@ public class LogVisitor extends JavaIsoVisitor<ExecutionContext> {
                             updateCursor(visitClassDeclaration),
                             visitClassDeclaration.getCoordinates().addAnnotation(comparing(J.Annotation::getSimpleName)));
         }
-        return classDecl;
+        return visitClassDeclaration;
     }
 
     @Override
@@ -116,6 +118,7 @@ public class LogVisitor extends JavaIsoVisitor<ExecutionContext> {
             doAfterVisit(new ChangeFieldName<>(classDeclaration.getType().getFullyQualifiedName(), var.getSimpleName(), "log"));
         }
 
+        getCursor().putMessageOnFirstEnclosing(J.ClassDeclaration.class, REMOVED_LOGGER, true);
         return null;
     }
 

@@ -264,6 +264,61 @@ class AddTransientAnnotationToPrivateAccessorTest implements RewriteTest {
         );
     }
 
+    @Test
+    void privateConstructorAndNestedClass() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import javax.persistence.Entity;
+              import javax.persistence.Id;
+
+              @Entity
+              public class EntityWithPrivateConstructor {
+                  @Id
+                  private int id;
+                  private int field;
+
+                  private EntityWithPrivateConstructor() {
+                  }
+
+                  static class Key {
+                      int value;
+                  }
+
+                  private int getField() {
+                      return field;
+                  }
+              }
+              """,
+            """
+              import javax.persistence.Entity;
+              import javax.persistence.Id;
+              import javax.persistence.Transient;
+
+              @Entity
+              public class EntityWithPrivateConstructor {
+                  @Id
+                  private int id;
+                  private int field;
+
+                  private EntityWithPrivateConstructor() {
+                  }
+
+                  static class Key {
+                      int value;
+                  }
+
+                  @Transient
+                  private int getField() {
+                      return field;
+                  }
+              }
+              """
+          )
+        );
+    }
+
     @Nested
     class NoChange {
 

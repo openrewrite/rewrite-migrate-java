@@ -17,6 +17,8 @@ package org.openrewrite.java.migrate.util;
 
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.Issue;
 import org.openrewrite.test.RecipeSpec;
@@ -372,6 +374,44 @@ class UseListOfTest implements RewriteTest {
                       }};
                   }
                   """
+              )
+            );
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {
+          "List<String> l = new ArrayList<>() {{ add(\"a\"); OTHER.add(\"b\"); }};",
+          "List<String> l = new ArrayList<>() {{ add(\"a\"); add(\"b\" + size()); }};",
+          "List<String> l = new ArrayList<>() {{ add(\"a\"); add(this.get(0)); }};",
+          "List<String> l = new ArrayList<>() {{ add(\"a\"); add(null); }};",
+          "List<Object> l = new ArrayList<>() {{ add(new String[]{\"a\", \"b\"}); }};",
+          "ArrayList<String> l = new ArrayList<>() {{ add(\"a\"); }};",
+          "ArrayList<String> l; l = new ArrayList<>() {{ add(\"a\"); }};",
+          "fill(new ArrayList<>() {{ add(\"a\"); }});"
+        })
+        void doesNotChangeWhenListOfDiffers(String statement) {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.ArrayList;
+                  import java.util.List;
+
+                  class Test {
+                      static final List<String> OTHER = new ArrayList<>();
+
+                      int size() {
+                          return 42;
+                      }
+
+                      void fill(ArrayList<String> list) {
+                      }
+
+                      void m() {
+                          %s
+                      }
+                  }
+                  """.formatted(statement)
               )
             );
         }

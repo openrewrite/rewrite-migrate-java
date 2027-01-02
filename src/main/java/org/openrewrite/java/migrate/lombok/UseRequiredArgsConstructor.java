@@ -74,7 +74,7 @@ public class UseRequiredArgsConstructor extends Recipe {
                     return super.visitMethodDeclaration(method, ctx);
                 }
 
-                if (!LombokUtils.isConstructorAssigningExactFields(method, requiredFields)) {
+                if (!LombokUtils.isConstructorAssigningExactFields(enclosing, method, requiredFields)) {
                     return super.visitMethodDeclaration(method, ctx);
                 }
 

@@ -235,7 +235,7 @@ public class UpgradeGradleJavaVersion extends Recipe {
 
     private static final Pattern COMPILER_VERSION = Pattern.compile("([0-9]+)\\.([0-9]+)(?:\\.([0-9]+))?(?:[-+].*)?");
 
-    private static int supportedTarget(@Nullable String compiler) {
+    static int supportedTarget(@Nullable String compiler) {
         Matcher match = COMPILER_VERSION.matcher(compiler == null ? "" : compiler);
         if (!match.matches()) {
             // An unresolved compiler version is not evidence that it supports a new bytecode level.

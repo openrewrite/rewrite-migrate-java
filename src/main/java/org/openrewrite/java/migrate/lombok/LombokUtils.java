@@ -16,6 +16,8 @@
 package org.openrewrite.java.migrate.lombok;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
@@ -28,11 +30,14 @@ import org.openrewrite.java.AnnotationMatcher;
 import org.openrewrite.java.marker.CompactConstructor;
 import org.openrewrite.java.tree.*;
 
+import static java.util.Collections.emptyList;
 import static lombok.AccessLevel.*;
 import static org.openrewrite.java.tree.J.Modifier.Type.*;
 
 class LombokUtils {
     private static final AnnotationMatcher LOMBOK_NON_NULL = new AnnotationMatcher("@lombok.NonNull");
+    private static final Set<String> NON_NULL = new HashSet<>(Arrays.asList("NonNull", "Nonnull", "NotNull"));
+    private static final Set<String> NULLABLE = new HashSet<>(Arrays.asList("Nullable", "CheckForNull"));
     private static final Pattern IS_PREFIX = Pattern.compile("is[A-Z]");
 
     static boolean isGetter(Cursor cursor) {
@@ -98,11 +103,29 @@ class LombokUtils {
             return false;
         }
         Expression returnExpression = ((J.Return) method.getBody().getStatements().get(0)).getExpression();
-        if (!(returnExpression instanceof J.Identifier) && !(returnExpression instanceof J.FieldAccess)) {
+        if (!isFieldOfDeclaringClass(returnExpression, method)) {
             return false;
         }
         // compiler already guarantees that the returned variable is a subtype of the method type, but we want an exact match
         return method.getType() == returnExpression.getType();
+    }
+
+    /**
+     * Lombok only generates an accessor for a field of the class itself, such as {@code name} or {@code this.name},
+     * and neither for {@code other.name} nor for a field of an outer class or a superclass.
+     */
+    private static boolean isFieldOfDeclaringClass(Expression expression, J.MethodDeclaration method) {
+        JavaType.Variable field = null;
+        if (expression instanceof J.Identifier) {
+            field = ((J.Identifier) expression).getFieldType();
+        } else if (expression instanceof J.FieldAccess) {
+            Expression target = ((J.FieldAccess) expression).getTarget();
+            if (target instanceof J.Identifier && "this".equals(((J.Identifier) target).getSimpleName())) {
+                field = ((J.FieldAccess) expression).getName().getFieldType();
+            }
+        }
+        return field != null && !field.hasFlags(Flag.Static) && method.getMethodType() != null &&
+                TypeUtils.isOfClassType(field.getOwner(), method.getMethodType().getDeclaringType().getFullyQualifiedName());
     }
 
     public static String deriveGetterMethodName(@Nullable JavaType type, String fieldName) {
@@ -191,7 +214,7 @@ class LombokUtils {
         }
         J.Assignment assignment = (J.Assignment) method.getBody().getStatements().get(0);
 
-        if (!(assignment.getVariable() instanceof J.FieldAccess) && !(assignment.getVariable() instanceof J.Identifier)) {
+        if (!isFieldOfDeclaringClass(assignment.getVariable(), method)) {
             return false;
         }
 
@@ -318,11 +341,14 @@ class LombokUtils {
 
     /**
      * Checks that a constructor's body consists entirely of simple field assignments
-     * matching the given fields in order, with matching parameter types.
+     * matching the given fields in order, with matching parameter types. Lombok declares no exceptions and no
+     * varargs, and takes the annotations of a parameter and its null check from the field.
      */
-    static boolean isConstructorAssigningExactFields(J.MethodDeclaration constructor,
+    static boolean isConstructorAssigningExactFields(J.ClassDeclaration classDecl,
+                                                     J.MethodDeclaration constructor,
                                                      List<J.VariableDeclarations.NamedVariable> expectedFields) {
-        if (constructor.getBody() == null) {
+        if (constructor.getBody() == null || constructor.getThrows() != null && !constructor.getThrows().isEmpty() ||
+                constructor.getMethodType() != null && constructor.getMethodType().hasFlags(Flag.Varargs)) {
             return false;
         }
         List<Statement> statements = constructor.getBody().getStatements();
@@ -349,6 +375,9 @@ class LombokUtils {
             }
             J.VariableDeclarations paramDecl = (J.VariableDeclarations) params.get(i);
             J.VariableDeclarations.NamedVariable param = paramDecl.getVariables().get(0);
+            if (!hasParameterAnnotationsOfLombok(paramDecl, annotationsOf(expectedField, classDecl))) {
+                return false;
+            }
             if (!TypeUtils.isOfType(param.getType(), expectedField.getType())) {
                 return false;
             }
@@ -368,6 +397,30 @@ class LombokUtils {
             }
         }
         return true;
+    }
+
+    private static List<J.Annotation> annotationsOf(J.VariableDeclarations.NamedVariable field, J.ClassDeclaration classDecl) {
+        for (Statement statement : classDecl.getBody().getStatements()) {
+            if (statement instanceof J.VariableDeclarations && ((J.VariableDeclarations) statement).getVariables().contains(field)) {
+                return ((J.VariableDeclarations) statement).getLeadingAnnotations();
+            }
+        }
+        return emptyList();
+    }
+
+    /**
+     * Lombok copies nullness annotations from the field to the parameter, and checks a non-null parameter for null.
+     * Only {@code @lombok.NonNull} on the parameter does so without Lombok's constructor.
+     */
+    private static boolean hasParameterAnnotationsOfLombok(J.VariableDeclarations parameter, List<J.Annotation> fieldAnnotations) {
+        for (J.Annotation annotation : parameter.getLeadingAnnotations()) {
+            if (!LOMBOK_NON_NULL.matches(annotation) && !NULLABLE.contains(annotation.getSimpleName()) ||
+                    fieldAnnotations.stream().noneMatch(a -> TypeUtils.isOfType(a.getType(), annotation.getType()))) {
+                return false;
+            }
+        }
+        return parameter.getLeadingAnnotations().stream().anyMatch(LOMBOK_NON_NULL::matches) ||
+                fieldAnnotations.stream().noneMatch(a -> NON_NULL.contains(a.getSimpleName()));
     }
 
     private static @Nullable String getAssignedFieldName(Expression variable, JavaType.@Nullable FullyQualified declaringType) {

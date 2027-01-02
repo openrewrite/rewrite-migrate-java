@@ -196,4 +196,42 @@ class AddTransientAnnotationToEntityTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void onlyAttributesOfPersistentClasses() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import javax.persistence.Entity;
+              import javax.persistence.Id;
+
+              @Entity
+              public class EntityB {
+                  @Id
+                  private int id;
+
+                  boolean sameAs(EntityB other) {
+                      EntityB self = this;
+                      return self.id == other.id;
+                  }
+              }
+              """
+          ),
+          java(
+            """
+              import java.util.function.Consumer;
+
+              public class Service {
+                  private EntityB current;
+
+                  void update(EntityB next) {
+                      Consumer<EntityB> printer = (EntityB b) -> System.out.println(b);
+                      printer.accept(next);
+                  }
+              }
+              """
+          )
+        );
+    }
 }

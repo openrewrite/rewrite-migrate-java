@@ -17,6 +17,8 @@ package org.openrewrite.java.migrate;
 
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.Issue;
 import org.openrewrite.test.RecipeSpec;
@@ -261,6 +263,78 @@ class UpgradeKotlinJvmTargetVersionTest implements RewriteTest {
                   }
               }
               """
+          )
+        );
+    }
+
+    @CsvSource({"1.9.25, 21", "2.1.20, 23", "2.3.0, 25"})
+    @ParameterizedTest
+    void upTheTargetThatMavenCompilerSupports(String kotlinVersion, String jvmTarget) {
+        rewriteRun(
+          spec -> spec.recipe(new UpgradeKotlinJvmTargetVersion(25)),
+          pomXml(
+            """
+              <project>
+                  <modelVersion>4.0.0</modelVersion>
+                  <groupId>org.example</groupId>
+                  <artifactId>demo</artifactId>
+                  <version>1.0.0</version>
+                  <properties>
+                      <kotlin.version>%s</kotlin.version>
+                  </properties>
+                  <build>
+                      <pluginManagement>
+                          <plugins>
+                              <plugin>
+                                  <groupId>org.jetbrains.kotlin</groupId>
+                                  <artifactId>kotlin-maven-plugin</artifactId>
+                                  <version>${kotlin.version}</version>
+                              </plugin>
+                          </plugins>
+                      </pluginManagement>
+                      <plugins>
+                          <plugin>
+                              <groupId>org.jetbrains.kotlin</groupId>
+                              <artifactId>kotlin-maven-plugin</artifactId>
+                              <configuration>
+                                  <jvmTarget>11</jvmTarget>
+                              </configuration>
+                          </plugin>
+                      </plugins>
+                  </build>
+              </project>
+              """.formatted(kotlinVersion),
+            """
+              <project>
+                  <modelVersion>4.0.0</modelVersion>
+                  <groupId>org.example</groupId>
+                  <artifactId>demo</artifactId>
+                  <version>1.0.0</version>
+                  <properties>
+                      <kotlin.version>%s</kotlin.version>
+                  </properties>
+                  <build>
+                      <pluginManagement>
+                          <plugins>
+                              <plugin>
+                                  <groupId>org.jetbrains.kotlin</groupId>
+                                  <artifactId>kotlin-maven-plugin</artifactId>
+                                  <version>${kotlin.version}</version>
+                              </plugin>
+                          </plugins>
+                      </pluginManagement>
+                      <plugins>
+                          <plugin>
+                              <groupId>org.jetbrains.kotlin</groupId>
+                              <artifactId>kotlin-maven-plugin</artifactId>
+                              <configuration>
+                                  <jvmTarget>%s</jvmTarget>
+                              </configuration>
+                          </plugin>
+                      </plugins>
+                  </build>
+              </project>
+              """.formatted(kotlinVersion, jvmTarget)
           )
         );
     }

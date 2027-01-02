@@ -26,6 +26,7 @@ import org.openrewrite.java.search.UsesJavaVersion;
 import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JavaType;
+import org.openrewrite.java.tree.TypeUtils;
 
 @EqualsAndHashCode(callSuper = false)
 @Value
@@ -64,6 +65,12 @@ public class UseVarForObject extends Recipe {
                     DeclarationCheck.initializedByPrimitive(initializer) ||
                     DeclarationCheck.initializedByStaticMethod(initializer) ||
                     DeclarationCheck.initializedByUnresolvableGenericMethod(initializer)) {
+                return vd;
+            }
+
+            // `Object o = "a"; o = 1;` needs the declared type, which `var` would narrow to that of the initializer
+            if (!TypeUtils.isOfType(vd.getType(), initializer.getType()) &&
+                    DeclarationCheck.isReassigned(getCursor(), vd)) {
                 return vd;
             }
 
