@@ -98,7 +98,7 @@ public class MXBeanRule extends Recipe {
         @Override
         public J.ClassDeclaration visitClassDeclaration(J.ClassDeclaration classDeclaration, ExecutionContext ctx) {
             J.ClassDeclaration cd = super.visitClassDeclaration(classDeclaration, ctx);
-            if (!shouldUpdate(cd)) {
+            if (!shouldUpdate(cd) || !canBePublic(cd)) {
                 return cd;
             }
 
@@ -109,6 +109,15 @@ public class MXBeanRule extends Recipe {
                     new J.Modifier(randomId(), Space.EMPTY, Markers.EMPTY, null, Modifier.Type.Public, emptyList()));
             J.ClassDeclaration updated = cd.withModifiers(sortModifiers(modifiers));
             return maybeAutoFormat(cd, updated, updated.getName(), ctx, getCursor().getParentTreeCursor());
+        }
+
+        /**
+         * A public top level type has to be in a file of its own name.
+         */
+        private boolean canBePublic(J.ClassDeclaration classDecl) {
+            Object parent = getCursor().getParentTreeCursor().getValue();
+            return !(parent instanceof J.CompilationUnit) ||
+                    ((J.CompilationUnit) parent).getSourcePath().endsWith(classDecl.getSimpleName() + ".java");
         }
     }
 }

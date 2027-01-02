@@ -17,6 +17,8 @@ package org.openrewrite.java.migrate.lombok;
 
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
@@ -246,5 +248,58 @@ class UseAllArgsConstructorTest implements RewriteTest {
               )
             );
         }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+      "private String name; A(@Deprecated String name) { this.name = name; }",
+      "private String[] name; A(String... name) { this.name = name; }",
+      "private String name; A(String name) throws Exception { this.name = name; }",
+      "@NonNull private String name; A(String name) { this.name = name; }"
+    })
+    void keepConstructorThatLombokWouldChange(String code) {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import lombok.NonNull;
+
+              class A {
+                  %s
+              }
+              """.formatted(code)
+          )
+        );
+    }
+
+    @Test
+    void keepsNullCheck() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import lombok.NonNull;
+
+              class A {
+                  @NonNull
+                  private String name;
+
+                  public A(@NonNull String name) {
+                      this.name = name;
+                  }
+              }
+              """,
+            """
+              import lombok.AllArgsConstructor;
+              import lombok.NonNull;
+
+              @AllArgsConstructor
+              class A {
+                  @NonNull
+                  private String name;
+              }
+              """
+          )
+        );
     }
 }
