@@ -15,12 +15,15 @@
  */
 package org.openrewrite.java.migrate.lombok.log;
 
+import java.util.Set;
 import lombok.EqualsAndHashCode;
 import lombok.Value;
 import org.jspecify.annotations.Nullable;
 import org.openrewrite.ExecutionContext;
 import org.openrewrite.Option;
 import org.openrewrite.TreeVisitor;
+
+import static java.util.Collections.singleton;
 
 @EqualsAndHashCode(callSuper = false)
 @Value
@@ -46,6 +49,11 @@ public class UseSlf4j extends UseLogRecipeTemplate {
     @Override
     protected boolean isSupported(Settings settings) {
         return generatesLogger(settings, "slf4j");
+    }
+
+    @Override
+    protected Set<String> getWrittenTypeNames() {
+        return singleton("Slf4j");
     }
 
     @Override

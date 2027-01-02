@@ -21,11 +21,17 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.Recipe;
 import org.openrewrite.java.JavaParser;
+import org.openrewrite.java.marker.JavaSourceSet;
 import org.openrewrite.java.migrate.lombok.log.UseLog;
+import org.openrewrite.java.tree.JavaType;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 import org.openrewrite.test.SourceSpecs;
 
+import java.util.List;
+import java.util.Map;
+
+import static org.openrewrite.Tree.randomId;
 import static org.openrewrite.java.Assertions.java;
 import static org.openrewrite.test.SourceSpecs.text;
 
@@ -274,6 +280,109 @@ class LombokAnnotationRecipeTest implements RewriteTest {
             """
               class B {
                   B() {}
+              }
+              """
+          )
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"Getter", "AccessLevel"})
+    void keepWhereClassInheritsTypeThatHidesTheAnnotation(String memberType) {
+        rewriteRun(
+          java(
+            """
+              package a;
+              public class Base {
+                  public @interface %s {}
+              }
+              """.formatted(memberType)
+          ),
+          java("package a; public class Middle extends Base {}"),
+          java(
+            """
+              import a.Middle;
+
+              class A extends Middle {
+                  int foo = 9;
+                  int getFoo() { return foo; }
+              }
+              """
+          ),
+          java(
+            """
+              import a.Middle;
+
+              class B {
+                  Object o = new Middle() {
+                      int foo = 9;
+                      int getFoo() { return foo; }
+                  };
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void keepWhereClassInheritsTypeFromDependency() {
+        JavaSourceSet sourceSet = new JavaSourceSet(randomId(), "main",
+          List.of(JavaType.ShallowClass.build("a.Base"), JavaType.ShallowClass.build("a.Base$Log")), Map.of());
+        rewriteRun(
+          spec -> spec
+            .recipe(new UseLog(null))
+            .parser(JavaParser.fromJavaVersion().dependsOn(
+              """
+                package a;
+                public class Base {
+                    public static class Log {}
+                }
+                """
+            )),
+          java(
+            """
+              import a.Base;
+              import java.util.logging.Logger;
+
+              class Outer extends Base {
+                  static class A {
+                      private static final Logger log = Logger.getLogger(A.class.getName());
+                  }
+              }
+              """,
+            spec -> spec.markers(sourceSet)
+          )
+        );
+    }
+
+    @Test
+    void replaceWhereMemberTypeIsNotInherited() {
+        rewriteRun(
+          java(
+            """
+              package a;
+              public class Base {
+                  private @interface Getter {}
+                  public static class AccessLevels {}
+              }
+              """
+          ),
+          java(
+            """
+              package a;
+              class A extends Base {
+                  int foo = 9;
+                  public int getFoo() { return foo; }
+              }
+              """,
+            """
+              package a;
+
+              import lombok.Getter;
+
+              class A extends Base {
+                  @Getter
+                  int foo = 9;
               }
               """
           )

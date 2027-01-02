@@ -18,6 +18,7 @@ package org.openrewrite.java.migrate.lombok;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.jspecify.annotations.Nullable;
 import org.openrewrite.ExecutionContext;
 import org.openrewrite.Preconditions;
@@ -25,7 +26,13 @@ import org.openrewrite.ScanningRecipe;
 import org.openrewrite.SourceFile;
 import org.openrewrite.Tree;
 import org.openrewrite.TreeVisitor;
+import org.openrewrite.java.JavaIsoVisitor;
+import org.openrewrite.java.marker.JavaSourceSet;
+import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JavaSourceFile;
+import org.openrewrite.java.tree.JavaType;
+import org.openrewrite.java.tree.Statement;
+import org.openrewrite.java.tree.TypeUtils;
 import org.openrewrite.marker.SearchResult;
 import org.openrewrite.text.PlainTextParser;
 
@@ -35,7 +42,8 @@ import static org.openrewrite.java.migrate.lombok.LombokConfig.*;
 
 /**
  * Replaces code with an annotation that has Lombok generate the same code. A {@code lombok.config} can have Lombok
- * generate something else, so source files that such a configuration applies to are left alone.
+ * generate something else, so source files that such a configuration applies to are left alone. So are those with a
+ * class that inherits a member type with the simple name of the annotation, which would then mean that type.
  */
 public abstract class LombokAnnotationRecipe extends ScanningRecipe<LombokAnnotationRecipe.Accumulator> {
 
@@ -49,12 +57,23 @@ public abstract class LombokAnnotationRecipe extends ScanningRecipe<LombokAnnota
      */
     protected abstract boolean isSupported(Settings settings);
 
+    /**
+     * The simple names of the Lombok types that the visitor can write.
+     */
+    protected abstract Set<String> getWrittenTypeNames();
+
     public static class Accumulator {
         /**
          * Every file that Lombok could read, or that one could {@code import}. The lines are {@code null} where the
          * file is not parsed as text, as there is no telling then what it declares.
          */
         private final Map<Path, @Nullable List<LombokConfig.Line>> configs = new HashMap<>();
+
+        /**
+         * The member types of the sources and their classpaths that have the simple name of a written type.
+         */
+        private final Set<String> memberTypes = new HashSet<>();
+        private final Set<UUID> sourceSets = new HashSet<>();
     }
 
     @Override
@@ -72,8 +91,33 @@ public abstract class LombokAnnotationRecipe extends ScanningRecipe<LombokAnnota
                     acc.configs.put(sourceFile.getSourcePath(), parse(PlainTextParser.convert(sourceFile).getText()));
                 } else if (sourceFile.getSourcePath().endsWith(LOMBOK_CONFIG)) {
                     acc.configs.put(sourceFile.getSourcePath(), null);
+                } else if (sourceFile instanceof JavaSourceFile) {
+                    sourceFile.getMarkers().findFirst(JavaSourceSet.class)
+                            .filter(sourceSet -> acc.sourceSets.add(sourceSet.getId()))
+                            .ifPresent(sourceSet -> sourceSet.getClasspath().forEach(this::addMemberType));
+                    addMemberTypes(((JavaSourceFile) sourceFile).getClasses());
                 }
                 return sourceFile;
+            }
+
+            private void addMemberTypes(List<? extends Statement> statements) {
+                for (Statement statement : statements) {
+                    if (statement instanceof J.ClassDeclaration) {
+                        J.ClassDeclaration classDecl = (J.ClassDeclaration) statement;
+                        if (classDecl.getType() != null && !classDecl.hasModifier(J.Modifier.Type.Private)) {
+                            addMemberType(classDecl.getType());
+                        }
+                        addMemberTypes(classDecl.getBody().getStatements());
+                    }
+                }
+            }
+
+            private void addMemberType(JavaType.FullyQualified type) {
+                String name = type.getFullyQualifiedName();
+                int owner = name.lastIndexOf('$');
+                if (owner > 0 && getWrittenTypeNames().contains(name.substring(owner + 1))) {
+                    acc.memberTypes.add(name);
+                }
             }
         };
     }
@@ -85,13 +129,52 @@ public abstract class LombokAnnotationRecipe extends ScanningRecipe<LombokAnnota
             public @Nullable Tree visit(@Nullable Tree tree, ExecutionContext ctx) {
                 if (tree instanceof JavaSourceFile) {
                     Settings settings = Settings.of(((JavaSourceFile) tree).getSourcePath(), acc.configs);
-                    if (settings != null && isSupported(settings)) {
+                    if (settings != null && isSupported(settings) && !inheritsWrittenTypeName(tree, acc.memberTypes)) {
                         return SearchResult.found(tree);
                     }
                 }
                 return tree;
             }
         }, getAnnotatingVisitor());
+    }
+
+    private boolean inheritsWrittenTypeName(Tree sourceFile, Set<String> memberTypes) {
+        if (memberTypes.isEmpty()) {
+            return false;
+        }
+        return new JavaIsoVisitor<AtomicBoolean>() {
+            @Override
+            public J.ClassDeclaration visitClassDeclaration(J.ClassDeclaration classDecl, AtomicBoolean found) {
+                if (classDecl.getType() != null) {
+                    checkSupertypes(classDecl.getType(), found);
+                }
+                return super.visitClassDeclaration(classDecl, found);
+            }
+
+            @Override
+            public J.NewClass visitNewClass(J.NewClass newClass, AtomicBoolean found) {
+                if (newClass.getBody() != null) {
+                    checkMemberTypes(TypeUtils.asFullyQualified(newClass.getType()), found);
+                }
+                return super.visitNewClass(newClass, found);
+            }
+
+            private void checkSupertypes(JavaType.FullyQualified type, AtomicBoolean found) {
+                checkMemberTypes(type.getSupertype(), found);
+                type.getInterfaces().forEach(i -> checkMemberTypes(i, found));
+            }
+
+            private void checkMemberTypes(JavaType.@Nullable FullyQualified type, AtomicBoolean found) {
+                if (type != null && !found.get()) {
+                    String owner = type.getFullyQualifiedName();
+                    if (getWrittenTypeNames().stream().anyMatch(name -> memberTypes.contains(owner + '$' + name))) {
+                        found.set(true);
+                    } else {
+                        checkSupertypes(type, found);
+                    }
+                }
+            }
+        }.reduce(sourceFile, new AtomicBoolean()).get();
     }
 
     /**

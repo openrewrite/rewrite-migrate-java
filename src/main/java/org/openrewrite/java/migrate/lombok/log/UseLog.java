@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate.lombok.log;
 
+import java.util.Set;
 import lombok.EqualsAndHashCode;
 import lombok.Value;
 import org.jspecify.annotations.Nullable;
@@ -25,6 +26,8 @@ import org.openrewrite.java.MethodMatcher;
 import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JavaType;
+
+import static java.util.Collections.singleton;
 
 @EqualsAndHashCode(callSuper = false)
 @Value
@@ -52,6 +55,11 @@ public class UseLog extends UseLogRecipeTemplate {
     @Override
     protected boolean isSupported(Settings settings) {
         return generatesLogger(settings, "javaUtilLogging");
+    }
+
+    @Override
+    protected Set<String> getWrittenTypeNames() {
+        return singleton("Log");
     }
 
     @Override

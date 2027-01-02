@@ -15,7 +15,10 @@
  */
 package org.openrewrite.java.migrate.lombok;
 
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Value;
@@ -49,6 +52,11 @@ public class UseAllArgsConstructor extends LombokAnnotationRecipe {
     @Override
     protected boolean isSupported(Settings settings) {
         return !settings.isForbidden("anyConstructor", "allArgsConstructor", "onX");
+    }
+
+    @Override
+    protected Set<String> getWrittenTypeNames() {
+        return new HashSet<>(Arrays.asList("AccessLevel", "AllArgsConstructor"));
     }
 
     @Override

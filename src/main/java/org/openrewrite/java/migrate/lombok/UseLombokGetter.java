@@ -15,6 +15,8 @@
  */
 package org.openrewrite.java.migrate.lombok;
 
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import lombok.EqualsAndHashCode;
@@ -43,6 +45,11 @@ public class UseLombokGetter extends LombokAnnotationRecipe {
     @Override
     protected boolean isSupported(Settings settings) {
         return settings.hasDefaultAccessors() && !settings.isForbidden("getter", "onX");
+    }
+
+    @Override
+    protected Set<String> getWrittenTypeNames() {
+        return new HashSet<>(Arrays.asList("AccessLevel", "Getter"));
     }
 
     @Override
