@@ -15,20 +15,21 @@
  */
 package org.openrewrite.java.migrate.search;
 
-import java.util.Iterator;
+import java.util.HashSet;
 import java.util.Set;
-import java.util.TreeSet;
+import java.util.concurrent.atomic.AtomicBoolean;
 import lombok.EqualsAndHashCode;
 import lombok.Value;
+import org.jspecify.annotations.Nullable;
 import org.openrewrite.*;
 import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.MethodMatcher;
 import org.openrewrite.java.search.UsesMethod;
 import org.openrewrite.java.tree.J;
+import org.openrewrite.java.tree.JavaType;
 import org.openrewrite.java.tree.Statement;
 import org.openrewrite.marker.SearchResult;
 
-import static java.util.Collections.emptySet;
 import static org.openrewrite.internal.StringUtils.uncapitalize;
 
 @EqualsAndHashCode(callSuper = false)
@@ -50,40 +51,46 @@ public class FindDtoOverfetching extends Recipe {
             @Override
             public J.MethodDeclaration visitMethodDeclaration(J.MethodDeclaration method, ExecutionContext ctx) {
                 J.MethodDeclaration m = super.visitMethodDeclaration(method, ctx);
-                Set<String> allUses = getCursor().getMessage("dtoDataUses", emptySet());
-                if (allUses.size() == 1) {
-                    return SearchResult.found(m, "The only value this method reads from the DTO is `" + allUses.iterator().next() + "`. " +
-                            "Pass just that value if nothing else here needs the DTO.");
-                }
-                return m;
-            }
-
-            @Override
-            public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
-                J.MethodInvocation m = super.visitMethodInvocation(method, ctx);
-                if (method.getSelect() instanceof J.Identifier && dtoFields.matches(method)) {
-                    Iterator<Cursor> methodDeclarations = getCursor()
-                            .getPathAsCursors(c -> c.getValue() instanceof J.MethodDeclaration);
-                    if (methodDeclarations.hasNext()) {
-                        Cursor methodCursor = methodDeclarations.next();
-                        J.MethodDeclaration methodDeclaration = methodCursor.getValue();
-
-                        outer:
-                        for (Statement parameter : methodDeclaration.getParameters()) {
-                            if (parameter instanceof J.VariableDeclarations) {
-                                J.VariableDeclarations variableDeclarations = (J.VariableDeclarations) parameter;
-                                for (J.VariableDeclarations.NamedVariable variable : variableDeclarations.getVariables()) {
-                                    if (variable.getName().getSimpleName().equals(((J.Identifier) method.getSelect()).getSimpleName())) {
-                                        methodCursor.computeMessageIfAbsent("dtoDataUses", k -> new TreeSet<>())
-                                                .add(uncapitalize(method.getSimpleName().replaceAll("^get", "")));
-                                        break outer;
-                                    }
-                                }
+                for (Statement parameter : method.getParameters()) {
+                    if (parameter instanceof J.VariableDeclarations) {
+                        for (J.VariableDeclarations.NamedVariable variable : ((J.VariableDeclarations) parameter).getVariables()) {
+                            String value = onlyValueRead(variable.getSimpleName(), method);
+                            if (value != null) {
+                                return SearchResult.found(m, "The only value this method reads from the DTO is `" + value + "`. " +
+                                        "Pass just that value if nothing else here needs the DTO.");
                             }
                         }
                     }
                 }
                 return m;
+            }
+
+            /**
+             * @return The one value that the method reads from the parameter, or null if it reads none or several,
+             * or uses the parameter in any other way, such as by passing it on.
+             */
+            private @Nullable String onlyValueRead(String parameter, J.MethodDeclaration method) {
+                Set<String> values = new HashSet<>();
+                AtomicBoolean otherwiseUsed = new AtomicBoolean();
+                new JavaIsoVisitor<Set<String>>() {
+                    @Override
+                    public J.Identifier visitIdentifier(J.Identifier identifier, Set<String> found) {
+                        JavaType.Variable variable = identifier.getFieldType();
+                        if (!identifier.getSimpleName().equals(parameter) ||
+                            variable == null || variable.getOwner() instanceof JavaType.FullyQualified) {
+                            return identifier;
+                        }
+                        J parent = getCursor().getParentTreeCursor().getValue();
+                        if (parent instanceof J.MethodInvocation &&
+                            ((J.MethodInvocation) parent).getSelect() == identifier && dtoFields.matches((J.MethodInvocation) parent)) {
+                            found.add(uncapitalize(((J.MethodInvocation) parent).getSimpleName().replaceAll("^get", "")));
+                        } else {
+                            otherwiseUsed.set(true);
+                        }
+                        return identifier;
+                    }
+                }.visit(method.getBody(), values);
+                return values.size() == 1 && !otherwiseUsed.get() ? values.iterator().next() : null;
             }
         });
     }

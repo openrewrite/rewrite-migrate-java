@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate.search;
 
+import org.intellij.lang.annotations.Language;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -111,6 +112,88 @@ class FindDtoOverfetchingTest implements RewriteTest {
 
                   public String getBreed() {
                       return breed;
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Language("java")
+    private static final String DOG = """
+      class Dog {
+          String name;
+          String breed;
+
+          String getName() {
+              return name;
+          }
+
+          String getBreed() {
+              return breed;
+          }
+
+          boolean isOld() {
+              return false;
+          }
+      }
+      """;
+
+    @Test
+    void otherUsesOfParameter() {
+        rewriteRun(
+          spec -> spec.recipe(new FindDtoOverfetching("Dog")),
+          java(DOG),
+          //language=java
+          java(
+            """
+              class Test {
+                  String booleanGetter(Dog dog) {
+                      return dog.isOld() ? "" : dog.getName();
+                  }
+
+                  String passedOn(Dog dog) {
+                      booleanGetter(dog);
+                      return dog.getName();
+                  }
+
+                  String field(Dog dog) {
+                      return dog.breed + dog.getName();
+                  }
+
+                  Runnable anonymousClass(Dog dog) {
+                      dog.getName();
+                      return new Runnable() {
+                          @Override
+                          public void run() {
+                              dog.getBreed();
+                          }
+                      };
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void eachParameterOnItsOwn() {
+        rewriteRun(
+          spec -> spec.recipe(new FindDtoOverfetching("Dog")),
+          java(DOG),
+          //language=java
+          java(
+            """
+              class Test {
+                  boolean sameBreed(Dog one, Dog other) {
+                      return one.getBreed().equals(other.getName() + other.getBreed());
+                  }
+              }
+              """,
+            """
+              class Test {
+                  /*~~(The only value this method reads from the DTO is `breed`. Pass just that value if nothing else here needs the DTO.)~~>*/boolean sameBreed(Dog one, Dog other) {
+                      return one.getBreed().equals(other.getName() + other.getBreed());
                   }
               }
               """
