@@ -18,6 +18,7 @@ package org.openrewrite.java.migrate.javax;
 import java.util.Comparator;
 import lombok.EqualsAndHashCode;
 import lombok.Value;
+import org.openrewrite.Cursor;
 import org.openrewrite.ExecutionContext;
 import org.openrewrite.Preconditions;
 import org.openrewrite.Recipe;
@@ -53,6 +54,10 @@ public class AddTransientAnnotationToCollections extends Recipe {
                 new JavaIsoVisitor<ExecutionContext>() {
                     @Override
                     public J.VariableDeclarations visitVariableDeclarations(J.VariableDeclarations multiVariable, ExecutionContext ctx) {
+                        // Exit if not a field, as `@Transient` is not allowed on parameters and local variables
+                        if (!isField()) {
+                            return super.visitVariableDeclarations(multiVariable, ctx);
+                        }
                         // Exit if not Collection
                         if (!TypeUtils.isAssignableTo("java.util.Collection", multiVariable.getType())) {
                             return multiVariable;
@@ -70,6 +75,11 @@ public class AddTransientAnnotationToCollections extends Recipe {
                                 .imports("javax.persistence.Transient")
                                 .build()
                                 .apply(getCursor(), multiVariable.getCoordinates().addAnnotation(Comparator.comparing(J.Annotation::getSimpleName)));
+                    }
+
+                    private boolean isField() {
+                        Cursor parent = getCursor().getParentTreeCursor();
+                        return parent.getValue() instanceof J.Block && parent.getParentTreeCursor().getValue() instanceof J.ClassDeclaration;
                     }
                 }
         );

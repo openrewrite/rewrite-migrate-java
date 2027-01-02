@@ -22,13 +22,15 @@ import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
 import static org.openrewrite.java.Assertions.java;
+import static org.openrewrite.java.Assertions.javaVersion;
 
 @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/243")
 class SequencedCollectionTest implements RewriteTest {
 
     @Override
     public void defaults(RecipeSpec spec) {
-        spec.recipeFromResource("/META-INF/rewrite/java-version-21.yml", "org.openrewrite.java.migrate.util.SequencedCollection");
+        spec.recipeFromResource("/META-INF/rewrite/java-version-21.yml", "org.openrewrite.java.migrate.util.SequencedCollection")
+          .allSources(source -> source.markers(javaVersion(21)));
     }
 
     @Nested
@@ -91,5 +93,26 @@ class SequencedCollectionTest implements RewriteTest {
               )
             );
         }
+    }
+
+    @Test
+    void keepBeforeJava21() {
+        rewriteRun(
+          spec -> spec.allSources(source -> source.markers(javaVersion(17))),
+          //language=java
+          java(
+            """
+              import java.util.*;
+
+              class Foo {
+                  void bar(NavigableSet<String> collection) {
+                      String first = collection.first();
+                      String last = ((SortedSet<String>) collection).last();
+                      NavigableSet<String> reversed = collection.descendingSet();
+                  }
+              }
+              """
+          )
+        );
     }
 }

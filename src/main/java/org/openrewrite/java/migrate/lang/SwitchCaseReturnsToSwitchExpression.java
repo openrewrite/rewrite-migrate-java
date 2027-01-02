@@ -84,7 +84,7 @@ public class SwitchCaseReturnsToSwitchExpression extends Recipe {
                             if (!isReturnCase(((J.Block) body).getStatements())) {
                                 return false;
                             }
-                        } else if (!(body instanceof J.Return)) {
+                        } else if (!returnsValue(body)) {
                             return false;
                         }
                     } else {
@@ -108,7 +108,11 @@ public class SwitchCaseReturnsToSwitchExpression extends Recipe {
                     return isReturnCase(((J.Block) statements.get(0)).getStatements());
                 }
                 // Direct return statement
-                return statements.get(0) instanceof J.Return;
+                return returnsValue(statements.get(0));
+            }
+
+            private boolean returnsValue(J statement) {
+                return statement instanceof J.Return && ((J.Return) statement).getExpression() != null;
             }
 
             private J.SwitchExpression convertToSwitchExpression(J.Switch switchStatement) {

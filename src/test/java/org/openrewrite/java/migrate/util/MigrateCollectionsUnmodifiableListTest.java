@@ -16,6 +16,8 @@
 package org.openrewrite.java.migrate.util;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.Issue;
 import org.openrewrite.java.search.FindMethods;
@@ -149,6 +151,63 @@ class MigrateCollectionsUnmodifiableListTest implements RewriteTest {
                 """
             ),
             9
+          )
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+      "List<String> l = Collections.unmodifiableList(Arrays.asList(\"a\", null));",
+      "List<String> l = Collections.unmodifiableList(Arrays.asList(array));"
+    })
+    void doesNotChangeWhereResultDiffers(String statement) {
+        //language=java
+        rewriteRun(
+          version(
+            java(
+              """
+                import java.util.*;
+
+                class Test {
+                    void test(String[] array) {
+                        %s
+                    }
+                }
+                """.formatted(statement)
+            ),
+            11
+          )
+        );
+    }
+
+    @Test
+    void keepsTypeArguments() {
+        //language=java
+        rewriteRun(
+          version(
+            java(
+              """
+                import java.util.*;
+
+                class Test {
+                    void test() {
+                        var l = Collections.<Object>unmodifiableList(Arrays.asList("a"));
+                        var k = Collections.unmodifiableList(Arrays.<Object>asList("a"));
+                    }
+                }
+                """,
+              """
+                import java.util.List;
+
+                class Test {
+                    void test() {
+                        var l = List.<Object>of("a");
+                        var k = List.<Object>of("a");
+                    }
+                }
+                """
+            ),
+            11
           )
         );
     }

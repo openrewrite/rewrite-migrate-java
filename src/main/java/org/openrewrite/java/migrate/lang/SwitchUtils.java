@@ -18,6 +18,9 @@ package org.openrewrite.java.migrate.lang;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
+import org.jspecify.annotations.Nullable;
+import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.tree.*;
 
 import static java.util.stream.Collectors.toSet;
@@ -66,5 +69,53 @@ class SwitchUtils {
             }
         }
         return false;
+    }
+
+    /**
+     * An unlabeled {@code break} leaves the nearest enclosing loop or switch, so moving it into a switch changes what it leaves.
+     *
+     * @param statement the statement to look in
+     * @return true if the statement holds an unlabeled {@code break} that leaves a loop or switch around the statement
+     */
+    static boolean hasUnlabeledBreak(@Nullable Statement statement) {
+        return statement != null && new JavaIsoVisitor<AtomicBoolean>() {
+            @Override
+            public J.Break visitBreak(J.Break break_, AtomicBoolean atomicBoolean) {
+                if (break_.getLabel() == null) {
+                    atomicBoolean.set(true);
+                }
+                return break_;
+            }
+
+            @Override
+            public J.ForLoop visitForLoop(J.ForLoop forLoop, AtomicBoolean atomicBoolean) {
+                return forLoop;
+            }
+
+            @Override
+            public J.ForEachLoop visitForEachLoop(J.ForEachLoop forLoop, AtomicBoolean atomicBoolean) {
+                return forLoop;
+            }
+
+            @Override
+            public J.WhileLoop visitWhileLoop(J.WhileLoop whileLoop, AtomicBoolean atomicBoolean) {
+                return whileLoop;
+            }
+
+            @Override
+            public J.DoWhileLoop visitDoWhileLoop(J.DoWhileLoop doWhileLoop, AtomicBoolean atomicBoolean) {
+                return doWhileLoop;
+            }
+
+            @Override
+            public J.Switch visitSwitch(J.Switch switch_, AtomicBoolean atomicBoolean) {
+                return switch_;
+            }
+
+            @Override
+            public J.SwitchExpression visitSwitchExpression(J.SwitchExpression switch_, AtomicBoolean atomicBoolean) {
+                return switch_;
+            }
+        }.reduce(statement, new AtomicBoolean(false)).get();
     }
 }

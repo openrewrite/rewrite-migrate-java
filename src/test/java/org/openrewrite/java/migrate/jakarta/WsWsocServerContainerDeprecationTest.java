@@ -19,6 +19,7 @@ import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
 import org.openrewrite.config.Environment;
+import org.openrewrite.java.ChangePackage;
 import org.openrewrite.java.JavaParser;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
@@ -73,4 +74,47 @@ class WsWsocServerContainerDeprecationTest implements RewriteTest {
         );
     }
 
+    @Test
+    void afterServletPackageChange() {
+        rewriteRun(
+          spec -> spec.recipes(
+            new ChangePackage("javax.servlet", "jakarta.servlet", true),
+            Environment.builder()
+              .scanRuntimeClasspath("org.openrewrite.java.migrate.jakarta")
+              .build()
+              .activateRecipes("org.openrewrite.java.migrate.jakarta.WsWsocServerContainerDeprecation")),
+          //language=java
+          java(
+            """
+              import java.util.Map;
+
+              import javax.servlet.http.HttpServletRequest;
+              import javax.servlet.http.HttpServletResponse;
+
+              import com.ibm.websphere.wsoc.ServerEndpointConfig;
+              import com.ibm.websphere.wsoc.WsWsocServerContainer;
+
+              class Test {
+                  void upgrade(WsWsocServerContainer container, HttpServletRequest req, HttpServletResponse res, ServerEndpointConfig config, Map<String, String> params) {
+                      container.doUpgrade(req, res, config, params);
+                  }
+              }
+              """,
+            """
+              import java.util.Map;
+
+              import jakarta.servlet.http.HttpServletRequest;
+              import jakarta.servlet.http.HttpServletResponse;
+              import jakarta.websocket.server.ServerContainer;
+              import com.ibm.websphere.wsoc.ServerEndpointConfig;
+
+              class Test {
+                  void upgrade(ServerContainer container, HttpServletRequest req, HttpServletResponse res, ServerEndpointConfig config, Map<String, String> params) {
+                      container.upgradeHttpToWebSocket(req, res, config, params);
+                  }
+              }
+              """
+          )
+        );
+    }
 }

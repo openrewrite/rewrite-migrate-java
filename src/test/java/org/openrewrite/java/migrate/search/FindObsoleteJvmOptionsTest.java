@@ -16,6 +16,8 @@
 package org.openrewrite.java.migrate.search;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.java.migrate.table.ObsoleteJvmOptionsReport;
 import org.openrewrite.test.RecipeSpec;
@@ -25,6 +27,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 import static org.openrewrite.docker.Assertions.docker;
 import static org.openrewrite.properties.Assertions.properties;
+import static org.openrewrite.test.SourceSpecs.text;
 
 class FindObsoleteJvmOptionsTest implements RewriteTest {
 
@@ -75,6 +78,45 @@ class FindObsoleteJvmOptionsTest implements RewriteTest {
         rewriteRun(
           spec -> spec.recipe(new FindObsoleteJvmOptions(11)),
           properties("org.gradle.jvmargs=-XX:+UseBiasedLocking -XX:+UseConcMarkSweepGC")
+        );
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+      "8, --illegal-access=permit",
+      "8, -XX:+ZGenerational",
+      "17, -XX:+ZGenerational",
+      "11, -XX:ZMarkStackSpaceLimit=8g"
+    })
+    void optionThatALaterVersionIntroduces(int version, String option) {
+        rewriteRun(
+          spec -> spec.recipe(new FindObsoleteJvmOptions(version)),
+          properties("org.gradle.jvmargs=-Xmx1g " + option)
+        );
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+      "17, --illegal-access=permit",
+      "25, -XX:+ZGenerational"
+    })
+    void optionThatIsObsoleteAfterItWasIntroduced(int version, String option) {
+        rewriteRun(
+          spec -> spec.recipe(new FindObsoleteJvmOptions(version)),
+          properties("org.gradle.jvmargs=-Xmx1g " + option, "~~>org.gradle.jvmargs=-Xmx1g " + option)
+        );
+    }
+
+    @Test
+    void scriptIsNotMarkedInUpgradeToJava17() {
+        // This runs the upgrades to Java 8 and 11 first
+        rewriteRun(
+          spec -> spec.recipeFromResources("org.openrewrite.java.migrate.UpgradeToJava17"),
+          text(
+            "#!/bin/sh\nexec java --illegal-access=permit -Xmx1g -jar app.jar\n",
+            "#!/bin/sh\nexec java -Xmx1g -jar app.jar\n",
+            spec -> spec.path("run.sh")
+          )
         );
     }
 }

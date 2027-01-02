@@ -190,4 +190,85 @@ class AddTableGeneratorTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void generatedValueOnGetter() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import javax.persistence.Entity;
+              import javax.persistence.GeneratedValue;
+              import javax.persistence.Id;
+
+              @Entity
+              public class Order {
+                  private int id;
+
+                  @Id
+                  @GeneratedValue
+                  public int getId() {
+                      return id;
+                  }
+
+                  public void setId(int id) {
+                      this.id = id;
+                  }
+              }
+              """,
+            """
+              import javax.persistence.Entity;
+              import javax.persistence.GeneratedValue;
+              import javax.persistence.GenerationType;
+              import javax.persistence.Id;
+
+              @Entity
+              public class Order {
+                  private int id;
+
+                  @Id
+                  @javax.persistence.TableGenerator(name = "OPENJPA_SEQUENCE_TABLE", table = "OPENJPA_SEQUENCE_TABLE", pkColumnName = "ID", valueColumnName = "SEQUENCE_VALUE", pkColumnValue = "0")
+                  @GeneratedValue(strategy = GenerationType.TABLE, generator = "OPENJPA_SEQUENCE_TABLE")
+                  public int getId() {
+                      return id;
+                  }
+
+                  public void setId(int id) {
+                      this.id = id;
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void keepOtherStrategyOnGetter() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import javax.persistence.Entity;
+              import javax.persistence.GeneratedValue;
+              import javax.persistence.GenerationType;
+              import javax.persistence.Id;
+
+              @Entity
+              public class Order {
+                  private int id;
+
+                  @Id
+                  @GeneratedValue(strategy = GenerationType.IDENTITY)
+                  public int getId() {
+                      return id;
+                  }
+
+                  public void setId(int id) {
+                      this.id = id;
+                  }
+              }
+              """
+          )
+        );
+    }
 }

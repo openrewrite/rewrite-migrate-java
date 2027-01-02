@@ -205,4 +205,60 @@ class AddDefaultConstructorToEntityClassTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void nestedEntity() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import javax.persistence.Entity;
+              import javax.persistence.Id;
+
+              public class Outer {
+                  private final int value;
+
+                  public Outer(int value) {
+                      this.value = value;
+                  }
+
+                  @Entity
+                  public static class Nested {
+                      @Id
+                      private int id;
+
+                      public Nested(int id) {
+                          this.id = id;
+                      }
+                  }
+              }
+              """,
+            """
+              import javax.persistence.Entity;
+              import javax.persistence.Id;
+
+              public class Outer {
+                  private final int value;
+
+                  public Outer(int value) {
+                      this.value = value;
+                  }
+
+                  @Entity
+                  public static class Nested {
+
+                      public Nested() {
+                      }
+                      @Id
+                      private int id;
+
+                      public Nested(int id) {
+                          this.id = id;
+                      }
+                  }
+              }
+              """
+          )
+        );
+    }
 }

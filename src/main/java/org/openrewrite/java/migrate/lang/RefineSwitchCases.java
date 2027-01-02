@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
 import lombok.EqualsAndHashCode;
 import lombok.Value;
 import org.openrewrite.*;
@@ -32,6 +33,7 @@ import org.openrewrite.java.tree.Statement;
 import org.openrewrite.staticanalysis.groovy.GroovyFileChecker;
 import org.openrewrite.staticanalysis.kotlin.KotlinFileChecker;
 
+import static java.util.Collections.emptyList;
 import static java.util.Collections.singletonList;
 import static java.util.stream.Collectors.toSet;
 import static org.openrewrite.java.tree.J.Block.createEmptyBlock;
@@ -69,7 +71,9 @@ public class RefineSwitchCases extends Recipe {
                                     // constant labels such as enum constants, so require bound variables
                                     Set<String> labelVariables = extractLabelVariables(case_);
                                     if (!labelVariables.isEmpty() &&
-                                            labelVariables.containsAll(extractConditionVariables(if_.getIfCondition().getTree()))) {
+                                            labelVariables.containsAll(extractConditionVariables(if_.getIfCondition().getTree())) &&
+                                            !hasLiteralCondition(if_) &&
+                                            !assignsAny(labelVariables, if_)) {
                                         // Replace case with multiple cases
                                         return createGuardedCases(case_, if_);
                                     }
@@ -126,6 +130,64 @@ public class RefineSwitchCases extends Recipe {
                 }.reduce(expression, new HashSet<>());
             }
 
+            /**
+             * A guard must not be the constant {@code false}, and {@code true} makes the case after it unreachable.
+             */
+            private boolean hasLiteralCondition(J.If if_) {
+                if (if_.getIfCondition().getTree().unwrap() instanceof J.Literal) {
+                    return true;
+                }
+                return if_.getElsePart() != null && if_.getElsePart().getBody() instanceof J.If &&
+                        hasLiteralCondition((J.If) if_.getElsePart().getBody());
+            }
+
+            /**
+             * A guard can only use variables that are never assigned again.
+             */
+            private boolean assignsAny(Set<String> variables, J.If if_) {
+                return new JavaIsoVisitor<AtomicBoolean>() {
+                    @Override
+                    public J.Assignment visitAssignment(J.Assignment assignment, AtomicBoolean found) {
+                        check(assignment.getVariable(), found);
+                        return super.visitAssignment(assignment, found);
+                    }
+
+                    @Override
+                    public J.AssignmentOperation visitAssignmentOperation(J.AssignmentOperation assignOp, AtomicBoolean found) {
+                        check(assignOp.getVariable(), found);
+                        return super.visitAssignmentOperation(assignOp, found);
+                    }
+
+                    @Override
+                    public J.Unary visitUnary(J.Unary unary, AtomicBoolean found) {
+                        if (unary.getOperator().isModifying()) {
+                            check(unary.getExpression(), found);
+                        }
+                        return super.visitUnary(unary, found);
+                    }
+
+                    private void check(Expression assigned, AtomicBoolean found) {
+                        Expression variable = assigned.unwrap();
+                        if (variable instanceof J.Identifier && variables.contains(((J.Identifier) variable).getSimpleName())) {
+                            found.set(true);
+                        }
+                    }
+                }.reduce(if_, new AtomicBoolean()).get();
+            }
+
+            /**
+             * The body of a {@code case ->} must be an expression, a {@code throw} or a block.
+             */
+            private Statement toCaseBody(Statement statement) {
+                if (statement instanceof J.Block || statement instanceof J.Throw ||
+                        statement instanceof Expression && !(statement instanceof J.Empty)) {
+                    return statement;
+                }
+                return createEmptyBlock()
+                        .withPrefix(Space.SINGLE_SPACE)
+                        .withStatements(statement instanceof J.Empty ? emptyList() : singletonList(statement));
+            }
+
             private List<J.Case> createGuardedCases(J.Case case_, J.If if_) {
                 if (case_.getBody() == null) {
                     return singletonList(case_);
@@ -138,7 +200,7 @@ public class RefineSwitchCases extends Recipe {
                         caseBody = single;
                     }
                 }
-                cases.add(case_.withId(Tree.randomId()).withGuard(if_.getIfCondition().getTree().withPrefix(Space.SINGLE_SPACE)).withBody(caseBody));
+                cases.add(case_.withId(Tree.randomId()).withGuard(if_.getIfCondition().getTree().withPrefix(Space.SINGLE_SPACE)).withBody(toCaseBody(caseBody)));
                 if (if_.getElsePart() == null) {
                     if (case_.getBody() instanceof J.Block) {
                         cases.add(case_.withBody(createEmptyBlock().withPrefix(Space.SINGLE_SPACE)));
@@ -146,7 +208,7 @@ public class RefineSwitchCases extends Recipe {
                 } else if (if_.getElsePart().getBody() instanceof J.If) {
                     cases.addAll(createGuardedCases(case_, (J.If) if_.getElsePart().getBody()));
                 } else {
-                    cases.add(case_.withBody(if_.getElsePart().getBody()));
+                    cases.add(case_.withBody(toCaseBody(if_.getElsePart().getBody())));
                 }
 
                 return cases;

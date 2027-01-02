@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate.io;
 
+import java.util.concurrent.atomic.AtomicBoolean;
 import lombok.Getter;
 import org.openrewrite.ExecutionContext;
 import org.openrewrite.Preconditions;
@@ -56,11 +57,41 @@ public class ReplaceSystemOutWithIOPrint extends Recipe {
                 ),
                 new JavaIsoVisitor<ExecutionContext>() {
                     @Override
+                    public J.CompilationUnit visitCompilationUnit(J.CompilationUnit cu, ExecutionContext ctx) {
+                        return namesOtherIO(cu) ? cu : super.visitCompilationUnit(cu, ctx);
+                    }
+
+                    /**
+                     * A class or variable named {@code IO} can hide {@code java.lang.IO}.
+                     */
+                    private boolean namesOtherIO(J.CompilationUnit cu) {
+                        return new JavaIsoVisitor<AtomicBoolean>() {
+                            @Override
+                            public J.Identifier visitIdentifier(J.Identifier identifier, AtomicBoolean found) {
+                                if ("IO".equals(identifier.getSimpleName()) &&
+                                        (identifier.getFieldType() != null || !TypeUtils.isOfClassType(identifier.getType(), "java.lang.IO"))) {
+                                    found.set(true);
+                                }
+                                return identifier;
+                            }
+                        }.reduce(cu, new AtomicBoolean()).get();
+                    }
+
+                    /**
+                     * {@code PrintStream} prints the characters of a {@code char[]}. {@code IO} has only an
+                     * {@code Object} overload, which prints the identity of the array.
+                     */
+                    private boolean printsCharacters(J.MethodInvocation method) {
+                        return method.getMethodType() != null && !method.getMethodType().getParameterTypes().isEmpty() &&
+                               method.getMethodType().getParameterTypes().get(0) instanceof JavaType.Array;
+                    }
+
+                    @Override
                     public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
                         J.MethodInvocation m = super.visitMethodInvocation(method, ctx);
                         // Moving a generic expression to IO's Object overload can change its
                         // inferred type and remove conversions performed by PrintStream's overload.
-                        if (!isSystemOutMethod(m) || hasGenericArgument(m.getArguments().get(0))) {
+                        if (!isSystemOutMethod(m) || hasGenericArgument(m.getArguments().get(0)) || printsCharacters(m)) {
                             return m;
                         }
                         String methodName = m.getName().getSimpleName();

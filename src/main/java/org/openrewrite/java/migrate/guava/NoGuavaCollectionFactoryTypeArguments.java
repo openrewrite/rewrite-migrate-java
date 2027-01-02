@@ -16,8 +16,10 @@
 package org.openrewrite.java.migrate.guava;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 import lombok.Getter;
 import org.openrewrite.ExecutionContext;
 import org.openrewrite.Preconditions;
@@ -28,14 +30,19 @@ import org.openrewrite.java.JavaVisitor;
 import org.openrewrite.java.MethodMatcher;
 import org.openrewrite.java.ShortenFullyQualifiedTypeReferences;
 import org.openrewrite.java.search.UsesMethod;
+import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
+import org.openrewrite.java.tree.JavaType;
+import org.openrewrite.java.tree.TypeUtils;
 
 import static java.util.Collections.singleton;
 import static java.util.stream.Collectors.joining;
+import static java.util.stream.Collectors.toList;
 
 // XXX A Refaster after template cannot reuse the type arguments of the call it replaces,
 // so the rules for these factories in NoGuavaRefaster write a diamond.
 public class NoGuavaCollectionFactoryTypeArguments extends Recipe {
+    private static final MethodMatcher NEW_CONCURRENT_HASH_SET = new MethodMatcher("com.google.common.collect.Sets newConcurrentHashSet()");
     private static final Map<MethodMatcher, String> CONSTRUCTED_TYPES = new LinkedHashMap<>();
 
     static {
@@ -44,6 +51,7 @@ public class NoGuavaCollectionFactoryTypeArguments extends Recipe {
         CONSTRUCTED_TYPES.put(new MethodMatcher("com.google.common.collect.Lists newCopyOnWriteArrayList()"), "java.util.concurrent.CopyOnWriteArrayList");
         CONSTRUCTED_TYPES.put(new MethodMatcher("com.google.common.collect.Maps newHashMap()"), "java.util.HashMap");
         CONSTRUCTED_TYPES.put(new MethodMatcher("com.google.common.collect.Maps newLinkedHashMap()"), "java.util.LinkedHashMap");
+        CONSTRUCTED_TYPES.put(new MethodMatcher("com.google.common.collect.Maps newConcurrentMap()"), "java.util.concurrent.ConcurrentHashMap");
         CONSTRUCTED_TYPES.put(new MethodMatcher("com.google.common.collect.Maps newTreeMap()"), "java.util.TreeMap");
         CONSTRUCTED_TYPES.put(new MethodMatcher("com.google.common.collect.Sets newHashSet()"), "java.util.HashSet");
         CONSTRUCTED_TYPES.put(new MethodMatcher("com.google.common.collect.Sets newLinkedHashSet()"), "java.util.LinkedHashSet");
@@ -63,13 +71,24 @@ public class NoGuavaCollectionFactoryTypeArguments extends Recipe {
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
         return Preconditions.check(
-                Preconditions.or(CONSTRUCTED_TYPES.keySet().stream().map(UsesMethod::new).toArray(TreeVisitor[]::new)),
+                Preconditions.or(Stream.concat(CONSTRUCTED_TYPES.keySet().stream(), Stream.of(NEW_CONCURRENT_HASH_SET))
+                        .map(UsesMethod::new).toArray(TreeVisitor[]::new)),
                 new JavaVisitor<ExecutionContext>() {
                     @Override
                     public J visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
                         J.MethodInvocation mi = (J.MethodInvocation) super.visitMethodInvocation(method, ctx);
                         if (mi.getTypeParameters() == null || mi.getMethodType() == null) {
                             return mi;
+                        }
+                        if (NEW_CONCURRENT_HASH_SET.matches(mi)) {
+                            maybeRemoveImport("com.google.common.collect.Sets");
+                            maybeAddImport("java.util.Collections");
+                            maybeAddImport("java.util.concurrent.ConcurrentHashMap");
+                            J.MethodInvocation newSet = JavaTemplate.builder("Collections.newSetFromMap(new ConcurrentHashMap<>())")
+                                    .imports("java.util.Collections", "java.util.concurrent.ConcurrentHashMap")
+                                    .build()
+                                    .apply(getCursor(), mi.getCoordinates().replace());
+                            return newSet.getPadding().withTypeParameters(mi.getPadding().getTypeParameters());
                         }
                         for (Map.Entry<MethodMatcher, String> constructed : CONSTRUCTED_TYPES.entrySet()) {
                             if (constructed.getKey().matches(mi)) {
@@ -78,15 +97,31 @@ public class NoGuavaCollectionFactoryTypeArguments extends Recipe {
                                         .map(typeArgument -> typeArgument.printTrimmed(getCursor()))
                                         .collect(joining(", "));
                                 maybeRemoveImport(mi.getMethodType().getDeclaringType().getFullyQualifiedName());
-                                J newCollection = JavaTemplate.builder("new " + type + "<" + typeArguments + ">()")
+                                J.NewClass newCollection = JavaTemplate.builder("new " + type + "<" + typeArguments + ">()")
                                         .contextSensitive()
                                         .build()
                                         .apply(getCursor(), mi.getCoordinates().replace());
+                                newCollection = withTypeArguments(newCollection, mi.getTypeParameters());
                                 doAfterVisit(ShortenFullyQualifiedTypeReferences.modifyOnly(newCollection));
                                 return newCollection;
                             }
                         }
                         return mi;
+                    }
+
+                    /**
+                     * The template can't resolve type arguments from a library such as Guava itself.
+                     * Without their types, the import of such a type argument would look unused.
+                     */
+                    private J.NewClass withTypeArguments(J.NewClass newCollection, List<Expression> typeArguments) {
+                        JavaType.Parameterized inferred = TypeUtils.asParameterized(newCollection.getType());
+                        if (inferred == null || newCollection.getConstructorType() == null || !(newCollection.getClazz() instanceof J.ParameterizedType)) {
+                            return newCollection;
+                        }
+                        JavaType.Parameterized type = inferred.withTypeParameters(typeArguments.stream().map(Expression::getType).collect(toList()));
+                        return newCollection
+                                .withClazz(((J.ParameterizedType) newCollection.getClazz()).withTypeParameters(typeArguments).withType(type))
+                                .withConstructorType(newCollection.getConstructorType().withDeclaringType(type).withReturnType(type));
                     }
                 });
     }
