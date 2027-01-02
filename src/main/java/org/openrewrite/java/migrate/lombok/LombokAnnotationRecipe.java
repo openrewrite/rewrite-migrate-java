@@ -26,6 +26,7 @@ import org.openrewrite.SourceFile;
 import org.openrewrite.Tree;
 import org.openrewrite.TreeVisitor;
 import org.openrewrite.java.tree.JavaSourceFile;
+import org.openrewrite.java.tree.JavaType;
 import org.openrewrite.marker.SearchResult;
 import org.openrewrite.text.PlainTextParser;
 
@@ -84,7 +85,7 @@ public abstract class LombokAnnotationRecipe extends ScanningRecipe<LombokAnnota
             @Override
             public @Nullable Tree visit(@Nullable Tree tree, ExecutionContext ctx) {
                 if (tree instanceof JavaSourceFile) {
-                    Settings settings = Settings.of(((JavaSourceFile) tree).getSourcePath(), acc.configs);
+                    Settings settings = Settings.of((JavaSourceFile) tree, acc.configs);
                     if (settings != null && isSupported(settings)) {
                         return SearchResult.found(tree);
                     }
@@ -98,14 +99,15 @@ public abstract class LombokAnnotationRecipe extends ScanningRecipe<LombokAnnota
      * What the {@code lombok.config} files that apply to a source file declare.
      */
     public static final class Settings {
-        private static final Settings NONE = new Settings(emptyList());
+        private final JavaSourceFile sourceFile;
 
         /**
          * The line that has the last word on a key comes first.
          */
         private final List<LombokConfig.Line> lines;
 
-        private Settings(List<LombokConfig.Line> lines) {
+        private Settings(JavaSourceFile sourceFile, List<LombokConfig.Line> lines) {
+            this.sourceFile = sourceFile;
             this.lines = lines;
         }
 
@@ -113,20 +115,20 @@ public abstract class LombokAnnotationRecipe extends ScanningRecipe<LombokAnnota
          * Lombok starts in the directory of the source file and goes up until a file says to stop. The nearest file
          * has the last word, and a file has it over those it imports. {@code null} when one of them can't be read.
          */
-        private static @Nullable Settings of(Path sourcePath, Map<Path, @Nullable List<LombokConfig.Line>> configs) {
+        private static @Nullable Settings of(JavaSourceFile sourceFile, Map<Path, @Nullable List<LombokConfig.Line>> configs) {
             if (configs.isEmpty()) {
-                return NONE;
+                return new Settings(sourceFile, emptyList());
             }
             List<LombokConfig.Line> lines = new ArrayList<>();
-            Path directory = sourcePath.getParent();
+            Path directory = sourceFile.getSourcePath().getParent();
             while (true) {
                 Path config = directory == null ? Paths.get(LOMBOK_CONFIG) : directory.resolve(LOMBOK_CONFIG);
                 int start = lines.size();
                 if (configs.containsKey(config) && !read(config, configs, lines, new HashSet<>())) {
                     return null;
                 }
-                if (directory == null || new Settings(lines.subList(start, lines.size())).isTrue(STOP_BUBBLING)) {
-                    return new Settings(lines);
+                if (directory == null || new Settings(sourceFile, lines.subList(start, lines.size())).isTrue(STOP_BUBBLING)) {
+                    return new Settings(sourceFile, lines);
                 }
                 directory = directory.getParent();
             }
@@ -224,6 +226,32 @@ public abstract class LombokAnnotationRecipe extends ScanningRecipe<LombokAnnota
         public boolean isForbidden(String... features) {
             return Arrays.stream(features).anyMatch(feature ->
                     isOneOf("lombok." + feature + ".flagUsage", "error", "warning", "allow"));
+        }
+
+        /**
+         * Whether the source file uses an annotation that Lombok copies from a field to its getter. Where the getter has
+         * it too, the annotation would be there twice.
+         */
+        boolean copiesUsedAnnotation() {
+            String key = normalizeKey("lombok.copyableAnnotations");
+            Set<String> copied = new HashSet<>();
+            for (int i = lines.size() - 1; i >= 0; i--) {
+                LombokConfig.Line line = lines.get(i);
+                if (key.equals(line.normalizedKey)) {
+                    if (line.kind == Kind.CLEAR) {
+                        copied.clear();
+                    } else if (line.kind == Kind.REMOVE) {
+                        copied.remove(line.value);
+                    } else {
+                        copied.add(requireNonNull(line.value));
+                    }
+                }
+            }
+            return !copied.isEmpty() && sourceFile.getTypesInUse().getTypesInUse().stream()
+                    .filter(JavaType.FullyQualified.class::isInstance)
+                    .map(JavaType.FullyQualified.class::cast)
+                    .anyMatch(type -> copied.contains(type.getClassName()) ||
+                            copied.contains(type.getFullyQualifiedName().replace('$', '.')));
         }
 
         /**

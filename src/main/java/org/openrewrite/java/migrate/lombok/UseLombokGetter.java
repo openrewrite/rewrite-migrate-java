@@ -42,7 +42,7 @@ public class UseLombokGetter extends LombokAnnotationRecipe {
 
     @Override
     protected boolean isSupported(Settings settings) {
-        return settings.hasDefaultAccessors() && !settings.isForbidden("getter", "onX");
+        return settings.hasDefaultAccessors() && !settings.isForbidden("getter", "onX") && !settings.copiesUsedAnnotation();
     }
 
     @Override
