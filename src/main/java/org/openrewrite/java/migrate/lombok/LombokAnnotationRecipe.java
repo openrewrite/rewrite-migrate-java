@@ -42,8 +42,8 @@ import static org.openrewrite.java.migrate.lombok.LombokConfig.*;
 
 /**
  * Replaces code with an annotation that has Lombok generate the same code. A {@code lombok.config} can have Lombok
- * generate something else, so source files that such a configuration applies to are left alone. So are those with a
- * class that inherits a member type with the simple name of the annotation, which would then mean that type.
+ * generate something else, so source files that such a configuration applies to are left alone. So are those that
+ * declare or inherit a type with the simple name of the annotation, which would then mean that type.
  */
 public abstract class LombokAnnotationRecipe extends ScanningRecipe<LombokAnnotationRecipe.Accumulator> {
 
@@ -129,7 +129,7 @@ public abstract class LombokAnnotationRecipe extends ScanningRecipe<LombokAnnota
             public @Nullable Tree visit(@Nullable Tree tree, ExecutionContext ctx) {
                 if (tree instanceof JavaSourceFile) {
                     Settings settings = Settings.of(((JavaSourceFile) tree).getSourcePath(), acc.configs);
-                    if (settings != null && isSupported(settings) && !inheritsWrittenTypeName(tree, acc.memberTypes)) {
+                    if (settings != null && isSupported(settings) && !hidesWrittenTypeName(tree, acc.memberTypes)) {
                         return SearchResult.found(tree);
                     }
                 }
@@ -138,17 +138,25 @@ public abstract class LombokAnnotationRecipe extends ScanningRecipe<LombokAnnota
         }, getAnnotatingVisitor());
     }
 
-    private boolean inheritsWrittenTypeName(Tree sourceFile, Set<String> memberTypes) {
-        if (memberTypes.isEmpty()) {
-            return false;
-        }
+    private boolean hidesWrittenTypeName(Tree sourceFile, Set<String> memberTypes) {
         return new JavaIsoVisitor<AtomicBoolean>() {
             @Override
             public J.ClassDeclaration visitClassDeclaration(J.ClassDeclaration classDecl, AtomicBoolean found) {
-                if (classDecl.getType() != null) {
+                if (getWrittenTypeNames().contains(classDecl.getSimpleName())) {
+                    found.set(true);
+                } else if (classDecl.getType() != null) {
                     checkSupertypes(classDecl.getType(), found);
                 }
                 return super.visitClassDeclaration(classDecl, found);
+            }
+
+            @Override
+            public J.TypeParameter visitTypeParameter(J.TypeParameter typeParameter, AtomicBoolean found) {
+                if (typeParameter.getName() instanceof J.Identifier &&
+                        getWrittenTypeNames().contains(((J.Identifier) typeParameter.getName()).getSimpleName())) {
+                    found.set(true);
+                }
+                return super.visitTypeParameter(typeParameter, found);
             }
 
             @Override

@@ -324,6 +324,20 @@ class LombokAnnotationRecipeTest implements RewriteTest {
         );
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {
+      "class A { enum AccessLevel {} %s }",
+      "class A { private enum AccessLevel {} static class B { %s } }",
+      "class A { void m() { class AccessLevel {} class B { %s } } }",
+      "class A<Getter> { %s }",
+      "class A { %s } class Getter {}"
+    })
+    void keepWhereFileDeclaresTypeThatHidesTheAnnotation(String source) {
+        rewriteRun(
+          java(source.formatted("int foo = 9; int getFoo() { return foo; }"))
+        );
+    }
+
     @Test
     void keepWhereClassInheritsTypeFromDependency() {
         JavaSourceSet sourceSet = new JavaSourceSet(randomId(), "main",
