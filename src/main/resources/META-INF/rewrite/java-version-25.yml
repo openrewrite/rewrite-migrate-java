@@ -237,9 +237,9 @@ recipeList:
   - org.openrewrite.gradle.AddDependency:
       groupId: org.projectlombok
       artifactId: lombok
-      version: "[1.18.40)"
+      version: "[1.18.40,)"
       configuration: annotationProcessor
-      onlyIfUsing: lombok.*
+      onlyIfUsing: lombok..*
 
 ---
 type: specs.openrewrite.org/v1beta/recipe
