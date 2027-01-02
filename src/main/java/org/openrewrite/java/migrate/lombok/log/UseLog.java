@@ -50,7 +50,12 @@ public class UseLog extends UseLogRecipeTemplate {
     String fieldName;
 
     @Override
-    public TreeVisitor<?, ExecutionContext> getVisitor() {
+    protected boolean isSupported(Settings settings) {
+        return generatesLogger(settings, "javaUtilLogging");
+    }
+
+    @Override
+    protected TreeVisitor<?, ExecutionContext> getAnnotatingVisitor() {
         return new LogVisitor(
                 "java.util.logging.Logger",
                 "java.util.logging.Logger getLogger(String)",

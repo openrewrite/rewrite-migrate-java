@@ -15,9 +15,9 @@
  */
 package org.openrewrite.java.migrate.lombok.log;
 
-import org.openrewrite.Recipe;
+import org.openrewrite.java.migrate.lombok.LombokAnnotationRecipe;
 
-abstract class UseLogRecipeTemplate extends Recipe {
+abstract class UseLogRecipeTemplate extends LombokAnnotationRecipe {
 
     protected static final String FIELD_NAME_DESCRIPTION = "Name of the log field to replace. " +
             "If not specified, the field name is not checked and any field that satisfies the other checks is converted.";
@@ -29,6 +29,16 @@ abstract class UseLogRecipeTemplate extends Recipe {
     protected String getDescription(String annotation, String pathToLogger) {
         //language=markdown
         return String.format("Prefer the Lombok annotation `%s` over explicitly written out `%s` fields.", annotation, pathToLogger);
+    }
+
+    /**
+     * Whether Lombok generates a static field named {@code log} for this kind of logger.
+     */
+    static boolean generatesLogger(Settings settings, String logger) {
+        String fieldName = settings.get("lombok.log.fieldName");
+        return (fieldName == null || "log".equals(fieldName)) &&
+                (settings.get("lombok.log.fieldIsStatic") == null || settings.isTrue("lombok.log.fieldIsStatic")) &&
+                !settings.isForbidden("log", "log." + logger);
     }
 
 }

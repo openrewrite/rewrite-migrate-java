@@ -23,7 +23,6 @@ import lombok.EqualsAndHashCode;
 import lombok.Value;
 import org.jspecify.annotations.Nullable;
 import org.openrewrite.ExecutionContext;
-import org.openrewrite.Recipe;
 import org.openrewrite.TreeVisitor;
 import org.openrewrite.java.AnnotationMatcher;
 import org.openrewrite.java.JavaIsoVisitor;
@@ -39,7 +38,7 @@ import static java.util.stream.Collectors.joining;
 
 @EqualsAndHashCode(callSuper = false)
 @Value
-public class UseRequiredArgsConstructor extends Recipe {
+public class UseRequiredArgsConstructor extends LombokAnnotationRecipe {
 
     private static final AnnotationMatcher REQUIRED_ARGS_MATCHER = new AnnotationMatcher("@lombok.RequiredArgsConstructor");
     private static final AnnotationMatcher OVERRIDE_MATCHER = new AnnotationMatcher("java.lang.Override");
@@ -50,7 +49,12 @@ public class UseRequiredArgsConstructor extends Recipe {
             "that only assign final fields.";
 
     @Override
-    public TreeVisitor<?, ExecutionContext> getVisitor() {
+    protected boolean isSupported(Settings settings) {
+        return !settings.isForbidden("anyConstructor", "requiredArgsConstructor", "onX");
+    }
+
+    @Override
+    protected TreeVisitor<?, ExecutionContext> getAnnotatingVisitor() {
         return new JavaIsoVisitor<ExecutionContext>() {
             @Override
             public J.@Nullable MethodDeclaration visitMethodDeclaration(J.MethodDeclaration method, ExecutionContext ctx) {

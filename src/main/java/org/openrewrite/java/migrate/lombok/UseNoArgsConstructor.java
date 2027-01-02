@@ -22,7 +22,6 @@ import lombok.EqualsAndHashCode;
 import lombok.Value;
 import org.jspecify.annotations.Nullable;
 import org.openrewrite.ExecutionContext;
-import org.openrewrite.Recipe;
 import org.openrewrite.TreeVisitor;
 import org.openrewrite.internal.ListUtils;
 import org.openrewrite.java.JavaIsoVisitor;
@@ -39,14 +38,19 @@ import static java.util.stream.Collectors.joining;
 
 @EqualsAndHashCode(callSuper = false)
 @Value
-public class UseNoArgsConstructor extends Recipe {
+public class UseNoArgsConstructor extends LombokAnnotationRecipe {
 
     String displayName = "Use `@NoArgsConstructor` where applicable";
 
     String description = "Prefer the Lombok `@NoArgsConstructor` annotation over explicitly written out constructors.";
 
     @Override
-    public TreeVisitor<?, ExecutionContext> getVisitor() {
+    protected boolean isSupported(Settings settings) {
+        return !settings.isForbidden("anyConstructor", "noArgsConstructor", "onX");
+    }
+
+    @Override
+    protected TreeVisitor<?, ExecutionContext> getAnnotatingVisitor() {
         return new JavaIsoVisitor<ExecutionContext>() {
             @Override
             public J.@Nullable MethodDeclaration visitMethodDeclaration(J.MethodDeclaration method, ExecutionContext ctx) {

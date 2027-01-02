@@ -22,7 +22,6 @@ import lombok.Getter;
 import lombok.Value;
 import org.jspecify.annotations.Nullable;
 import org.openrewrite.ExecutionContext;
-import org.openrewrite.Recipe;
 import org.openrewrite.TreeVisitor;
 import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.service.AnnotationService;
@@ -33,7 +32,7 @@ import static java.util.Collections.singleton;
 
 @EqualsAndHashCode(callSuper = false)
 @Value
-public class UseLombokGetter extends Recipe {
+public class UseLombokGetter extends LombokAnnotationRecipe {
 
     String displayName = "Convert getter methods to annotations";
 
@@ -42,7 +41,12 @@ public class UseLombokGetter extends Recipe {
     Set<String> tags = singleton( "lombok" );
 
     @Override
-    public TreeVisitor<?, ExecutionContext> getVisitor() {
+    protected boolean isSupported(Settings settings) {
+        return settings.hasDefaultAccessors() && !settings.isForbidden("getter", "onX");
+    }
+
+    @Override
+    protected TreeVisitor<?, ExecutionContext> getAnnotatingVisitor() {
         return new JavaIsoVisitor<ExecutionContext>() {
             @Override
             public J.@Nullable MethodDeclaration visitMethodDeclaration(J.MethodDeclaration method, ExecutionContext ctx) {

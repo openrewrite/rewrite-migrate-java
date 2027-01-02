@@ -44,7 +44,12 @@ public class UseLog4j2 extends UseLogRecipeTemplate {
     String fieldName;
 
     @Override
-    public TreeVisitor<?, ExecutionContext> getVisitor() {
+    protected boolean isSupported(Settings settings) {
+        return generatesLogger(settings, "log4j2");
+    }
+
+    @Override
+    protected TreeVisitor<?, ExecutionContext> getAnnotatingVisitor() {
         return new LogVisitor(
                 "org.apache.logging.log4j.Logger",
                 "org.apache.logging.log4j.LogManager getLogger(..)",

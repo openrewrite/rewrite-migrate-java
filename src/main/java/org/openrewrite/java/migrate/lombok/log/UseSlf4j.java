@@ -44,7 +44,12 @@ public class UseSlf4j extends UseLogRecipeTemplate {
     String fieldName;
 
     @Override
-    public TreeVisitor<?, ExecutionContext> getVisitor() {
+    protected boolean isSupported(Settings settings) {
+        return generatesLogger(settings, "slf4j");
+    }
+
+    @Override
+    protected TreeVisitor<?, ExecutionContext> getAnnotatingVisitor() {
         return new LogVisitor("org.slf4j.Logger",
                 "org.slf4j.LoggerFactory getLogger(..)",
                 "lombok.extern.slf4j.Slf4j",

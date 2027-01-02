@@ -44,7 +44,12 @@ public class UseCommonsLog extends UseLogRecipeTemplate {
     String fieldName;
 
     @Override
-    public TreeVisitor<?, ExecutionContext> getVisitor() {
+    protected boolean isSupported(Settings settings) {
+        return generatesLogger(settings, "apacheCommons");
+    }
+
+    @Override
+    protected TreeVisitor<?, ExecutionContext> getAnnotatingVisitor() {
         return new LogVisitor(
                 "org.apache.commons.logging.Log",
                 "org.apache.commons.logging.LogFactory getLog(..)",

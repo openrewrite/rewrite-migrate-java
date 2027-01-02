@@ -44,7 +44,12 @@ public class UseJBossLog extends UseLogRecipeTemplate {
     String fieldName;
 
     @Override
-    public TreeVisitor<?, ExecutionContext> getVisitor() {
+    protected boolean isSupported(Settings settings) {
+        return generatesLogger(settings, "jbosslog");
+    }
+
+    @Override
+    protected TreeVisitor<?, ExecutionContext> getAnnotatingVisitor() {
         return new LogVisitor(
                 "org.jboss.logging.Logger",
                 "org.jboss.logging.Logger getLogger(..)",

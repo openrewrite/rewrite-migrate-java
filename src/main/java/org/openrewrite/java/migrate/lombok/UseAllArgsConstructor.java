@@ -21,7 +21,6 @@ import lombok.EqualsAndHashCode;
 import lombok.Value;
 import org.jspecify.annotations.Nullable;
 import org.openrewrite.ExecutionContext;
-import org.openrewrite.Recipe;
 import org.openrewrite.TreeVisitor;
 import org.openrewrite.java.AnnotationMatcher;
 import org.openrewrite.java.JavaIsoVisitor;
@@ -36,7 +35,7 @@ import static java.util.Comparator.comparing;
 
 @EqualsAndHashCode(callSuper = false)
 @Value
-public class UseAllArgsConstructor extends Recipe {
+public class UseAllArgsConstructor extends LombokAnnotationRecipe {
 
     private static final AnnotationMatcher ALL_ARGS_MATCHER = new AnnotationMatcher("@lombok.AllArgsConstructor");
     private static final AnnotationMatcher REQUIRED_ARGS_MATCHER = new AnnotationMatcher("@lombok.RequiredArgsConstructor");
@@ -48,7 +47,12 @@ public class UseAllArgsConstructor extends Recipe {
             "that assign all non-static fields.";
 
     @Override
-    public TreeVisitor<?, ExecutionContext> getVisitor() {
+    protected boolean isSupported(Settings settings) {
+        return !settings.isForbidden("anyConstructor", "allArgsConstructor", "onX");
+    }
+
+    @Override
+    protected TreeVisitor<?, ExecutionContext> getAnnotatingVisitor() {
         return new JavaIsoVisitor<ExecutionContext>() {
             @Override
             public J.@Nullable MethodDeclaration visitMethodDeclaration(J.MethodDeclaration method, ExecutionContext ctx) {
