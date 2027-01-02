@@ -22,6 +22,7 @@ import org.jspecify.annotations.Nullable;
 import org.openrewrite.Cursor;
 import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.MethodMatcher;
+import org.openrewrite.java.search.SemanticallyEqual;
 import org.openrewrite.java.tree.*;
 
 /**
@@ -64,6 +65,13 @@ class DoubleBraceInitialization {
             return null;
         }
         return arguments;
+    }
+
+    /**
+     * {@code Set.of(..)} and {@code Map.of(..)} reject an element or key that they hold already.
+     */
+    static boolean containsEqual(List<Expression> expressions, Expression expression) {
+        return expressions.stream().anyMatch(e -> SemanticallyEqual.areEqual(e, expression));
     }
 
     private static boolean isThisOrSuper(Expression expression) {

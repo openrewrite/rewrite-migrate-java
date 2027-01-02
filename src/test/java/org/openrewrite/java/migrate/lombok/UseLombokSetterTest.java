@@ -17,6 +17,8 @@ package org.openrewrite.java.migrate.lombok;
 
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.Issue;
 import org.openrewrite.java.JavaParser;
@@ -35,6 +37,7 @@ class UseLombokSetterTest implements RewriteTest {
     public void defaults(RecipeSpec spec) {
         spec.recipe(new UseLombokSetter())
           .parser(JavaParser.fromJavaVersion()
+            .classpath("lombok")
             .logCompilationWarningsAndErrors(true));
     }
 
@@ -859,6 +862,58 @@ class UseLombokSetterTest implements RewriteTest {
         }
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {
+      "private String name; public void setName(@Deprecated String name) { this.name = name; }",
+      "private String[] name; public void setName(String... name) { this.name = name; }",
+      "@NonNull private String name = \"\"; public void setName(String name) { this.name = name; }"
+    })
+    void keepsSetterThatLombokWouldChange(String code) {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import lombok.NonNull;
+
+              class A {
+                  %s
+              }
+              """.formatted(code)
+          )
+        );
+    }
+
+    @Test
+    void keepsNullCheck() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import lombok.NonNull;
+
+              class A {
+                  @NonNull
+                  private String name = "";
+
+                  public void setName(@NonNull String name) {
+                      this.name = name;
+                  }
+              }
+              """,
+            """
+              import lombok.NonNull;
+              import lombok.Setter;
+
+              class A {
+                  @NonNull
+                  @Setter
+                  private String name = "";
+              }
+              """
+          )
+        );
+    }
+
     @Test
     void keepSetterWhenSharedDeclarationWouldOverrideInheritedMethod() {
         rewriteRun(
@@ -885,4 +940,14 @@ class UseLombokSetterTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void keepSetterWhenSharedDeclarationWouldOverrideInheritedMethod() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              class Base {
+                  public void setBar(int bar) {
+                  }
 }

@@ -293,4 +293,41 @@ class MXBeanRuleTest implements RewriteTest {
             );
         }
     }
+
+    @Test
+    void keepInterfaceNextToPublicClass() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              public class Stats implements StatsMBean {
+              }
+
+              interface StatsMBean {
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void nestedInterfaceNextToPublicClass() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              public class Stats {
+                  interface ValuesMBean {
+                  }
+              }
+              """,
+            """
+              public class Stats {
+                  public interface ValuesMBean {
+                  }
+              }
+              """
+          )
+        );
+    }
 }

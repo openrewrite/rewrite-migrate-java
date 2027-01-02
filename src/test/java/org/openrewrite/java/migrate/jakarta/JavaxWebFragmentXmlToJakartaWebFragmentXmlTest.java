@@ -17,6 +17,8 @@ package org.openrewrite.java.migrate.jakarta;
 
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
@@ -169,5 +171,38 @@ class JavaxWebFragmentXmlToJakartaWebFragmentXmlTest implements RewriteTest {
               )
             );
         }
+    }
+
+    @CsvSource({
+      "javax.faces.webapp.FacesServlet, jakarta.faces.webapp.FacesServlet",
+      "javax.security.auth.message.config.AuthConfigProvider, jakarta.security.auth.message.config.AuthConfigProvider",
+      "javax.transaction.UserTransaction, jakarta.transaction.UserTransaction",
+      "javax.xml.ws.Service, jakarta.xml.ws.Service",
+      "javax.sql.DataSource, javax.sql.DataSource",
+      "javax.naming.ldap.LdapContext, javax.naming.ldap.LdapContext",
+      "javax.net.ssl.trustStore, javax.net.ssl.trustStore",
+      "javax.security.auth.Subject, javax.security.auth.Subject",
+      "javax.transaction.xa.XAResource, javax.transaction.xa.XAResource",
+      "javax.xml.parsers.DocumentBuilderFactory, javax.xml.parsers.DocumentBuilderFactory",
+      "com.acme.javax.Handler, com.acme.javax.Handler"
+    })
+    @ParameterizedTest
+    void onlyNamesThatMovedToJakarta(String before, String after) {
+        rewriteRun(
+          //language=xml
+          xml(
+            """
+              <web-fragment xmlns="http://xmlns.jcp.org/xml/ns/javaee" version="4.0">
+                  <res-type>%s</res-type>
+              </web-fragment>
+              """.formatted(before),
+            """
+              <web-fragment xmlns="https://jakarta.ee/xml/ns/jakartaee" version="5.0">
+                  <res-type>%s</res-type>
+              </web-fragment>
+              """.formatted(after),
+            spec -> spec.path("web-fragment.xml")
+          )
+        );
     }
 }
