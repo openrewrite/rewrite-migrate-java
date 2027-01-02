@@ -25,12 +25,14 @@ import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.JavaTemplate;
 import org.openrewrite.java.MethodMatcher;
 import org.openrewrite.java.search.UsesMethod;
+import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
 
 import static java.util.Collections.singleton;
 
 public class NoGuavaFunctionsCompose extends Recipe {
     private static final MethodMatcher FUNCTIONS_COMPOSE = new MethodMatcher("com.google.common.base.Functions compose(com.google.common.base.Function, com.google.common.base.Function)");
+    private static final MethodMatcher FUNCTIONS_IDENTITY = new MethodMatcher("*..* identity()");
 
     @Getter
     final String displayName = "Prefer `Function.compose(Function)`";
@@ -48,14 +50,40 @@ public class NoGuavaFunctionsCompose extends Recipe {
                 new JavaIsoVisitor<ExecutionContext>() {
                     @Override
                     public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
-                        if (FUNCTIONS_COMPOSE.matches(method)) {
-                            maybeRemoveImport("com.google.common.base.Function");
-                            maybeRemoveImport("com.google.common.base.Functions");
-                            maybeAddImport("java.util.function.Function");
-
-                            return JavaTemplate.apply( "#{any(java.util.function.Function)}.compose(#{any(java.util.function.Function)})", getCursor(), method.getCoordinates().replace(), method.getArguments().get( 0 ), method.getArguments().get( 1 ) );
+                        J.MethodInvocation m = super.visitMethodInvocation(method, ctx);
+                        if (!FUNCTIONS_COMPOSE.matches(m)) {
+                            return m;
                         }
-                        return super.visitMethodInvocation(method, ctx);
+                        Expression outer = m.getArguments().get(0);
+                        Expression inner = m.getArguments().get(1);
+                        boolean composeOnOuter = canBeReceiver(outer);
+                        if (!composeOnOuter && !canBeReceiver(inner)) {
+                            return m;
+                        }
+                        maybeRemoveImport("com.google.common.base.Function");
+                        maybeRemoveImport("com.google.common.base.Functions");
+                        maybeAddImport("java.util.function.Function");
+
+                        return JavaTemplate.apply(
+                                "#{any(java.util.function.Function)}." + (composeOnOuter ? "compose" : "andThen") + "(#{any(java.util.function.Function)})",
+                                updateCursor(m),
+                                m.getCoordinates().replace(),
+                                composeOnOuter ? outer : inner,
+                                composeOnOuter ? inner : outer);
+                    }
+
+                    /**
+                     * A lambda, a method reference and {@code Functions.identity()} take their type from the
+                     * parameter they are passed to, which a receiver does not have.
+                     */
+                    private boolean canBeReceiver(Expression function) {
+                        Expression unwrapped = function.unwrap();
+                        if (unwrapped instanceof J.Ternary) {
+                            return canBeReceiver(((J.Ternary) unwrapped).getTruePart()) &&
+                                    canBeReceiver(((J.Ternary) unwrapped).getFalsePart());
+                        }
+                        return !(unwrapped instanceof J.Lambda || unwrapped instanceof J.MemberReference ||
+                                FUNCTIONS_IDENTITY.matches(unwrapped) && ((J.MethodInvocation) unwrapped).getTypeParameters() == null);
                     }
                 }
         );
