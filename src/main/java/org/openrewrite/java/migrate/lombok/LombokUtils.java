@@ -369,6 +369,10 @@ class LombokUtils {
 
         for (int i = 0; i < expectedFields.size(); i++) {
             J.VariableDeclarations.NamedVariable expectedField = expectedFields.get(i);
+            if (expectedField.getSimpleName().startsWith("$")) {
+                // Lombok's constructor has no parameter for such a field
+                return false;
+            }
 
             if (!(params.get(i) instanceof J.VariableDeclarations)) {
                 return false;

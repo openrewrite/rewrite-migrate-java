@@ -421,7 +421,8 @@ class UseRequiredArgsConstructorTest implements RewriteTest {
       "private final String name; A(@Deprecated String name) { this.name = name; }",
       "private final String[] name; A(String... name) { this.name = name; }",
       "private final String name; A(String name) throws Exception { this.name = name; }",
-      "@NonNull private final String name; A(String name) { this.name = name; }"
+      "@NonNull private final String name; A(String name) { this.name = name; }",
+      "private final String $name; A(String $name) { this.$name = $name; }"
     })
     void keepConstructorThatLombokWouldChange(String code) {
         rewriteRun(
