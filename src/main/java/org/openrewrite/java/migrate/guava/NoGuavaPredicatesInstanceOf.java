@@ -47,9 +47,11 @@ public class NoGuavaPredicatesInstanceOf extends Recipe {
                 new JavaVisitor<ExecutionContext>() {
                     @Override
                     public J visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
-                        if (PREDICATES_INSTANCE_OF.matches(method)) {
+                        if (PREDICATES_INSTANCE_OF.matches(method) &&
+                                !(method.getArguments().get(0) instanceof J.Literal) &&
+                                TargetType.acceptsMethodReference(getCursor())) {
                             maybeRemoveImport("com.google.common.base.Predicates");
-                            Expression clazz = method.getArguments().get(0);
+                            Expression clazz = parenthesize(method.getArguments().get(0));
                             // XXX `JavaTemplate.builder("#{any()}::isInstance")` failed here
                             return new J.MemberReference(
                                     Tree.randomId(),
@@ -70,6 +72,17 @@ public class NoGuavaPredicatesInstanceOf extends Recipe {
                                     null);
                         }
                         return super.visitMethodInvocation(method, ctx);
+                    }
+
+                    /**
+                     * {@code ::} binds more tightly than these expressions.
+                     */
+                    private Expression parenthesize(Expression clazz) {
+                        if (clazz instanceof J.Ternary || clazz instanceof J.TypeCast || clazz instanceof J.Assignment || clazz instanceof J.SwitchExpression) {
+                            return new J.Parentheses<>(Tree.randomId(), clazz.getPrefix(), Markers.EMPTY,
+                                    JRightPadded.build(clazz.withPrefix(Space.EMPTY)));
+                        }
+                        return clazz;
                     }
 
                     private JavaType.@Nullable Method isInstanceMethod(@Nullable JavaType classType) {

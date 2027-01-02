@@ -16,6 +16,8 @@
 package org.openrewrite.java.migrate;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
@@ -64,12 +66,12 @@ class ArrayStoreExceptionToTypeNotPresentExceptionTest implements RewriteTest {
                       try {
                           Object o = "test";
                           o.getClass().getAnnotation(Override.class);
-                      } catch (TypeNotPresentException e) {
+                      } catch (ArrayStoreException | TypeNotPresentException e) {
                           System.out.println("Caught Exception");
                       }
                       try {
                           Object.class.getAnnotation(Override.class);
-                      } catch (TypeNotPresentException e) {
+                      } catch (ArrayStoreException | TypeNotPresentException e) {
                           System.out.println("Caught ArrayStoreException");
                       }
                   }
@@ -113,6 +115,70 @@ class ArrayStoreExceptionToTypeNotPresentExceptionTest implements RewriteTest {
                       } catch (ArrayStoreException e) {
                           System.out.println("Caught Exception");
                       }
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+      "{ type.getAnnotation(Override.class); } catch (ArrayStoreException e) { handle(e); }",
+      "{ type.getAnnotation(Override.class); } catch (ArrayStoreException e) { e = null; }",
+      "{ type.getAnnotation(Override.class); } catch (RuntimeException e) { }",
+      "{ type.getAnnotation(Override.class); } catch (ArrayStoreException e) { } catch (TypeNotPresentException e) { }",
+      "{ } catch (ArrayStoreException e) { type.getAnnotation(Override.class); }"
+    })
+    void retainWhereBothCannotBeCaught(String code) {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              class Test {
+                  void test(Class<?> type) throws Exception {
+                      try %s
+                  }
+
+                  void handle(ArrayStoreException e) {
+                  }
+
+                  void log(Object... arguments) {
+                  }
+              }
+              """.formatted(code)
+          )
+        );
+    }
+
+    @Test
+    void useOfTheCaughtException() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              class Test {
+                  void test(Class<?> type) throws Exception {
+                      try { type.getAnnotation(Override.class); } catch (ArrayStoreException e) { log("failed", e); throw new IllegalStateException(e.getMessage() + e, e); }
+                  }
+
+                  void handle(ArrayStoreException e) {
+                  }
+
+                  void log(Object... arguments) {
+                  }
+              }
+              """,
+            """
+              class Test {
+                  void test(Class<?> type) throws Exception {
+                      try { type.getAnnotation(Override.class); } catch (ArrayStoreException | TypeNotPresentException e) { log("failed", e); throw new IllegalStateException(e.getMessage() + e, e); }
+                  }
+
+                  void handle(ArrayStoreException e) {
+                  }
+
+                  void log(Object... arguments) {
                   }
               }
               """

@@ -16,7 +16,9 @@
 package org.openrewrite.java.migrate.lang.var;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import lombok.Getter;
 import org.jspecify.annotations.Nullable;
 import org.openrewrite.ExecutionContext;
@@ -30,6 +32,7 @@ import org.openrewrite.java.tree.*;
 import org.openrewrite.marker.Markers;
 
 import static java.util.Objects.requireNonNull;
+import static java.util.stream.Collectors.toSet;
 
 public class UseVarForGenericMethodInvocations extends Recipe {
     @Getter
@@ -100,6 +103,11 @@ public class UseVarForGenericMethodInvocations extends Recipe {
                 return vd;
             }
 
+            // Nothing but the declared type says what `HashMap.newHashMap(3)` holds, unless a type witness takes its place
+            if (DeclarationCheck.initializedByUnresolvableGenericMethod(invocation) && !takesTypeWitness(invocation, vd)) {
+                return vd;
+            }
+
             if (vd.getType() instanceof JavaType.FullyQualified) {
                 maybeRemoveImport((JavaType.FullyQualified) vd.getType());
             }
@@ -129,7 +137,7 @@ public class UseVarForGenericMethodInvocations extends Recipe {
             }
 
             // Add explicit type parameters when the method is generic and the return type's type parameter matches a type parameter from the declaring class
-            if (mi.getTypeParameters() == null && mi.getMethodType() != null && containsGenericTypeVariable(mi.getMethodType().getReturnType()) && !containsWildcard(leftTypeParams)) {
+            if (DeclarationCheck.initializedByUnresolvableGenericMethod(mi) && takesTypeWitness(mi, vd)) {
                 List<JRightPadded<Expression>> typeParamsList = new ArrayList<>();
                 for (Expression typeParam : leftTypeParams) {
                     typeParamsList.add(JRightPadded.build(typeParam));
@@ -150,11 +158,17 @@ public class UseVarForGenericMethodInvocations extends Recipe {
         }
 
         /**
-         * Without the declared type, {@code <T extends A> T with(..)} as an argument no longer pins the outer type
-         * argument to {@code A}, so {@code List.of(a.with(..), b.with(..))} becomes a {@code List<Object>}.
+         * Some arguments take their own type from the type of the parameter, which in turn comes from the declared type:
+         * <ul>
+         * <li>{@code <T extends A> T with(..)} no longer pins the outer type argument to {@code A}, so
+         * {@code List.of(a.with(..), b.with(..))} becomes a {@code List<Object>}</li>
+         * <li>{@code Optional.empty()}, {@code new ArrayList<>()} and {@code null} fit any type</li>
+         * <li>a lambda or method reference has no type of its own</li>
+         * </ul>
          */
         private static boolean hasArgumentInferredFromDeclaredType(J.MethodInvocation invocation) {
-            if (invocation.getTypeParameters() != null) {
+            JavaType.Method invoked = invocation.getMethodType();
+            if (invocation.getTypeParameters() != null || invoked == null) {
                 return false;
             }
             for (Expression argument : invocation.getArguments()) {
@@ -165,7 +179,117 @@ public class UseVarForGenericMethodInvocations extends Recipe {
                     return true;
                 }
             }
-            return false;
+            return invoked.getDeclaringType().getMethods().stream()
+                    .filter(declared -> declared.getName().equals(invoked.getName()) &&
+                            declared.getParameterTypes().size() == invoked.getParameterTypes().size())
+                    .anyMatch(declared -> needsTypeOfParameter(declared, invocation.getArguments()));
+        }
+
+        private static boolean needsTypeOfParameter(JavaType.Method declared, List<Expression> arguments) {
+            Set<String> undetermined = new HashSet<>();
+            Set<String> determined = new HashSet<>();
+            for (int i = 0; i < arguments.size(); i++) {
+                Expression argument = arguments.get(i).unwrap();
+                if (J.Literal.isLiteralValue(argument, null)) {
+                    undetermined.addAll(typeVariables(declared, parameterType(declared, i)));
+                } else if (!(argument instanceof J.Lambda || argument instanceof J.MemberReference)) {
+                    determined.addAll(typeVariables(declared, parameterType(declared, i)));
+                }
+            }
+            for (int i = 0; i < arguments.size(); i++) {
+                JavaType parameter = parameterType(declared, i);
+                if (!typeVariables(declared, parameter).isEmpty() &&
+                        needsType(arguments.get(i), declared, parameter, determined)) {
+                    return true;
+                }
+            }
+            undetermined.removeAll(determined);
+            return !undetermined.isEmpty();
+        }
+
+        private static boolean needsType(Expression argument, JavaType.Method declared, JavaType parameter, Set<String> determined) {
+            Expression unwrapped = argument.unwrap();
+            if (unwrapped instanceof J.Ternary) {
+                return needsType(((J.Ternary) unwrapped).getTruePart(), declared, parameter, determined) ||
+                        needsType(((J.Ternary) unwrapped).getFalsePart(), declared, parameter, determined);
+            }
+            if (parameter instanceof JavaType.GenericTypeVariable) {
+                return needsType(unwrapped);
+            }
+            if (unwrapped instanceof J.Lambda) {
+                J.Lambda lambda = (J.Lambda) unwrapped;
+                return hasParameterWithoutType(lambda) && !determined.containsAll(inputTypeVariables(declared, parameter)) ||
+                        lambda.getBody() instanceof Expression && needsType((Expression) lambda.getBody());
+            }
+            if (unwrapped instanceof J.MemberReference) {
+                return isConstructorOfInferredType((J.MemberReference) unwrapped);
+            }
+            // The receiver determines `T` in `Stream<T>.collect(Collector<? super T, A, R>)`, and so the type of the argument
+            return unwrapped instanceof J.MethodInvocation && parameter instanceof JavaType.Parameterized &&
+                    ((JavaType.Parameterized) parameter).getTypeParameters().stream()
+                            .noneMatch(t -> typeVariables(declared, t).isEmpty()) &&
+                    needsType(unwrapped);
+        }
+
+        private static boolean needsType(Expression expression) {
+            Expression unwrapped = expression.unwrap();
+            return unwrapped instanceof J.Lambda || unwrapped instanceof J.MemberReference ||
+                    unwrapped instanceof J.NewClass && hasDiamond((J.NewClass) unwrapped) ||
+                    DeclarationCheck.initializedByUnresolvableGenericMethod(unwrapped) ||
+                    unwrapped instanceof J.MethodInvocation && hasArgumentInferredFromDeclaredType((J.MethodInvocation) unwrapped);
+        }
+
+        private static boolean hasParameterWithoutType(J.Lambda lambda) {
+            return lambda.getParameters().getParameters().stream().anyMatch(p -> p instanceof J.VariableDeclarations &&
+                    ((J.VariableDeclarations) p).getTypeExpression() == null);
+        }
+
+        private static boolean isConstructorOfInferredType(J.MemberReference reference) {
+            JavaType.FullyQualified constructed = TypeUtils.asFullyQualified(reference.getContaining().getType());
+            return "new".equals(reference.getReference().getSimpleName()) &&
+                    !(reference.getContaining() instanceof J.ParameterizedType) &&
+                    constructed != null && !constructed.getTypeParameters().isEmpty();
+        }
+
+        private static JavaType parameterType(JavaType.Method declared, int index) {
+            List<JavaType> parameters = declared.getParameterTypes();
+            if (parameters.isEmpty()) {
+                return JavaType.Unknown.getInstance();
+            }
+            JavaType parameter = parameters.get(Math.min(index, parameters.size() - 1));
+            return declared.hasFlags(Flag.Varargs) && index >= parameters.size() - 1 && parameter instanceof JavaType.Array ?
+                    ((JavaType.Array) parameter).getElemType() : parameter;
+        }
+
+        /**
+         * The type variables of the method itself that the type mentions.
+         */
+        private static Set<String> typeVariables(JavaType.Method declared, JavaType type) {
+            return declared.getDeclaredFormalTypeNames().stream()
+                    .filter(name -> DeclarationCheck.mentions(type, name))
+                    .collect(toSet());
+        }
+
+        /**
+         * The type variables that the parameters of a lambda for this functional interface depend on.
+         */
+        private static Set<String> inputTypeVariables(JavaType.Method declared, JavaType functionalInterface) {
+            Set<String> inputs = new HashSet<>();
+            if (functionalInterface instanceof JavaType.Parameterized) {
+                JavaType.Parameterized parameterized = (JavaType.Parameterized) functionalInterface;
+                List<JavaType> formals = parameterized.getType().getTypeParameters();
+                for (JavaType.Method method : parameterized.getMethods()) {
+                    if (method.hasFlags(Flag.Abstract) && !method.hasFlags(Flag.Default)) {
+                        for (int i = 0; i < formals.size() && i < parameterized.getTypeParameters().size(); i++) {
+                            String formal = formals.get(i) instanceof JavaType.GenericTypeVariable ? ((JavaType.GenericTypeVariable) formals.get(i)).getName() : "";
+                            if (method.getParameterTypes().stream().anyMatch(t -> DeclarationCheck.mentions(t, formal))) {
+                                inputs.addAll(typeVariables(declared, parameterized.getTypeParameters().get(i)));
+                            }
+                        }
+                    }
+                }
+            }
+            return inputs;
         }
 
         // The type of an invocation holds the inferred return type, so look for the declaration in the declaring type
@@ -185,6 +309,15 @@ public class UseVarForGenericMethodInvocations extends Recipe {
             return false;
         }
 
+        private static boolean takesTypeWitness(J.MethodInvocation mi, J.VariableDeclarations vd) {
+            if (mi.getTypeParameters() != null || mi.getMethodType() == null || !(vd.getTypeExpression() instanceof J.ParameterizedType)) {
+                return false;
+            }
+            List<Expression> declared = ((J.ParameterizedType) vd.getTypeExpression()).getTypeParameters();
+            return declared != null && !declared.isEmpty() && !containsWildcard(declared) &&
+                    containsGenericTypeVariable(mi.getMethodType().getReturnType());
+        }
+
         private static boolean containsWildcard(List<Expression> typeParams) {
             for (Expression typeParam : typeParams) {
                 if (typeParam instanceof J.Wildcard) {
@@ -194,7 +327,7 @@ public class UseVarForGenericMethodInvocations extends Recipe {
             return false;
         }
 
-        private boolean containsGenericTypeVariable(JavaType type) {
+        private static boolean containsGenericTypeVariable(JavaType type) {
             if (type instanceof JavaType.GenericTypeVariable) {
                 return true;
             }

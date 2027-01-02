@@ -80,24 +80,48 @@ class StringRulesTest implements RewriteTest {
 
     @SuppressWarnings({"StringOperationCanBeSimplified", "ConstantValue", "ConstantConditions"})
     @Test
-    void equalsCase() {
-        //language=java
+    void keepsComparisonsOfConvertedText() {
         rewriteRun(
+          //language=java
           java(
             """
               class Test {
-                  boolean b1 = "hello".toLowerCase().equals("hi");
-                  boolean b2 = "hello".toLowerCase().equals("hi".toLowerCase());
-                  boolean b3 = "hello".toUpperCase().equals("hi".toUpperCase());
-                  boolean b4 = "hello".toUpperCase().equals(System.getProperty("user.dir").toUpperCase());
+                  // "stra\u00dfe" and "STRASSE" are equal in upper case, but not with equalsIgnoreCase
+                  boolean upper(String a, String b) {
+                      return a.toUpperCase().equals(b.toUpperCase());
+                  }
+
+                  // null throws here, and is an answer of false with equalsIgnoreCase
+                  boolean lower(String a, String b) {
+                      return a.toLowerCase().equals(b.toLowerCase());
+                  }
               }
+              """
+          )
+        );
+    }
+
+    @Test
+    void useEqualsIgnoreCaseStillLoadsByName() {
+        rewriteRun(
+          spec -> spec.recipeFromYaml(
+            """
+              type: specs.openrewrite.org/v1beta/recipe
+              name: com.acme.StringCleanup
+              displayName: String cleanup
+              description: Names the deprecated recipe.
+              recipeList:
+                - org.openrewrite.java.migrate.lang.StringRulesRecipes$UseEqualsIgnoreCaseRecipe
               """,
+            "com.acme.StringCleanup"
+          ),
+          //language=java
+          java(
             """
               class Test {
-                  boolean b1 = "hello".toLowerCase().equals("hi");
-                  boolean b2 = "hello".equalsIgnoreCase("hi");
-                  boolean b3 = "hello".equalsIgnoreCase("hi");
-                  boolean b4 = "hello".equalsIgnoreCase(System.getProperty("user.dir"));
+                  boolean same(String a, String b) {
+                      return a.toUpperCase().equals(b.toUpperCase());
+                  }
               }
               """
           )

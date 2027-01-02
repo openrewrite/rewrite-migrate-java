@@ -962,4 +962,41 @@ class NoGuavaTest implements RewriteTest {
             );
         }
     }
+
+    @Test
+    void concurrentFactoriesKeepTypeArguments() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import com.google.common.collect.Maps;
+              import com.google.common.collect.Sets;
+
+              class A {
+                  int map() {
+                      return Maps.<String, Integer>newConcurrentMap().keySet().stream().mapToInt(String::length).sum();
+                  }
+
+                  int set() {
+                      return Sets.<String>newConcurrentHashSet().stream().mapToInt(String::length).sum();
+                  }
+              }
+              """,
+            """
+              import java.util.Collections;
+              import java.util.concurrent.ConcurrentHashMap;
+
+              class A {
+                  int map() {
+                      return new ConcurrentHashMap<String, Integer>().keySet().stream().mapToInt(String::length).sum();
+                  }
+
+                  int set() {
+                      return Collections.<String>newSetFromMap(new ConcurrentHashMap<>()).stream().mapToInt(String::length).sum();
+                  }
+              }
+              """
+          )
+        );
+    }
 }

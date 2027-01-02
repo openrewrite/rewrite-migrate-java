@@ -238,4 +238,34 @@ class MigrateCollectionsSingletonMapTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void keepsTypeArguments() {
+        //language=java
+        rewriteRun(
+          version(
+            java(
+              """
+                import java.util.*;
+
+                class Test {
+                    void test() {
+                        var m = Collections.<String, Object>singletonMap("a", 1);
+                    }
+                }
+                """,
+              """
+                import java.util.Map;
+
+                class Test {
+                    void test() {
+                        var m = Map.<String, Object>of("a", 1);
+                    }
+                }
+                """
+            ),
+            11
+          )
+        );
+    }
 }

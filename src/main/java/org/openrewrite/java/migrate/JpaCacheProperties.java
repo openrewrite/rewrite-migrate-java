@@ -22,7 +22,6 @@ import org.jspecify.annotations.Nullable;
 import org.openrewrite.*;
 import org.openrewrite.internal.ListUtils;
 import org.openrewrite.xml.RemoveContentVisitor;
-import org.openrewrite.xml.XPathMatcher;
 import org.openrewrite.xml.XmlVisitor;
 import org.openrewrite.xml.tree.Content;
 import org.openrewrite.xml.tree.Xml;
@@ -75,7 +74,6 @@ class SharedDataHolder {
 
 class PersistenceXmlVisitor extends XmlVisitor<ExecutionContext> {
 
-    private static final XPathMatcher PERSISTENCE_MATCHER = new XPathMatcher("/persistence");
     private static final String SHARED_CACHE_MODE_VALUE_UNSPECIFIED = "UNSPECIFIED";
     private static final Set<String> OPENJPA_PROVIDERS = new HashSet<>(Arrays.asList(
             "org.apache.openjpa.persistence.PersistenceProviderImpl",
@@ -93,16 +91,9 @@ class PersistenceXmlVisitor extends XmlVisitor<ExecutionContext> {
             return t;
         }
 
-        String version = null;
-        if (PERSISTENCE_MATCHER.matches(getCursor())) {
-            for (Xml.Attribute attribute : t.getAttributes()) {
-                if ("version".equals(attribute.getKeyAsString())) {
-                    version = attribute.getValue().getValue();
-                }
-            }
-        }
-
-        boolean v1 = "1.0".equals(version);
+        // The schema of JPA 1.0 has no `<shared-cache-mode>`
+        String version = getPersistenceVersion();
+        boolean v1 = version != null && "1.0".equals(version.trim());
         // Do we need to edit a shared cache mode property
         if (sdh.sharedCacheModeElement != null || sdh.sharedCacheModeProperty != null) {
             // if UNSPECIFIED, defaults to NONE but if present, use
@@ -180,8 +171,9 @@ class PersistenceXmlVisitor extends XmlVisitor<ExecutionContext> {
                         // add a property element to the end of the properties list.
                         Xml.Tag newElement = Xml.Tag.build("<property name=\"eclipselink.cache.shared.default\" value=\"" + eclipseLinkPropValue + "\"></property>");
 
-                        sdh.propertiesElement = addOrUpdateChild(sdh.propertiesElement, newElement, getCursor().getParentOrThrow());
-
+                        // `addOrUpdateChild` would replace the first `<property>`, whatever its name is
+                        t = addOrUpdateChild(t, sdh.propertiesElement, getCursor().getParentOrThrow());
+                        sdh.propertiesElement = appendChild(t, sdh.propertiesElement, newElement, ctx);
                         t = addOrUpdateChild(t, sdh.propertiesElement, getCursor().getParentOrThrow());
                     }
                 }
@@ -205,6 +197,11 @@ class PersistenceXmlVisitor extends XmlVisitor<ExecutionContext> {
             t = addOrUpdateChild(t, sdh.propertiesElement, getCursor().getParentOrThrow());
         }
         return t;
+    }
+
+    private Xml.Tag appendChild(Xml.Tag unit, Xml.Tag parent, Xml.Tag child, ExecutionContext ctx) {
+        Cursor cursor = new Cursor(new Cursor(getCursor().getParentOrThrow(), unit), parent);
+        return autoFormat(parent.withContent(ListUtils.concat((List<Content>) parent.getContent(), autoFormat(child, ctx, cursor))), ctx, cursor.getParentOrThrow());
     }
 
     /**
@@ -237,9 +234,13 @@ class PersistenceXmlVisitor extends XmlVisitor<ExecutionContext> {
         if (propertyNames.stream().anyMatch(name -> name.startsWith("hibernate.") || name.startsWith("eclipselink."))) {
             return true;
         }
-        Object parent = getCursor().getParentTreeCursor().getValue();
-        String persistenceVersion = parent instanceof Xml.Tag ? getAttributeValue("version", (Xml.Tag) parent) : null;
+        String persistenceVersion = getPersistenceVersion();
         return persistenceVersion != null && !persistenceVersion.trim().matches("1(\\..*)?|2(\\.0(\\..*)?)?");
+    }
+
+    private @Nullable String getPersistenceVersion() {
+        Object parent = getCursor().getParentTreeCursor().getValue();
+        return parent instanceof Xml.Tag ? getAttributeValue("version", (Xml.Tag) parent) : null;
     }
 
     private SharedDataHolder extractData(Xml.Tag puNode) {

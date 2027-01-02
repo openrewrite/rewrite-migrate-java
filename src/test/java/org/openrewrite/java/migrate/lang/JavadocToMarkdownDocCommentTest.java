@@ -15,18 +15,24 @@
  */
 package org.openrewrite.java.migrate.lang;
 
+import java.util.ArrayList;
+import java.util.List;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junitpioneer.jupiter.ExpectedToFail;
 import org.openrewrite.DocumentExample;
+import org.openrewrite.java.JavaVisitor;
+import org.openrewrite.java.JavadocVisitor;
 import org.openrewrite.java.marker.LineComment;
+import org.openrewrite.java.marker.MarkdownLink;
+import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.Javadoc;
 import org.openrewrite.java.tree.TypeUtils;
 import org.openrewrite.java.tree.TypedTree;
-import org.openrewrite.test.RecipeQualityValidation;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
+import org.openrewrite.test.TypeValidation;
 
 import static java.util.Objects.requireNonNull;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -154,8 +160,6 @@ class JavadocToMarkdownDocCommentTest implements RewriteTest {
     @Test
     void javadocWithLinkTag() {
         rewriteRun(
-          // The LST gives the Markdown link [List] no type, so the List import it needs looks unused
-          spec -> spec.recipeQualityValidation(RecipeQualityValidation.builder().removeUnusedImports(false).build()),
           java(
             """
               import java.util.List;
@@ -171,6 +175,108 @@ class JavadocToMarkdownDocCommentTest implements RewriteTest {
               public class A {
                   /// Returns a [List] of items.
                   public void m() {}
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void linksKeepTheirTypes() {
+        rewriteRun(
+          java(
+            """
+              import java.util.List;
+              import java.util.Map;
+              public class A {
+                  /**
+                   * See {@link List}, {@linkplain Map#put(Object,Object) how to {@code put}}, {@link #n(int i,String s)}
+                   * and {@link java.util.Map.Entry}.
+                   *
+                   * @return a {@link List}
+                   */
+                  public Object m() { return null; }
+
+                  void n(int i, String s) {}
+              }
+              """,
+            """
+              import java.util.List;
+              import java.util.Map;
+              public class A {
+                  /// See [List], [how to `put`][Map#put(Object, Object)], [#n(int, String)]
+                  /// and [java.util.Map.Entry].
+                  ///
+                  /// @return a [List]
+                  public Object m() { return null; }
+
+                  void n(int i, String s) {}
+              }
+              """,
+            spec -> spec.afterRecipe(cu -> {
+                List<String> types = new ArrayList<>();
+                new JavaVisitor<Integer>() {
+                    @Override
+                    protected JavadocVisitor<Integer> getJavadocVisitor() {
+                        return new JavadocVisitor<Integer>(this) {
+                            @Override
+                            public Javadoc visitLink(Javadoc.Link link, Integer p) {
+                                assertThat(link.getMarkers().findFirst(MarkdownLink.class)).isPresent();
+                                J tree = requireNonNull(requireNonNull(link.getTreeReference()).getTree());
+                                types.add(tree instanceof J.MethodInvocation ?
+                                  requireNonNull(((J.MethodInvocation) tree).getMethodType()).toString() :
+                                  String.valueOf(((Expression) tree).getType()));
+                                return super.visitLink(link, p);
+                            }
+                        };
+                    }
+                }.visit(cu, 0);
+                assertThat(types).hasSize(5);
+                assertThat(types.get(0)).startsWith("java.util.List");
+                assertThat(types.get(1)).contains("java.util.Map", "name=put");
+                assertThat(types.get(2)).contains("A{name=n");
+                assertThat(types.get(3)).startsWith("java.util.Map$Entry");
+                assertThat(types.get(4)).startsWith("java.util.List");
+            })
+          )
+        );
+    }
+
+    @Test
+    void linksTheParserReadsAsTextStayText() {
+        rewriteRun(
+          spec -> spec.typeValidationOptions(TypeValidation.none()),
+          java(
+            """
+              import java.util.List;
+              public class A {
+                  /**
+                   * Many {@link List}(s), {@link List}[0], {@link Missing}, {@link #missing} and {@link #n(int[])}.
+                   * But {@link List}[], {@link #list}, {@link #missing(int)} and {@link List#missing} are links.
+                   * <pre>
+                   * {@link List}
+                   * </pre>
+                   */
+                  public void m() {}
+
+                  void n(int[] i) {}
+
+                  List<String> list;
+              }
+              """,
+            """
+              import java.util.List;
+              public class A {
+                  /// Many [List](s), [List][0], [Missing], [#missing] and [#n(int[])].
+                  /// But [List][], [#list], [#missing(int)] and [List#missing] are links.
+                  /// ```
+                  /// [List]
+                  /// ```
+                  public void m() {}
+
+                  void n(int[] i) {}
+
+                  List<String> list;
               }
               """
           )

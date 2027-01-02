@@ -21,10 +21,12 @@ import org.openrewrite.ExecutionContext;
 import org.openrewrite.Preconditions;
 import org.openrewrite.Recipe;
 import org.openrewrite.TreeVisitor;
+import org.openrewrite.internal.ListUtils;
 import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.JavaTemplate;
 import org.openrewrite.java.MethodMatcher;
 import org.openrewrite.java.search.UsesMethod;
+import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
 
 import static java.util.Collections.singleton;
@@ -48,17 +50,27 @@ public class MigrateLoggerLogrbToUseResourceBundle extends Recipe {
             public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
                 J.MethodInvocation m = method;
                 if (MATCHER.matches(m)) {
-                    m = JavaTemplate.builder("#{any(java.util.logging.Level)}, #{any(String)}, #{any(String)}, ResourceBundle.getBundle(#{any(String)}), #{any(String)}" + (m.getArguments().size() == 6 ? ", #{any()}" : ""))
+                    // `logrb` takes null for no bundle, and `ResourceBundle.getBundle` rejects it
+                    boolean noBundle = isNull(m.getArguments().get(3));
+                    m = JavaTemplate.builder("#{any(java.util.logging.Level)}, #{any(String)}, #{any(String)}, " +
+                                    (noBundle ? "(ResourceBundle) null" : "ResourceBundle.getBundle(#{any(String)})") +
+                                    ", #{any(String)}" + (m.getArguments().size() == 6 ? ", #{any()}" : ""))
                             .contextSensitive()
                             .imports("java.util.ResourceBundle")
                             .build().apply(
                                     getCursor(),
                                     m.getCoordinates().replaceArguments(),
-                                    m.getArguments().toArray()
+                                    ListUtils.map(m.getArguments(), (i, argument) -> noBundle && i == 3 ? null : argument).toArray()
                             );
                     maybeAddImport("java.util.ResourceBundle");
                 }
                 return super.visitMethodInvocation(m, ctx);
+            }
+
+            private boolean isNull(Expression argument) {
+                Expression unwrapped = argument.unwrap();
+                return J.Literal.isLiteralValue(unwrapped, null) ||
+                        unwrapped instanceof J.TypeCast && isNull(((J.TypeCast) unwrapped).getExpression());
             }
         });
     }

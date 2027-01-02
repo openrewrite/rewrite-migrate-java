@@ -16,6 +16,8 @@
 package org.openrewrite.java.migrate;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
@@ -62,7 +64,7 @@ class IllegalArgumentExceptionToAlreadyConnectedExceptionTest implements Rewrite
                       try {
                           DatagramChannel channel = DatagramChannel.open();
                           channel.send(ByteBuffer.allocate(1024), new java.net.InetSocketAddress("localhost", 8080));
-                      } catch (AlreadyConnectedException e) {
+                      } catch (IllegalArgumentException | AlreadyConnectedException e) {
                           System.out.println("Caught Exception");
                       }
                   }
@@ -104,8 +106,8 @@ class IllegalArgumentExceptionToAlreadyConnectedExceptionTest implements Rewrite
                       try {
                           DatagramChannel channel = DatagramChannel.open();
                           channel.send(ByteBuffer.allocate(1024), new java.net.InetSocketAddress("localhost", 8080));
-                      } catch (AlreadyConnectedException e) {
-                          throw new AlreadyConnectedException("DatagramChannel already connected to a different address");
+                      } catch (IllegalArgumentException | AlreadyConnectedException e) {
+                          throw new IllegalArgumentException("DatagramChannel already connected to a different address");
                       }
                   }
               }
@@ -157,6 +159,83 @@ class IllegalArgumentExceptionToAlreadyConnectedExceptionTest implements Rewrite
                       } catch (IllegalArgumentException e) {
                           System.out.println("Caught Exception");
                       }
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+      "{ channel.send(buffer, address); } catch (IllegalArgumentException e) { handle(e); }",
+      "{ channel.send(buffer, address); } catch (IllegalArgumentException e) { e = null; }",
+      "{ channel.send(buffer, address); } catch (RuntimeException e) { }",
+      "{ channel.send(buffer, address); } catch (IllegalArgumentException e) { } catch (AlreadyConnectedException e) { }",
+      "{ } catch (IllegalArgumentException e) { channel.send(buffer, address); }",
+      "{ channel.send(buffer, address); } catch (IllegalStateException e) { } catch (IllegalArgumentException e) { }"
+    })
+    void retainWhereBothCannotBeCaught(String code) {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import java.net.SocketAddress;
+              import java.nio.ByteBuffer;
+              import java.nio.channels.*;
+
+              class Test {
+                  void test(DatagramChannel channel, ByteBuffer buffer, SocketAddress address) throws Exception {
+                      try %s
+                  }
+
+                  void handle(IllegalArgumentException e) {
+                  }
+
+                  void log(Object... arguments) {
+                  }
+              }
+              """.formatted(code)
+          )
+        );
+    }
+
+    @Test
+    void useOfTheCaughtException() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import java.net.SocketAddress;
+              import java.nio.ByteBuffer;
+              import java.nio.channels.*;
+
+              class Test {
+                  void test(DatagramChannel channel, ByteBuffer buffer, SocketAddress address) throws Exception {
+                      try { channel.send(buffer, address); } catch (IllegalArgumentException e) { log("failed", e); throw new IllegalStateException(e.getMessage() + e, e); }
+                  }
+
+                  void handle(IllegalArgumentException e) {
+                  }
+
+                  void log(Object... arguments) {
+                  }
+              }
+              """,
+            """
+              import java.net.SocketAddress;
+              import java.nio.ByteBuffer;
+              import java.nio.channels.*;
+
+              class Test {
+                  void test(DatagramChannel channel, ByteBuffer buffer, SocketAddress address) throws Exception {
+                      try { channel.send(buffer, address); } catch (IllegalArgumentException | AlreadyConnectedException e) { log("failed", e); throw new IllegalStateException(e.getMessage() + e, e); }
+                  }
+
+                  void handle(IllegalArgumentException e) {
+                  }
+
+                  void log(Object... arguments) {
                   }
               }
               """
