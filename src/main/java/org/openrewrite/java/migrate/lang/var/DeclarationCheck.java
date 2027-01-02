@@ -48,7 +48,8 @@ final class DeclarationCheck {
      */
     public static boolean isVarApplicable(Cursor cursor, J.VariableDeclarations vd) {
         if (isField(vd, cursor) || isMethodParameter(vd, cursor) || !isSingleVariableDefinition(vd) ||
-                initializedByTernary(vd) || initializedByFunctionalExpression(vd) || hasDimensionsAfterName(vd)) {
+                initializedByTernary(vd) || initializedByFunctionalExpression(vd) || initializedBySwitchExpression(vd) ||
+                hasDimensionsAfterName(vd)) {
             return false;
         }
 
@@ -188,6 +189,15 @@ final class DeclarationCheck {
         }
         initializer = initializer.unwrap();
         return initializer instanceof J.Lambda || initializer instanceof J.MemberReference;
+    }
+
+    /**
+     * The declared type converts each result of a {@code switch} expression. With {@code var} the results alone give
+     * the type, so that {@code long l = switch (i) { case 1 -> 1; default -> 2; };} would become an {@code int}.
+     */
+    private static boolean initializedBySwitchExpression(J.VariableDeclarations vd) {
+        Expression initializer = vd.getVariables().get(0).getInitializer();
+        return initializer != null && initializer.unwrap() instanceof J.SwitchExpression;
     }
 
     /**

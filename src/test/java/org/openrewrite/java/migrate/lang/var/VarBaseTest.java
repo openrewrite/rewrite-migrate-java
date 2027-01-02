@@ -42,6 +42,25 @@ abstract class VarBaseTest implements RewriteTest {
         }
 
         @Test
+        void switchExpression() {
+            //language=java
+            rewriteRun(
+              version(
+                java(
+                  """
+                    class A {
+                      void m(int i) {
+                        long l = switch (i) { case 1 -> 1; default -> 2; };
+                        int c = (switch (i) { case 1 -> 'a'; default -> 'b'; });
+                        Object o = switch (i) { case 1 -> "a"; default -> "b"; };
+                      }
+                    }
+                    """
+                ), 17)
+            );
+        }
+
+        @Test
         void fieldsInInnerClass() {
             //language=java
             rewriteRun(
