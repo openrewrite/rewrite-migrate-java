@@ -28,9 +28,11 @@ import org.openrewrite.Cursor;
 import org.openrewrite.internal.StringUtils;
 import org.openrewrite.java.AnnotationMatcher;
 import org.openrewrite.java.marker.CompactConstructor;
+import org.openrewrite.java.service.AnnotationService;
 import org.openrewrite.java.tree.*;
 
 import static java.util.Collections.emptyList;
+import static java.util.stream.Collectors.toList;
 import static lombok.AccessLevel.*;
 import static org.openrewrite.java.tree.J.Modifier.Type.*;
 
@@ -246,12 +248,12 @@ class LombokUtils {
 
     /**
      * Whether Lombok can generate the same method as this getter or setter. A generated accessor is never
-     * {@code synchronized}. Lombok generates none where the class declares another method that takes as many
+     * {@code synchronized} and declares no exceptions. Lombok generates none where the class declares another method that takes as many
      * arguments and has one of the names an accessor of the field can have, whatever its case.
      */
     static boolean canLombokGenerate(Cursor accessor) {
         J.MethodDeclaration method = accessor.getValue();
-        if (method.hasModifier(Synchronized)) {
+        if (method.hasModifier(Synchronized) || method.getThrows() != null && !method.getThrows().isEmpty()) {
             return false;
         }
         Object body = accessor.getParentTreeCursor().getValue();
@@ -268,6 +270,61 @@ class LombokUtils {
             }
         }
         return true;
+    }
+
+    /**
+     * Whether the annotation of the field's declaration can describe this accessor. An annotation that is there already
+     * stays as it is, and the variables of one declaration share its access level and its annotations for the method.
+     */
+    static boolean canAnnotateField(Cursor accessor, Class<?> annotation) {
+        Object body = accessor.getParentTreeCursor().getValue();
+        J.VariableDeclarations declaration = body instanceof J.Block ? declarationOf(accessedField(accessor.getValue()), (J.Block) body) : null;
+        if (declaration == null) {
+            return true;
+        }
+        for (J.Annotation existing : declaration.getLeadingAnnotations()) {
+            if (annotation.getSimpleName().equals(existing.getSimpleName())) {
+                return (existing.getArguments() == null || existing.getArguments().isEmpty()) &&
+                        getAccessLevel(accessor.getValue()) == PUBLIC && methodAnnotations(accessor).isEmpty();
+            }
+        }
+        if (declaration.getVariables().size() > 1) {
+            boolean getter = isGetter(accessor);
+            for (Statement statement : ((J.Block) body).getStatements()) {
+                Cursor other = new Cursor(accessor.getParent(), statement);
+                if (statement != accessor.getValue() && (getter ? isGetter(other) : isSetter(other)) &&
+                        declaration == declarationOf(accessedField((J.MethodDeclaration) statement), (J.Block) body) &&
+                        (getAccessLevel((J.MethodDeclaration) statement) != getAccessLevel(accessor.getValue()) ||
+                                !methodAnnotations(other).isEmpty() || !methodAnnotations(accessor).isEmpty())) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    private static List<J.Annotation> methodAnnotations(Cursor accessor) {
+        return new AnnotationService().getAllAnnotations(accessor).stream()
+                .filter(annotation -> !"Override".equals(annotation.getSimpleName()))
+                .collect(toList());
+    }
+
+    private static JavaType.@Nullable Variable accessedField(J.MethodDeclaration accessor) {
+        Statement statement = accessor.getBody().getStatements().get(0);
+        Expression field = statement instanceof J.Return ?
+                ((J.Return) statement).getExpression() : ((J.Assignment) statement).getVariable();
+        return field instanceof J.FieldAccess ?
+                ((J.FieldAccess) field).getName().getFieldType() : ((J.Identifier) field).getFieldType();
+    }
+
+    private static J.@Nullable VariableDeclarations declarationOf(JavaType.@Nullable Variable field, J.Block body) {
+        for (Statement statement : body.getStatements()) {
+            if (statement instanceof J.VariableDeclarations && ((J.VariableDeclarations) statement).getVariables().stream()
+                    .anyMatch(variable -> variable.getName().getFieldType() == field)) {
+                return (J.VariableDeclarations) statement;
+            }
+        }
+        return null;
     }
 
     private static Set<String> accessorNames(J.MethodDeclaration accessor, boolean getter) {

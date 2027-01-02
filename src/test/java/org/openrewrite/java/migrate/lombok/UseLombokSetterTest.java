@@ -913,4 +913,32 @@ class UseLombokSetterTest implements RewriteTest {
           )
         );
     }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+      "@Setter(AccessLevel.PROTECTED) int foo; public void setFoo(int foo) { this.foo = foo; }",
+      "@Setter int foo; protected void setFoo(int foo) { this.foo = foo; }",
+      "@Setter int foo; @Deprecated public void setFoo(int foo) { this.foo = foo; }",
+      "int foo, bar; public void setFoo(int foo) { this.foo = foo; } void setBar(int bar) { this.bar = bar; }",
+      "int foo, bar; @Deprecated public void setFoo(int foo) { this.foo = foo; } public void setBar(int bar) { this.bar = bar; }",
+      "int foo; public void setFoo(int foo) throws Exception { this.foo = foo; }"
+    })
+    void keepsAccessorThatAnnotationCannotDescribe(String code) {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import lombok.AccessLevel;
+              import lombok.Setter;
+
+              class A {
+                  AccessLevel level;
+                  @Setter
+                  int used;
+                  %s
+              }
+              """.formatted(code)
+          )
+        );
+    }
 }
