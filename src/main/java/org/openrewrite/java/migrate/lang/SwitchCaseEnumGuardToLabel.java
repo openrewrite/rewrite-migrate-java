@@ -66,7 +66,7 @@ public class SwitchCaseEnumGuardToLabel extends Recipe {
                 JavaType type = label.getType();
                 if (type instanceof JavaType.Class && ((JavaType.Class) type).getKind() == JavaType.FullyQualified.Kind.Enum) {
                     Expression guardedEnum = getGuardedEnum(visitedCase, label);
-                    if (guardedEnum != null) {
+                    if (guardedEnum != null && !isInAnotherCase(guardedEnum, case_)) {
                         JavaVisitor<ExecutionContext> toEnumValue = enumReferencesToEnumValue(label.getVariableType(), guardedEnum);
                         J modifiedBody = toEnumValue.visit(visitedCase.getBody(), ctx);
                         maybeRemoveImport(((JavaType.Class) type).getFullyQualifiedName());
@@ -117,6 +117,34 @@ public class SwitchCaseEnumGuardToLabel extends Recipe {
                     return equalTo;
                 }
                 return null;
+            }
+
+            /**
+             * A switch can't have the same constant in two labels.
+             */
+            private boolean isInAnotherCase(Expression enumConstant, J.Case case_) {
+                for (Statement statement : getCursor().getParentTreeCursor().<J.Block>getValue().getStatements()) {
+                    J.Case other = (J.Case) statement;
+                    if (other.isScope(case_)) {
+                        continue;
+                    }
+                    J.VariableDeclarations.NamedVariable label = getCreatedLabelVariable(other);
+                    if (isSameConstant(enumConstant, label == null ? null : getGuardedEnum(other, label)) ||
+                            other.getCaseLabels().stream().anyMatch(l -> isSameConstant(enumConstant, l))) {
+                        return true;
+                    }
+                }
+                return false;
+            }
+
+            private boolean isSameConstant(Expression enumConstant, @Nullable J other) {
+                return other instanceof Expression && TypeUtils.isOfType(enumConstant.getType(), ((Expression) other).getType()) &&
+                        constantName(enumConstant).equals(constantName((Expression) other));
+            }
+
+            private @Nullable String constantName(Expression expression) {
+                return expression instanceof J.FieldAccess ? ((J.FieldAccess) expression).getSimpleName() :
+                        expression instanceof J.Identifier ? ((J.Identifier) expression).getSimpleName() : null;
             }
 
             private boolean isEnumConstant(@Nullable Expression expression) {

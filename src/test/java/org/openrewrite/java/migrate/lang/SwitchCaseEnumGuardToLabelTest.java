@@ -316,4 +316,57 @@ class SwitchCaseEnumGuardToLabelTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void constantOfAnotherCase() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              class Test {
+                  enum Suit { CLUBS, HEARTS, SPADES }
+
+                  String byConstant(Object card) {
+                      return switch (card) {
+                          case Suit s when s == Suit.HEARTS -> "hearts";
+                          case Suit s when Suit.HEARTS.equals(s) -> "never";
+                          case Suit s when s == Suit.CLUBS -> "clubs";
+                          default -> "other";
+                      };
+                  }
+
+                  String byLabel(Suit card) {
+                      return switch (card) {
+                          case Suit s when s == Suit.HEARTS -> "hearts";
+                          case HEARTS, SPADES -> "never for hearts";
+                          case CLUBS -> "clubs";
+                      };
+                  }
+              }
+              """,
+            """
+              class Test {
+                  enum Suit { CLUBS, HEARTS, SPADES }
+
+                  String byConstant(Object card) {
+                      return switch (card) {
+                          case Suit s when s == Suit.HEARTS -> "hearts";
+                          case Suit s when Suit.HEARTS.equals(s) -> "never";
+                          case Suit.CLUBS -> "clubs";
+                          default -> "other";
+                      };
+                  }
+
+                  String byLabel(Suit card) {
+                      return switch (card) {
+                          case Suit s when s == Suit.HEARTS -> "hearts";
+                          case HEARTS, SPADES -> "never for hearts";
+                          case CLUBS -> "clubs";
+                      };
+                  }
+              }
+              """
+          )
+        );
+    }
 }
