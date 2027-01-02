@@ -35,6 +35,8 @@ import org.openrewrite.java.tree.TypeUtils;
 import org.openrewrite.staticanalysis.groovy.GroovyFileChecker;
 import org.openrewrite.staticanalysis.kotlin.KotlinFileChecker;
 
+import java.util.concurrent.atomic.AtomicBoolean;
+
 import static java.util.Collections.singletonList;
 
 @EqualsAndHashCode(callSuper = false)
@@ -66,7 +68,7 @@ public class SwitchCaseEnumGuardToLabel extends Recipe {
                 JavaType type = label.getType();
                 if (type instanceof JavaType.Class && ((JavaType.Class) type).getKind() == JavaType.FullyQualified.Kind.Enum) {
                     Expression guardedEnum = getGuardedEnum(visitedCase, label);
-                    if (guardedEnum != null) {
+                    if (guardedEnum != null && !isAssigned(label.getVariableType(), case_)) {
                         JavaVisitor<ExecutionContext> toEnumValue = enumReferencesToEnumValue(label.getVariableType(), guardedEnum);
                         J modifiedBody = toEnumValue.visit(visitedCase.getBody(), ctx);
                         maybeRemoveImport(((JavaType.Class) type).getFullyQualifiedName());
@@ -117,6 +119,20 @@ public class SwitchCaseEnumGuardToLabel extends Recipe {
                     return equalTo;
                 }
                 return null;
+            }
+
+            private boolean isAssigned(JavaType.@Nullable Variable variable, J.Case case_) {
+                return new JavaIsoVisitor<AtomicBoolean>() {
+                    @Override
+                    public J.Assignment visitAssignment(J.Assignment assignment, AtomicBoolean assigned) {
+                        Expression target = assignment.getVariable().unwrap();
+                        if (variable != null && target instanceof J.Identifier &&
+                                TypeUtils.isOfType(variable, ((J.Identifier) target).getFieldType())) {
+                            assigned.set(true);
+                        }
+                        return super.visitAssignment(assignment, assigned);
+                    }
+                }.reduce(case_, new AtomicBoolean()).get();
             }
 
             private boolean isEnumConstant(@Nullable Expression expression) {

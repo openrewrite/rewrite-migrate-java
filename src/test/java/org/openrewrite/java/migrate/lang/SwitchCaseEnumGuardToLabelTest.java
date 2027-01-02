@@ -316,4 +316,28 @@ class SwitchCaseEnumGuardToLabelTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void variableAssignedInCase() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              class Test {
+                  enum Suit { CLUBS, HEARTS }
+
+                  String name(Object card) {
+                      return switch (card) {
+                          case Suit s when s == Suit.HEARTS -> {
+                              s = Suit.CLUBS;
+                              yield s.name();
+                          }
+                          default -> "";
+                      };
+                  }
+              }
+              """
+          )
+        );
+    }
 }
