@@ -72,6 +72,34 @@ class UseLombokSetterTest implements RewriteTest {
     }
 
     @Test
+    void annotateFieldInInitializerOfAnotherField() {
+        rewriteRun(// language=java
+          java(
+            """
+              class A {
+                  Object o = new Object() {
+                      int foo = 3;
+
+                      public void setFoo(int foo) {
+                          this.foo = foo;
+                      }
+                  };
+              }
+              """,
+            """
+              import lombok.Setter;
+
+              class A {
+                  Object o = new Object() {
+                      @Setter int foo = 3;
+                  };
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void replaceSetterWhenArgNameWithUnderscore() {
         rewriteRun(// language=java
           java(

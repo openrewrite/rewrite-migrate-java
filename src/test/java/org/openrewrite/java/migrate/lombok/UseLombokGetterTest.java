@@ -60,6 +60,34 @@ class UseLombokGetterTest implements RewriteTest {
     }
 
     @Test
+    void annotateFieldInInitializerOfAnotherField() {
+        rewriteRun(// language=java
+          java(
+            """
+              class A {
+                  Object o = new Object() {
+                      int foo = 3;
+
+                      public int getFoo() {
+                          return foo;
+                      }
+                  };
+              }
+              """,
+            """
+              import lombok.Getter;
+
+              class A {
+                  Object o = new Object() {
+                      @Getter int foo = 3;
+                  };
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void replaceGetterWithFieldAccess() {
         rewriteRun(// language=java
           java(

@@ -70,6 +70,7 @@ class FieldAnnotator extends JavaIsoVisitor<ExecutionContext> {
                 return multiVariable;
             }
         }
-        return multiVariable;
+        // The field can be in an anonymous or local class of the initializer
+        return super.visitVariableDeclarations(multiVariable, ctx);
     }
 }
