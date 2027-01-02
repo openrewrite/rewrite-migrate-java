@@ -15,20 +15,25 @@
  */
 package org.openrewrite.java.migrate.javax;
 
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import lombok.EqualsAndHashCode;
 import lombok.Value;
+import org.openrewrite.Cursor;
 import org.openrewrite.ExecutionContext;
 import org.openrewrite.Preconditions;
 import org.openrewrite.ScanningRecipe;
 import org.openrewrite.TreeVisitor;
+import org.openrewrite.java.AnnotationMatcher;
 import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.JavaParser;
 import org.openrewrite.java.JavaTemplate;
 import org.openrewrite.java.search.FindAnnotations;
 import org.openrewrite.java.search.UsesType;
+import org.openrewrite.java.service.AnnotationService;
 import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JavaSourceFile;
 import org.openrewrite.java.tree.JavaType;
@@ -44,6 +49,11 @@ public class AddTransientAnnotationToEntity extends ScanningRecipe<AddTransientA
                "a different default behavior and tries to persist these attributes to the database. To keep the OpenJPA " +
                "behavior of ignoring unannotated entity attributes, add the `javax.persistence.Transient` annotation to " +
                "these attributes in EclipseLink.";
+
+    private static final List<AnnotationMatcher> PERSISTENT_CLASS = Arrays.asList(
+            new AnnotationMatcher("@javax.persistence.Entity"),
+            new AnnotationMatcher("@javax.persistence.MappedSuperclass"),
+            new AnnotationMatcher("@javax.persistence.Embeddable"));
 
     static class EntityAccumulator {
         private final Set<JavaType> entityClasses = new HashSet<>();
@@ -97,6 +107,10 @@ public class AddTransientAnnotationToEntity extends ScanningRecipe<AddTransientA
         return Preconditions.check(usesEntity, new JavaIsoVisitor<ExecutionContext>() {
             @Override
             public J.VariableDeclarations visitVariableDeclarations(J.VariableDeclarations multiVariable, ExecutionContext ctx) {
+                // Exit if not an attribute of a persistent class
+                if (!isPersistentAttribute()) {
+                    return super.visitVariableDeclarations(multiVariable, ctx);
+                }
                 // Exit if attribute is not an Entity class
                 if (!acc.isEntity(multiVariable.getType())) {
                     return multiVariable;
@@ -114,6 +128,15 @@ public class AddTransientAnnotationToEntity extends ScanningRecipe<AddTransientA
                         .imports("javax.persistence.Transient")
                         .build()
                         .apply(getCursor(), multiVariable.getCoordinates().addAnnotation(Comparator.comparing(J.Annotation::getSimpleName)));
+            }
+
+            private boolean isPersistentAttribute() {
+                Cursor parent = getCursor().getParentTreeCursor();
+                if (!(parent.getValue() instanceof J.Block) || !(parent.getParentTreeCursor().getValue() instanceof J.ClassDeclaration)) {
+                    return false;
+                }
+                AnnotationService annotations = service(AnnotationService.class);
+                return PERSISTENT_CLASS.stream().anyMatch(matcher -> annotations.matches(parent.getParentTreeCursor(), matcher));
             }
         });
     }

@@ -17,6 +17,8 @@ package org.openrewrite.java.migrate.util;
 
 import lombok.EqualsAndHashCode;
 import lombok.Value;
+import org.jspecify.annotations.Nullable;
+import org.openrewrite.Cursor;
 import org.openrewrite.ExecutionContext;
 import org.openrewrite.Preconditions;
 import org.openrewrite.Recipe;
@@ -30,6 +32,7 @@ import org.openrewrite.java.search.UsesMethod;
 import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JavaType;
+import org.openrewrite.java.tree.MethodCall;
 import org.openrewrite.java.tree.TypeUtils;
 
 @EqualsAndHashCode(callSuper = false)
@@ -94,13 +97,54 @@ public class MigrateStringReaderToReaderOf extends Recipe {
     private static class TransformVisitor extends JavaVisitor<ExecutionContext> {
         @Override
         public J visitNewClass(J.NewClass newClass, ExecutionContext ctx) {
-            if (STRING_READER_CONSTRUCTOR.matches(newClass)) {
+            if (STRING_READER_CONSTRUCTOR.matches(newClass) && acceptsReader(getCursor())) {
                 return JavaTemplate.builder("Reader.of(#{any(java.lang.CharSequence)})")
                         .imports("java.io.Reader")
                         .build()
                         .apply(getCursor(), newClass.getCoordinates().replace(), optimizeCharSequenceToString(newClass.getArguments().get(0)));
             }
             return super.visitNewClass(newClass, ctx);
+        }
+
+        /**
+         * {@code Reader.of(..)} returns a {@code Reader}, which doesn't fit everywhere a {@code StringReader} does.
+         */
+        private boolean acceptsReader(Cursor cursor) {
+            Cursor parentCursor = cursor.getParentTreeCursor();
+            Object parent = parentCursor.getValue();
+            if (parent instanceof J.Parentheses || parent instanceof J.Ternary) {
+                return acceptsReader(parentCursor);
+            }
+            if (parent instanceof J.VariableDeclarations.NamedVariable) {
+                return isReader(((J.VariableDeclarations.NamedVariable) parent).getType());
+            }
+            if (parent instanceof J.Assignment) {
+                return isReader(((J.Assignment) parent).getVariable().getType());
+            }
+            if (parent instanceof J.TypeCast) {
+                return isReader(((J.TypeCast) parent).getType());
+            }
+            if (parent instanceof J.Return) {
+                Object owner = parentCursor.dropParentUntil(p -> p instanceof J.MethodDeclaration || p instanceof J.Lambda || p == Cursor.ROOT_VALUE).getValue();
+                return owner instanceof J.MethodDeclaration && ((J.MethodDeclaration) owner).getReturnTypeExpression() != null &&
+                        isReader(((J.MethodDeclaration) owner).getReturnTypeExpression().getType());
+            }
+            if (parent instanceof J.Yield || parent instanceof J.Case) {
+                Cursor owner = parentCursor.dropParentUntil(p -> p instanceof J.SwitchExpression || p instanceof J.Switch || p == Cursor.ROOT_VALUE);
+                return owner.getValue() instanceof J.SwitchExpression && acceptsReader(owner);
+            }
+            if (parent instanceof MethodCall) {
+                // With such a parameter, the same method is still called for an argument of type `Reader`
+                JavaType.Method method = ((MethodCall) parent).getMethodType();
+                int index = ((MethodCall) parent).getArguments().indexOf((Expression) cursor.getValue());
+                return method != null && index >= 0 && index < method.getParameterTypes().size() &&
+                        (isReader(method.getParameterTypes().get(index)) || TypeUtils.isObject(method.getParameterTypes().get(index)));
+            }
+            return false;
+        }
+
+        private boolean isReader(@Nullable JavaType type) {
+            return TypeUtils.isOfClassType(type, "java.io.Reader");
         }
 
         private Expression optimizeCharSequenceToString(Expression expr) {

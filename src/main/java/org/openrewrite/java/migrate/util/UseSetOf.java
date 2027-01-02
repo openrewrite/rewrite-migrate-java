@@ -34,6 +34,7 @@ import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.Statement;
 import org.openrewrite.java.tree.TypeUtils;
 
+import static java.util.Collections.nCopies;
 import static java.util.Collections.singletonList;
 
 public class UseSetOf extends Recipe {
@@ -88,37 +89,29 @@ public class UseSetOf extends Recipe {
                             }
                         }
 
-                        // Anonymous-class form (original UseSetOf logic, unchanged).
-                        J.Block body = n.getBody();
-                        if (NEW_HASH_SET.matches(n) && body != null && body.getStatements().size() == 1 &&
-                                isExactlyHashSet(n)) {
-                            Statement statement = body.getStatements().get(0);
-                            if (statement instanceof J.Block) {
-                                List<Expression> args = new ArrayList<>();
-                                StringJoiner setOf = new StringJoiner(", ", "Set.of(", ")");
-                                for (Statement stat : ((J.Block) statement).getStatements()) {
-                                    if (!(stat instanceof J.MethodInvocation) || !SET_ADD.matches((Expression) stat)) {
-                                        return n;
-                                    }
-                                    J.MethodInvocation add = (J.MethodInvocation) stat;
-                                    if (add.getArguments().size() != 1) {
-                                        return n;
-                                    }
-                                    args.add(add.getArguments().get(0));
-                                    setOf.add("#{any()}");
-                                }
-
-                                maybeRemoveImport("java.util.HashSet");
-                                maybeAddImport("java.util.Set");
-                                return JavaTemplate.builder(setOf.toString())
-                                        .contextSensitive()
-                                        .imports("java.util.Set")
-                                        .build()
-                                        .apply(updateCursor(n), n.getCoordinates().replace(), args.toArray());
-                            }
+                        // Anonymous-class form
+                        List<Expression> elements = isExactlyHashSet(n) && NEW_HASH_SET.matches(n) ?
+                                DoubleBraceInitialization.arguments(n, getCursor(), SET_ADD, 1) : null;
+                        if (elements != null && areDistinct(elements)) {
+                            maybeRemoveImport("java.util.HashSet");
+                            maybeAddImport("java.util.Set");
+                            return JavaTemplate.builder("Set.of(" + String.join(", ", nCopies(elements.size(), "#{any()}")) + ")")
+                                    .contextSensitive()
+                                    .imports("java.util.Set")
+                                    .build()
+                                    .apply(updateCursor(n), n.getCoordinates().replace(), elements.toArray());
                         }
 
                         return n;
+                    }
+
+                    private boolean areDistinct(List<Expression> elements) {
+                        for (int i = 1; i < elements.size(); i++) {
+                            if (DoubleBraceInitialization.containsEqual(elements.subList(0, i), elements.get(i))) {
+                                return false;
+                            }
+                        }
+                        return true;
                     }
 
                     /**
@@ -180,14 +173,17 @@ public class UseSetOf extends Recipe {
                             J.NewClass initializer = (J.NewClass) decl.getVariables().get(0).getInitializer();
 
                             List<J.MethodInvocation> adds = new ArrayList<>();
+                            List<Expression> elements = new ArrayList<>();
                             List<UUID> absorbedHere = new ArrayList<>();
                             int j = i + 1;
                             while (j < stmts.size()) {
                                 Statement next = stmts.get(j);
                                 Expression arg = matchAddCallOn(next, targetName);
-                                if (arg == null || expressionReferences(arg, targetName)) {
+                                if (arg == null || expressionReferences(arg, targetName) ||
+                                        DoubleBraceInitialization.containsEqual(elements, arg)) {
                                     break;
                                 }
+                                elements.add(arg);
                                 adds.add((J.MethodInvocation) next);
                                 absorbedHere.add(next.getId());
                                 j++;

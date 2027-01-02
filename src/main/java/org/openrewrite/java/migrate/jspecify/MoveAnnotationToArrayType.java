@@ -27,6 +27,7 @@ import org.openrewrite.java.search.UsesType;
 import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JavaType;
 import org.openrewrite.java.tree.Space;
+import org.openrewrite.java.tree.TypeTree;
 import org.openrewrite.java.tree.TypeUtils;
 
 import static java.util.Collections.singletonList;
@@ -58,6 +59,11 @@ public class MoveAnnotationToArrayType extends Recipe {
             public J.MethodDeclaration visitMethodDeclaration(J.MethodDeclaration method, ExecutionContext ctx) {
                 J.MethodDeclaration md = super.visitMethodDeclaration(method, ctx);
 
+                if (md.getReturnTypeExpression() instanceof J.AnnotatedType) {
+                    TypeTree moved = moveAfterModifier((J.AnnotatedType) md.getReturnTypeExpression());
+                    return moved == md.getReturnTypeExpression() ? md :
+                            autoFormat(md.withReturnTypeExpression(moved), moved, ctx, getCursor().getParentOrThrow());
+                }
                 if (!(md.getReturnTypeExpression() instanceof J.ArrayType)) {
                     return md;
                 }
@@ -90,6 +96,11 @@ public class MoveAnnotationToArrayType extends Recipe {
             public J.VariableDeclarations visitVariableDeclarations(J.VariableDeclarations multiVariable, ExecutionContext ctx) {
                 J.VariableDeclarations mv = super.visitVariableDeclarations(multiVariable, ctx);
 
+                if (mv.getTypeExpression() instanceof J.AnnotatedType) {
+                    TypeTree moved = moveAfterModifier((J.AnnotatedType) mv.getTypeExpression());
+                    return moved == mv.getTypeExpression() ? mv :
+                            autoFormat(mv.withTypeExpression(moved), moved, ctx, getCursor().getParentOrThrow());
+                }
                 if (!(mv.getTypeExpression() instanceof J.ArrayType)) {
                     return mv;
                 }
@@ -115,6 +126,32 @@ public class MoveAnnotationToArrayType extends Recipe {
                 }
                 mv = mv.withTypeExpression(arrayType);
                 return autoFormat(mv, arrayType, ctx, getCursor().getParentOrThrow());
+            }
+
+            /**
+             * An annotation that follows a modifier, as in {@code public @Nullable String[] bar()}, belongs to the type
+             * in the LST, and not to the leading annotations.
+             */
+            private TypeTree moveAfterModifier(J.AnnotatedType annotated) {
+                if (!(annotated.getTypeExpression() instanceof J.ArrayType)) {
+                    return annotated;
+                }
+                J.@Nullable Annotation[] match = {null};
+                List<J.Annotation> others = ListUtils.map(annotated.getAnnotations(), a -> {
+                    if (match[0] == null && matchesType(a)) {
+                        match[0] = a;
+                        return null;
+                    }
+                    return a;
+                });
+                if (match[0] == null) {
+                    return annotated;
+                }
+                J.ArrayType arrayType = ((J.ArrayType) annotated.getTypeExpression())
+                        .withAnnotations(singletonList(match[0].withPrefix(Space.SINGLE_SPACE)));
+                return others.isEmpty() ? arrayType.withPrefix(annotated.getPrefix()) :
+                        annotated.withAnnotations(ListUtils.mapFirst(others, a -> a.withPrefix(annotated.getAnnotations().get(0).getPrefix())))
+                                .withTypeExpression(arrayType);
             }
 
             private boolean matchesType(J.Annotation ann) {
