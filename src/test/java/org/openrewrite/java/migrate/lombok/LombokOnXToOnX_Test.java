@@ -185,6 +185,49 @@ class LombokOnXToOnX_Test implements RewriteTest {
         );
     }
 
+    @Test
+    void dropNameOfValue() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import lombok.Getter;
+              import lombok.RequiredArgsConstructor;
+              @RequiredArgsConstructor(onConstructor=@__(value = @Deprecated))
+              class Example {
+                  @Getter(onMethod=@__(value = {@Deprecated}))
+                  private final String field;
+              }
+              """,
+            """
+              import lombok.Getter;
+              import lombok.RequiredArgsConstructor;
+              @RequiredArgsConstructor(onConstructor_=@Deprecated)
+              class Example {
+                  @Getter(onMethod_={@Deprecated})
+                  private final String field;
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void doNotChangeWithoutAnnotations() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import lombok.Getter;
+              class Example {
+                  @Getter(onMethod=@__())
+                  private String field;
+              }
+              """
+          )
+        );
+    }
+
     @ExpectedToFail("Java parser does not round-trip `@With(onParam=@__({...}))`: the printed source drops the closing `}))` and repeats the field type")
     @Test
     void handleWithAnnotation() {

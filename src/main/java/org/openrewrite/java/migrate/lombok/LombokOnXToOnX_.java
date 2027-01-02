@@ -75,11 +75,15 @@ public class LombokOnXToOnX_ extends Recipe {
                                             J.Annotation onXAnnotation = (J.Annotation) assignment.getAssignment();
                                             if ("__".equals(onXAnnotation.getSimpleName()) &&
                                                     onXAnnotation.getArguments() != null &&
-                                                    !onXAnnotation.getArguments().isEmpty()) {
+                                                    !onXAnnotation.getArguments().isEmpty() &&
+                                                    !(onXAnnotation.getArguments().get(0) instanceof J.Empty)) {
                                                 // Change onMethod to onMethod_, onParam to onParam_, etc.
                                                 J.Identifier on_ = id.withSimpleName(name + "_");
-                                                // If there's exactly one argument, use it directly
+                                                // If there's exactly one argument, use it directly, without the name in `@__(value = ...)`
                                                 Expression newValue = onXAnnotation.getArguments().get(0);
+                                                if (newValue instanceof J.Assignment) {
+                                                    newValue = ((J.Assignment) newValue).getAssignment().withPrefix(newValue.getPrefix());
+                                                }
                                                 return assignment.withVariable(on_).withAssignment(newValue);
                                             }
                                         }
