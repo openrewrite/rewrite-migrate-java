@@ -131,6 +131,14 @@ public class ReplaceUnusedVariablesWithUnderscore extends Recipe {
                         }
                         return super.visitAssignment(assignment, atomicBoolean);
                     }
+
+                    @Override
+                    public J.AssignmentOperation visitAssignmentOperation(J.AssignmentOperation assignOp, AtomicBoolean atomicBoolean) {
+                        if (SemanticallyEqual.areEqual(identifier, assignOp.getVariable())) {
+                            atomicBoolean.set(true);
+                        }
+                        return super.visitAssignmentOperation(assignOp, atomicBoolean);
+                    }
                 }.reduce(context, new AtomicBoolean(false)).get();
             }
         });

@@ -574,6 +574,30 @@ class ReplaceUnusedVariablesWithUnderscoreTest implements RewriteTest {
         }
 
         @Test
+        void doNotReplaceCompoundAssignmentTarget() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import java.util.function.IntUnaryOperator;
+
+                  class Test {
+                      void test(int[] numbers) {
+                          for (int number : numbers) {
+                              number += 1;
+                          }
+                          IntUnaryOperator f = x -> {
+                              x <<= 2;
+                              return 7;
+                          };
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
         void doNotReplaceWhenSingleLambdaParamIsAssignmentTarget() {
             rewriteRun(
               //language=java
