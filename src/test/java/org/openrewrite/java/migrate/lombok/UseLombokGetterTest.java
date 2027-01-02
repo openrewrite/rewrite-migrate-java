@@ -765,6 +765,28 @@ class UseLombokGetterTest implements RewriteTest {
 
         @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/870")
         @Test
+        void noChangeWhenLombokDropsIsBeforeDigitOrUnderscore() {
+            rewriteRun(// language=java
+              java(
+                """
+                  class A {
+                      boolean is1;
+                      boolean is_valid;
+
+                      public boolean isIs1() {
+                          return is1;
+                      }
+
+                      public boolean isIs_valid() {
+                          return is_valid;
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
         void noChangeWhenInstanceMethodAccessesStaticField() {
             rewriteRun(// language=java
               java(

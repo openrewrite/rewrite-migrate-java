@@ -38,7 +38,8 @@ class LombokUtils {
     private static final AnnotationMatcher LOMBOK_NON_NULL = new AnnotationMatcher("@lombok.NonNull");
     private static final Set<String> NON_NULL = new HashSet<>(Arrays.asList("NonNull", "Nonnull", "NotNull"));
     private static final Set<String> NULLABLE = new HashSet<>(Arrays.asList("Nullable", "CheckForNull"));
-    private static final Pattern IS_PREFIX = Pattern.compile("is[A-Z]");
+    // Lombok drops the prefix of names such as isFoo, is1 and is_foo, but not of issue
+    private static final Pattern IS_PREFIX = Pattern.compile("is\\P{javaLowerCase}");
 
     static boolean isGetter(Cursor cursor) {
         if (!(cursor.getValue() instanceof J.MethodDeclaration)) {
