@@ -16,6 +16,8 @@
 package org.openrewrite.java.migrate.javax;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
 import org.openrewrite.java.JavaParser;
@@ -274,6 +276,112 @@ class AddJaxbRuntimeTest implements RewriteTest {
               }
               """,
             spec -> spec.path("dependencies.gradle")
+          )
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"com.sun.xml.bind:jaxb-impl:4.0.5", "org.glassfish.jaxb:jaxb-runtime:4.0.5", "com.sun.xml.bind:jaxb-impl:3.0.2"})
+    void keepJakartaRuntime(String runtime) {
+        String[] gav = runtime.split(":");
+        rewriteRun(
+          mavenProject("maven",
+            pomXml(
+              """
+                <project>
+                    <modelVersion>4.0.0</modelVersion>
+                    <groupId>com.example</groupId>
+                    <artifactId>maven</artifactId>
+                    <version>1.0.0</version>
+                    <dependencies>
+                        <dependency>
+                            <groupId>%s</groupId>
+                            <artifactId>%s</artifactId>
+                            <version>%s</version>
+                            <scope>runtime</scope>
+                        </dependency>
+                    </dependencies>
+                </project>
+                """.formatted(gav[0], gav[1], gav[2])
+            )
+          )
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"com.sun.xml.bind:jaxb-impl:4.0.5", "org.glassfish.jaxb:jaxb-runtime:4.0.5"})
+    void keepJakartaRuntimeOfGradle(String runtime) {
+        rewriteRun(
+          spec -> spec.beforeRecipe(withToolingApi()),
+          mavenProject("gradle",
+            buildGradle(
+              """
+                plugins {
+                    id 'java'
+                }
+                repositories {
+                    mavenCentral()
+                }
+                dependencies {
+                    runtimeOnly '%s'
+                }
+                """.formatted(runtime)
+            )
+          )
+        );
+    }
+
+    @Test
+    void keepJakartaRuntimeVersionedByParent() {
+        rewriteRun(
+          mavenProject("parent",
+            pomXml(
+              """
+                <project>
+                    <modelVersion>4.0.0</modelVersion>
+                    <groupId>com.example</groupId>
+                    <artifactId>parent</artifactId>
+                    <version>1.0.0</version>
+                    <packaging>pom</packaging>
+                    <modules>
+                        <module>child</module>
+                    </modules>
+                    <properties>
+                        <jaxb.version>4.0.5</jaxb.version>
+                    </properties>
+                    <dependencyManagement>
+                        <dependencies>
+                            <dependency>
+                                <groupId>com.sun.xml.bind</groupId>
+                                <artifactId>jaxb-impl</artifactId>
+                                <version>${jaxb.version}</version>
+                            </dependency>
+                        </dependencies>
+                    </dependencyManagement>
+                </project>
+                """
+            ),
+            mavenProject("child",
+              pomXml(
+                """
+                  <project>
+                      <modelVersion>4.0.0</modelVersion>
+                      <parent>
+                          <groupId>com.example</groupId>
+                          <artifactId>parent</artifactId>
+                          <version>1.0.0</version>
+                      </parent>
+                      <artifactId>child</artifactId>
+                      <dependencies>
+                          <dependency>
+                              <groupId>com.sun.xml.bind</groupId>
+                              <artifactId>jaxb-impl</artifactId>
+                          </dependency>
+                      </dependencies>
+                  </project>
+                  """
+              )
+            )
           )
         );
     }

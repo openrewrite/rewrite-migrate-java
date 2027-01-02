@@ -63,6 +63,9 @@ class AddSurefireFailsafeArgLineTest implements RewriteTest {
                     <groupId>com.mycompany.app</groupId>
                     <artifactId>my-app</artifactId>
                     <version>1</version>
+                    <properties>
+                        <argLine></argLine>
+                    </properties>
                     <build>
                         <plugins>
                             <plugin>
@@ -113,6 +116,9 @@ class AddSurefireFailsafeArgLineTest implements RewriteTest {
                     <groupId>com.mycompany.app</groupId>
                     <artifactId>my-app</artifactId>
                     <version>1</version>
+                    <properties>
+                        <argLine></argLine>
+                    </properties>
                     <build>
                         <plugins>
                             <plugin>
@@ -164,6 +170,9 @@ class AddSurefireFailsafeArgLineTest implements RewriteTest {
                     <groupId>com.mycompany.app</groupId>
                     <artifactId>my-app</artifactId>
                     <version>1</version>
+                    <properties>
+                        <argLine></argLine>
+                    </properties>
                     <build>
                         <plugins>
                             <plugin>
@@ -209,6 +218,9 @@ class AddSurefireFailsafeArgLineTest implements RewriteTest {
                   <groupId>com.example</groupId>
                   <artifactId>app</artifactId>
                   <version>1</version>
+                  <properties>
+                      <argLine></argLine>
+                  </properties>
                   <build>
                       <plugins>
                           <plugin>
@@ -265,6 +277,9 @@ class AddSurefireFailsafeArgLineTest implements RewriteTest {
                   <groupId>com.example</groupId>
                   <artifactId>app</artifactId>
                   <version>1</version>
+                  <properties>
+                      <argLine></argLine>
+                  </properties>
                   <build>
                       <pluginManagement>
                           <plugins>
@@ -332,6 +347,9 @@ class AddSurefireFailsafeArgLineTest implements RewriteTest {
                     <groupId>com.mycompany.app</groupId>
                     <artifactId>my-app</artifactId>
                     <version>1</version>
+                    <properties>
+                        <argLine></argLine>
+                    </properties>
                     <build>
                         <plugins>
                             <plugin>
@@ -346,6 +364,119 @@ class AddSurefireFailsafeArgLineTest implements RewriteTest {
                                 <groupId>org.jacoco</groupId>
                                 <artifactId>jacoco-maven-plugin</artifactId>
                                 <version>0.8.12</version>
+                            </plugin>
+                        </plugins>
+                    </build>
+                </project>
+                """
+            )
+          )
+        );
+    }
+
+    @Test
+    void keepsExistingArgLineProperty() {
+        rewriteRun(
+          spec -> spec.recipe(new AddSurefireFailsafeArgLine("-Xss2m")),
+          pomXml(
+            """
+              <project>
+                  <groupId>com.example</groupId>
+                  <artifactId>app</artifactId>
+                  <version>1</version>
+                  <properties>
+                      <argLine>-Xmx1g</argLine>
+                  </properties>
+                  <build>
+                      <plugins>
+                          <plugin>
+                              <artifactId>maven-surefire-plugin</artifactId>
+                              <configuration>
+                                  <argLine>-Da=b</argLine>
+                              </configuration>
+                          </plugin>
+                      </plugins>
+                  </build>
+              </project>
+              """,
+            """
+              <project>
+                  <groupId>com.example</groupId>
+                  <artifactId>app</artifactId>
+                  <version>1</version>
+                  <properties>
+                      <argLine>-Xmx1g</argLine>
+                  </properties>
+                  <build>
+                      <plugins>
+                          <plugin>
+                              <artifactId>maven-surefire-plugin</artifactId>
+                              <configuration>
+                                  <argLine>@{argLine} -Da=b -Xss2m</argLine>
+                              </configuration>
+                          </plugin>
+                      </plugins>
+                  </build>
+              </project>
+              """
+          )
+        );
+    }
+
+    @Test
+    void keepsInheritedArgLineProperty() {
+        rewriteRun(
+          spec -> spec.recipe(new AddSurefireFailsafeArgLine("-Xss2m")),
+          pomXml(
+            """
+              <project>
+                  <groupId>com.example</groupId>
+                  <artifactId>parent</artifactId>
+                  <version>1</version>
+                  <packaging>pom</packaging>
+                  <properties>
+                      <argLine>-Xmx1g</argLine>
+                  </properties>
+              </project>
+              """
+          ),
+          mavenProject("child",
+            pomXml(
+              """
+                <project>
+                    <parent>
+                        <groupId>com.example</groupId>
+                        <artifactId>parent</artifactId>
+                        <version>1</version>
+                    </parent>
+                    <artifactId>child</artifactId>
+                    <build>
+                        <plugins>
+                            <plugin>
+                                <artifactId>maven-surefire-plugin</artifactId>
+                                <configuration>
+                                    <argLine>-Da=b</argLine>
+                                </configuration>
+                            </plugin>
+                        </plugins>
+                    </build>
+                </project>
+                """,
+              """
+                <project>
+                    <parent>
+                        <groupId>com.example</groupId>
+                        <artifactId>parent</artifactId>
+                        <version>1</version>
+                    </parent>
+                    <artifactId>child</artifactId>
+                    <build>
+                        <plugins>
+                            <plugin>
+                                <artifactId>maven-surefire-plugin</artifactId>
+                                <configuration>
+                                    <argLine>@{argLine} -Da=b -Xss2m</argLine>
+                                </configuration>
                             </plugin>
                         </plugins>
                     </build>
@@ -382,6 +513,9 @@ class AddSurefireFailsafeArgLineTest implements RewriteTest {
                     <groupId>com.mycompany.app</groupId>
                     <artifactId>my-app</artifactId>
                     <version>1</version>
+                    <properties>
+                        <argLine></argLine>
+                    </properties>
                     <build>
                         <plugins>
                             <plugin>
@@ -432,6 +566,9 @@ class AddSurefireFailsafeArgLineTest implements RewriteTest {
                     <groupId>com.mycompany.app</groupId>
                     <artifactId>my-app</artifactId>
                     <version>1</version>
+                    <properties>
+                        <argLine></argLine>
+                    </properties>
                     <build>
                         <plugins>
                             <plugin>
@@ -487,6 +624,9 @@ class AddSurefireFailsafeArgLineTest implements RewriteTest {
                     <groupId>com.mycompany.app</groupId>
                     <artifactId>my-app</artifactId>
                     <version>1</version>
+                    <properties>
+                        <argLine></argLine>
+                    </properties>
                     <build>
                         <pluginManagement>
                             <plugins>
@@ -629,6 +769,9 @@ class AddSurefireFailsafeArgLineTest implements RewriteTest {
                     <groupId>com.mycompany.app</groupId>
                     <artifactId>my-app</artifactId>
                     <version>1</version>
+                    <properties>
+                        <argLine></argLine>
+                    </properties>
                     <build>
                         <plugins>
                             <plugin>

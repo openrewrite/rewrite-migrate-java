@@ -67,10 +67,8 @@ public class URLConstructorToURICreate extends Recipe {
                     private @Nullable String extractPath(Expression arg) {
                         if (arg instanceof J.Literal &&
                                 TypeUtils.isOfType(arg.getType(), JavaType.Primitive.String)) {
-                            // Check if value is not null
-                            String literalValueSource = ((J.Literal) arg).getValueSource();
-                            // Remove quotations from string
-                            return literalValueSource != null ? literalValueSource.substring(1, literalValueSource.length() - 1).trim() : null;
+                            // `URL` ignores spaces around the value, and `URI` rejects them
+                            return (String) ((J.Literal) arg).getValue();
                         }
                         if (arg instanceof J.Identifier &&
                                 TypeUtils.isOfType(arg.getType(), JavaType.Primitive.String)) {

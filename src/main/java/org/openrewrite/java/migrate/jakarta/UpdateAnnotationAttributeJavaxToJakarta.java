@@ -58,11 +58,12 @@ public class UpdateAnnotationAttributeJavaxToJakarta extends Recipe {
     }
 
     private J.Literal maybeReplaceLiteralValue(J.Literal arg) {
-        if (arg.getType() == JavaType.Primitive.String && arg.getValue() instanceof String) {
-            String oldValue = (String) arg.getValue();
-            if (oldValue.contains("javax.")) {
-                String newValue = oldValue.replace("javax.", "jakarta.");
-                return arg.withValue(newValue).withValueSource('"' + newValue + '"');
+        if (arg.getType() == JavaType.Primitive.String && arg.getValue() instanceof String && arg.getValueSource() != null) {
+            String oldSource = arg.getValueSource();
+            if (oldSource.contains("javax.")) {
+                // Change the source too, as the value has neither escapes nor the quotes of a text block
+                return arg.withValue(((String) arg.getValue()).replace("javax.", "jakarta."))
+                        .withValueSource(oldSource.replace("javax.", "jakarta."));
             }
         }
         return arg;

@@ -195,6 +195,43 @@ class MoveAnnotationToArrayTypeTest implements RewriteTest {
         );
     }
 
+    @Test
+    void annotationAfterModifier() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import javax.annotation.Nonnull;
+              import javax.annotation.Nullable;
+              import java.util.List;
+
+              class Foo {
+                  private @Nullable String[] field;
+                  final @Nonnull int[][] matrix = {};
+
+                  public static @Nullable List<String>[] bar(final @Nullable byte[] a) {
+                      return null;
+                  }
+              }
+              """,
+            """
+              import javax.annotation.Nonnull;
+              import javax.annotation.Nullable;
+              import java.util.List;
+
+              class Foo {
+                  private String @Nullable[] field;
+                  final int @Nonnull[][] matrix = {};
+
+                  public static List<String> @Nullable[] bar(final byte @Nullable[] a) {
+                      return null;
+                  }
+              }
+              """
+          )
+        );
+    }
+
     @Nested
     class NoChange {
 
@@ -227,6 +264,28 @@ class MoveAnnotationToArrayTypeTest implements RewriteTest {
 
                   class Foo {
                       public void baz(@Nullable String a) {
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noChangeAfterModifier() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import javax.annotation.Nullable;
+
+                  class Foo {
+                      public @Nullable String bar() {
+                          return null;
+                      }
+
+                      public @org.jspecify.annotations.Nullable String[] elements() {
+                          return null;
                       }
                   }
                   """

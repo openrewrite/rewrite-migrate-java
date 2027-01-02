@@ -25,6 +25,7 @@ import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.JavaTemplate;
 import org.openrewrite.java.MethodMatcher;
 import org.openrewrite.java.search.UsesMethod;
+import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
 
 import static java.util.Collections.singleton;
@@ -49,9 +50,18 @@ public class MigrateDriverManagerSetLogStream extends Recipe {
                 J.MethodInvocation m = super.visitMethodInvocation(method, ctx);
                 if (METHOD_MATCHER.matches(m)) {
                     m = m.withName(m.getName().withSimpleName("setLogWriter"));
+                    if (J.Literal.isLiteralValue(withoutCasts(m.getArguments().get(0)), null)) {
+                        // Turns logging off, while `new PrintWriter(null)` is ambiguous
+                        return JavaTemplate.apply("null", updateCursor(m), m.getCoordinates().replaceArguments());
+                    }
                     m = JavaTemplate.apply( "new java.io.PrintWriter(#{any(java.io.PrintStream)})", updateCursor( m ), m.getCoordinates().replaceArguments(), m.getArguments().get( 0 ) );
                 }
                 return m;
+            }
+
+            private Expression withoutCasts(Expression expression) {
+                Expression unwrapped = expression.unwrap();
+                return unwrapped instanceof J.TypeCast ? withoutCasts(((J.TypeCast) unwrapped).getExpression()) : unwrapped;
             }
         });
     }

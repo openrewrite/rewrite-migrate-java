@@ -17,6 +17,8 @@ package org.openrewrite.java.migrate.lang;
 
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.Issue;
 import org.openrewrite.test.RecipeSpec;
@@ -626,6 +628,56 @@ class NullCheckAsSwitchCaseTest implements RewriteTest {
         );
     }
 
+    @Test
+    void mergeWhenNullBlockContinuesLoop() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import java.util.List;
+
+              class Test {
+                  void score(List<String> objs) {
+                      for (String obj : objs) {
+                          if (obj == null) {
+                              System.out.println("none");
+                              continue;
+                          }
+                          switch (obj) {
+                              case "A":
+                                  System.out.println("Very good");
+                                  break;
+                              default:
+                                  System.out.println("unknown");
+                          }
+                      }
+                  }
+              }
+              """,
+            """
+              import java.util.List;
+
+              class Test {
+                  void score(List<String> objs) {
+                      for (String obj : objs) {
+                          switch (obj) {
+                              case null:
+                                  System.out.println("none");
+                                  continue;
+                              case "A":
+                                  System.out.println("Very good");
+                                  break;
+                              default:
+                                  System.out.println("unknown");
+                          }
+                      }
+                  }
+              }
+              """
+          )
+        );
+    }
+
     @Nested
     class Throws {
         @Test
@@ -712,6 +764,85 @@ class NullCheckAsSwitchCaseTest implements RewriteTest {
 
     @Nested
     class NoChange {
+
+        @Test
+        void doNotMergeWhenSwitchDeclaresSameVariable() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  class Test {
+                      static int score(String obj) {
+                          int total = 0;
+                          if (obj == null) {
+                              int points = 1;
+                              total += points;
+                          }
+                          switch (obj) {
+                              case "A":
+                                  int points = 2;
+                                  total += points;
+                                  break;
+                              default:
+                                  total = 3;
+                          }
+                          return total;
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {
+          "{ break; }",
+          "{ System.out.println(\"none\"); break; }",
+          "{ if (objs.size() > 1) { break; } }"
+        })
+        void doNotMergeWhenNullBlockBreaksOutOfLoop(String whenNull) {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import java.util.List;
+
+                  class Test {
+                      void score(List<String> objs) {
+                          for (String obj : objs) {
+                              if (obj == null) %s
+                              switch (obj) {
+                                  case "A" -> System.out.println("Very good");
+                                  default -> System.out.println("unknown");
+                              }
+                              System.out.println("next");
+                          }
+                      }
+                  }
+                  """.formatted(whenNull)
+              )
+            );
+        }
+
+        @Test
+        void doNotMergeEmptyStatement() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  class Test {
+                      void score(String obj) {
+                          if (obj == null) ;
+                          switch (obj) {
+                              case "A" -> System.out.println("Very good");
+                              default -> System.out.println("unknown");
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
 
         @Test
         void doNotMergeWhenNullBlockReturnsSomething() {

@@ -20,6 +20,7 @@ import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 import lombok.EqualsAndHashCode;
 import lombok.Value;
+import org.jspecify.annotations.Nullable;
 import org.openrewrite.*;
 import org.openrewrite.gradle.AddDependencyVisitor;
 import org.openrewrite.gradle.ChangeDependency;
@@ -114,6 +115,9 @@ public class AddJaxbRuntime extends ScanningRecipe<AddJaxbRuntime.Accumulator> {
                 if (!acc.usesJaxb.get() && sourceFile instanceof J && usesJaxb.visit(tree, ctx) != tree) {
                     acc.usesJaxb.set(true);
                 }
+                if (hasJakartaRuntime(sourceFile)) {
+                    return tree;
+                }
                 for (TreeVisitor<?, ExecutionContext> scanner : delegateScanners) {
                     if (scanner.isAcceptable(sourceFile, ctx)) {
                         scanner.visit(tree, ctx);
@@ -190,7 +194,7 @@ public class AddJaxbRuntime extends ScanningRecipe<AddJaxbRuntime.Accumulator> {
             @Override
             public Tree preVisit(Tree tree, ExecutionContext ctx) {
                 stopAfterPreVisit();
-                if (!(tree instanceof SourceFile)) {
+                if (!(tree instanceof SourceFile) || hasJakartaRuntime((SourceFile) tree)) {
                     return tree;
                 }
                 // Normalize any existing runtime to the one selected, upgraded to the most current 2.3.x version.
@@ -213,6 +217,31 @@ public class AddJaxbRuntime extends ScanningRecipe<AddJaxbRuntime.Accumulator> {
                 return t;
             }
         };
+    }
+
+    /**
+     * Whether the build file depends on or manages a JAXB runtime from version 3 on. Those implement the
+     * `jakarta.xml.bind` API, so the `javax` runtime that this recipe selects can't take their place.
+     */
+    private static boolean hasJakartaRuntime(SourceFile sourceFile) {
+        Optional<MavenResolutionResult> maven = sourceFile.getMarkers().findFirst(MavenResolutionResult.class);
+        if (maven.isPresent()) {
+            return maven.get().getDependencies().values().stream().flatMap(List::stream)
+                           .anyMatch(d -> isJakartaRuntime(d.getGroupId(), d.getArtifactId(), d.getVersion())) ||
+                   maven.get().getPom().getDependencyManagement().stream()
+                           .anyMatch(d -> isJakartaRuntime(d.getGroupId(), d.getArtifactId(), d.getVersion()));
+        }
+        return sourceFile.getMarkers().findFirst(GradleProject.class)
+                .filter(project -> project.getConfigurations().stream()
+                        .flatMap(configuration -> configuration.getResolved().stream())
+                        .anyMatch(d -> isJakartaRuntime(d.getGroupId(), d.getArtifactId(), d.getVersion())))
+                .isPresent();
+    }
+
+    private static boolean isJakartaRuntime(String groupId, String artifactId, @Nullable String version) {
+        return (SUN_JAXB_RUNTIME_GROUP.equals(groupId) && SUN_JAXB_RUNTIME_ARTIFACT.equals(artifactId) ||
+                GLASSFISH_JAXB_RUNTIME_GROUP.equals(groupId) && GLASSFISH_JAXB_RUNTIME_ARTIFACT.equals(artifactId)) &&
+               version != null && version.matches("([3-9]|[1-9]\\d+)\\..*");
     }
 
     private String runtimeGroupId() {

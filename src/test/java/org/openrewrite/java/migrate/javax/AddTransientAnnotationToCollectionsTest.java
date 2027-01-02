@@ -300,4 +300,36 @@ class AddTransientAnnotationToCollectionsTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void ignoreParametersAndLocalVariables() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import java.util.ArrayList;
+              import java.util.List;
+              import java.util.function.Consumer;
+
+              import javax.persistence.Entity;
+              import javax.persistence.Id;
+
+              @Entity
+              public class EntityWithMethods {
+                  @Id
+                  private int id;
+
+                  void print(List<List<String>> all) {
+                      List<List<String>> copy = new ArrayList<>(all);
+                      for (List<String> list : copy) {
+                          System.out.println(list);
+                      }
+                      Consumer<List<String>> printer = list -> System.out.println(list);
+                      copy.forEach(printer);
+                  }
+              }
+              """
+          )
+        );
+    }
 }

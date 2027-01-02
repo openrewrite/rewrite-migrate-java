@@ -25,7 +25,9 @@ import org.openrewrite.java.JavaVisitor;
 import org.openrewrite.java.MethodMatcher;
 import org.openrewrite.java.search.UsesJavaVersion;
 import org.openrewrite.java.search.UsesMethod;
+import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
+import org.openrewrite.java.tree.JavaType;
 import org.openrewrite.staticanalysis.groovy.GroovyFileChecker;
 import org.openrewrite.staticanalysis.kotlin.KotlinFileChecker;
 
@@ -51,15 +53,24 @@ public class MigrateCollectionsSingletonSet extends Recipe {
             public J visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
                 J.MethodInvocation m = (J.MethodInvocation) super.visitMethodInvocation(method, ctx);
                 if (SINGLETON_SET.matches(m) &&
-                        !J.Literal.isLiteralValue(m.getArguments().get(0), null)) {
+                        !J.Literal.isLiteralValue(m.getArguments().get(0), null) && !isObjectArray(m.getArguments().get(0))) {
                     maybeRemoveImport("java.util.Collections");
                     maybeAddImport("java.util.Set");
-                    return JavaTemplate.builder("Set.of(#{any()})")
+                    J.MethodInvocation setOf = JavaTemplate.builder("Set.of(#{any()})")
                             .imports("java.util.Set")
                             .build()
                             .apply(updateCursor(m), m.getCoordinates().replace(), m.getArguments().get(0));
+                    return setOf.getPadding().withTypeParameters(m.getPadding().getTypeParameters());
                 }
                 return m;
+            }
+
+            /**
+             * `Set.of(array)` would hold the elements of the array.
+             */
+            private boolean isObjectArray(Expression element) {
+                return element.getType() instanceof JavaType.Array &&
+                        !(((JavaType.Array) element.getType()).getElemType() instanceof JavaType.Primitive);
             }
         });
     }
