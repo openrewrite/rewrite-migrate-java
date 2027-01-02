@@ -29,8 +29,11 @@ import org.openrewrite.json.JsonIsoVisitor;
 import org.openrewrite.json.tree.Json;
 import org.openrewrite.json.tree.JsonRightPadded;
 import org.openrewrite.json.tree.JsonValue;
+import org.openrewrite.json.tree.Space;
 import org.openrewrite.marker.Markers;
 import org.openrewrite.marker.SearchResult;
+
+import static java.util.Collections.singletonList;
 
 @Value
 @EqualsAndHashCode(callSuper = false)
@@ -40,8 +43,8 @@ public class MigrateGraalVMResourceConfig extends Recipe {
 
     String description = "Migrates GraalVM `native-image` `resource-config.json` files from the legacy regex pattern format " +
             "(JDK 21 and earlier) to the new glob pattern format (JDK 23+). " +
-            "Converts `pattern` entries to `glob` entries and restructures the format. " +
-            "Note: `excludes` are no longer supported in the new format and will be removed.";
+            "Moves the patterns that a glob can express to the `globs` list. " +
+            "Other patterns and `excludes` stay in `resources`, which GraalVM still reads.";
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
@@ -69,9 +72,11 @@ public class MigrateGraalVMResourceConfig extends Recipe {
                 return doc;
             }
 
-            // Check if already in new format (resources is an array)
+            // `resources` is a list in `reachability-metadata.json`, but GraalVM reads globs in this file only from `globs`
             if (resourcesMember.getValue() instanceof Json.Array) {
-                return doc;
+                return findMember(root, "globs") == null && holdsOnlyGlobs((Json.Array) resourcesMember.getValue()) ?
+                        doc.withValue(replaceMember(root, resourcesMember, singletonList(withKey(resourcesMember, "resources", "globs")))) :
+                        doc;
             }
 
             // Check if in old format (resources is an object with includes/excludes)
@@ -81,58 +86,98 @@ public class MigrateGraalVMResourceConfig extends Recipe {
 
             Json.JsonObject resourcesObj = (Json.JsonObject) resourcesMember.getValue();
             Json.Member includesMember = findMember(resourcesObj, "includes");
-            Json.Member excludesMember = findMember(resourcesObj, "excludes");
-
-            // If there's no includes or excludes, this might not be the old format
-            if (includesMember == null && excludesMember == null) {
+            if (includesMember == null || !(includesMember.getValue() instanceof Json.Array) || findMember(root, "globs") != null) {
                 return doc;
             }
+            Json.Array includesArray = (Json.Array) includesMember.getValue();
 
-            // Note: excludes are no longer supported in the new format and will be silently dropped
-
-            List<JsonRightPadded<JsonValue>> newResourceEntries = new ArrayList<>();
+            List<JsonValue> globs = new ArrayList<>();
+            List<JsonValue> remaining = new ArrayList<>();
             boolean hasUnconvertiblePatterns = false;
-
-            if (includesMember != null && includesMember.getValue() instanceof Json.Array) {
-                Json.Array includesArray = (Json.Array) includesMember.getValue();
-                for (JsonRightPadded<JsonValue> paddedEntry : includesArray.getPadding().getValues()) {
-                    JsonValue entry = paddedEntry.getElement();
-                    if (entry instanceof Json.JsonObject) {
-                        Json.JsonObject entryObj = (Json.JsonObject) entry;
-                        ConvertedEntry converted = convertPatternEntry(entryObj);
-                        if (converted != null) {
-                            newResourceEntries.add(paddedEntry.withElement(converted.entry));
-                            if (converted.hasWarning) {
-                                hasUnconvertiblePatterns = true;
-                            }
-                        }
-                    }
+            for (JsonValue entry : includesArray.getValues()) {
+                ConvertedEntry converted = entry instanceof Json.JsonObject ? convertPatternEntry((Json.JsonObject) entry) : null;
+                if (converted == null) {
+                    remaining.add(entry);
+                } else if (converted.hasWarning) {
+                    remaining.add(converted.entry);
+                    hasUnconvertiblePatterns = true;
+                } else {
+                    globs.add(converted.entry);
                 }
             }
 
-            Json.Array newResourcesArray = new Json.Array(
-                    Tree.randomId(),
-                    resourcesObj.getPrefix(),
-                    Markers.EMPTY,
-                    newResourceEntries
-            );
-
-            Json.Member newResourcesMember = resourcesMember.withValue(newResourcesArray);
-
-            Json.JsonObject newRoot = root.getPadding().withMembers(
-                    ListUtils.map(root.getPadding().getMembers(), paddedMember ->
-                            paddedMember.getElement() == resourcesMember ?
-                                    paddedMember.withElement(newResourcesMember) :
-                                    paddedMember
-                    )
-            );
-            doc = doc.withValue(newRoot);
+            List<Json> newMembers = new ArrayList<>();
+            if (!globs.isEmpty()) {
+                Json.Array globsArray = withValues(includesArray, globs).withId(Tree.randomId()).withPrefix(resourcesObj.getPrefix());
+                newMembers.add(withKey(resourcesMember, "resources", "globs").withId(Tree.randomId()).withValue(globsArray));
+            }
+            // GraalVM still reads patterns from `resources`, and its `excludes` also apply to globs
+            if (globs.isEmpty() || !remaining.isEmpty() || findMember(resourcesObj, "excludes") != null) {
+                Json.Member newIncludes = includesMember.withValue(withValues(includesArray, remaining));
+                newMembers.add(resourcesMember.withValue(replaceMember(resourcesObj, includesMember, singletonList(newIncludes))));
+            }
+            if (globs.isEmpty() && !hasUnconvertiblePatterns) {
+                return doc;
+            }
+            doc = doc.withValue(replaceMember(root, resourcesMember, newMembers));
 
             if (hasUnconvertiblePatterns) {
                 doc = SearchResult.found(doc, "Some patterns below could not be converted to globs. Rewrite the marked ones by hand.");
             }
 
             return doc;
+        }
+
+        private static boolean holdsOnlyGlobs(Json.Array entries) {
+            return entries.getValues().stream().allMatch(entry -> entry instanceof Json.JsonObject &&
+                    findMember((Json.JsonObject) entry, "glob") != null && findMember((Json.JsonObject) entry, "pattern") == null);
+        }
+
+        private static Json.JsonObject replaceMember(Json.JsonObject object, Json.Member member, List<Json> replacements) {
+            return object.getPadding().withMembers(ListUtils.flatMap(object.getPadding().getMembers(), padded -> {
+                if (padded.getElement() != member) {
+                    return padded;
+                }
+                if (replacements.size() == 1) {
+                    return padded.withElement(replacements.get(0));
+                }
+                List<JsonRightPadded<Json>> newMembers = new ArrayList<>();
+                for (int i = 0; i < replacements.size(); i++) {
+                    newMembers.add(padded.withElement(replacements.get(i))
+                            .withAfter(i == replacements.size() - 1 ? padded.getAfter() : Space.EMPTY));
+                }
+                return newMembers;
+            }));
+        }
+
+        /**
+         * The space before the closing bracket belongs to the last value, so it has to move to the new last one.
+         */
+        private static Json.Array withValues(Json.Array array, List<JsonValue> values) {
+            List<JsonRightPadded<JsonValue>> oldValues = array.getPadding().getValues();
+            if (values.isEmpty()) {
+                return array.getPadding().withValues(singletonList(new JsonRightPadded<>(
+                        new Json.Empty(Tree.randomId(), Space.EMPTY, Markers.EMPTY), Space.EMPTY, Markers.EMPTY)));
+            }
+            if (values.size() == oldValues.size()) {
+                return array.getPadding().withValues(ListUtils.map(oldValues, (i, padded) -> padded.withElement(values.get(i))));
+            }
+            List<JsonRightPadded<JsonValue>> newValues = new ArrayList<>();
+            for (int i = 0; i < values.size(); i++) {
+                newValues.add(new JsonRightPadded<>(values.get(i),
+                        i == values.size() - 1 ? oldValues.get(oldValues.size() - 1).getAfter() : Space.EMPTY, Markers.EMPTY));
+            }
+            return array.getPadding().withValues(newValues);
+        }
+
+        private static Json.Member withKey(Json.Member member, String oldName, String newName) {
+            if (member.getKey() instanceof Json.Literal) {
+                Json.Literal key = (Json.Literal) member.getKey();
+                return member.getPadding().withKey(member.getPadding().getKey()
+                        .withElement(key.withSource(key.getSource().replace(oldName, newName)).withValue(newName)));
+            }
+            Json.Identifier key = (Json.Identifier) member.getKey();
+            return member.getPadding().withKey(member.getPadding().getKey().withElement(key.withName(newName)));
         }
 
         @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
