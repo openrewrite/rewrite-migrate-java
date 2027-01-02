@@ -223,6 +223,37 @@ class LombokAnnotationRecipeTest implements RewriteTest {
         );
     }
 
+    @Test
+    void keepGetterWithAnnotationThatLombokCopiesFromTheField() {
+        rewriteRun(
+          config("lombok.config", "lombok.copyableAnnotations += javax.annotation.processing.Generated"),
+          java(
+            """
+              import javax.annotation.processing.Generated;
+
+              class A {
+                  @Generated("field")
+                  int foo = 9;
+                  @Generated("getter")
+                  int getFoo() { return foo; }
+              }
+              """
+          )
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+      "lombok.copyableAnnotations += javax.annotation.processing.Generated",
+      "lombok.copyableAnnotations += java.lang.Override\nlombok.copyableAnnotations -= java.lang.Override"
+    })
+    void replaceGetterWhereLombokCopiesNoAnnotationOfTheFile(String setting) {
+        rewriteRun(
+          config("lombok.config", setting),
+          replaced()
+        );
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"lombok.accessors.chain = true", "lombok.accessors.fluent = true", "lombok.setter.flagUsage = error"})
     void keepSetterThatLombokGeneratesDifferently(String setting) {
