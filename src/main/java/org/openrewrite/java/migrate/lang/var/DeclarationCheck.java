@@ -48,7 +48,7 @@ final class DeclarationCheck {
      */
     public static boolean isVarApplicable(Cursor cursor, J.VariableDeclarations vd) {
         if (isField(vd, cursor) || isMethodParameter(vd, cursor) || !isSingleVariableDefinition(vd) ||
-                initializedByTernary(vd) || initializedByFunctionalExpression(vd) || hasDimensionsAfterName(vd)) {
+                initializedByTernary(vd) || initializedByFunctionalExpression(vd) || initializedByItself(vd) || hasDimensionsAfterName(vd)) {
             return false;
         }
 
@@ -188,6 +188,28 @@ final class DeclarationCheck {
         }
         initializer = initializer.unwrap();
         return initializer instanceof J.Lambda || initializer instanceof J.MemberReference;
+    }
+
+    /**
+     * JLS 14.4.1 doesn't allow the initializer of a {@code var} to refer to the variable, as in {@code int i = (i = 5) + 1}.
+     */
+    private static boolean initializedByItself(J.VariableDeclarations vd) {
+        J.VariableDeclarations.NamedVariable variable = vd.getVariables().get(0);
+        JavaType.Variable type = variable.getVariableType();
+        if (type == null || variable.getInitializer() == null) {
+            return false;
+        }
+        return new JavaIsoVisitor<AtomicBoolean>() {
+            @Override
+            public J.Identifier visitIdentifier(J.Identifier identifier, AtomicBoolean found) {
+                JavaType.Variable fieldType = identifier.getFieldType();
+                if (fieldType != null && variable.getSimpleName().equals(identifier.getSimpleName()) &&
+                        (fieldType == type || fieldType.equals(type))) {
+                    found.set(true);
+                }
+                return identifier;
+            }
+        }.reduce(variable.getInitializer(), new AtomicBoolean()).get();
     }
 
     /**

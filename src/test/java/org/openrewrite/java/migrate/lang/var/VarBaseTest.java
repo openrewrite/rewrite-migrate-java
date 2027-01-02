@@ -42,6 +42,25 @@ abstract class VarBaseTest implements RewriteTest {
         }
 
         @Test
+        void initializerUsesVariable() {
+            //language=java
+            rewriteRun(
+              version(
+                java(
+                  """
+                    class A {
+                      void m() {
+                        int i = (i = 5) + 1;
+                        String s = "a" + (s = "b");
+                        Object o = new StringBuilder().append(o = "c");
+                      }
+                    }
+                    """
+                ), 17)
+            );
+        }
+
+        @Test
         void fieldsInInnerClass() {
             //language=java
             rewriteRun(
