@@ -16,12 +16,19 @@
 package org.openrewrite.java.migrate;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.openrewrite.DocumentExample;
+import org.openrewrite.java.JavaParser;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.openrewrite.gradle.Assertions.buildGradle;
+import static org.openrewrite.gradle.toolingapi.Assertions.withToolingApi;
+import static org.openrewrite.java.Assertions.java;
 import static org.openrewrite.java.Assertions.mavenProject;
+import static org.openrewrite.java.Assertions.srcMainJava;
 import static org.openrewrite.maven.Assertions.pomXml;
 
 class EnableLombokAnnotationProcessorTest implements RewriteTest {
@@ -149,6 +156,38 @@ class EnableLombokAnnotationProcessorTest implements RewriteTest {
                     </dependencies>
                 </project>
                 """
+            )
+          )
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"lombok.Getter", "lombok.extern.java.Log"})
+    void gradle(String annotation) {
+        rewriteRun(
+          spec -> spec.beforeRecipe(withToolingApi())
+            .parser(JavaParser.fromJavaVersion().classpath("lombok")),
+          mavenProject("project",
+            srcMainJava(
+              java("@%s class A { }".formatted(annotation))
+            ),
+            buildGradle(
+              """
+                plugins {
+                    id 'java'
+                }
+
+                repositories {
+                    mavenCentral()
+                }
+
+                dependencies {
+                    compileOnly 'org.projectlombok:lombok:1.18.42'
+                }
+                """,
+              spec -> spec.after(actual -> assertThat(actual)
+                .containsPattern("annotationProcessor ['\"]org.projectlombok:lombok:1\\.18\\.[4-9][0-9]['\"]")
+                .actual())
             )
           )
         );
