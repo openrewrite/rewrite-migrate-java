@@ -316,4 +316,75 @@ class SwitchCaseEnumGuardToLabelTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void genericSelector() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import java.util.List;
+
+              class Test {
+                  enum Suit { CLUBS, HEARTS }
+
+                  <T> void typeVariable(T card) {
+                      switch (card) {
+                          case Suit s when s == Suit.HEARTS -> System.out.println("hearts");
+                          default -> System.out.println("other");
+                      }
+                  }
+
+                  String wildcard(Comparable<?> card) {
+                      return switch (card) {
+                          case Suit s when s == Suit.HEARTS -> "hearts";
+                          default -> "other";
+                      };
+                  }
+
+                  String element(List<?> cards) {
+                      return switch (cards.get(0)) {
+                          case Suit s when s == Suit.HEARTS -> "hearts";
+                          default -> "other";
+                      };
+                  }
+
+                  String element2(List<? extends Comparable<Suit>> cards) {
+                      return switch (cards.get(0)) {
+                          case Suit s when s == Suit.HEARTS -> "hearts";
+                          default -> "other";
+                      };
+                  }
+              }
+              """
+          ),
+          //language=java
+          java(
+            """
+              class NoWildcard {
+                  enum Suit { CLUBS, HEARTS }
+
+                  String m(Comparable<Suit> card) {
+                      return switch (card) {
+                          case Suit s when s == Suit.HEARTS -> "hearts";
+                          default -> "other";
+                      };
+                  }
+              }
+              """,
+            """
+              class NoWildcard {
+                  enum Suit { CLUBS, HEARTS }
+
+                  String m(Comparable<Suit> card) {
+                      return switch (card) {
+                          case Suit.HEARTS -> "hearts";
+                          default -> "other";
+                      };
+                  }
+              }
+              """
+          )
+        );
+    }
 }

@@ -66,7 +66,7 @@ public class SwitchCaseEnumGuardToLabel extends Recipe {
                 JavaType type = label.getType();
                 if (type instanceof JavaType.Class && ((JavaType.Class) type).getKind() == JavaType.FullyQualified.Kind.Enum) {
                     Expression guardedEnum = getGuardedEnum(visitedCase, label);
-                    if (guardedEnum != null) {
+                    if (guardedEnum != null && !hasGenericSelector()) {
                         JavaVisitor<ExecutionContext> toEnumValue = enumReferencesToEnumValue(label.getVariableType(), guardedEnum);
                         J modifiedBody = toEnumValue.visit(visitedCase.getBody(), ctx);
                         maybeRemoveImport(((JavaType.Class) type).getFullyQualifiedName());
@@ -117,6 +117,18 @@ public class SwitchCaseEnumGuardToLabel extends Recipe {
                     return equalTo;
                 }
                 return null;
+            }
+
+            /**
+             * The compiler takes an enum constant as a label only if it can be assigned to the selector's type,
+             * so not for a {@code T} or a {@code Comparable<?>}.
+             */
+            private boolean hasGenericSelector() {
+                J switch_ = getCursor().getParentTreeCursor().getParentTreeCursor().getValue();
+                JavaType type = switch_ instanceof J.Switch ? ((J.Switch) switch_).getSelector().getTree().getType() :
+                        ((J.SwitchExpression) switch_).getSelector().getTree().getType();
+                return type instanceof JavaType.GenericTypeVariable || type instanceof JavaType.Parameterized &&
+                        ((JavaType.Parameterized) type).getTypeParameters().stream().anyMatch(JavaType.GenericTypeVariable.class::isInstance);
             }
 
             private boolean isEnumConstant(@Nullable Expression expression) {
