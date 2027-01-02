@@ -18,6 +18,7 @@ package org.openrewrite.java.migrate.util;
 import java.util.List;
 import java.util.StringJoiner;
 import lombok.Getter;
+import org.jspecify.annotations.Nullable;
 import org.openrewrite.ExecutionContext;
 import org.openrewrite.Preconditions;
 import org.openrewrite.Recipe;
@@ -25,10 +26,14 @@ import org.openrewrite.TreeVisitor;
 import org.openrewrite.java.JavaTemplate;
 import org.openrewrite.java.JavaVisitor;
 import org.openrewrite.java.MethodMatcher;
+import org.openrewrite.java.search.SemanticallyEqual;
 import org.openrewrite.java.search.UsesJavaVersion;
 import org.openrewrite.java.search.UsesMethod;
 import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
+import org.openrewrite.java.tree.JContainer;
+import org.openrewrite.java.tree.JavaType;
+import org.openrewrite.java.tree.TypeUtils;
 import org.openrewrite.staticanalysis.groovy.GroovyFileChecker;
 import org.openrewrite.staticanalysis.kotlin.KotlinFileChecker;
 
@@ -56,23 +61,54 @@ public class MigrateCollectionsUnmodifiableSet extends Recipe {
                     if (m.getArguments().get(0) instanceof J.NewClass) {
                         J.NewClass newSet = (J.NewClass) m.getArguments().get(0);
                         if (newSet.getArguments().get(0) instanceof J.MethodInvocation) {
-                            if (ARRAYS_AS_LIST.matches(newSet.getArguments().get(0))) {
+                            if (ARRAYS_AS_LIST.matches(newSet.getArguments().get(0)) &&
+                                newSet.getBody() == null && TypeUtils.isOfClassType(newSet.getType(), "java.util.HashSet") &&
+                                canHold(((J.MethodInvocation) newSet.getArguments().get(0)).getArguments())) {
                                 maybeRemoveImport("java.util.Collections");
                                 maybeRemoveImport("java.util.Arrays");
                                 maybeAddImport("java.util.Set");
                                 StringJoiner setOf = new StringJoiner(", ", "Set.of(", ")");
-                                List<Expression> args = ((J.MethodInvocation) newSet.getArguments().get(0)).getArguments();
+                                J.MethodInvocation asList = (J.MethodInvocation) newSet.getArguments().get(0);
+                                List<Expression> args = asList.getArguments();
                                 args.forEach(o -> setOf.add("#{any()}"));
 
-                                return JavaTemplate.builder(setOf.toString())
+                                J.MethodInvocation result = JavaTemplate.builder(setOf.toString())
                                         .imports("java.util.Set")
                                         .build()
                                         .apply(updateCursor(m), m.getCoordinates().replace(), args.toArray());
+                                return result.getPadding().withTypeParameters(typeArguments(m, newSet, asList));
                             }
                         }
                     }
                 }
                 return m;
+            }
+
+            /**
+             * {@code Set.of(..)} rejects null and an element that it holds already.
+             */
+            private boolean canHold(List<Expression> elements) {
+                for (int i = 0; i < elements.size(); i++) {
+                    Expression element = elements.get(i);
+                    if (J.Literal.isLiteralValue(element, null) || element.getType() instanceof JavaType.Array ||
+                            elements.subList(0, i).stream().anyMatch(e -> SemanticallyEqual.areEqual(e, element))) {
+                        return false;
+                    }
+                }
+                return true;
+            }
+
+            private @Nullable JContainer<Expression> typeArguments(J.MethodInvocation unmodifiableSet, J.NewClass newSet, J.MethodInvocation asList) {
+                if (unmodifiableSet.getTypeParameters() != null) {
+                    return unmodifiableSet.getPadding().getTypeParameters();
+                }
+                if (newSet.getClazz() instanceof J.ParameterizedType) {
+                    J.ParameterizedType clazz = (J.ParameterizedType) newSet.getClazz();
+                    if (clazz.getTypeParameters() != null && clazz.getTypeParameters().stream().noneMatch(J.Empty.class::isInstance)) {
+                        return clazz.getPadding().getTypeParameters();
+                    }
+                }
+                return asList.getPadding().getTypeParameters();
             }
         });
     }

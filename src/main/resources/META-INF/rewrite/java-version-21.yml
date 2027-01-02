@@ -130,6 +130,8 @@ tags:
   - java21
   - collections
 preconditions:
+  - org.openrewrite.java.search.HasJavaVersion:
+      version: "[21,)"
   - org.openrewrite.Singleton
 recipeList:
   - org.openrewrite.java.migrate.util.ListFirstAndLast

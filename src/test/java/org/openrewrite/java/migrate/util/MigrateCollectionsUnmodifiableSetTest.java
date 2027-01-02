@@ -16,6 +16,8 @@
 package org.openrewrite.java.migrate.util;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.openrewrite.Issue;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
@@ -82,6 +84,68 @@ class MigrateCollectionsUnmodifiableSetTest implements RewriteTest {
                 """
             ),
             9
+          )
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+      "Set<String> s = Collections.unmodifiableSet(new TreeSet<>(Arrays.asList(\"b\", \"a\")));",
+      "Set<String> s = Collections.unmodifiableSet(new LinkedHashSet<>(Arrays.asList(\"b\", \"a\")));",
+      "Set<String> s = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(\"a\", \"a\")));",
+      "Set<String> s = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(\"a\", null)));",
+      "Set<String> s = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(\"a\")) {{ add(\"b\"); }});"
+    })
+    void doesNotChangeWhereResultDiffers(String statement) {
+        //language=java
+        rewriteRun(
+          version(
+            java(
+              """
+                import java.util.*;
+
+                class Test {
+                    void test() {
+                        %s
+                    }
+                }
+                """.formatted(statement)
+            ),
+            11
+          )
+        );
+    }
+
+    @Test
+    void keepsTypeArguments() {
+        //language=java
+        rewriteRun(
+          version(
+            java(
+              """
+                import java.util.*;
+
+                class Test {
+                    void test() {
+                        var s = Collections.<Object>unmodifiableSet(new HashSet<>(Arrays.asList("a")));
+                        var t = Collections.unmodifiableSet(new HashSet<Object>(Arrays.asList("a")));
+                        var u = Collections.unmodifiableSet(new HashSet<>(Arrays.<Object>asList("a")));
+                    }
+                }
+                """,
+              """
+                import java.util.Set;
+
+                class Test {
+                    void test() {
+                        var s = Set.<Object>of("a");
+                        var t = Set.<Object>of("a");
+                        var u = Set.<Object>of("a");
+                    }
+                }
+                """
+            ),
+            11
           )
         );
     }

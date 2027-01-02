@@ -17,6 +17,8 @@ package org.openrewrite.java.migrate.util;
 
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.Issue;
 import org.openrewrite.test.RecipeSpec;
@@ -258,6 +260,41 @@ class UseSetOfTest implements RewriteTest {
         );
     }
 
+    @Test
+    void proseStopsAtDuplicate() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import java.util.HashSet;
+              import java.util.Set;
+
+              class Test {
+                  void m() {
+                      Set<String> s = new HashSet<>();
+                      s.add("a");
+                      s.add("b");
+                      s.add("a");
+                  }
+              }
+              """,
+            """
+              import java.util.HashSet;
+              import java.util.Set;
+
+              class Test {
+                  void m() {
+                      Set<String> s = new HashSet<>(Set.of(
+                              "a",
+                              "b"));
+                      s.add("a");
+                  }
+              }
+              """
+          )
+        );
+    }
+
     @Nested
     class NoChange {
 
@@ -298,6 +335,39 @@ class UseSetOfTest implements RewriteTest {
                       }};
                   }
                   """
+              )
+            );
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {
+          "Set<String> s = new HashSet<>() {{ add(\"a\"); OTHER.add(\"b\"); }};",
+          "Set<String> s = new HashSet<>() {{ add(\"a\"); add(\"b\" + size()); }};",
+          "Set<String> s = new HashSet<>() {{ add(\"a\"); add(null); }};",
+          "Set<String> s = new HashSet<>() {{ add(\"a\"); add(\"a\"); }};",
+          "HashSet<String> s = new HashSet<>() {{ add(\"a\"); }};",
+          "Set<String> s = new HashSet<>(); s.add(\"a\"); s.add(\"a\");"
+        })
+        void doesNotChangeWhenSetOfDiffers(String statements) {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.HashSet;
+                  import java.util.Set;
+
+                  class Test {
+                      static final Set<String> OTHER = new HashSet<>();
+
+                      int size() {
+                          return 42;
+                      }
+
+                      void m() {
+                          %s
+                      }
+                  }
+                  """.formatted(statements)
               )
             );
         }

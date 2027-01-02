@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate.util;
 
+import java.util.List;
 import lombok.Getter;
 import org.openrewrite.ExecutionContext;
 import org.openrewrite.Preconditions;
@@ -25,7 +26,9 @@ import org.openrewrite.java.JavaVisitor;
 import org.openrewrite.java.MethodMatcher;
 import org.openrewrite.java.search.UsesJavaVersion;
 import org.openrewrite.java.search.UsesMethod;
+import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
+import org.openrewrite.java.tree.JavaType;
 import org.openrewrite.staticanalysis.groovy.GroovyFileChecker;
 import org.openrewrite.staticanalysis.kotlin.KotlinFileChecker;
 
@@ -53,7 +56,8 @@ public class MigrateCollectionsUnmodifiableList extends Recipe {
                 J.MethodInvocation m = (J.MethodInvocation) super.visitMethodInvocation(method, ctx);
                 if (UNMODIFIABLE_LIST.matches(method)) {
                     if (m.getArguments().get(0) instanceof J.MethodInvocation) {
-                        if (ARRAYS_AS_LIST.matches((J.MethodInvocation) m.getArguments().get(0))) {
+                        if (ARRAYS_AS_LIST.matches((J.MethodInvocation) m.getArguments().get(0)) &&
+                            canHold(((J.MethodInvocation) m.getArguments().get(0)).getArguments())) {
                             J.MethodInvocation arraysInvocation = (J.MethodInvocation) m.getArguments().get(0);
                             maybeRemoveImport("java.util.Collections");
                             maybeRemoveImport("java.util.Arrays");
@@ -68,11 +72,22 @@ public class MigrateCollectionsUnmodifiableList extends Recipe {
                                     .apply(updateCursor(m), m.getCoordinates().replace(), elements);
 
                             // Replace the arguments while preserving their original formatting, comments, and padding
-                            return listOf.getPadding().withArguments(arraysInvocation.getPadding().getArguments());
+                            return listOf.getPadding().withArguments(arraysInvocation.getPadding().getArguments())
+                                    .getPadding().withTypeParameters(m.getTypeParameters() == null ?
+                                            arraysInvocation.getPadding().getTypeParameters() : m.getPadding().getTypeParameters());
                         }
                     }
                 }
                 return m;
+            }
+
+            /**
+             * {@code List.of(..)} rejects null. The list around an array also shows later changes of the array.
+             */
+            private boolean canHold(List<Expression> elements) {
+                return elements.stream().noneMatch(e -> J.Literal.isLiteralValue(e, null)) &&
+                        !(elements.size() == 1 && elements.get(0).getType() instanceof JavaType.Array &&
+                                !(((JavaType.Array) elements.get(0).getType()).getElemType() instanceof JavaType.Primitive));
             }
         });
     }

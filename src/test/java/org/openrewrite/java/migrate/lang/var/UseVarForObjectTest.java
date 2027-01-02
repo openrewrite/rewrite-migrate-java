@@ -115,6 +115,45 @@ class UseVarForObjectTest extends VarBaseTest {
         }
 
         @Test
+        void reassignmentOfTheSameType() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.Date;
+
+                  class A {
+                      {
+                          String s = "a";
+                          s = "b";
+                      }
+
+                      void m() {
+                          Date d = new Date();
+                          d = new Date(1);
+                      }
+                  }
+                  """,
+                """
+                  import java.util.Date;
+
+                  class A {
+                      {
+                          var s = "a";
+                          s = "b";
+                      }
+
+                      void m() {
+                          var d = new Date();
+                          d = new Date(1);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
         void inStaticInitializer() {
             //language=java
             rewriteRun(
@@ -421,6 +460,32 @@ class UseVarForObjectTest extends VarBaseTest {
 
     @Nested
     class NotApplicable {
+        @Test
+        void reassignmentOfAnotherType() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  class A {
+                      {
+                          Object inInitializer = "a";
+                          inInitializer = 1;
+                      }
+
+                      void m() {
+                          Object o = "a";
+                          o = 1;
+                          CharSequence builder = new StringBuilder("a");
+                          if (builder.length() > 0) {
+                              builder = builder.toString();
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
         @Test
         void boxedValue() {
             //language=java

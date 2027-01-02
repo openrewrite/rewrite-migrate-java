@@ -112,7 +112,8 @@ recipeList:
       regex: true
   - org.openrewrite.xml.ChangeTagValue:
       elementName: //*
-      oldValue: "javax\\."
+      # Only names that start with `javax.`, and not the packages that the JDK or others still own
+      oldValue: '(?<![\w.$])javax\.(?!(?:accessibility|annotation\.processing|cache|crypto|imageio|jcr|jdo|lang\.model|management|measure|money|naming|net|portlet|print|rmi|script|security\.(?:auth(?!\.message\b)|cert|sasl)|smartcardio|sound|sql|swing|tools|transaction\.xa|xml\.(?:XMLConstants|catalog|crypto|datatype|namespace|parsers|stream|transform|validation|xpath))\b)'
       newValue: "jakarta."
       regex: true
 ---
@@ -146,7 +147,8 @@ recipeList:
       regex: true
   - org.openrewrite.xml.ChangeTagValue:
       elementName: //*
-      oldValue: "javax\\."
+      # Only names that start with `javax.`, and not the packages that the JDK or others still own
+      oldValue: '(?<![\w.$])javax\.(?!(?:accessibility|annotation\.processing|cache|crypto|imageio|jcr|jdo|lang\.model|management|measure|money|naming|net|portlet|print|rmi|script|security\.(?:auth(?!\.message\b)|cert|sasl)|smartcardio|sound|sql|swing|tools|transaction\.xa|xml\.(?:XMLConstants|catalog|crypto|datatype|namespace|parsers|stream|transform|validation|xpath))\b)'
       newValue: "jakarta."
       regex: true
 ---
@@ -180,13 +182,9 @@ recipeList:
       regex: true
   - org.openrewrite.xml.ChangeTagValue:
       elementName: //*
-      oldValue: "javax\\."
+      # Only names that start with `javax.`, and not the packages that the JDK or others still own
+      oldValue: '(?<![\w.$])javax\.(?!(?:accessibility|annotation\.processing|cache|crypto|imageio|jcr|jdo|lang\.model|management|measure|money|naming|net|portlet|print|rmi|script|security\.(?:auth(?!\.message\b)|cert|sasl)|smartcardio|sound|sql|swing|tools|transaction\.xa|xml\.(?:XMLConstants|catalog|crypto|datatype|namespace|parsers|stream|transform|validation|xpath))\b)'
       newValue: "jakarta."
-      regex: true
-  - org.openrewrite.xml.ChangeTagValue:
-      elementName: //*
-      oldValue: "jakarta\\.sql\\."
-      newValue: "javax.sql."
       regex: true
 ---
 type: specs.openrewrite.org/v1beta/recipe
@@ -219,13 +217,9 @@ recipeList:
       regex: true
   - org.openrewrite.xml.ChangeTagValue:
       elementName: //*
-      oldValue: "javax\\."
+      # Only names that start with `javax.`, and not the packages that the JDK or others still own
+      oldValue: '(?<![\w.$])javax\.(?!(?:accessibility|annotation\.processing|cache|crypto|imageio|jcr|jdo|lang\.model|management|measure|money|naming|net|portlet|print|rmi|script|security\.(?:auth(?!\.message\b)|cert|sasl)|smartcardio|sound|sql|swing|tools|transaction\.xa|xml\.(?:XMLConstants|catalog|crypto|datatype|namespace|parsers|stream|transform|validation|xpath))\b)'
       newValue: "jakarta."
-      regex: true
-  - org.openrewrite.xml.ChangeTagValue:
-      elementName: //*
-      oldValue: "jakarta\\.sql\\."
-      newValue: "javax.sql."
       regex: true
 ---
 type: specs.openrewrite.org/v1beta/recipe

@@ -50,7 +50,7 @@ public final class ObsoleteJvmOptions {
 
         /**
          * @return {@code fatal} when the JVM refuses to start, {@code warning} when it ignores the option with a
-         * warning, otherwise an empty string.
+         * warning, otherwise an empty string, also when the option is newer than {@code target}.
          */
         public String statusAt(int target) {
             String result = "";
@@ -65,6 +65,9 @@ public final class ObsoleteJvmOptions {
                     index = i;
                 }
             }
+            if (isIntroducedAfter(index)) {
+                return "";
+            }
             String measured = statuses[index];
             if ("fatal".equals(measured)) {
                 return "fatal";
@@ -73,6 +76,19 @@ public final class ObsoleteJvmOptions {
                 return "warning";
             }
             return result;
+        }
+
+        /**
+         * A JVM also refuses to start with an option that only a later version knows, such as `--illegal-access` on
+         * Java 8. That option is not obsolete.
+         */
+        private boolean isIntroducedAfter(int index) {
+            for (int i = 0; i < statuses.length; i++) {
+                if (!"fatal".equals(statuses[i])) {
+                    return i > index;
+                }
+            }
+            return false;
         }
 
         public boolean isRemovableAt(int target) {
