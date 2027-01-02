@@ -152,6 +152,75 @@ class NoGuavaSetsNewHashSetTest implements RewriteTest {
         );
     }
 
+    @Test
+    void keepsTypeArguments() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import com.google.common.collect.Sets;
+
+              import java.util.List;
+              import java.util.Map;
+
+              class Test {
+                  <T> void test(List<String> myList, T t) {
+                      var empty = Sets.<Map.Entry<String, Integer>>newHashSet();
+                      Sets.<Object>newHashSet("a").add(1);
+                      Sets.<Object>newHashSet(myList).add(1);
+                      var generic = Sets.<T>newHashSet(t, null);
+                      var nested = Sets.<List<String>>newHashSet(myList);
+                  }
+              }
+              """,
+            """
+              import java.util.Arrays;
+              import java.util.HashSet;
+              import java.util.List;
+              import java.util.Map;
+
+              class Test {
+                  <T> void test(List<String> myList, T t) {
+                      var empty = new HashSet<Map.Entry<String, Integer>>();
+                      new HashSet<Object>(Arrays.asList("a")).add(1);
+                      new HashSet<Object>(myList).add(1);
+                      var generic = new HashSet<T>(Arrays.asList(t, null));
+                      var nested = new HashSet<List<String>>(Arrays.asList(myList));
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void keepsImportOfTypeArgument() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import com.google.common.collect.*;
+
+              class Test {
+                  ArrayListMultimap<String, String> map = ArrayListMultimap.create();
+                  int size = Sets.<Multimap<String, String>>newHashSet().size();
+              }
+              """,
+            """
+              import com.google.common.collect.ArrayListMultimap;
+              import com.google.common.collect.Multimap;
+
+              import java.util.HashSet;
+
+              class Test {
+                  ArrayListMultimap<String, String> map = ArrayListMultimap.create();
+                  int size = new HashSet<Multimap<String, String>>().size();
+              }
+              """
+          )
+        );
+    }
+
     @Nested
     class NoChange {
 

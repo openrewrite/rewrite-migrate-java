@@ -1473,4 +1473,105 @@ class JpaCachePropertiesTest implements RewriteTest {
             );
         }
     }
+
+    @Test
+    void jpa1WithoutProperties() {
+        rewriteRun(
+          //language=xml
+          xml(
+            """
+              <?xml version="1.0" encoding="UTF-8"?>
+              <persistence version="1.0" xmlns="http://java.sun.com/xml/ns/persistence">
+                  <persistence-unit name="orders">
+                      <jta-data-source>jdbc/orders</jta-data-source>
+                  </persistence-unit>
+              </persistence>
+              """,
+            """
+              <?xml version="1.0" encoding="UTF-8"?>
+              <persistence version="1.0" xmlns="http://java.sun.com/xml/ns/persistence">
+                  <persistence-unit name="orders">
+                      <jta-data-source>jdbc/orders</jta-data-source>
+                      <properties>
+                          <property name="eclipselink.cache.shared.default" value="false"></property>
+                      </properties>
+                  </persistence-unit>
+              </persistence>
+              """,
+            sourceSpecs -> sourceSpecs.path("src/main/resources/META-INF/persistence.xml")
+          )
+        );
+    }
+
+    @Test
+    void jpa1WithDataCache() {
+        rewriteRun(
+          //language=xml
+          xml(
+            """
+              <?xml version="1.0" encoding="UTF-8"?>
+              <persistence version="1.0" xmlns="http://java.sun.com/xml/ns/persistence">
+                  <persistence-unit name="orders">
+                      <jta-data-source>jdbc/orders</jta-data-source>
+                      <properties>
+                          <property name="openjpa.DataCache" value="true"/>
+                      </properties>
+                  </persistence-unit>
+              </persistence>
+              """,
+            """
+              <?xml version="1.0" encoding="UTF-8"?>
+              <persistence version="1.0" xmlns="http://java.sun.com/xml/ns/persistence">
+                  <persistence-unit name="orders">
+                      <jta-data-source>jdbc/orders</jta-data-source>
+                      <properties>
+                          <property name="eclipselink.cache.shared.default" value="true"></property>
+                      </properties>
+                  </persistence-unit>
+              </persistence>
+              """,
+            sourceSpecs -> sourceSpecs.path("src/main/resources/META-INF/persistence.xml")
+          )
+        );
+    }
+
+    @Test
+    void jpa1KeepsOtherProperties() {
+        rewriteRun(
+          //language=xml
+          xml(
+            """
+              <?xml version="1.0" encoding="UTF-8"?>
+              <persistence version="1.0" xmlns="http://java.sun.com/xml/ns/persistence">
+                  <persistence-unit name="orders">
+                      <properties>
+                          <property name="openjpa.Log" value="SQL=TRACE"/>
+                          <property name="openjpa.DataCache" value="false"/>
+                          <property name="openjpa.jdbc.Schema" value="SHOP"/>
+                      </properties>
+                  </persistence-unit>
+                  <persistence-unit name="customers"/>
+              </persistence>
+              """,
+            """
+              <?xml version="1.0" encoding="UTF-8"?>
+              <persistence version="1.0" xmlns="http://java.sun.com/xml/ns/persistence">
+                  <persistence-unit name="orders">
+                      <properties>
+                          <property name="openjpa.Log" value="SQL=TRACE"/>
+                          <property name="openjpa.jdbc.Schema" value="SHOP"/>
+                          <property name="eclipselink.cache.shared.default" value="false"></property>
+                      </properties>
+                  </persistence-unit>
+                  <persistence-unit name="customers">
+                      <properties>
+                          <property name="eclipselink.cache.shared.default" value="false"></property>
+                      </properties>
+                  </persistence-unit>
+              </persistence>
+              """,
+            sourceSpecs -> sourceSpecs.path("src/main/resources/META-INF/persistence.xml")
+          )
+        );
+    }
 }

@@ -280,6 +280,38 @@ class UseVarForGenericMethodInvocationsTest implements RewriteTest {
             }
 
             @Test
+            void typeArgumentsOnlyInDeclaredType() {
+                //language=java
+                rewriteRun(
+                  version(
+                    java(
+                      """
+                        import java.util.ArrayList;
+                        import java.util.List;
+                        import java.util.Map;
+
+                        class A<T> {
+                            static <E> List<E> ofCapacity(int capacity) {
+                                return new ArrayList<>(capacity);
+                            }
+
+                            interface Root {
+                                <K, V> Map<K, V> get(String name);
+                            }
+
+                            void m(Root root) {
+                                List<String> strs = A.ofCapacity(2);
+                                Map<String, Object> map = root.get("x");
+                                Map<? extends T, String> wildcard = root.get("y");
+                            }
+                        }
+                        """),
+                    10
+                  )
+                );
+            }
+
+            @Test
             void forEmptyJDKFactoryMethod() {
                 // TODO: this could be `var strs = List.<String>of();`
                 //language=java
@@ -468,6 +500,38 @@ class UseVarForGenericMethodInvocationsTest implements RewriteTest {
                         <Y> Path<Y> get(String var1);
                     }
                     interface Path<X> { }
+                    """
+                ),
+                10
+              )
+            );
+        }
+
+        @Test
+        void noTypeArgumentsWhereArgumentsDetermineThem() {
+            //language=java
+            rewriteRun(
+              version(
+                java(
+                  """
+                    import java.util.ArrayList;
+                    import java.util.Objects;
+
+                    class A<T> {
+                        void m() {
+                            ArrayList<T> list = Objects.requireNonNull(new ArrayList<T>());
+                        }
+                    }
+                    """,
+                  """
+                    import java.util.ArrayList;
+                    import java.util.Objects;
+
+                    class A<T> {
+                        void m() {
+                            var list = Objects.requireNonNull(new ArrayList<T>());
+                        }
+                    }
                     """
                 ),
                 10
