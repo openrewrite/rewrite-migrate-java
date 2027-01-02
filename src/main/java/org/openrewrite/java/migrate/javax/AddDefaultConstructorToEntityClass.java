@@ -18,10 +18,11 @@ package org.openrewrite.java.migrate.javax;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import org.openrewrite.*;
+import org.openrewrite.java.AnnotationMatcher;
 import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.JavaTemplate;
-import org.openrewrite.java.search.FindAnnotations;
 import org.openrewrite.java.search.UsesType;
+import org.openrewrite.java.service.AnnotationService;
 import org.openrewrite.java.tree.J;
 
 @EqualsAndHashCode(callSuper = false)
@@ -34,6 +35,9 @@ public class AddDefaultConstructorToEntityClass extends Recipe {
             "have a default, no-argument constructor. The OpenJPA implementation automatically generates the " +
             "no-argument constructor, but the EclipseLink implementation does not.";
 
+    private static final AnnotationMatcher ENTITY = new AnnotationMatcher("@javax.persistence.Entity");
+    private static final AnnotationMatcher MAPPED_SUPERCLASS = new AnnotationMatcher("@javax.persistence.MappedSuperclass");
+
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
         return Preconditions.check(
@@ -44,9 +48,9 @@ public class AddDefaultConstructorToEntityClass extends Recipe {
                     @Override
                     public J.ClassDeclaration visitClassDeclaration(J.ClassDeclaration classDecl, ExecutionContext ctx) {
                         // Exit if class not annotated with either @Entity or @MappedSuperclass
-                        if (FindAnnotations.find(classDecl, "javax.persistence.Entity").isEmpty() &&
-                            FindAnnotations.find(classDecl, "javax.persistence.MappedSuperclass").isEmpty()) {
-                            return classDecl;
+                        AnnotationService annotations = service(AnnotationService.class);
+                        if (!annotations.matches(getCursor(), ENTITY) && !annotations.matches(getCursor(), MAPPED_SUPERCLASS)) {
+                            return super.visitClassDeclaration(classDecl, ctx);
                         }
 
                         // Exit if class already has default no-arg constructor
@@ -55,16 +59,17 @@ public class AddDefaultConstructorToEntityClass extends Recipe {
                                 .map(J.MethodDeclaration.class::cast)
                                 .filter(J.MethodDeclaration::isConstructor)
                                 .anyMatch(constructor -> constructor.getParameters().get(0) instanceof J.Empty)) {
-                            return classDecl;
+                            return super.visitClassDeclaration(classDecl, ctx);
                         }
 
                         // Add default constructor with empty body
-                        return classDecl.withBody(JavaTemplate.builder("public #{}(){}")
+                        J.ClassDeclaration c = super.visitClassDeclaration(classDecl, ctx);
+                        return c.withBody(JavaTemplate.builder("public #{}(){}")
                                 .contextSensitive()
                                 .build()
-                                .apply(new Cursor(getCursor(), classDecl.getBody()),
-                                        classDecl.getBody().getCoordinates().firstStatement(),
-                                        classDecl.getSimpleName()
+                                .apply(new Cursor(updateCursor(c), c.getBody()),
+                                        c.getBody().getCoordinates().firstStatement(),
+                                        c.getSimpleName()
                                 )
                         );
                     }

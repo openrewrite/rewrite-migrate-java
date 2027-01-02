@@ -30,6 +30,7 @@ import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
 import static org.openrewrite.Tree.randomId;
+import static org.openrewrite.groovy.Assertions.groovy;
 import static org.openrewrite.java.Assertions.java;
 import static org.openrewrite.java.Assertions.javaVersion;
 import static org.openrewrite.kotlin.Assertions.kotlin;
@@ -1247,6 +1248,21 @@ class UseTextBlocksTest implements RewriteTest {
                               "text " +
                               "AFTER the variable. ";
                       }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void shouldNotUpdateGroovyCode() {
+            rewriteRun(
+              groovy(
+                """
+                  class Test {
+                      String query = "SELECT *\\n" +
+                              "  FROM t\\n" +
+                              "WHERE price = '\\$1'"
                   }
                   """
               )

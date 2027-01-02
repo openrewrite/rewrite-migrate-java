@@ -16,6 +16,8 @@
 package org.openrewrite.java.migrate.util;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.Issue;
 import org.openrewrite.java.JavaParser;
@@ -214,6 +216,27 @@ class MigrateCollectionsSingletonListTest implements RewriteTest {
                   List<String> list = Collections.singletonList(null);
               }
               """
+          )
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+      "List<String[]> l = Collections.singletonList(new String[]{\"a\", \"b\"});"
+    })
+    void doesNotChangeWhereResultDiffers(String statement) {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import java.util.*;
+
+              class Test {
+                  void test() {
+                      %s
+                  }
+              }
+              """.formatted(statement)
           )
         );
     }

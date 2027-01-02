@@ -158,6 +158,49 @@ class JSpecifyBestPracticesTest implements RewriteTest {
         );
     }
 
+    @Test
+    void javaxNonnullWhen() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import javax.annotation.Nonnull;
+              import javax.annotation.meta.When;
+
+              class Foo {
+                  @Nonnull(when = When.MAYBE)
+                  String maybe;
+
+                  @Nonnull(when = When.NEVER)
+                  String never;
+
+                  @Nonnull(when = When.ALWAYS)
+                  public String always(@Nonnull(when = When.UNKNOWN) String unknown, @Nonnull String b) {
+                      return b;
+                  }
+              }
+              """,
+            """
+              import org.jspecify.annotations.NonNull;
+              import org.jspecify.annotations.Nullable;
+
+              class Foo {
+                  @Nullable
+                  String maybe;
+
+                  @Nullable
+                  String never;
+
+                  @NonNull
+                  public String always(@Nullable String unknown, @NonNull String b) {
+                      return b;
+                  }
+              }
+              """
+          )
+        );
+    }
+
     @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/934")
     @Test
     void existingJSpecifyArrayOfNullableElementsNotAffected() {
@@ -368,6 +411,36 @@ class JSpecifyBestPracticesTest implements RewriteTest {
     }
 
     @Test
+    void jakartaAnnotationOnArray() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import jakarta.annotation.Nonnull;
+              import jakarta.annotation.Nullable;
+
+              class Foo {
+                  @Nullable
+                  public String[] bar(@Nonnull byte[] a) {
+                      return null;
+                  }
+              }
+              """,
+            """
+              import org.jspecify.annotations.NonNull;
+              import org.jspecify.annotations.Nullable;
+
+              class Foo {
+                  public String @Nullable[] bar(byte @NonNull[] a) {
+                      return null;
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void migrateFromJakartaAnnotationApiToJspecify() {
         rewriteRun(
           mavenProject("foo",
@@ -454,6 +527,74 @@ class JSpecifyBestPracticesTest implements RewriteTest {
                 </project>
                 """
             )
+          )
+        );
+    }
+
+    @Test
+    void attributesOfJetbrainsAnnotations() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import org.jetbrains.annotations.NotNull;
+              import org.jetbrains.annotations.Nullable;
+
+              class Foo {
+                  @NotNull("must be set")
+                  String name = "";
+
+                  @NotNull(value = "result", exception = IllegalStateException.class)
+                  public String bar(@Nullable("unknown") String a, @NotNull(exception = NullPointerException.class) String b) {
+                      return b;
+                  }
+              }
+              """,
+            """
+              import org.jspecify.annotations.NonNull;
+              import org.jspecify.annotations.Nullable;
+
+              class Foo {
+                  @NonNull
+                  String name = "";
+
+                  @NonNull
+                  public String bar(@Nullable String a, @NonNull String b) {
+                      return b;
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void attributesOfMicronautAnnotations() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import io.micronaut.core.annotation.NonNull;
+              import io.micronaut.core.annotation.Nullable;
+
+              class Foo {
+                  @NonNull(inherited = true)
+                  public String bar(@Nullable(inherited = true) String a) {
+                      return "";
+                  }
+              }
+              """,
+            """
+              import org.jspecify.annotations.NonNull;
+              import org.jspecify.annotations.Nullable;
+
+              class Foo {
+                  @NonNull
+                  public String bar(@Nullable String a) {
+                      return "";
+                  }
+              }
+              """
           )
         );
     }

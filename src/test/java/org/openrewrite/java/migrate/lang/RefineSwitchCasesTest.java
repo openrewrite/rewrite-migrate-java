@@ -17,6 +17,8 @@ package org.openrewrite.java.migrate.lang;
 
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
@@ -266,8 +268,102 @@ class RefineSwitchCasesTest implements RewriteTest {
         );
     }
 
+    @Test
+    void wrapStatementsThatAreNoCaseBody() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              class Test {
+                  static String score(Object obj) {
+                      switch (obj) {
+                          case String s -> {
+                              if (s.isEmpty())
+                                  return "empty";
+                          }
+                          case Integer i -> {
+                              if (i > 5) {
+                                  return "big";
+                              } else
+                                  return "small";
+                          }
+                          default -> {
+                          }
+                      }
+                      return "other";
+                  }
+              }
+              """,
+            """
+              class Test {
+                  static String score(Object obj) {
+                      switch (obj) {
+                          case String s when s.isEmpty() -> {
+                              return "empty";
+                          }
+                          case String s -> {}
+                          case Integer i when i > 5 -> {
+                              return "big";
+                          }
+                          case Integer i -> {
+                              return "small";
+                          }
+                          default -> {}
+                      }
+                      return "other";
+                  }
+              }
+              """
+          )
+        );
+    }
+
     @Nested
     class NoChange{
+        @ParameterizedTest
+        @ValueSource(strings = {
+          "if (i > 5) { i = 5; System.out.println(i); }",
+          "if (i++ > 5) { System.out.println(i); }",
+          "if (i > 5) { System.out.println(i); } else { i += 5; System.out.println(i); }"
+        })
+        void guardVariableIsAssigned(String statement) {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  class Test {
+                      void score(Object obj) {
+                          switch (obj) {
+                              case Integer i -> { %s }
+                              default -> System.out.println("default");
+                          }
+                      }
+                  }
+                  """.formatted(statement)
+              )
+            );
+        }
+
+        @ParameterizedTest
+        @ValueSource(booleans = {true, false})
+        void constantCondition(boolean condition) {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  class Test {
+                      void score(Object obj) {
+                          switch (obj) {
+                              case Integer i -> { if (%s) { System.out.println(i); } }
+                              default -> System.out.println("default");
+                          }
+                      }
+                  }
+                  """.formatted(condition)
+              )
+            );
+        }
+
         @Test
         void noChangeWhenAlreadyGuarded() {
             rewriteRun(
