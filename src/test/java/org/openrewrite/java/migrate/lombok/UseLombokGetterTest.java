@@ -19,6 +19,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.Issue;
+import org.openrewrite.java.JavaParser;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
@@ -764,6 +765,41 @@ class UseLombokGetterTest implements RewriteTest {
     	}
 
         @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/870")
+        @Test
+        void noChangeWithAccessorsAnnotation() {
+            rewriteRun(
+              spec -> spec.parser(JavaParser.fromJavaVersion().classpath("lombok")),
+              // language=java
+              java(
+                """
+                  import lombok.experimental.Accessors;
+
+                  @Accessors(fluent = true)
+                  class A {
+                      int foo;
+
+                      static class Nested {
+                          int foo;
+
+                          public int getFoo() {
+                              return foo;
+                          }
+                      }
+                  }
+
+                  class B {
+                      @Accessors(fluent = true)
+                      int foo;
+
+                      public int getFoo() {
+                          return foo;
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
         @Test
         void noChangeWhenInstanceMethodAccessesStaticField() {
             rewriteRun(// language=java

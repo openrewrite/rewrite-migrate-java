@@ -35,6 +35,7 @@ import static lombok.AccessLevel.*;
 import static org.openrewrite.java.tree.J.Modifier.Type.*;
 
 class LombokUtils {
+    private static final AnnotationMatcher LOMBOK_ACCESSORS = new AnnotationMatcher("@lombok.experimental.Accessors");
     private static final AnnotationMatcher LOMBOK_NON_NULL = new AnnotationMatcher("@lombok.NonNull");
     private static final Set<String> NON_NULL = new HashSet<>(Arrays.asList("NonNull", "Nonnull", "NotNull"));
     private static final Set<String> NULLABLE = new HashSet<>(Arrays.asList("Nullable", "CheckForNull"));
@@ -241,7 +242,7 @@ class LombokUtils {
      */
     static boolean canLombokGenerate(Cursor accessor) {
         J.MethodDeclaration method = accessor.getValue();
-        if (method.hasModifier(Synchronized)) {
+        if (method.hasModifier(Synchronized) || hasAccessorsAnnotation(accessor)) {
             return false;
         }
         Object body = accessor.getParentTreeCursor().getValue();
@@ -258,6 +259,24 @@ class LombokUtils {
             }
         }
         return true;
+    }
+
+    /**
+     * {@code @Accessors} on a field, its class or a class around that gives the generated accessors another name, or
+     * makes the setters return {@code this}.
+     */
+    private static boolean hasAccessorsAnnotation(Cursor accessor) {
+        J.ClassDeclaration declaringClass = accessor.firstEnclosing(J.ClassDeclaration.class);
+        if (declaringClass != null) {
+            for (Statement statement : declaringClass.getBody().getStatements()) {
+                if (statement instanceof J.VariableDeclarations &&
+                        ((J.VariableDeclarations) statement).getLeadingAnnotations().stream().anyMatch(LOMBOK_ACCESSORS::matches)) {
+                    return true;
+                }
+            }
+        }
+        return accessor.getPathAsStream(J.ClassDeclaration.class::isInstance)
+                .anyMatch(c -> ((J.ClassDeclaration) c).getLeadingAnnotations().stream().anyMatch(LOMBOK_ACCESSORS::matches));
     }
 
     private static Set<String> accessorNames(J.MethodDeclaration accessor, boolean getter) {

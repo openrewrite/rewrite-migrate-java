@@ -801,6 +801,41 @@ class UseLombokSetterTest implements RewriteTest {
 
         @Issue("https://github.com/openrewrite/rewrite-migrate-java/issues/870")
         @Test
+        void noChangeWithAccessorsAnnotation() {
+            rewriteRun(
+              spec -> spec.parser(JavaParser.fromJavaVersion().classpath("lombok")),
+              // language=java
+              java(
+                """
+                  import lombok.experimental.Accessors;
+
+                  @Accessors(chain = true)
+                  class A {
+                      int foo;
+
+                      static class Nested {
+                          int foo;
+
+                          public void setFoo(int foo) {
+                              this.foo = foo;
+                          }
+                      }
+                  }
+
+                  class B {
+                      @Accessors(chain = true)
+                      int foo;
+
+                      public void setFoo(int foo) {
+                          this.foo = foo;
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
         void noChangeWhenInstanceMethodAccessesStaticField() {
             rewriteRun(// language=java
               java(
