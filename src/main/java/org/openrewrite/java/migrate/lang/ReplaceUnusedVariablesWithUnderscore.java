@@ -100,6 +100,8 @@ public class ReplaceUnusedVariablesWithUnderscore extends Recipe {
 
             private boolean renameVariableIfUnusedInContext(J.VariableDeclarations.NamedVariable variable, J context) {
                 if (!UNDERSCORE.equals(variable.getName().getSimpleName()) &&
+                        // `_` can't be followed by brackets
+                        variable.getDimensionsAfterName().isEmpty() &&
                         VariableReferences.findRhsReferences(context, variable.getName()).isEmpty() &&
                         !usedInModifyingUnary(variable.getName(), context) &&
                         !usedAsAssignmentTarget(variable.getName(), context)) {

@@ -574,6 +574,27 @@ class ReplaceUnusedVariablesWithUnderscoreTest implements RewriteTest {
         }
 
         @Test
+        void doNotReplaceWithBracketsAfterName() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import java.util.function.ToIntFunction;
+
+                  class Test {
+                      void test(int[][] rows) {
+                          for (int row[] : rows) {
+                              System.out.println("row");
+                          }
+                          ToIntFunction<int[]> f = (int x[]) -> 7;
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
         void doNotReplaceWhenSingleLambdaParamIsAssignmentTarget() {
             rewriteRun(
               //language=java
