@@ -28,6 +28,7 @@ import org.openrewrite.java.search.UsesJavaVersion;
 import org.openrewrite.java.search.UsesMethod;
 import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
+import org.openrewrite.java.tree.TypeUtils;
 import org.openrewrite.staticanalysis.SimplifyDurationCreationUnits;
 
 public class MigrateProcessWaitForDuration extends Recipe {
@@ -52,6 +53,10 @@ public class MigrateProcessWaitForDuration extends Recipe {
                     Expression unitArg = mi.getArguments().get(1);
                     String timeUnitName = getTimeUnitName(unitArg);
                     String durationMethod = getDurationMethod(timeUnitName);
+
+                    if (isLongMaxValue(valueArg) && !holdsLongMaxValue(timeUnitName)) {
+                        return mi;
+                    }
 
                     boolean isSimpleValue = valueArg instanceof J.Literal || valueArg instanceof J.Identifier;
 
@@ -80,6 +85,22 @@ public class MigrateProcessWaitForDuration extends Recipe {
                             .apply(getCursor(), mi.getCoordinates().replaceArguments(), valueArg, unitArg);
                 }
                 return mi;
+            }
+
+            private boolean isLongMaxValue(Expression value) {
+                J.Identifier name = value instanceof J.FieldAccess ? ((J.FieldAccess) value).getName() :
+                        value instanceof J.Identifier ? (J.Identifier) value : null;
+                return name != null && "MAX_VALUE".equals(name.getSimpleName()) && name.getFieldType() != null &&
+                        TypeUtils.isOfClassType(name.getFieldType().getOwner(), "java.lang.Long");
+            }
+
+            /**
+             * A {@code Duration} counts seconds in a {@code long}, so {@code Long.MAX_VALUE} of a larger unit, which
+             * {@code TimeUnit} takes as "wait forever", is an {@code ArithmeticException}.
+             */
+            private boolean holdsLongMaxValue(@Nullable String timeUnitName) {
+                return "NANOSECONDS".equals(timeUnitName) || "MICROSECONDS".equals(timeUnitName) ||
+                        "MILLISECONDS".equals(timeUnitName) || "SECONDS".equals(timeUnitName);
             }
 
             private @Nullable String getTimeUnitName(Expression timeUnitArg) {
