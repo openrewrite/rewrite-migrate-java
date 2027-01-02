@@ -153,7 +153,8 @@ public class SwitchCaseAssignmentsToSwitchExpression extends Recipe {
                             return null;
                         }
 
-                        boolean shouldAddDefaultCase = isDefaultCaseAbsent.get() && !SwitchUtils.coversAllPossibleValues(originalSwitch);
+                        boolean shouldAddDefaultCase = isDefaultCaseAbsent.get() && !SwitchUtils.coversAllPossibleValues(originalSwitch) &&
+                                !hasPatternOfEveryValue(originalSwitch);
                         Expression originalInitializer = originalVariable.getInitializer();
                         if ((originalInitializer == null && shouldAddDefaultCase) ||
                                 (isLastCaseEmpty.get() && !shouldAddDefaultCase)) {
@@ -202,6 +203,23 @@ public class SwitchCaseAssignmentsToSwitchExpression extends Recipe {
                             }
                         }
                         return null;
+                    }
+
+                    /**
+                     * A switch can't have both a {@code default} and a type pattern that matches every value of its selector.
+                     */
+                    private boolean hasPatternOfEveryValue(J.Switch aSwitch) {
+                        JavaType selectorType = erasure(aSwitch.getSelector().getTree().getType());
+                        return aSwitch.getCases().getStatements().stream()
+                                .map(J.Case.class::cast)
+                                .filter(c -> c.getGuard() == null)
+                                .flatMap(c -> c.getCaseLabels().stream())
+                                .filter(J.VariableDeclarations.class::isInstance)
+                                .anyMatch(label -> TypeUtils.isAssignableTo(erasure(((J.VariableDeclarations) label).getType()), selectorType));
+                    }
+
+                    private @Nullable JavaType erasure(@Nullable JavaType type) {
+                        return type instanceof JavaType.Parameterized ? ((JavaType.Parameterized) type).getType() : type;
                     }
 
                     private J.Case createDefaultCase(J.Switch originalSwitch, Expression returnedExpression, boolean arrow) {

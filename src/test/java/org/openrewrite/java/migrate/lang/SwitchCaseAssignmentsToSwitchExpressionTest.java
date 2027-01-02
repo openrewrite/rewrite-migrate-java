@@ -1078,4 +1078,60 @@ class SwitchCaseAssignmentsToSwitchExpressionTest implements RewriteTest {
             );
         }
     }
+
+    @Test
+    void patternOfEveryValue() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import java.util.Collection;
+              import java.util.List;
+
+              class Test {
+                  void m(Object o, List<String> list) {
+                      String kind = "none";
+                      switch (o) {
+                          case String s -> kind = "text";
+                          case Object any -> kind = "object";
+                      }
+                      int size = 0;
+                      switch (list) {
+                          case List<String> l when l.isEmpty() -> size = 1;
+                          case Collection<?> c -> size = c.size();
+                      }
+                      int guarded = 0;
+                      switch (o) {
+                          case String s -> guarded = 1;
+                          case Object any when any.hashCode() == 2 -> guarded = 2;
+                          default -> guarded = 3;
+                      }
+                  }
+              }
+              """,
+            """
+              import java.util.Collection;
+              import java.util.List;
+
+              class Test {
+                  void m(Object o, List<String> list) {
+                      String kind = switch (o) {
+                          case String s -> "text";
+                          case Object any -> "object";
+                      };
+                      int size = switch (list) {
+                          case List<String> l when l.isEmpty() -> 1;
+                          case Collection<?> c -> c.size();
+                      };
+                      int guarded = switch (o) {
+                          case String s -> 1;
+                          case Object any when any.hashCode() == 2 -> 2;
+                          default -> 3;
+                      };
+                  }
+              }
+              """
+          )
+        );
+    }
 }
