@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate;
 
+import java.util.regex.Pattern;
 import lombok.EqualsAndHashCode;
 import lombok.Value;
 import org.openrewrite.ExecutionContext;
@@ -29,12 +30,15 @@ import org.openrewrite.xml.tree.Xml;
 @Value
 @EqualsAndHashCode(callSuper = false)
 public class UpgradeUnmodeledMavenJavaVersion extends Recipe {
+    // Test data, projects of the Maven Invoker plugin and archetype templates. A module can also be in `src/<name>`.
+    private static final Pattern FIXTURE = Pattern.compile("(?:.*/)?src/(?:(?:main|test|it)/.*|[^/]+/resources/.*)");
+
     @Option(displayName = "Java version", description = "The minimum Java version.", example = "25")
     Integer version;
 
     String displayName = "Upgrade Java version in alternate Maven builds";
     String description = "Update explicit Java version properties and compiler settings in `pom.xml` files parsed as XML " +
-            "without a Maven model, for example in a repository built with Gradle. Property references are left intact.";
+            "without a Maven model, for example in a repository built with Gradle. Property references are left intact, and so are files in test data and templates, such as `src/test/resources`.";
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
@@ -45,7 +49,8 @@ public class UpgradeUnmodeledMavenJavaVersion extends Recipe {
             @Override
             public Xml.Document visitDocument(Xml.Document document, ExecutionContext ctx) {
                 if (!"pom.xml".equals(document.getSourcePath().getFileName().toString()) ||
-                        document.getMarkers().findFirst(MavenResolutionResult.class).isPresent()) {
+                        document.getMarkers().findFirst(MavenResolutionResult.class).isPresent() ||
+                        FIXTURE.matcher(document.getSourcePath().toString().replace('\\', '/')).matches()) {
                     return document;
                 }
                 return super.visitDocument(document, ctx);

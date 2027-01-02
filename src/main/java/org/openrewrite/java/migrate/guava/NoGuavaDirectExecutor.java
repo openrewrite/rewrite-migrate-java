@@ -46,7 +46,10 @@ public class NoGuavaDirectExecutor extends Recipe {
         return Preconditions.check(new UsesMethod<>(DIRECT_EXECUTOR), new JavaVisitor<ExecutionContext>() {
             @Override
             public J visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
-                if (DIRECT_EXECUTOR.matches(method)) {
+                Object parent = getCursor().getParentTreeCursor().getValue();
+                // `JavaTemplate` can't replace the value of a `case ->` or a `yield` by a method reference
+                boolean switchValue = parent instanceof J.Case || parent instanceof J.Yield;
+                if (DIRECT_EXECUTOR.matches(method) && !switchValue && TargetType.acceptsMethodReference(getCursor())) {
                     maybeRemoveImport("com.google.common.util.concurrent.MoreExecutors");
                     return JavaTemplate.builder("Runnable::run")
                             .contextSensitive()

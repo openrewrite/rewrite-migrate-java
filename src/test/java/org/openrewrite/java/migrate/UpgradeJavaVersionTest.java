@@ -19,6 +19,8 @@ import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.config.CompositeRecipe;
 import org.openrewrite.java.marker.JavaVersion;
@@ -70,6 +72,35 @@ class UpgradeJavaVersionTest implements RewriteTest {
           xml(
             "<project><properties><java.version>17</java.version></properties></project>",
             spec -> spec.path("example.xml")
+          )
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+      "src/test/resources/project/pom.xml",
+      "module/src/it/simple/pom.xml",
+      "src/main/resources/archetype-resources/pom.xml",
+      "src/integrationTest/resources/pom.xml"
+    })
+    void fixturePomWithoutMavenModel(String path) {
+        rewriteRun(
+          spec -> spec.recipe(new UpgradeJavaVersion(25)),
+          org.openrewrite.xml.Assertions.xml(
+            "<project><properties><java.version>17</java.version></properties></project>",
+            spec -> spec.path(path)
+          )
+        );
+    }
+
+    @Test
+    void alternatePomOfModuleInSrc() {
+        rewriteRun(
+          spec -> spec.recipe(new UpgradeJavaVersion(25)),
+          org.openrewrite.xml.Assertions.xml(
+            "<project><properties><java.version>17</java.version></properties></project>",
+            "<project><properties><java.version>25</java.version></properties></project>",
+            spec -> spec.path("src/server/pom.xml")
           )
         );
     }

@@ -105,11 +105,29 @@ class LombokUtils {
             return false;
         }
         Expression returnExpression = ((J.Return) method.getBody().getStatements().get(0)).getExpression();
-        if (!(returnExpression instanceof J.Identifier) && !(returnExpression instanceof J.FieldAccess)) {
+        if (!isFieldOfDeclaringClass(returnExpression, method)) {
             return false;
         }
         // compiler already guarantees that the returned variable is a subtype of the method type, but we want an exact match
         return method.getType() == returnExpression.getType();
+    }
+
+    /**
+     * Lombok only generates an accessor for a field of the class itself, such as {@code name} or {@code this.name},
+     * and neither for {@code other.name} nor for a field of an outer class or a superclass.
+     */
+    private static boolean isFieldOfDeclaringClass(Expression expression, J.MethodDeclaration method) {
+        JavaType.Variable field = null;
+        if (expression instanceof J.Identifier) {
+            field = ((J.Identifier) expression).getFieldType();
+        } else if (expression instanceof J.FieldAccess) {
+            Expression target = ((J.FieldAccess) expression).getTarget();
+            if (target instanceof J.Identifier && "this".equals(((J.Identifier) target).getSimpleName())) {
+                field = ((J.FieldAccess) expression).getName().getFieldType();
+            }
+        }
+        return field != null && !field.hasFlags(Flag.Static) && method.getMethodType() != null &&
+                TypeUtils.isOfClassType(field.getOwner(), method.getMethodType().getDeclaringType().getFullyQualifiedName());
     }
 
     public static String deriveGetterMethodName(@Nullable JavaType type, String fieldName) {
@@ -208,7 +226,7 @@ class LombokUtils {
         }
         J.Assignment assignment = (J.Assignment) method.getBody().getStatements().get(0);
 
-        if (!(assignment.getVariable() instanceof J.FieldAccess) && !(assignment.getVariable() instanceof J.Identifier)) {
+        if (!isFieldOfDeclaringClass(assignment.getVariable(), method)) {
             return false;
         }
 

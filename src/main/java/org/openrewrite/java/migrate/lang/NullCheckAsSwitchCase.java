@@ -19,12 +19,15 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import lombok.EqualsAndHashCode;
 import lombok.Value;
 import org.jspecify.annotations.Nullable;
 import org.openrewrite.*;
 import org.openrewrite.internal.ListUtils;
+import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.JavaTemplate;
 import org.openrewrite.java.JavaVisitor;
 import org.openrewrite.java.search.SemanticallyEqual;
@@ -37,8 +40,10 @@ import org.openrewrite.staticanalysis.groovy.GroovyFileChecker;
 import org.openrewrite.staticanalysis.kotlin.KotlinFileChecker;
 
 import static java.util.Objects.requireNonNull;
+import static java.util.stream.Collectors.toSet;
 import static org.openrewrite.java.migrate.lang.NullCheck.Matcher.nullCheck;
 import static org.openrewrite.java.migrate.lang.SwitchUtils.coversAllPossibleValues;
+import static org.openrewrite.java.migrate.lang.SwitchUtils.hasUnlabeledBreak;
 
 @EqualsAndHashCode(callSuper = false)
 @Value
@@ -72,12 +77,17 @@ public class NullCheckAsSwitchCase extends Recipe {
                         if (!(nextStatement instanceof J.Switch) || check.whenNotNull() != null || check.returns() || check.couldModifyNullCheckedValue()) {
                             return statement;
                         }
+                        // A `break` would leave the switch instead of the loop around it
+                        if (check.whenNull() instanceof J.Empty || hasUnlabeledBreak(check.whenNull())) {
+                            return statement;
+                        }
                         J.Switch nextSwitch = (J.Switch) nextStatement;
                         // Only if the switch does not have a null case and switches on the same value as the null check, we can remove the null check
                         // It must have all possible input values covered
                         if (hasNullCase(nextSwitch) ||
                                 !SemanticallyEqual.areEqual(nextSwitch.getSelector().getTree(), check.getNullCheckedParameter()) ||
-                                !coversAllPossibleValues(nextSwitch)) {
+                                !coversAllPossibleValues(nextSwitch) ||
+                                declaresSameVariable(check.whenNull(), nextSwitch)) {
                             return statement;
                         }
 
@@ -109,6 +119,29 @@ public class NullCheckAsSwitchCase extends Recipe {
                     }
                 }
                 return false;
+            }
+
+            /**
+             * The statements of a `case null:` share one scope with all later cases of the switch.
+             */
+            private boolean declaresSameVariable(Statement whenNull, J.Switch switch_) {
+                if (!(whenNull instanceof J.Block)) {
+                    return false;
+                }
+                Set<String> names = ((J.Block) whenNull).getStatements().stream()
+                        .filter(J.VariableDeclarations.class::isInstance)
+                        .flatMap(declarations -> ((J.VariableDeclarations) declarations).getVariables().stream())
+                        .map(J.VariableDeclarations.NamedVariable::getSimpleName)
+                        .collect(toSet());
+                return !names.isEmpty() && new JavaIsoVisitor<AtomicBoolean>() {
+                    @Override
+                    public J.VariableDeclarations.NamedVariable visitVariable(J.VariableDeclarations.NamedVariable variable, AtomicBoolean found) {
+                        if (names.contains(variable.getSimpleName())) {
+                            found.set(true);
+                        }
+                        return super.visitVariable(variable, found);
+                    }
+                }.reduce(switch_.getCases(), new AtomicBoolean()).get();
             }
 
             private J.Case createNullCase(J.Switch aSwitch, Statement whenNull) {
@@ -148,7 +181,7 @@ public class NullCheckAsSwitchCase extends Recipe {
                     statements.add(whenNull);
                 }
 
-                // Check if the last statement is a throw statement
+                // Check if the last statement leaves the switch, as a `break` after it would be unreachable
                 Statement lastStatement = null;
                 if (whenNull instanceof J.Block) {
                     List<Statement> blockStatements = ((J.Block) whenNull).getStatements();
@@ -163,7 +196,7 @@ public class NullCheckAsSwitchCase extends Recipe {
                 for (int i = 1; i < statements.size(); i++) {
                     template.append("\n#{any()};");
                 }
-                if (!(lastStatement instanceof J.Throw)) {
+                if (!(lastStatement instanceof J.Throw || lastStatement instanceof J.Continue || lastStatement instanceof J.Break)) {
                     template.append("\nbreak;");
                 }
                 template.append("\n}");

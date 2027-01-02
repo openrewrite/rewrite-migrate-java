@@ -22,12 +22,15 @@ import org.openrewrite.ExecutionContext;
 import org.openrewrite.Preconditions;
 import org.openrewrite.Recipe;
 import org.openrewrite.TreeVisitor;
+import org.openrewrite.internal.ListUtils;
 import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.JavaVisitor;
 import org.openrewrite.java.search.UsesJavaVersion;
 import org.openrewrite.java.tree.Expression;
+import org.openrewrite.java.tree.Flag;
 import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JavaType;
+import org.openrewrite.java.tree.Statement;
 import org.openrewrite.java.tree.TypeUtils;
 import org.openrewrite.staticanalysis.groovy.GroovyFileChecker;
 import org.openrewrite.staticanalysis.kotlin.KotlinFileChecker;
@@ -64,11 +67,12 @@ public class SwitchCaseEnumGuardToLabel extends Recipe {
                 if (type instanceof JavaType.Class && ((JavaType.Class) type).getKind() == JavaType.FullyQualified.Kind.Enum) {
                     Expression guardedEnum = getGuardedEnum(visitedCase, label);
                     if (guardedEnum != null) {
-                        J modifiedBody = enumReferencesToEnumValue(label.getSimpleName(), guardedEnum)
-                                .visit(visitedCase.getBody(), ctx);
+                        JavaVisitor<ExecutionContext> toEnumValue = enumReferencesToEnumValue(label.getVariableType(), guardedEnum);
+                        J modifiedBody = toEnumValue.visit(visitedCase.getBody(), ctx);
                         maybeRemoveImport(((JavaType.Class) type).getFullyQualifiedName());
                         return visitedCase.withGuard(null)
                                 .withCaseLabels(singletonList(guardedEnum.withPrefix(visitedCase.getCaseLabels().get(0).getPrefix())))
+                                .withStatements(ListUtils.map(visitedCase.getStatements(), s -> (Statement) toEnumValue.visit(s, ctx)))
                                 .withBody(modifiedBody);
                     }
                 }
@@ -106,21 +110,33 @@ public class SwitchCaseEnumGuardToLabel extends Recipe {
                         equalTo = binaryGuard.getRight();
                     }
                 }
-                if ((select instanceof J.FieldAccess || select instanceof J.Identifier) && equalTo instanceof J.Identifier && label.getName().getSimpleName().equals(((J.Identifier) equalTo).getSimpleName())) {
+                if (isEnumConstant(select) && equalTo instanceof J.Identifier && label.getName().getSimpleName().equals(((J.Identifier) equalTo).getSimpleName())) {
                     return select;
                 }
-                if ((equalTo instanceof J.FieldAccess || equalTo instanceof J.Identifier) && select instanceof J.Identifier && label.getName().getSimpleName().equals(((J.Identifier) select).getSimpleName())) {
+                if (isEnumConstant(equalTo) && select instanceof J.Identifier && label.getName().getSimpleName().equals(((J.Identifier) select).getSimpleName())) {
                     return equalTo;
                 }
                 return null;
             }
 
-            private JavaVisitor<ExecutionContext> enumReferencesToEnumValue(String name, Expression enumReference) {
+            private boolean isEnumConstant(@Nullable Expression expression) {
+                JavaType.Variable field = expression instanceof J.FieldAccess ? ((J.FieldAccess) expression).getName().getFieldType() :
+                        expression instanceof J.Identifier ? ((J.Identifier) expression).getFieldType() : null;
+                return field != null && field.hasFlags(Flag.Enum);
+            }
+
+            private JavaVisitor<ExecutionContext> enumReferencesToEnumValue(JavaType.@Nullable Variable variable, Expression enumReference) {
                 return new JavaVisitor<ExecutionContext>() {
+                    @Override
+                    public J visitFieldAccess(J.FieldAccess fieldAccess, ExecutionContext ctx) {
+                        // The name after the dot is a member, never the variable of the case label
+                        return fieldAccess.withTarget((Expression) visitNonNull(fieldAccess.getTarget(), ctx));
+                    }
+
                     @Override
                     public J visitIdentifier(J.Identifier ident, ExecutionContext ctx) {
                         J.Identifier identifier = (J.Identifier) super.visitIdentifier(ident, ctx);
-                        if (identifier.getSimpleName().equals(name) && TypeUtils.isOfType(identifier.getType(), enumReference.getType())) {
+                        if (variable != null && TypeUtils.isOfType(variable, identifier.getFieldType())) {
                             return enumReference.withPrefix(identifier.getPrefix());
                         }
                         return identifier;

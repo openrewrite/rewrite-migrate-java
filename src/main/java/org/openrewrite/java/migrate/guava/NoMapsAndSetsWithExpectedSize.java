@@ -64,37 +64,41 @@ public class NoMapsAndSetsWithExpectedSize extends Recipe {
                             maybeRemoveImport("com.google.common.collect.Maps");
                             maybeAddImport("java.util.HashMap");
                             JavaCoordinates coordinates = j.getCoordinates().replace();
-                            return JavaTemplate.builder("HashMap.newHashMap(#{any(int)})")
+                            J.MethodInvocation withSize = JavaTemplate.builder("HashMap.newHashMap(#{any(int)})")
                                     .imports("java.util.HashMap")
                                     .build()
                                     .apply(getCursor(), coordinates, j.getArguments().toArray());
+                            return withSize.getPadding().withTypeParameters(j.getPadding().getTypeParameters());
                         }
                         if (NEW_LINKED_HASHMAP.matches(j)) {
                             maybeRemoveImport("com.google.common.collect.Maps");
                             maybeAddImport("java.util.LinkedHashMap");
                             JavaCoordinates coordinates = j.getCoordinates().replace();
-                            return JavaTemplate.builder("LinkedHashMap.newLinkedHashMap(#{any(int)})")
+                            J.MethodInvocation withSize = JavaTemplate.builder("LinkedHashMap.newLinkedHashMap(#{any(int)})")
                                     .imports("java.util.LinkedHashMap")
                                     .build()
                                     .apply(getCursor(), coordinates, j.getArguments().toArray());
+                            return withSize.getPadding().withTypeParameters(j.getPadding().getTypeParameters());
                         }
                         if (NEW_HASHSET.matches(j)) {
                             maybeRemoveImport("com.google.common.collect.Sets");
                             maybeAddImport("java.util.HashSet");
                             JavaCoordinates coordinates = j.getCoordinates().replace();
-                            return JavaTemplate.builder("HashSet.newHashSet(#{any(int)})")
+                            J.MethodInvocation withSize = JavaTemplate.builder("HashSet.newHashSet(#{any(int)})")
                                     .imports("java.util.HashSet")
                                     .build()
                                     .apply(getCursor(), coordinates, j.getArguments().toArray());
+                            return withSize.getPadding().withTypeParameters(j.getPadding().getTypeParameters());
                         }
                         if (NEW_LINKED_HASHSET.matches(j)) {
                             maybeRemoveImport("com.google.common.collect.Sets");
                             maybeAddImport("java.util.LinkedHashSet");
                             JavaCoordinates coordinates = j.getCoordinates().replace();
-                            return JavaTemplate.builder("LinkedHashSet.newLinkedHashSet(#{any(int)})")
+                            J.MethodInvocation withSize = JavaTemplate.builder("LinkedHashSet.newLinkedHashSet(#{any(int)})")
                                     .imports("java.util.LinkedHashSet")
                                     .build()
                                     .apply(getCursor(), coordinates, j.getArguments().toArray());
+                            return withSize.getPadding().withTypeParameters(j.getPadding().getTypeParameters());
                         }
                         return j;
                     }

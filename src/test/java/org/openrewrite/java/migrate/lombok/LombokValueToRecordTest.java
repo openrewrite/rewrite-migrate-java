@@ -17,6 +17,8 @@ package org.openrewrite.java.migrate.lombok;
 
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.Issue;
 import org.openrewrite.java.JavaParser;
@@ -637,5 +639,56 @@ class LombokValueToRecordTest implements RewriteTest {
             );
 
         }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+      "@Value static class A extends Base { int a; }",
+      "@Value static class A { int[] a; }",
+      "@Value static class A { int a; transient int b; }",
+      "@Value static class A { int hashCode; }",
+      "@Value static class A { String URL; }"
+    })
+    void keepsClassThatRecordWouldChange(String code) {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import lombok.Value;
+
+              class Outer {
+                  static class Base {
+                  }
+
+                  %s
+              }
+              """.formatted(code)
+          )
+        );
+    }
+
+    @Test
+    void severalVariablesInOneDeclaration() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import lombok.Value;
+
+              @Value
+              class A {
+                  int a, b;
+                  String name;
+              }
+              """,
+            """
+              record A(
+                      int a,
+                      int b,
+                      String name) {
+              }
+              """
+          )
+        );
     }
 }

@@ -54,4 +54,43 @@ class UseLogTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void annotatesOnlyTheClassWithTheLogger() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import java.util.logging.Logger;
+
+              class Outer {
+                  class Nested {
+                      private static final Logger log = Logger.getLogger(Nested.class.getName());
+                  }
+              }
+
+              interface Api {
+                  class Nested {
+                      private static final Logger log = Logger.getLogger(Nested.class.getName());
+                  }
+              }
+              """,
+            """
+              import lombok.extern.java.Log;
+
+              class Outer {
+                  @Log
+                  class Nested {
+                  }
+              }
+
+              interface Api {
+                  @Log
+                  class Nested {
+                  }
+              }
+              """
+          )
+        );
+    }
 }

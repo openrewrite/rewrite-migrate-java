@@ -19,6 +19,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledForJreRange;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
@@ -316,6 +317,25 @@ class MigrateProcessWaitForDurationTest implements RewriteTest {
                   }
               }
               """
+          )
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"TimeUnit.DAYS", "TimeUnit.HOURS", "TimeUnit.MINUTES", "unit"})
+    void noChangeForMaxValueThatDurationCannotHold(String timeUnit) {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import java.util.concurrent.TimeUnit;
+
+              class Test {
+                  void test(Process process, TimeUnit unit) throws Exception {
+                      process.waitFor(Long.MAX_VALUE, %s);
+                  }
+              }
+              """.formatted(timeUnit)
           )
         );
     }

@@ -60,4 +60,33 @@ class MigrateDriverManagerSetLogStreamTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void turnLoggingOff() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import java.sql.DriverManager;
+
+              class Test {
+                  void method() {
+                      DriverManager.setLogStream(null);
+                      DriverManager.setLogStream((java.io.PrintStream) null);
+                  }
+              }
+              """,
+            """
+              import java.sql.DriverManager;
+
+              class Test {
+                  void method() {
+                      DriverManager.setLogWriter(null);
+                      DriverManager.setLogWriter(null);
+                  }
+              }
+              """
+          )
+        );
+    }
 }

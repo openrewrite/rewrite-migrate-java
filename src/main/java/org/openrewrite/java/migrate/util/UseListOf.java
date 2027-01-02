@@ -32,6 +32,7 @@ import org.openrewrite.java.search.UsesJavaVersion;
 import org.openrewrite.java.search.UsesMethod;
 import org.openrewrite.java.tree.*;
 
+import static java.util.Collections.nCopies;
 import static java.util.Collections.singletonList;
 
 public class UseListOf extends Recipe {
@@ -100,34 +101,17 @@ public class UseListOf extends Recipe {
                             }
                         }
 
-                        // Anonymous-class form (original UseListOf logic, unchanged).
-                        J.Block body = n.getBody();
-                        if (NEW_ARRAY_LIST.matches(n) && body != null && body.getStatements().size() == 1 &&
-                                isExactlyArrayList(n)) {
-                            Statement statement = body.getStatements().get(0);
-                            if (statement instanceof J.Block) {
-                                List<Expression> args = new ArrayList<>();
-                                StringJoiner listOf = new StringJoiner(", ", "List.of(", ")");
-                                for (Statement stat : ((J.Block) statement).getStatements()) {
-                                    if (!(stat instanceof J.MethodInvocation) || !LIST_ADD.matches((Expression) stat)) {
-                                        return n;
-                                    }
-                                    J.MethodInvocation add = (J.MethodInvocation) stat;
-                                    if (add.getArguments().size() != 1) {
-                                        return n;
-                                    }
-                                    args.add(add.getArguments().get(0));
-                                    listOf.add("#{any()}");
-                                }
-
-                                maybeRemoveImport("java.util.ArrayList");
-                                maybeAddImport("java.util.List");
-                                return JavaTemplate.builder(listOf.toString())
-                                        .contextSensitive()
-                                        .imports("java.util.List")
-                                        .build()
-                                        .apply(updateCursor(n), n.getCoordinates().replace(), args.toArray());
-                            }
+                        // Anonymous-class form
+                        List<Expression> elements = isExactlyArrayList(n) && NEW_ARRAY_LIST.matches(n) ?
+                                DoubleBraceInitialization.arguments(n, getCursor(), LIST_ADD, 1) : null;
+                        if (elements != null) {
+                            maybeRemoveImport("java.util.ArrayList");
+                            maybeAddImport("java.util.List");
+                            return JavaTemplate.builder("List.of(" + String.join(", ", nCopies(elements.size(), "#{any()}")) + ")")
+                                    .contextSensitive()
+                                    .imports("java.util.List")
+                                    .build()
+                                    .apply(updateCursor(n), n.getCoordinates().replace(), elements.toArray());
                         }
 
                         return n;

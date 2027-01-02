@@ -16,6 +16,7 @@
 package org.openrewrite.java.migrate;
 
 import java.util.Iterator;
+import java.util.stream.Stream;
 import lombok.EqualsAndHashCode;
 import lombok.Value;
 import org.jspecify.annotations.Nullable;
@@ -28,6 +29,8 @@ import org.openrewrite.java.tree.J;
 import org.openrewrite.kotlin.KotlinIsoVisitor;
 import org.openrewrite.kotlin.tree.K;
 import org.openrewrite.maven.MavenIsoVisitor;
+import org.openrewrite.maven.tree.Plugin;
+import org.openrewrite.maven.tree.ResolvedPom;
 import org.openrewrite.xml.ChangeTagValueVisitor;
 import org.openrewrite.xml.tree.Xml;
 
@@ -52,7 +55,7 @@ public class UpgradeKotlinJvmTargetVersion extends Recipe {
     String description = "Align the Kotlin `jvmTarget` with the project's Java version so the Kotlin compiler emits " +
             "bytecode at the same level as `javac`. Covers `kotlin-maven-plugin` `<jvmTarget>` configuration and the " +
             "Gradle `kotlinOptions { jvmTarget = ... }` / `compilerOptions { jvmTarget = ... }` blocks (Groovy and " +
-            "Kotlin DSL). Will not downgrade if the existing Kotlin target is higher than the requested version.";
+            "Kotlin DSL). Will not exceed what the Kotlin compiler supports, where its version is known, and will not downgrade if the existing Kotlin target is higher than the requested version.";
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
@@ -100,10 +103,27 @@ public class UpgradeKotlinJvmTargetVersion extends Recipe {
                     return t;
                 }
                 Integer current = parseJvmTarget(jvmTarget.getValue().orElse(null));
-                if (current == null || current >= target) {
+                String compiler = compilerVersion(t);
+                int effective = compiler == null ? target : Math.min(target, UpgradeGradleJavaVersion.supportedTarget(compiler));
+                if (current == null || current >= effective) {
                     return t;
                 }
-                return (Xml.Tag) new ChangeTagValueVisitor<>(jvmTarget, Integer.toString(target)).visitNonNull(t, ctx);
+                return (Xml.Tag) new ChangeTagValueVisitor<>(jvmTarget, Integer.toString(effective)).visitNonNull(t, ctx);
+            }
+
+            private @Nullable String compilerVersion(Xml.Tag plugin) {
+                ResolvedPom pom = getResolutionResult().getPom();
+                String version = plugin.getChildValue("version").orElse(null);
+                if (version == null) {
+                    version = Stream.concat(pom.getPlugins().stream(), pom.getPluginManagement().stream())
+                            .filter(p -> "org.jetbrains.kotlin".equals(p.getGroupId()) &&
+                                         "kotlin-maven-plugin".equals(p.getArtifactId()) && p.getVersion() != null)
+                            .map(Plugin::getVersion)
+                            .findFirst()
+                            .orElse(null);
+                }
+                version = pom.getValue(version);
+                return version == null || version.contains("${") ? null : version;
             }
         };
     }
