@@ -267,14 +267,14 @@ class LombokUtils {
                 return false;
             }
         }
-        return !addsOverridingAccessor(method, (J.Block) body, arguments);
+        return !addsConflictingAccessor(method, (J.Block) body, arguments);
     }
 
     /**
      * The annotation goes on the whole declaration, so for {@code int foo, bar;} Lombok also generates an accessor of
-     * {@code bar}. That must not override an inherited method.
+     * {@code bar}. That must not override an inherited method, or take the place of this accessor.
      */
-    private static boolean addsOverridingAccessor(J.MethodDeclaration accessor, J.Block classBody, int arguments) {
+    private static boolean addsConflictingAccessor(J.MethodDeclaration accessor, J.Block classBody, int arguments) {
         if (accessor.getMethodType() == null) {
             return false;
         }
@@ -282,13 +282,17 @@ class LombokUtils {
             if (!(statement instanceof J.VariableDeclarations) || ((J.VariableDeclarations) statement).getVariables().size() == 1) {
                 continue;
             }
-            Set<String> names = new HashSet<>();
+            Set<String> names = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
             for (J.VariableDeclarations.NamedVariable variable : ((J.VariableDeclarations) statement).getVariables()) {
                 names.add(arguments == 0 ? deriveGetterMethodName(variable.getType(), variable.getSimpleName()) :
                         deriveSetterMethodName(variable.getType(), variable.getSimpleName()));
             }
             if (!names.contains(accessor.getSimpleName())) {
                 continue;
+            }
+            if (names.size() < ((J.VariableDeclarations) statement).getVariables().size()) {
+                // Lombok generates the accessor of the first variable with that name only
+                return true;
             }
             for (Statement declared : classBody.getStatements()) {
                 if (declared instanceof J.MethodDeclaration) {

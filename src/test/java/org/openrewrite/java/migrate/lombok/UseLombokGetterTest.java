@@ -850,4 +850,22 @@ class UseLombokGetterTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void keepGetterWhenSharedDeclarationHasAnotherFieldOfThatName() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              class X {
+                  int a, A;
+
+                  public int getA() {
+                      return A;
+                  }
+              }
+              """
+          )
+        );
+    }
 }

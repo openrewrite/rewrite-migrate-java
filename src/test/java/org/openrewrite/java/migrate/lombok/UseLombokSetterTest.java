@@ -940,4 +940,22 @@ class UseLombokSetterTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void keepSetterWhenSharedDeclarationHasAnotherFieldOfThatName() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              class X {
+                  int a, A;
+
+                  public void setA(int A) {
+                      this.A = A;
+                  }
+              }
+              """
+          )
+        );
+    }
 }
