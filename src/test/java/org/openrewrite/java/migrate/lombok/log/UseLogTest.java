@@ -64,7 +64,7 @@ class UseLogTest implements RewriteTest {
               import java.util.logging.Logger;
 
               class Outer {
-                  class Nested {
+                  static class Nested {
                       private static final Logger log = Logger.getLogger(Nested.class.getName());
                   }
               }
@@ -80,13 +80,47 @@ class UseLogTest implements RewriteTest {
 
               class Outer {
                   @Log
-                  class Nested {
+                  static class Nested {
                   }
               }
 
               interface Api {
                   @Log
                   class Nested {
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void keepLoggerOfClassThatLombokDoesNotAnnotate() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import java.util.logging.Logger;
+
+              enum A {
+                  CONSTANT {
+                      private static final Logger log = Logger.getLogger(A.class.getName());
+                  };
+
+                  Object anonymous = new StringBuilder().append(new Object() {
+                      private static final Logger log = Logger.getLogger(A.class.getName());
+                  });
+
+                  void local() {
+                      class Local {
+                          private static final Logger log = Logger.getLogger(Local.class.getName());
+                      }
+                  }
+
+                  static class Outer {
+                      class Inner {
+                          private static final Logger log = Logger.getLogger(Inner.class.getName());
+                      }
                   }
               }
               """

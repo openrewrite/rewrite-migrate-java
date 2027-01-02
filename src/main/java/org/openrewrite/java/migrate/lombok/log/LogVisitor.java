@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.UUID;
 import lombok.EqualsAndHashCode;
 import org.jspecify.annotations.Nullable;
+import org.openrewrite.Cursor;
 import org.openrewrite.ExecutionContext;
 import org.openrewrite.Preconditions;
 import org.openrewrite.TreeVisitor;
@@ -96,7 +97,7 @@ public class LogVisitor extends JavaIsoVisitor<ExecutionContext> {
         }
 
         J.ClassDeclaration classDeclaration = getCursor().firstEnclosing(J.ClassDeclaration.class);
-        if (classDeclaration == null || classDeclaration.getType() == null) {
+        if (classDeclaration == null || classDeclaration.getType() == null || !acceptsAnnotation(classDeclaration)) {
             return multiVariable;
         }
 
@@ -120,6 +121,28 @@ public class LogVisitor extends JavaIsoVisitor<ExecutionContext> {
 
         getCursor().putMessageOnFirstEnclosing(J.ClassDeclaration.class, REMOVED_LOGGER, true);
         return null;
+    }
+
+    /**
+     * Whether Lombok can generate the logger in the same class. It does not annotate a class that is not static and is
+     * in another class or in a method, and an anonymous class or the body of an enum constant has nothing to annotate.
+     */
+    private boolean acceptsAnnotation(J.ClassDeclaration classDeclaration) {
+        Cursor declaring = getCursor().getParentTreeCursor().getParentTreeCursor();
+        if (declaring.getValue() != classDeclaration) {
+            return false;
+        }
+        if (classDeclaration.getKind() != J.ClassDeclaration.Kind.Type.Class || classDeclaration.hasModifier(J.Modifier.Type.Static)) {
+            return true;
+        }
+        Cursor around = declaring.getParentTreeCursor();
+        if (around.getValue() instanceof JavaSourceFile) {
+            return true;
+        }
+        Object owner = around.getParentTreeCursor().getValue();
+        return owner instanceof J.ClassDeclaration &&
+                ((J.ClassDeclaration) owner).getKind() != J.ClassDeclaration.Kind.Type.Class &&
+                ((J.ClassDeclaration) owner).getKind() != J.ClassDeclaration.Kind.Type.Record;
     }
 
     /**
