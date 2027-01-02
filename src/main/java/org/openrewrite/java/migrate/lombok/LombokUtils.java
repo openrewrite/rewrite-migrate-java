@@ -242,12 +242,15 @@ class LombokUtils {
      */
     static boolean canLombokGenerate(Cursor accessor) {
         J.MethodDeclaration method = accessor.getValue();
-        if (method.hasModifier(Synchronized) || hasAccessorsAnnotation(accessor)) {
+        if (method.hasModifier(Synchronized)) {
             return false;
         }
         Object body = accessor.getParentTreeCursor().getValue();
         if (!(body instanceof J.Block)) {
             return true;
+        }
+        if (hasAccessorsAnnotation(accessor)) {
+            return false;
         }
         int arguments = method.getParameters().get(0) instanceof J.Empty ? 0 : method.getParameters().size();
         Set<String> names = accessorNames(method, arguments == 0);
@@ -259,24 +262,6 @@ class LombokUtils {
             }
         }
         return true;
-    }
-
-    /**
-     * {@code @Accessors} on a field, its class or a class around that gives the generated accessors another name, or
-     * makes the setters return {@code this}.
-     */
-    private static boolean hasAccessorsAnnotation(Cursor accessor) {
-        J.ClassDeclaration declaringClass = accessor.firstEnclosing(J.ClassDeclaration.class);
-        if (declaringClass != null) {
-            for (Statement statement : declaringClass.getBody().getStatements()) {
-                if (statement instanceof J.VariableDeclarations &&
-                        ((J.VariableDeclarations) statement).getLeadingAnnotations().stream().anyMatch(LOMBOK_ACCESSORS::matches)) {
-                    return true;
-                }
-            }
-        }
-        return accessor.getPathAsStream(J.ClassDeclaration.class::isInstance)
-                .anyMatch(c -> ((J.ClassDeclaration) c).getLeadingAnnotations().stream().anyMatch(LOMBOK_ACCESSORS::matches));
     }
 
     private static Set<String> accessorNames(J.MethodDeclaration accessor, boolean getter) {
@@ -299,6 +284,24 @@ class LombokUtils {
         int declared = parameters.get(0) instanceof J.Empty ? 0 : parameters.size();
         boolean varargs = method.getMethodType() != null && method.getMethodType().hasFlags(Flag.Varargs);
         return declared == arguments || varargs && declared <= arguments + 1;
+    }
+
+    /**
+     * {@code @Accessors} on a field, its class or a class around that gives the generated accessors another name, or
+     * makes the setters return {@code this}.
+     */
+    private static boolean hasAccessorsAnnotation(Cursor accessor) {
+        J.ClassDeclaration declaringClass = accessor.firstEnclosing(J.ClassDeclaration.class);
+        if (declaringClass != null) {
+            for (Statement statement : declaringClass.getBody().getStatements()) {
+                if (statement instanceof J.VariableDeclarations &&
+                        ((J.VariableDeclarations) statement).getLeadingAnnotations().stream().anyMatch(LOMBOK_ACCESSORS::matches)) {
+                    return true;
+                }
+            }
+        }
+        return accessor.getPathAsStream(J.ClassDeclaration.class::isInstance)
+                .anyMatch(c -> ((J.ClassDeclaration) c).getLeadingAnnotations().stream().anyMatch(LOMBOK_ACCESSORS::matches));
     }
 
     static AccessLevel getAccessLevel(J.MethodDeclaration methodDeclaration) {
