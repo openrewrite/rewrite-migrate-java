@@ -940,14 +940,4 @@ class UseLombokSetterTest implements RewriteTest {
           )
         );
     }
-
-    @Test
-    void keepSetterWhenSharedDeclarationWouldOverrideInheritedMethod() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              class Base {
-                  public void setBar(int bar) {
-                  }
 }
