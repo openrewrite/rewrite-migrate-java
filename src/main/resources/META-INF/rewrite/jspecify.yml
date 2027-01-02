@@ -68,6 +68,20 @@ recipeList:
       version: 1.0.0
       onlyIfUsing: javax.annotation.*ull*
       acceptTransitive: true
+  # JSR-305 defines `@CheckForNull` as `@Nonnull(when = MAYBE)`, and `@Nullable` as `@Nonnull(when = UNKNOWN)`
+  - org.openrewrite.java.ReplaceAnnotation:
+      annotationPatternToReplace: "@javax.annotation.Nonnull(when=javax.annotation.meta.When.MAYBE)"
+      annotationTemplateToInsert: "@javax.annotation.Nullable"
+  - org.openrewrite.java.ReplaceAnnotation:
+      annotationPatternToReplace: "@javax.annotation.Nonnull(when=javax.annotation.meta.When.UNKNOWN)"
+      annotationTemplateToInsert: "@javax.annotation.Nullable"
+  - org.openrewrite.java.ReplaceAnnotation:
+      annotationPatternToReplace: "@javax.annotation.Nonnull(when=javax.annotation.meta.When.NEVER)"
+      annotationTemplateToInsert: "@javax.annotation.Nullable"
+  # Not `RemoveAnnotationAttribute`, which would turn a `when` that did not match above into the opposite
+  - org.openrewrite.java.ReplaceAnnotation:
+      annotationPatternToReplace: "@javax.annotation.Nonnull(when=javax.annotation.meta.When.ALWAYS)"
+      annotationTemplateToInsert: "@javax.annotation.Nonnull"
   # Not `*ull*`, which would also remove the `*ByDefault` annotations; those are meaningful on methods
   - org.openrewrite.java.migrate.jspecify.RemoveAnnotationFromVoidMethod:
       annotationType: javax.annotation.Nullable
@@ -113,8 +127,9 @@ recipeList:
       acceptTransitive: true
   - org.openrewrite.java.migrate.jspecify.RemoveAnnotationFromVoidMethod:
       annotationType: jakarta.annotation.*ull*
-  # Not moving jakarta annotations to array brackets; they target TYPE_USE,
-  # so `@Nullable X[]` (element nullable) already differs from `X @Nullable[]` (array nullable).
+  # Jakarta annotations have no `@Target`, so they can't annotate a type: `@Nullable X[]` is always a nullable array.
+  - org.openrewrite.java.migrate.jspecify.MoveAnnotationToArrayType:
+      annotationType: jakarta.annotation.*ull*
   - org.openrewrite.java.ChangeType:
       oldFullyQualifiedTypeName: jakarta.annotation.Nullable
       newFullyQualifiedTypeName: org.jspecify.annotations.Nullable
@@ -145,6 +160,16 @@ recipeList:
       annotationType: org.jetbrains.annotations.*ull*
   # Not moving JetBrains annotations to array brackets; they target TYPE_USE,
   # so `@Nullable X[]` (element nullable) already differs from `X @Nullable[]` (array nullable).
+  # JSpecify annotations have no attributes
+  - org.openrewrite.java.RemoveAnnotationAttribute:
+      annotationType: org.jetbrains.annotations.Nullable
+      attributeName: value
+  - org.openrewrite.java.RemoveAnnotationAttribute:
+      annotationType: org.jetbrains.annotations.NotNull
+      attributeName: value
+  - org.openrewrite.java.RemoveAnnotationAttribute:
+      annotationType: org.jetbrains.annotations.NotNull
+      attributeName: exception
   - org.openrewrite.java.ChangeType:
       oldFullyQualifiedTypeName: org.jetbrains.annotations.Nullable
       newFullyQualifiedTypeName: org.jspecify.annotations.Nullable
@@ -235,6 +260,13 @@ recipeList:
       annotationType: io.micronaut.core.annotation.*ull*
   # Not moving Micronaut annotations to array brackets; they target TYPE_USE,
   # so `@Nullable X[]` (element nullable) already differs from `X @Nullable[]` (array nullable).
+  # JSpecify annotations have no attributes
+  - org.openrewrite.java.RemoveAnnotationAttribute:
+      annotationType: io.micronaut.core.annotation.Nullable
+      attributeName: inherited
+  - org.openrewrite.java.RemoveAnnotationAttribute:
+      annotationType: io.micronaut.core.annotation.NonNull
+      attributeName: inherited
   - org.openrewrite.java.ChangeType:
       oldFullyQualifiedTypeName: io.micronaut.core.annotation.Nullable
       newFullyQualifiedTypeName: org.jspecify.annotations.Nullable

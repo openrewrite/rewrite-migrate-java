@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.migrate;
 
+import java.util.Arrays;
 import java.util.Map;
 import lombok.EqualsAndHashCode;
 import lombok.Value;
@@ -33,8 +34,9 @@ public class BeansXmlNamespace extends Recipe {
     private static final XPathMatcher BEANS_MATCHER = new XPathMatcher("/beans");
     private static final String NS_SUN = "http://java.sun.com/xml/ns/javaee";
     private static final String NS_JCP = "http://xmlns.jcp.org/xml/ns/javaee";
-    private static final String SUN_SCHEMA_LOCATION = "http://java.sun.com/xml/ns/javaee http://java.sun.com/xml/ns/javaee/beans_1_0.xsd";
-    private static final String JCP_SCHEMA_LOCATION = "http://xmlns.jcp.org/xml/ns/javaee http://xmlns.jcp.org/xml/ns/javaee/beans_1_1.xsd";
+    private static final String SUN_XSD = NS_SUN + "/beans_1_0.xsd";
+    private static final String JCP_XSD_1_1 = NS_JCP + "/beans_1_1.xsd";
+    private static final String JCP_XSD_2_0 = NS_JCP + "/beans_2_0.xsd";
 
     String displayName = "Change `beans.xml` `schemaLocation` to match XML namespace";
 
@@ -50,14 +52,39 @@ public class BeansXmlNamespace extends Recipe {
                     Map<String, String> attributes = t.getAttributes().stream().collect(toMap(Xml.Attribute::getKeyAsString, Xml.Attribute::getValueAsString));
                     String xmlns = attributes.get("xmlns");
                     String schemaLocation = attributes.get("xsi:schemaLocation");
-                    if (NS_SUN.equalsIgnoreCase(xmlns) && !SUN_SCHEMA_LOCATION.equalsIgnoreCase(schemaLocation)) {
-                        doAfterVisit(new ChangeTagAttribute("beans", "xsi:schemaLocation", SUN_SCHEMA_LOCATION, null, null).getVisitor());
-                    } else if (NS_JCP.equalsIgnoreCase(xmlns) && !JCP_SCHEMA_LOCATION.equalsIgnoreCase(schemaLocation)) {
-                        doAfterVisit(new ChangeTagAttribute("beans", "xsi:schemaLocation", JCP_SCHEMA_LOCATION, null, null).getVisitor());
+                    if (schemaLocation != null) {
+                        String updated = schemaLocation;
+                        if (NS_SUN.equalsIgnoreCase(xmlns)) {
+                            updated = updateSchemaLocation(schemaLocation, NS_SUN, SUN_XSD);
+                        } else if (NS_JCP.equalsIgnoreCase(xmlns)) {
+                            // CDI 1.1 and 2.0 share this namespace
+                            updated = "2.0".equals(attributes.get("version")) ?
+                                    updateSchemaLocation(schemaLocation, NS_JCP, JCP_XSD_2_0, JCP_XSD_1_1) :
+                                    updateSchemaLocation(schemaLocation, NS_JCP, JCP_XSD_1_1, JCP_XSD_2_0);
+                        }
+                        if (!updated.equals(schemaLocation)) {
+                            doAfterVisit(new ChangeTagAttribute("beans", "xsi:schemaLocation", updated, null, null).getVisitor());
+                        }
                     }
                 }
                 return t;
             }
         });
+    }
+
+    private static String updateSchemaLocation(String schemaLocation, String namespace, String xsd, String... otherValidXsds) {
+        // Pairs of a namespace and the location of its schema
+        String[] locations = schemaLocation.trim().split("\\s+");
+        for (int i = 0; i + 1 < locations.length; i += 2) {
+            if (namespace.equalsIgnoreCase(locations[i])) {
+                String current = locations[i + 1];
+                if (xsd.equalsIgnoreCase(current) || Arrays.stream(otherValidXsds).anyMatch(current::equalsIgnoreCase)) {
+                    return schemaLocation;
+                }
+                locations[i + 1] = xsd;
+                return String.join(" ", locations);
+            }
+        }
+        return namespace + " " + xsd;
     }
 }

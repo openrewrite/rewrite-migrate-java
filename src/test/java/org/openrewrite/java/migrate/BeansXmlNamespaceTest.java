@@ -78,6 +78,56 @@ class BeansXmlNamespaceTest implements RewriteTest {
         );
     }
 
+    @Test
+    void cdi2SchemaForVersion2() {
+        rewriteRun(
+          //language=xml
+          xml(
+            """
+              <beans xmlns="http://xmlns.jcp.org/xml/ns/javaee"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://docs.jboss.org/cdi/beans_2_0.xsd"
+                  bean-discovery-mode="all" version="2.0">
+              </beans>
+              """,
+            """
+              <beans xmlns="http://xmlns.jcp.org/xml/ns/javaee"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://xmlns.jcp.org/xml/ns/javaee/beans_2_0.xsd"
+                  bean-discovery-mode="all" version="2.0">
+              </beans>
+              """,
+            sourceSpecs -> sourceSpecs.path("beans.xml")
+          )
+        );
+    }
+
+    @Test
+    void keepLocationsOfOtherNamespaces() {
+        rewriteRun(
+          //language=xml
+          xml(
+            """
+              <beans xmlns="http://xmlns.jcp.org/xml/ns/javaee"
+                  xmlns:weld="http://jboss.org/schema/weld/beans"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://docs.jboss.org/cdi/beans_1_1.xsd http://jboss.org/schema/weld/beans http://jboss.org/schema/weld/beans_1_1.xsd"
+                  bean-discovery-mode="all" version="1.1">
+              </beans>
+              """,
+            """
+              <beans xmlns="http://xmlns.jcp.org/xml/ns/javaee"
+                  xmlns:weld="http://jboss.org/schema/weld/beans"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://xmlns.jcp.org/xml/ns/javaee/beans_1_1.xsd http://jboss.org/schema/weld/beans http://jboss.org/schema/weld/beans_1_1.xsd"
+                  bean-discovery-mode="all" version="1.1">
+              </beans>
+              """,
+            sourceSpecs -> sourceSpecs.path("beans.xml")
+          )
+        );
+    }
+
     @Nested
     class NoChange {
         @Test
@@ -121,6 +171,59 @@ class BeansXmlNamespaceTest implements RewriteTest {
                   <beans xmlns="http://xmlns.jcp.org/xml/ns/javaee"
                       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
                       xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://xmlns.jcp.org/xml/ns/javaee/beans_1_1.xsd"
+                      bean-discovery-mode="all" version="1.1">
+                  </beans>
+                  """,
+                sourceSpecs -> sourceSpecs.path("beans.xml")
+              )
+            );
+        }
+
+        @Test
+        void cdi2() {
+            rewriteRun(
+              //language=xml
+              xml(
+                """
+                  <beans xmlns="http://xmlns.jcp.org/xml/ns/javaee"
+                      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                      xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://xmlns.jcp.org/xml/ns/javaee/beans_2_0.xsd"
+                      bean-discovery-mode="all" version="2.0">
+                  </beans>
+                  """,
+                sourceSpecs -> sourceSpecs.path("beans.xml")
+              )
+            );
+        }
+
+        @Test
+        void otherNamespaceHasLocationToo() {
+            rewriteRun(
+              //language=xml
+              xml(
+                """
+                  <beans xmlns="http://xmlns.jcp.org/xml/ns/javaee"
+                      xmlns:weld="http://jboss.org/schema/weld/beans"
+                      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                      xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://xmlns.jcp.org/xml/ns/javaee/beans_1_1.xsd http://jboss.org/schema/weld/beans http://jboss.org/schema/weld/beans_1_1.xsd"
+                      bean-discovery-mode="all" version="1.1">
+                  </beans>
+                  """,
+                sourceSpecs -> sourceSpecs.path("beans.xml")
+              )
+            );
+        }
+
+        @Test
+        void locationOverTwoLines() {
+            rewriteRun(
+              //language=xml
+              xml(
+                """
+                  <beans xmlns="http://xmlns.jcp.org/xml/ns/javaee"
+                      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                      xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee
+                          http://xmlns.jcp.org/xml/ns/javaee/beans_1_1.xsd"
                       bean-discovery-mode="all" version="1.1">
                   </beans>
                   """,

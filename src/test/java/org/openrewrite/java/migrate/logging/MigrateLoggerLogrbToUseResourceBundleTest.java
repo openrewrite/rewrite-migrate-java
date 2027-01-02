@@ -184,4 +184,36 @@ class MigrateLoggerLogrbToUseResourceBundleTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void nullBundle() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import java.util.logging.Level;
+              import java.util.logging.Logger;
+
+              class Test {
+                  void method(Logger logger) {
+                      logger.logrb(Level.INFO, "sourceClass", "sourceMethod", (String) null, "msg");
+                      logger.logrb(Level.INFO, "sourceClass", "sourceMethod", (String) null, "msg", new Object());
+                  }
+              }
+              """,
+            """
+              import java.util.ResourceBundle;
+              import java.util.logging.Level;
+              import java.util.logging.Logger;
+
+              class Test {
+                  void method(Logger logger) {
+                      logger.logrb(Level.INFO, "sourceClass", "sourceMethod", (ResourceBundle) null, "msg");
+                      logger.logrb(Level.INFO, "sourceClass", "sourceMethod", (ResourceBundle) null, "msg", new Object());
+                  }
+              }
+              """
+          )
+        );
+    }
 }

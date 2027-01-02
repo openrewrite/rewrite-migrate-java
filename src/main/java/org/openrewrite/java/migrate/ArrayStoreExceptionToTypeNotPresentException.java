@@ -20,43 +20,22 @@ import org.openrewrite.ExecutionContext;
 import org.openrewrite.Preconditions;
 import org.openrewrite.Recipe;
 import org.openrewrite.TreeVisitor;
-import org.openrewrite.internal.ListUtils;
-import org.openrewrite.java.ChangeType;
-import org.openrewrite.java.JavaIsoVisitor;
-import org.openrewrite.java.search.FindMethods;
 import org.openrewrite.java.search.UsesMethod;
-import org.openrewrite.java.tree.J;
-import org.openrewrite.java.tree.TypeUtils;
 
 public class ArrayStoreExceptionToTypeNotPresentException extends Recipe {
 
     private static final String ARRAY_STORE_EXCEPTION = "java.lang.ArrayStoreException";
-    private static final String TYPE_NOT_PRESENT_EXCEPTION = "java.lang.TypeNotPresentException";
     private static final String CLASS_GET_ANNOTATION = "java.lang.Class getAnnotation(java.lang.Class)";
 
     @Getter
     final String displayName = "Catch `TypeNotPresentException` thrown by `Class.getAnnotation()`";
 
     @Getter
-    final String description = "Replace catch blocks for `ArrayStoreException` around `Class.getAnnotation()` with `TypeNotPresentException` to ensure compatibility with Java 11+.";
+    final String description = "Also catch `TypeNotPresentException` where `ArrayStoreException` is caught around `Class.getAnnotation()`, which throws the former since Java 11.";
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
-        return Preconditions.check(new UsesMethod<>(CLASS_GET_ANNOTATION), new JavaIsoVisitor<ExecutionContext>() {
-            @Override
-            public J.Try visitTry(J.Try tryStatement, ExecutionContext ctx) {
-                J.Try try_ = super.visitTry(tryStatement, ctx);
-                if (FindMethods.find(try_, CLASS_GET_ANNOTATION).isEmpty()) {
-                    return try_;
-                }
-                return try_.withCatches(ListUtils.map(try_.getCatches(), catch_ -> {
-                    if (TypeUtils.isOfClassType(catch_.getParameter().getType(), ARRAY_STORE_EXCEPTION)) {
-                        return (J.Try.Catch) new ChangeType(ARRAY_STORE_EXCEPTION, TYPE_NOT_PRESENT_EXCEPTION, true)
-                                .getVisitor().visit(catch_, ctx, getCursor());
-                    }
-                    return catch_;
-                }));
-            }
-        });
+        return Preconditions.check(new UsesMethod<>(CLASS_GET_ANNOTATION),
+                new CatchAlsoVisitor(CLASS_GET_ANNOTATION, ARRAY_STORE_EXCEPTION, TypeNotPresentException.class));
     }
 }

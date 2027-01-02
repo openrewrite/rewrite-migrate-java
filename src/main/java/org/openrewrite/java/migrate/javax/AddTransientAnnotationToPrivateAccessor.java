@@ -54,6 +54,7 @@ public class AddTransientAnnotationToPrivateAccessor extends Recipe {
                     List<JavaType.Variable> classVars = new ArrayList<>();
                     @Override
                     public J.ClassDeclaration visitClassDeclaration(J.ClassDeclaration classDecl, ExecutionContext ctx) {
+                        List<JavaType.Variable> outerClassVars = classVars;
                         // Collect all class variables
                         classVars = classDecl.getBody().getStatements().stream()
                                 .filter(J.VariableDeclarations.class::isInstance)
@@ -63,7 +64,9 @@ public class AddTransientAnnotationToPrivateAccessor extends Recipe {
                                 .map(var -> var.getName().getFieldType())
                                 .filter(Objects::nonNull)
                                 .collect(toList());
-                        return super.visitClassDeclaration(classDecl, ctx);
+                        J.ClassDeclaration c = super.visitClassDeclaration(classDecl, ctx);
+                        classVars = outerClassVars;
+                        return c;
                     }
 
                     @Override
@@ -82,7 +85,8 @@ public class AddTransientAnnotationToPrivateAccessor extends Recipe {
                     }
 
                     private boolean isPrivateAccessorMethodWithoutTransientAnnotation(J.MethodDeclaration method) {
-                        return method.hasModifier(J.Modifier.Type.Private) &&
+                        return !method.isConstructor() &&
+                               method.hasModifier(J.Modifier.Type.Private) &&
                                method.getParameters().get(0) instanceof J.Empty &&
                                method.getReturnTypeExpression().getType() != JavaType.Primitive.Void &&
                                FindAnnotations.find(method, "javax.persistence.Transient").isEmpty() &&
